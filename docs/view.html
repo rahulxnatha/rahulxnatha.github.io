@@ -7,342 +7,649 @@
 
     <title>DOCS</title>
 
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+   <style>
+/* =====================================================
+   GLOBAL RESET
+===================================================== */
 
-      /* =========================
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
    BODY
-   ========================= */
+===================================================== */
 
-      body {
-        font-family:
-          "Segoe UI", SegoeUI, "Helvetica Neue", Helvetica, Arial, sans-serif;
+body {
+    font-family:
+        "Segoe UI",
+        SegoeUI,
+        "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif;
 
-        background: #f5f5f5;
-        color: #111;
+    background: #f5f5f5;
+    color: #111;
 
-        transition:
-          background 0.25s,
-          color 0.25s;
-      }
+    transition:
+        background 0.25s,
+        color 0.25s;
+}
 
-      /* =========================
+
+/* =====================================================
    PAGE SCROLLBAR
-   ========================= */
+===================================================== */
 
-      html {
-        scrollbar-width: auto;
-        scrollbar-color: #a8a8a8 #e5e5e5;
-      }
+html {
+    scrollbar-width: auto;
+    scrollbar-color: #a8a8a8 #e5e5e5;
+}
 
-      html::-webkit-scrollbar {
-        width: 12px;
-        height: 12px;
-      }
+html::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
 
-      html::-webkit-scrollbar-track {
-        background: #e5e5e5;
-      }
+html::-webkit-scrollbar-track {
+    background: #e5e5e5;
+}
 
-      html::-webkit-scrollbar-thumb {
-        background: #a8a8a8;
-        border: 3px solid #e5e5e5;
-        border-radius: 999px;
-      }
+html::-webkit-scrollbar-thumb {
+    background: #a8a8a8;
+    border: 3px solid #e5e5e5;
+    border-radius: 999px;
+}
 
-      html::-webkit-scrollbar-thumb:hover {
-        background: #888;
-      }
+html::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
 
-      /* =========================
-   DARK THEME PAGE SCROLLBAR
-   ========================= */
 
-      html.dark-theme {
-        scrollbar-color: #555 #111;
-      }
+/* =====================================================
+   DARK THEME SCROLLBAR
+===================================================== */
 
-      html.dark-theme::-webkit-scrollbar {
-        width: 12px;
-      }
+html.dark-theme {
+    scrollbar-color: #555 #111;
+}
 
-      html.dark-theme::-webkit-scrollbar-track {
-        background: #111;
-      }
+html.dark-theme::-webkit-scrollbar-track {
+    background: #111;
+}
 
-      html.dark-theme::-webkit-scrollbar-thumb {
-        background: #555;
-        border: 3px solid #111;
-        border-radius: 999px;
-      }
+html.dark-theme::-webkit-scrollbar-thumb {
+    background: #555;
+    border-color: #111;
+}
 
-      html.dark-theme::-webkit-scrollbar-thumb:hover {
-        background: #707070;
-      }
+html.dark-theme::-webkit-scrollbar-thumb:hover {
+    background: #707070;
+}
 
-      /* Firefox */
 
-      html {
-        scrollbar-width: auto;
-        scrollbar-color: #a8a8a8 #e5e5e5;
-      }
-
-      body.dark-theme {
-        scrollbar-color: #555 #111;
-      }
-
-      /* Firefox */
-
-      html {
-        scrollbar-color: #a8a8a8 #e5e5e5;
-        scrollbar-width: auto;
-      }
-
-      /* =========================
+/* =====================================================
    FLOATING ACRYLIC HEADER
-   ========================= */
+===================================================== */
 
-      header {
-        position: sticky;
+header {
+    position: sticky;
+    top: 20px;
+    z-index: 1000;
 
-        top: 20px;
+    margin: 20px 40px 0;
+    height: 64px;
 
-        z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-        margin: 20px 40px 0 40px;
+    padding: 0 18px;
 
-        height: 64px;
+    border-radius: 16px;
 
-        display: flex;
+    background: rgba(212, 212, 212, 0.67);
+    color: #102847;
 
-        align-items: center;
+    border: 0 solid rgba(255, 255, 255, 0.65);
 
-        justify-content: space-between;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 
-        padding: 0 18px;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.12);
 
-        border-radius: 16px;
+    font-size: 26px;
+    font-weight: 400;
 
-        background: rgba(212, 212, 212, 0.67);
+    transition:
+        background 0.25s,
+        color 0.25s,
+        border-color 0.25s,
+        box-shadow 0.25s;
+}
 
-        color: #102847;
+.header-title {
+    flex: 1;
+    text-align: center;
+    margin-left: 54px;
+    user-select: none;
+}
 
-        border: 0px solid rgba(255, 255, 255, 0.65);
+.logo {
+    width: 100px;
+}
 
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
 
-        box-shadow: 0 0px 00px rgba(0, 0, 0, 0.12);
+/* =====================================================
+   DASHBOARD SECTIONS
+===================================================== */
 
-        font-size: 26px;
-        font-weight: 400;
+.dashboard-section {
+    margin: 20px;
 
-        transition:
-          background 0.25s,
-          color 0.25s,
-          border-color 0.25s,
-          box-shadow 0.25s;
-      }
+    border: 1px solid #ddd;
+    border-radius: 8px;
 
-      .header-title {
-        flex: 1;
+    overflow: visible;
 
-        text-align: center;
+    background: #fff;
 
-        margin-left: 54px;
+    transition:
+        background 0.25s,
+        border-color 0.25s;
+}
 
-        user-select: none;
-      }
 
-      
-
-      /* =========================
-   SECTIONS
-   ========================= */
-
-      section {
-        margin: 20px;
-
-        border: 1px solid #ddd;
-
-        border-radius: 8px;
-
-        overflow: visible;
-
-        background: #fff;
-
-        transition:
-          background 0.25s,
-          border-color 0.25s;
-      }
-
-      /* =========================
+/* =====================================================
    SECTION HEADINGS
-   ========================= */
+===================================================== */
 
-      h2 {
-        position: sticky;
+.dashboard-section h2 {
+    position: sticky;
+    top: 104px;
+    z-index: 500;
 
-        top: 104px;
+    padding: 15px 20px;
 
-        z-index: 500;
+    background: rgba(219, 219, 219, 0.689);
+    color: #102847;
 
-        padding: 15px 20px;
+    border-left: 6px solid #0e2c55;
+    border-radius: 8px;
 
-        background: rgba(219, 219, 219, 0.689);
+    font-size: 28px;
+    font-weight: 400;
 
-        color: #102847;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.08);
 
-        border-left: 6px solid #0e2c55;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 
-        border-radius: 0px;
+    transition:
+        background 0.25s,
+        color 0.25s,
+        border-color 0.25s;
+}
 
-        font-size: 28px;
-        font-weight: 400;
 
-        box-shadow: 0 0px 0px rgba(0, 0, 0, 0.08);
+/* =====================================================
+   SECTION CONTENT
+===================================================== */
 
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
+.section-content {
+    margin: 20px 24px;
+    padding: 20px 24px;
+}
 
-        transition:
-          background 0.25s,
-          color 0.25s,
-          border-color 0.25s;
-      }
+.section-content > p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
 
-      /* =========================
+
+/* =====================================================
+   RESOURCE GROUPS
+===================================================== */
+
+.resource-group {
+    margin: 28px 0;
+}
+
+.resource-group:last-child {
+    margin-bottom: 8px;
+}
+
+.resource-group h3 {
+    margin-bottom: 14px;
+
+    font-size: 19px;
+    font-weight: 500;
+
+    color: #333;
+}
+
+
+
+/* =====================================================
+   RESOURCE GRID
+===================================================== */
+
+.resource-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(min(100%, 350px), 350px));
+
+    gap: 16px;
+
+    margin: 20px 0;
+
+    justify-content: start;
+}
+
+
+/* =====================================================
+   RESOURCE TILES
+===================================================== */
+
+.resource-tile {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    width: 100%;
+    min-height: 90px;
+
+    padding: 16px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+
+    background: #f8f8f8;
+    color: #222;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Tile icon */
+
+.tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 10px;
+    background: #e8e8e8;
+
+    font-size: 21px;
+}
+
+
+/* Lucide SVG sizing */
+
+.tile-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+}
+
+.tile-action svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+}
+
+
+/* Tile content */
+
+.tile-content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+
+
+/* Tile action */
+
+.tile-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+}
+
+
+/* =====================================================
+   RESOURCE TILES
+===================================================== */
+
+.resource-tile {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    min-width: 0;
+    min-height: 76px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+
+    background: #f8f8f8;
+    color: #222;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Tile hover */
+
+.resource-tile:hover {
+    background: #fff;
+
+    border-color: #c5c5c5;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+
+/* Keyboard accessibility */
+
+.resource-tile:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   TILE LEFT ICON
+===================================================== */
+
+.tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+
+    background: #e8e8e8;
+    color: #333;
+
+    font-size: 21px;
+}
+
+
+/* =====================================================
+   TILE CONTENT
+===================================================== */
+
+.tile-content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 4px;
+}
+
+.tile-title {
+    font-size: 15px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    color: inherit;
+}
+
+.tile-description {
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.4;
+
+    color: #777;
+}
+
+
+/* =====================================================
+   TILE RIGHT ACTION ICON
+===================================================== */
+
+.tile-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    color: #888;
+
+    font-size: 15px;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.resource-tile:hover .tile-action {
+    color: #222;
+    transform: translate(2px, -2px);
+}
+
+
+/* =====================================================
    GENERAL IFRAME
-   ========================= */
+===================================================== */
 
-     iframe {
+iframe {
     width: 100%;
     min-height: 600px;
     height: auto;
+
     border: none;
     border-radius: 8px;
 }
 
-      /* =========================
-   DOCS BUTTONS
-   ========================= */
 
-      .docs-button {
-        display: inline-block;
-
-        margin: 8px 4px;
-
-        padding: 10px 18px;
-
-        border-radius: 9999px;
-
-        background: #d4d4d8;
-
-        color: #111;
-
-        text-decoration: none;
-
-        text-align: center;
-
-        font-weight: 600;
-
-        transition:
-          background 0.15s,
-          transform 0.15s;
-
-        font-family: inherit;
-      }
-
-      .docs-button:hover {
-        transform: translateY(-1px);
-
-        background: #ffffff;
-      }
-
-      /* =========================
+/* =====================================================
    PDF
-   ========================= */
+===================================================== */
 
-      .docs-pdf {
-        width: 100%;
+.docs-pdf {
+    width: 100%;
+    height: 600px;
 
-        height: 600px;
+    border-radius: 8px;
+    border: none;
 
-        border-radius: 8px;
+    transition: filter 0.25s;
+}
 
-        border: none;
 
-        transition: filter 0.25s;
-      }
-
-      /* =========================
+/* =====================================================
    DARK THEME
-   ========================= */
+===================================================== */
 
-      body.dark-theme {
-        background: #111;
+body.dark-theme {
+    background: #111;
+    color: #fff;
+}
 
-        color: #fff;
-      }
 
-      /* Dark acrylic header */
+/* Dark acrylic header */
 
-      body.dark-theme header {
-        background: rgba(55, 55, 55, 0.7);
+body.dark-theme header {
+    background: rgba(55, 55, 55, 0.7);
+    color: #f5f5f5;
 
-        color: #f5f5f5;
+    border-color: rgba(255, 255, 255, 0.12);
 
-        border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
 
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-      }
 
-      /* Dark sections */
+/* Dark sections */
 
-      body.dark-theme section {
-        background: #1a1a1a;
+body.dark-theme .dashboard-section {
+    background: #1a1a1a;
+    border-color: #333;
+}
 
-        border-color: #333;
-      }
 
-      /* Dark sticky headings */
+/* Dark sticky headings */
 
-      body.dark-theme h2 {
-        background: rgba(35, 35, 35, 0.685);
+body.dark-theme .dashboard-section h2 {
+    background: rgba(35, 35, 35, 0.685);
+    color: #e5e7eb;
 
-        color: #e5e7eb;
+    border-left-color: #1a73e8;
 
-        border-left-color: #1a73e8;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
 
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      }
 
-      /* Dark buttons */
+/* Dark resource group headings */
 
-      body.dark-theme .docs-button {
-        background: #d4d4d8;
+body.dark-theme .resource-group h3 {
+    color: #e5e7eb;
+}
 
-        color: #111;
-      }
 
-      body.dark-theme .docs-button:hover {
-        background: #ffffff;
-      }
+/* Dark resource tiles */
 
-      /* Invert PDFs */
+body.dark-theme .resource-tile {
+    background: #242424;
+    color: #f5f5f5;
 
-      body.dark-theme .docs-pdf {
-        filter: invert(1) hue-rotate(180deg);
-      }
+    border-color: #383838;
+}
 
-      .logo {
-        width: 100px;
-      }
-    </style>
+body.dark-theme .resource-tile:hover {
+    background: #303030;
+    border-color: #555;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+/* Dark tile icons */
+
+body.dark-theme .tile-icon {
+    background: #353535;
+    color: #e5e5e5;
+}
+
+
+/* Dark tile descriptions */
+
+body.dark-theme .tile-description {
+    color: #aaa;
+}
+
+
+/* Dark tile action */
+
+body.dark-theme .tile-action {
+    color: #999;
+}
+
+body.dark-theme .resource-tile:hover .tile-action {
+    color: #fff;
+}
+
+
+/* Dark PDF */
+
+body.dark-theme .docs-pdf {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+
+/* =====================================================
+   RESPONSIVE LAYOUT
+===================================================== */
+
+@media (max-width: 768px) {
+
+    header {
+        margin: 12px 12px 0;
+        top: 12px;
+    }
+
+    .header-title {
+        margin-left: 0;
+    }
+
+    .dashboard-section {
+        margin: 12px;
+    }
+
+    .dashboard-section h2 {
+        top: 88px;
+        font-size: 22px;
+        padding: 13px 16px;
+    }
+
+    .section-content {
+        margin: 12px 0;
+        padding: 14px;
+    }
+
+   .resource-grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(min(100%, 350px), 350px));
+    }
+
+    .resource-tile {
+        min-height: 70px;
+        padding: 12px;
+    }
+
+}
+</style>
   </head>
 
   <body>
@@ -437,5 +744,141 @@ systemTheme.addEventListener(
           });
       }
     </script>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    
+/* =====================================================
+   LUCIDE ICON SYSTEM
+===================================================== */
+
+function startIconSystem() {
+
+    const viewer = document.getElementById("viewer");
+
+    if (!viewer || !window.lucide) return;
+
+
+    /* =============================================
+       CONVERT ICON PLACEHOLDERS
+    ============================================= */
+
+    function processIcons(container) {
+
+        const elements = [];
+
+        // Include the container itself if it is an icon
+        if (
+            container.nodeType === Node.ELEMENT_NODE &&
+            [...container.classList].some(c => c.startsWith("icon-"))
+        ) {
+            elements.push(container);
+        }
+
+        // Find icon placeholders inside the container
+        if (container.querySelectorAll) {
+            elements.push(
+                ...container.querySelectorAll('[class*="icon-"]')
+            );
+        }
+
+        elements.forEach(element => {
+
+            const iconClass = [...element.classList].find(
+                c => c.startsWith("icon-")
+            );
+
+            if (!iconClass) return;
+
+            if (element.dataset.iconProcessed) return;
+
+            const iconName = iconClass.substring(5);
+
+            const icon = document.createElement("i");
+
+            icon.setAttribute("data-lucide", iconName);
+
+            element.replaceChildren(icon);
+
+            element.dataset.iconProcessed = "true";
+
+        });
+
+    }
+
+
+    /* =============================================
+       INITIAL RENDER
+    ============================================= */
+
+    processIcons(viewer);
+    lucide.createIcons();
+
+
+    /* =============================================
+       WATCH FOR NEW DASHBOARD CONTENT
+    ============================================= */
+
+    const observer = new MutationObserver(mutations => {
+
+        // Stop observing while Lucide modifies the DOM
+        observer.disconnect();
+
+        mutations.forEach(mutation => {
+
+            mutation.addedNodes.forEach(node => {
+
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                processIcons(node);
+
+            });
+
+        });
+
+        // Render newly added icons
+        lucide.createIcons();
+
+        // Resume observing dashboard changes
+        observer.observe(viewer, {
+            childList: true,
+            subtree: true
+        });
+
+    });
+
+
+    observer.observe(viewer, {
+        childList: true,
+        subtree: true
+    });
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        startIconSystem,
+        { once: true }
+    );
+
+} else {
+
+    startIconSystem();
+
+}
+
+
+    
+</script>
+
+
   </body>
 </html>
