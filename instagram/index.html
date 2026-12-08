@@ -46,7 +46,7 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
 .outro{min-height:93svh;max-width:1050px;margin:auto;padding:clamp(5rem,14vh,10rem) clamp(1.25rem,6vw,5rem) 4rem;display:grid;align-content:center}
 .outro h2{font-size:clamp(2.4rem,6vw,5rem);line-height:1;letter-spacing:-.062em;margin:.22em 0 .6em}.notes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .notes li{display:grid;grid-template-columns:2.5rem 1fr;padding:1rem 0;gap:.5rem;border-bottom:1px solid var(--line);font-size:clamp(1.02rem,2vw,1.3rem)}
-.notes small{color:var(--purple);align-self:center}.back{margin-top:2.5rem;justify-self:start}
+.notes small{color:var(--purple);align-self:center}.back{margin-top:2.5rem;justify-self:start}.signoff{margin-top:clamp(2rem,7vh,5rem)}.joke-word{font-size:clamp(1.3rem,4.4vw,4.2rem)}
 @media(max-width:700px),(max-height:550px){.scene{gap:.25rem}.copy h2{font-size:clamp(2.45rem,8vw,5rem)}.folio{bottom:.8rem}.top{height:3rem}.stage{scroll-margin-top:3rem}}
 @media(max-width:700px) and (orientation:portrait){.scene{text-align:center;grid-template-columns:1fr;justify-items:center;gap:.3rem}.copy{padding:0}.copy p:not(.label){margin:auto;max-width:34ch}.art{width:min(77vw,38svh,360px);max-height:38svh}.art-label{bottom:-.45rem;right:0}.frame{padding:3.95rem 1rem 2.8rem}.joke-word,.punch{font-size:clamp(2rem,11vw,4rem)}}
 @media(max-height:490px) and (orientation:landscape){.frame{padding-top:3.6rem;padding-bottom:1.55rem}.folio{visibility:hidden}.art{max-height:57svh}.cover{gap:.35rem}h1{font-size:clamp(2.9rem,14vh,5rem)}}
@@ -56,7 +56,7 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
 </head>
 <body id="top">
 <a href="#more" class="skip">Skip to the stories</a>
-<header class="top"><a class="rn" href="#top" aria-label="Rahul Natha, back to top">RN<span aria-hidden="true">.</span></a><nav aria-label="Chapters"><a href="#more">Curious</a><a href="#goofy">Goofy</a><a href="#quiet">Quiet</a></nav><div class="progress" aria-hidden="true"></div></header>
+<header class="top"><a class="rn" href="#top" aria-label="Rahul Natha, back to top">RN<span aria-hidden="true">.</span></a><nav aria-label="Chapters"><a href="#more">Unpredictable</a><a href="#goofy">No filter</a><a href="#quiet">My way</a></nav><div class="progress" aria-hidden="true"></div></header>
 <main>
 <section class="stage intro" aria-labelledby="title">
   <div class="frame">
@@ -70,37 +70,37 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
 </section>
 <section id="more" class="stage curious" aria-labelledby="curious-title">
   <div class="frame"><div class="scene">
-    <div class="copy"><p class="label">01 / Curious</p><h2 id="curious-title">Wait, but why?</h2><p>How does a camera make a spinning wheel look like it’s going backwards? I like questions that make ordinary things weird.</p></div>
+    <div class="copy"><p class="label">01 / Unpredictable</p><h2 id="curious-title">Hard to pin down.</h2><p>People tell me they can never quite decide what to make of me. A few have gone with “alien.”</p></div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 560 560" fill="none">
-      <defs><radialGradient id="glass"><stop stop-color="#60adfa" stop-opacity=".45"/><stop offset=".54" stop-color="#4386f7" stop-opacity=".13"/><stop offset=".84" stop-color="#279bff" stop-opacity=".32"/><stop offset="1" stop-color="#52a8ff" stop-opacity=".07"/></radialGradient><linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e8f4ff"/><stop offset=".43" stop-color="#4c90dc"/><stop offset=".72" stop-color="#32557d"/><stop offset="1" stop-color="#bdedff"/></linearGradient></defs>
-      <circle class="ghost" cx="280" cy="280" r="247" stroke-dasharray="1 9"/><circle class="ghost" cx="280" cy="280" r="230"/><circle class="plate" cx="280" cy="280" r="209" stroke-width="2"/><circle cx="280" cy="280" r="196" fill="url(#glass)" stroke="url(#steel)" stroke-width="4"/>
-      <g class="wheel"><circle cx="280" cy="280" r="176" stroke="currentColor" stroke-width="13" opacity=".75"/><circle cx="280" cy="280" r="116" class="ghost"/>
-      <g stroke="url(#steel)" stroke-width="10" stroke-linecap="round"><path d="M280 130v119m0 62v119M130 280h119m62 0h119M174 174l84 84m44 44 84 84m0-212-84 84m-44 44-84 84"/></g><circle cx="280" cy="280" r="29" fill="url(#steel)" stroke="currentColor" stroke-width="2"/><circle cx="280" cy="280" r="12" class="plate"/><circle cx="279" cy="117" r="7" fill="currentColor"/></g>
-      <path class="ghost" d="M28 260v40m-16-20h32m488-20v40m-16-20h32M260 32h40m-20-18v32m-20 480h40m-20-14v32"/>
-    </svg><span class="art-label">Frame by frame</span></div>
-  </div><div class="folio" aria-hidden="true"><span>01 / 03</span><span>Curious</span></div></div>
+<defs><radialGradient id="signal-glow"><stop stop-color="#5cbbfc" stop-opacity=".47"/><stop offset="1" stop-color="#4b80fc" stop-opacity="0"/></radialGradient><linearGradient id="signal-ink" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#d6f6ff"/><stop offset=".47" stop-color="#3e85ea"/><stop offset="1" stop-color="#97e6f3"/></linearGradient></defs>
+<circle cx="280" cy="280" r="242" fill="url(#signal-glow)"/>
+<circle cx="280" cy="280" r="219" class="ghost" stroke-dasharray="2 10"/><circle cx="280" cy="280" r="185" class="ghost"/><circle cx="280" cy="280" r="140" class="ghost" stroke-dasharray="25 10 6 8"/><path d="M280 42v476M42 280h476" class="ghost" stroke-dasharray="4 12"/>
+<g class="wheel" stroke="url(#signal-ink)"><ellipse cx="280" cy="280" rx="216" ry="75" transform="rotate(-22 280 280)" stroke-width="3"/><ellipse cx="280" cy="280" rx="215" ry="123" transform="rotate(46 280 280)" stroke-width="2"/><path d="m280 210 57 67-57 72-57-72z" fill="#337bd0" fill-opacity=".31" stroke-width="2"/><path d="m280 210 19 68-19 71-20-71zM223 277h114"/><circle cx="439" cy="175" r="8" fill="#86e4ff"/><circle cx="107" cy="334" r="5" fill="#b3eaff"/></g>
+<circle cx="280" cy="280" r="5" fill="currentColor"/>
+</svg><span class="art-label">Subject: unidentified</span></div>
+  </div><div class="folio" aria-hidden="true"><span>01 / 03</span><span>Unpredictable</span></div></div>
 </section>
 <section id="goofy" class="stage goofy" aria-labelledby="goofy-title">
   <div class="frame"><div class="scene">
-    <div class="copy"><p class="label">02 / Goofy</p><h2 id="goofy-title">Sorry, one bad joke.</h2><p>If someone steals a Tesla, is it an Edison now?</p></div>
-    <div class="art" aria-hidden="true"><div class="joke-card"><span class="joke-hint art-label">A questionable joke</span><span class="joke-word">TESLA</span><span class="punch">EDISON?</span><span class="joke-hint end art-label">Exhibit 02</span></div></div>
-  </div><div class="folio" aria-hidden="true"><span>02 / 03</span><span>Goofy</span></div></div>
+    <div class="copy"><p class="label">02 / No filter</p><h2 id="goofy-title">Beware of my yeses.</h2><p>I’m direct. A little mean sometimes. And my yeses are quick.</p></div>
+    <div class="art" aria-hidden="true"><div class="joke-card"><span class="joke-hint art-label">A word of warning</span><span class="joke-word">YOU SURE?</span><span class="punch">YES.</span><span class="joke-hint end art-label">No hesitation</span></div></div>
+  </div><div class="folio" aria-hidden="true"><span>02 / 03</span><span>No filter</span></div></div>
 </section>
 <section id="quiet" class="stage quiet" aria-labelledby="quiet-title">
   <div class="frame"><div class="scene">
-    <div class="copy"><p class="label">03 / Quiet</p><h2 id="quiet-title">Taking the long way.</h2><p>Give me a good walk, a quiet chess game, or an episode of <em>Friends</em> I already know by heart.</p></div>
-    <div class="art" aria-hidden="true"><svg viewBox="0 0 560 560">
-      <defs><linearGradient id="marble" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="#f0ffdf"/><stop offset=".31" stop-color="#a9dbb8"/><stop offset=".68" stop-color="#3d7769"/><stop offset="1" stop-color="#204b4d"/></linearGradient><pattern id="board" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#7ac3a2" opacity=".24"/><path d="M0 0h32v32H0zm32 32h32v32H32z" fill="#174437" opacity=".52"/></pattern></defs>
-      <circle class="ghost" cx="280" cy="262" r="193" stroke-dasharray="2 9"/><circle class="ghost" cx="280" cy="262" r="222"/><path d="m280 312 232 118-232 115L48 429Z" fill="url(#board)" stroke="currentColor" stroke-opacity=".5"/>
-      <ellipse cx="289" cy="437" rx="103" ry="27" fill="#103d37" opacity=".3"/>
-      <g class="knight" stroke="#285953" stroke-width="2"><path d="M198 406q-12 17-12 36 4 21 94 21t94-21q0-17-12-36z" fill="url(#marble)"/><path d="M215 378q-16 12-17 34 14 16 82 16t82-16q-1-22-17-34z" fill="url(#marble)"/>
-      <path d="M231 379q-8-46 26-78l30-26-63 19q-23 4-37-11l-20-28q28-42 66-72l19-63 36 33q57 2 80 51 31 63-30 178-18 12-57 12t-50-15Z" fill="url(#marble)"/><path d="M286 155q48 13 60 60 12 46-25 105" fill="none" stroke="#e6ffdb" stroke-opacity=".48" stroke-width="5"/><circle cx="250" cy="210" r="8" fill="#173936"/><path d="m185 251 24-7m-6 21 29-8" fill="none" stroke-width="4" stroke-linecap="round"/></g>
-    </svg><span class="art-label">No rush.</span></div>
-  </div><div class="folio" aria-hidden="true"><span>03 / 03</span><span>Quiet</span></div></div>
+    <div class="copy"><p class="label">03 / My way</p><h2 id="quiet-title">I was listening.</h2><p>I can listen to the whole lecture and still do it my way. I was paying attention. I just didn’t agree.</p></div>
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 560 560" fill="none">
+<defs><linearGradient id="route" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#337e6b"/><stop offset=".55" stop-color="#6bcb9a"/><stop offset="1" stop-color="#c2efac"/></linearGradient><pattern id="route-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" stroke="currentColor" stroke-opacity=".17"/></pattern></defs>
+<rect x="45" y="45" width="470" height="470" rx="46" class="plate"/><rect x="53" y="53" width="454" height="454" rx="39" fill="url(#route-grid)"/>
+<path d="M115 435h150V119h164" class="ghost" stroke-width="4" stroke-dasharray="7 13"/><circle cx="115" cy="435" r="8" fill="currentColor"/><circle cx="429" cy="119" r="9" class="plate"/>
+<g class="knight"><path d="M115 435c43-11 90-48 97-114 7-72 25-119 73-112 64 10 31 104 98 101 40-2 17-66 77-75" stroke="url(#route)" stroke-width="10" stroke-linecap="round"/><path d="m438 217 23 18-17 22" stroke="#a6e8af" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="284" cy="209" r="6" fill="#a6e8af"/></g>
+</svg><span class="art-label">Taking my own route</span></div>
+  </div><div class="folio" aria-hidden="true"><span>03 / 03</span><span>My way</span></div></div>
 </section>
 <section class="outro" aria-labelledby="outro-title">
-  <p class="kicker">A few small tells</p><h2 id="outro-title">Things I’ll stop for.</h2>
-  <ol class="notes"><li><small>01</small>A chess position that looks lost.</li><li><small>02</small>A badminton rally after someone says “last point.”</li><li><small>03</small>Someone who needs a good listener.</li></ol>
+  <p class="kicker">Your turn</p><h2 id="outro-title">Tell me something you could talk about for hours.</h2>
+  <p class="tagline">If I like it, we might actually talk for hours.</p>
+  <p class="label signoff">“It’s better this way.”</p>
   <a class="back" href="#top">Back to the top ↑</a>
 </section>
 </main>
