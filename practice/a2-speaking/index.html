@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goethe A2 Sprechen Teil 3 Practice | Plan mit mir</title>
+<meta name="description" content="Practise a German A2 speaking role-play without a partner. Suggest a time, handle a change, and agree on a plan. Free, independent Goethe A2 preparation.">
+<style>
+:root{color-scheme:light;--ink:#152d2b;--sub:#465d57;--teal:#016654;--light:#deeee8;--bg:#f3f7f1;--paper:#fffef9;--line:#d4e1da;--yellow:#f6ead0;--dark-yellow:#654612;--focus:#934a00;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);line-height:1.55;}
+main{max-width:49rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;margin:0 0 clamp(1.5rem,5vw,2.8rem);}
+.brand{font-size:.95rem;letter-spacing:.11em;font-weight:850;text-transform:uppercase}
+.pill{white-space:nowrap;display:inline-block;border-radius:999px;padding:.28rem .85rem;background:var(--light);font-size:.78rem;font-weight:750;color:var(--teal)}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(2.15rem,7vw,4rem);line-height:1.03;letter-spacing:-.057em;margin-bottom:.62rem}
+h2{line-height:1.13;letter-spacing:-.025em;font-size:clamp(1.45rem,4.6vw,2.1rem);margin-bottom:.5rem}
+h3{font-size:1.02rem;margin:.95rem 0 .35rem}
+p{margin-bottom:.75rem}
+.sub{color:var(--sub)}
+.card{margin-top:1.15rem;padding:clamp(1rem,4vw,1.7rem);background:var(--paper);border:1px solid var(--line);border-radius:1.3rem}
+.scenario{background:var(--yellow);color:var(--dark-yellow);border-color:#ebd9ba}
+.scenario p:last-child{margin-bottom:0}
+.kicker{font-size:.75rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.42rem}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.55rem 0 1rem}
+.steps span{height:.35rem;border-radius:999px;background:var(--line)}
+.steps span.on{background:var(--teal)}
+.timer{font-weight:750;font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap;font-size:.88rem}
+.line{padding:1rem;border-radius:.85rem;background:var(--light);font-size:clamp(1.1rem,4vw,1.38rem);font-weight:650;line-height:1.45;margin:.85rem 0 .7rem}
+.line span{display:block;font-weight:850;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--teal)}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:.85rem 0 0}
+button{min-height:46px;padding:.62rem .95rem;border-radius:.65rem;border:1px solid var(--teal);background:var(--teal);color:white;font:inherit;font-weight:750;cursor:pointer}
+button.secondary{background:transparent;color:var(--teal);border-color:#9dbab0}
+button:hover{filter:brightness(.91)}
+button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+details{margin:.6rem 0 .85rem;border-top:1px solid var(--line);padding-top:.63rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal)}
+details p{margin:.55rem 0 0}
+.feedback-list{padding:0;list-style:none;margin:.8rem 0}
+.feedback-list label{display:flex;gap:.7rem;align-items:flex-start;padding:.45rem .25rem}
+.feedback-list input{margin-top:.28rem;width:1.05rem;height:1.05rem;flex:none;accent-color:var(--teal)}
+.model{margin:.9rem 0 0;background:var(--light);border-radius:.8rem;padding:.9rem 1rem}
+.model ol{padding-left:1.3rem;margin:.35rem 0 0}
+.model li{margin-bottom:.45rem}
+.small,footer{font-size:.86rem}
+footer{padding:1.5rem 0 0;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:29rem){.controls button{flex:1 1 100%}.top{margin-bottom:1.2rem}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="brand" lang="de">Plan mit mir</span><span class="pill">Free practice · No login</span></div>
+  <header>
+    <p class="kicker">German speaking practice</p>
+    <h1>Make a plan in German.</h1>
+    <p class="sub">Goethe A2 Sprechen Teil 3 practice. Speak your replies out loud, then advance to your partner’s next turn.</p>
+  </header>
+  <section class="card scenario" aria-labelledby="scenario">
+    <p class="kicker">Your situation</p>
+    <h2 id="scenario" lang="de">Zusammen ins Kino</h2>
+    <p lang="de">Sie möchten mit Alex am Wochenende ins Kino gehen. Finden Sie gemeinsam einen Tag, eine Uhrzeit und einen Treffpunkt.</p>
+    <p class="small">You and Alex want to go to the cinema. Agree on a day, a time, and where to meet.</p>
+  </section>
+  <section class="card" id="exercise" aria-label="Role-play">
+    <div class="meta"><span class="kicker" id="step" style="margin:0">Turn 1 of 4</span><span class="timer" id="time" aria-label="Practice timer">03:00</span></div>
+    <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
+    <h2 id="turn-heading" tabindex="-1">Suggest a time</h2>
+    <div class="line" lang="de"><span>Alex</span><div id="partner"></div></div>
+    <button class="secondary" id="listen" type="button">▶ Hear Alex</button>
+    <p id="audio-note" class="small sub" role="status" style="margin:.4rem 0 0"></p>
+    <h3>Your turn</h3>
+    <p id="cue"></p>
+    <details id="hints"><summary>Show a hint or translation</summary><p id="translation" class="sub"></p><p lang="de" id="hint"></p></details>
+    <div class="controls" id="answers"></div>
+    <p id="timer-note" class="small sub" style="margin:.7rem 0 0">3-minute practice timer starts when you advance. It never cuts you off.</p>
+  </section>
+  <section class="card" id="result" aria-labelledby="result-heading" hidden>
+    <p class="kicker">After the role-play</p>
+    <h2 id="result-heading" tabindex="-1">Did you agree on a plan?</h2>
+    <p class="sub">Self-check only. This page didn’t listen to or grade your speaking.</p>
+    <ul class="feedback-list">
+      <li><label><input type="checkbox">I suggested a day and time.</label></li>
+      <li><label><input type="checkbox">I reacted when Alex said Saturday didn’t work.</label></li>
+      <li><label><input type="checkbox">I suggested a place to meet.</label></li>
+      <li><label><input type="checkbox">I confirmed the day, time, and place at the end.</label></li>
+    </ul>
+    <p id="task-count" class="small sub" role="status">0 of 4 practice points checked</p>
+    <div class="model">
+      <h3 style="margin:0">Simple phrases you could use</h3>
+      <ol lang="de" id="examples"></ol>
+    </div>
+    <p class="small sub" style="margin-top:1rem">If you missed a point, try again and use just one short sentence per turn.</p>
+    <button id="restart" type="button">Practise again</button>
+  </section>
+  <footer>Original, independent practice. Not affiliated with the Goethe-Institut. No account, microphone, recording, or uploads. Sound is optional and uses an installed German voice if your browser provides one.</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const totalSeconds = 180;
+const state = {step:0, branch:null, deadline:null, timer:null};
+function turn() {
+  const late = state.branch === 'later';
+  const time = late ? '16 Uhr' : '14 Uhr';
+  return [
+    {title:'Suggest a time', line:'Hallo! Wollen wir am Wochenende ins Kino gehen? Wann hast du Zeit?', translation:'Hi! Shall we go to the cinema this weekend? When are you free?', cue:'Say yes and suggest Saturday at 3 p.m.', hint:'Ja, gerne! Hast du am Samstag um 15 Uhr Zeit?', buttons:[['I’ve said my reply','next']]},
+    {title:'React to a change', line:'Am Samstag muss ich leider arbeiten. Hast du am Sonntag um 14 Uhr Zeit?', translation:'Unfortunately I have to work on Saturday. Are you free on Sunday at 2 p.m.?', cue:'Reply aloud: accept Sunday at 2 p.m., or say that 2 p.m. doesn’t work and suggest 4 p.m. Then choose the reply you used.', hint:'Ja, am Sonntag um 14 Uhr habe ich Zeit. / Um 14 Uhr kann ich leider nicht. Geht es um 16 Uhr?',buttons:[['I accepted 2 p.m.','accept'],['I suggested 4 p.m.','later']]},
+    {title:'Choose a meeting point', line:'Gut, Sonntag um '+time+' passt mir! Wo wollen wir uns treffen?', translation:'Great, Sunday at '+(late?'4':'2')+' p.m. works for me! Where shall we meet?', cue:'Suggest meeting in front of the cinema.', hint:'Treffen wir uns vor dem Kino?', buttons:[['I’ve suggested a place','next']]},
+    {title:'Confirm the plan', line:'Ja, vor dem Kino ist gut. Also, wir treffen uns am Sonntag um '+time+'. Stimmt das?', translation:'Yes, in front of the cinema is good. So we’ll meet on Sunday at '+(late?'4':'2')+' p.m. Is that right?', cue:'Say yes. Repeat the day, time, and place, then say goodbye.', hint:'Ja, stimmt. Bis Sonntag um '+time+' vor dem Kino!', buttons:[['I’ve confirmed the plan','finish']]}
+  ][state.step];
+}
+function render(resetFocus=false) {
+  const data=turn();
+  $('step').textContent='Turn '+(state.step+1)+' of 4';
+  document.querySelectorAll('.steps span').forEach((s,i)=>s.classList.toggle('on',i<=state.step));
+  $('turn-heading').textContent=data.title;
+  $('partner').textContent=data.line;
+  $('cue').textContent=data.cue;
+  $('translation').textContent=data.translation;
+  $('hint').textContent=data.hint;
+  $('hints').open=false;
+  $('audio-note').textContent='';
+  $('answers').replaceChildren();
+  data.buttons.forEach(([label, action])=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=label;
+    b.addEventListener('click',()=>advance(action));
+    $('answers').append(b);
+  });
+  if(resetFocus) $('turn-heading').focus({preventScroll:true});
+}
+function refreshTime() {
+  const left=state.deadline?Math.max(0,Math.ceil((state.deadline-Date.now())/1000)):totalSeconds;
+  $('time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(!left) {
+    $('timer-note').textContent='Practice time is up. You can still finish at your own pace.';
+    clearInterval(state.timer);
+  }
+}
+function advance(action) {
+  if(!state.deadline){
+    state.deadline=Date.now()+totalSeconds*1000;
+    state.timer=setInterval(refreshTime,250);
+    $('timer-note').textContent='3-minute practice timer. Finish at your own pace.';
+  }
+  if('speechSynthesis'in window) window.speechSynthesis.cancel();
+  if(action==='finish') {end(); return;}
+  if(action==='later'||action==='accept') state.branch=action;
+  state.step++;
+  render(true);
+}
+function end(){
+  clearInterval(state.timer);
+  const when=state.branch==='later'?'16':'14';
+  $('examples').replaceChildren(...[
+    'Hast du am Samstag um 15 Uhr Zeit?',
+    state.branch==='later'?'Um 14 Uhr kann ich leider nicht. Geht es um 16 Uhr?':'Ja, am Sonntag um 14 Uhr habe ich Zeit.',
+    'Treffen wir uns vor dem Kino?',
+    'Ja, stimmt. Bis Sonntag um '+when+' Uhr vor dem Kino!'
+  ].map(t=>{ const li=document.createElement('li');li.textContent=t;return li; }));
+  $('exercise').hidden=true;
+  $('result').hidden=false;
+  $('result-heading').focus();
+}
+function checked(){
+  $('task-count').textContent=document.querySelectorAll('.feedback-list input:checked').length+' of 4 practice points checked';
+}
+$('listen').onclick=()=>{
+  const synth=window.speechSynthesis;
+  const voice=synth?.getVoices().find(v=>v.localService&&/^de(?:[-_]|$)/i.test(v.lang));
+  if(!voice||!('SpeechSynthesisUtterance'in window)){ $('audio-note').textContent='No installed German voice found in this browser. Read Alex’s line above.';return;}
+  synth.cancel();
+  const message=new SpeechSynthesisUtterance(turn().line);
+  message.voice=voice; message.lang=voice.lang; message.rate=.85;
+  message.onerror=(event)=>{if(event.error!=='canceled'&&event.error!=='interrupted') $('audio-note').textContent='Audio couldn’t play. Read Alex’s line above.';};
+  $('audio-note').textContent='';
+  synth.speak(message);
+};
+$('restart').onclick=()=>{
+  Object.assign(state,{step:0,branch:null,deadline:null,timer:null});
+  document.querySelectorAll('.feedback-list input').forEach(c=>c.checked=false);
+  checked(); refreshTime();
+  $('timer-note').textContent='3-minute practice timer starts when you advance. It never cuts you off.';
+  $('result').hidden=true;$('exercise').hidden=false;
+  render(true);
+};
+document.querySelectorAll('.feedback-list input').forEach(c=>c.addEventListener('change',checked));
+render();
+</script>
+</body>
+</html>
