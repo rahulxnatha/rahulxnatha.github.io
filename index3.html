@@ -2646,3 +2646,28 @@
     </script>
 </body>
 </html>
+
+
+fetch("https://www.allango.net/eksd/repo/public/607172/sf184-16528.pdf?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly93d3cuYWxsYW5nby5uZXQvZWtzZC9yZXBvL3B1YmxpYy82MDcxNzIvc2YxODQtMTY1MjgucGRmIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk0OTcyNDA4fX19XX0_&Signature=F~sih1B17Jl6urI5NX5dpdU~DZmLUGA3t0q9o82hnWaZGz30MzVO6Pr57~2FXGdLK0vhf7WvSR-KW82sSHbUli6bnyQi5pksK~4R02~8xZvC6B4zMJBcwvc1Ru3yaRji4AhNt-FLpfrL~DQK7H3H37fayfaQWld9LTnkZwRG0joRTGa~L7l2RIx4J0qIBoTP1tcM~fmp9sVxkMK5j74M5cAlcaJA5uf~Uxshzt5NBjSiv11-tZlqpRPHFPjFUln0l87DzLFyIOvnja98wAAoRokbTY4rq-uk300zxNowQeERzLH9H5nyE7dz1GTFr0UhGIE1YqtmO9Hw1uMInkM-2w__&Key-Pair-Id=K29SHUMSRNT3NC", {
+    credentials: "include",
+    headers: {
+        "Accept": "application/pdf",
+        "Referer": "https://www.allango.net/product/MAXP-607172/aug/978-3-12-607172-7?id=978-3-12-607172-7%2F16528toc99347&type=pdf&assetPage=3"
+    }
+})
+.then(async response => {
+    console.log("HTTP status:", response.status);
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    const objectURL = URL.createObjectURL(blob);
+
+    link.href = objectURL;
+    link.download = "sf184-16528.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(objectURL), 10000);
+})
+.catch(console.error);

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eee9df">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101119">
+<meta name="description" content="Rahul Natha. A small internet corner for big questions, bad jokes, and good walks.">
+<meta property="og:title" content="Rahul Natha">
+<meta property="og:description" content="Too much of Rahul here. Scroll for more.">
+<title>Rahul Natha</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232333db'/%3E%3Cpath d='M16 4v24M4 16h24M8 8l16 16M24 8 8 24' stroke='%23fafa98' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--paper:#eee9df;--ink:#20201e;--muted:#5d5850;--hair:#bdb6aa;--blue:#2333db;--panel:#202acf;--light:#fbf99b;--white:#f8f3ea;--mono:'Courier New',monospace;--sans:'Segoe UI',Arial,sans-serif;--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+body[data-mode="1"]{--panel:#a32922;--light:#ffe59a;--blue:#9f2a23}body[data-mode="2"]{--panel:#254432;--light:#e9ff9d;--blue:#29543a}
+::selection{background:#f7f580;color:#20201e}button{font:inherit;color:inherit}a{color:inherit}button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #d84819;outline-offset:5px}.stage button:focus-visible{outline-color:var(--light);outline-offset:4px}
+.skip{position:absolute;top:8px;left:8px;z-index:20;transform:translateY(-160%);background:white;padding:10px}.skip:focus{transform:none}
+.wrap{width:min(1300px,100% - 96px);margin:auto}.mono{font-family:var(--mono);font-weight:700;font-size:.73rem;letter-spacing:.085em;text-transform:uppercase}
+.mast{border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:12px}.identity{display:inline-flex;gap:10px;align-items:center;text-decoration:none}.brand{display:grid;place-items:center;background:var(--ink);color:var(--paper);width:33px;height:33px;border-radius:50%;font:bold .75rem var(--mono);letter-spacing:-.04em;transition:transform .4s var(--ease)}.identity:hover .brand{transform:rotate(-14deg)}
+.issue{color:var(--muted);margin-left:auto;margin-right:14px}.toggle{padding:0 13px;min-height:44px;border:1px solid var(--hair);background:transparent;border-radius:22px;white-space:nowrap;cursor:pointer}.toggle:hover{border-color:var(--ink)}.toggle[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:1fr 1.035fr;align-items:stretch;gap:30px;margin:30px 0 0}.intro{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:29px 0 24px;min-width:0}.tag{display:flex;align-items:center;gap:9px;color:var(--blue);margin:0 0 19px;transition:color .6s}.tag svg{width:20px;height:20px;flex:none}.intro h1{font-size:clamp(5rem,10.15vw,9.1rem);line-height:.83;letter-spacing:-.071em;margin:0 0 25px;font-weight:850}.intro h1 span{display:block}.intro h1 span+span{color:var(--blue);transition:color .65s}.lead{font-size:clamp(1.24rem,2.35vw,2rem);line-height:1.16;font-weight:650;letter-spacing:-.035em;max-width:16ch;margin:0}.lead .more{display:inline-flex;align-items:center;gap:.42em;min-height:44px;color:var(--blue);text-decoration-thickness:.07em;text-underline-offset:.18em}.lead .more span{display:inline-block;transition:transform .35s var(--ease)}.lead .more:hover span{transform:translateY(4px)}#more{scroll-margin-top:20px}.aside-note{margin:27px 0 0;display:flex;align-items:center;gap:9px;color:var(--muted)}.aside-note:before{content:'';width:24px;height:1px;background:currentColor}
+.stage{min-width:0;isolation:isolate;position:relative;display:grid;grid-template-rows:auto minmax(250px,1fr) auto;min-height:550px;overflow:hidden;background:var(--panel);color:var(--white);border-radius:4px;transition:background .68s var(--ease);padding:17px 20px 16px}.stage:before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.32' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.25;mix-blend-mode:screen}
+.stage-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;padding-bottom:9px;border-bottom:1px solid #ffffff4d}.active-label{display:flex;gap:8px;align-items:center}.lamp{height:8px;width:8px;border-radius:50%;background:var(--light);box-shadow:0 0 9px var(--light);transition:background .6s}.visual{position:relative;min-height:0;touch-action:pan-y}.visual:before,.visual:after{content:'+';position:absolute;color:#ffffff9e;pointer-events:none;font:18px var(--mono)}.visual:before{left:0;top:10px}.visual:after{right:0;bottom:10px}
+#orbit,.fallback-art{width:100%;height:100%;position:absolute;inset:0;display:block;pointer-events:none}.fallback-art{padding:7% 13%;color:var(--light)}.canvas-ready .fallback-art{display:none}
+.burst{position:absolute;left:11%;top:18%;font:500 clamp(66px,10vw,150px)/1 var(--sans);color:var(--white);opacity:.07;pointer-events:none;user-select:none;letter-spacing:-.13em}
+.ripple{position:absolute;z-index:1;right:12px;bottom:3px;min-height:44px;padding:0 10px;background:transparent;border:0;color:var(--white);cursor:pointer;opacity:.88;letter-spacing:.06em}.ripple:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}.ripple span{color:var(--light);font-size:1.24em;vertical-align:-.04em;margin-right:4px}.inside-hint{position:absolute;right:0;top:13px;margin:0;color:var(--white);font-size:.66rem;font-weight:400;pointer-events:none}.deck{position:relative;border-top:1px solid #ffffff4d;padding-top:12px}.story{min-height:86px;padding-right:3px}.story h2{margin:0 0 4px;font-size:clamp(1.5rem,3vw,2.24rem);line-height:1.1;letter-spacing:-.039em;color:var(--light);transition:color .6s}.story p{margin:0;max-width:50ch;line-height:1.42;font-size:.95rem}.mode-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:10px}.mode{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:5px 4px;border:1px solid #ffffff75;border-radius:3px;background:transparent;white-space:nowrap;cursor:pointer;font-family:var(--mono);font-size:clamp(.66rem,1vw,.77rem);font-weight:700;transition:background .28s,color .28s,border-color .28s}.mode small{font-size:.68em;opacity:.77}.mode:hover{background:#ffffff29}.mode[aria-selected="true"]{color:#1a2016;background:var(--light);border-color:var(--light)}.stage.flash .story:not([hidden]){animation:panel-in .42s var(--ease) both}
+.edition-line{margin:31px 0 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;color:var(--muted)}.strip-mark{color:var(--blue);transition:color .6s}
+.notes{margin:64px 0 70px;display:grid;grid-template-columns:.76fr 1.44fr;gap:40px}.notes header p{margin:0 0 7px;color:var(--blue)}.notes h2{font-size:clamp(2.35rem,4.1vw,4rem);line-height:.98;letter-spacing:-.058em;margin:0;max-width:10ch}.tracks{display:flex;flex-direction:column;border-top:1px solid var(--hair)}.track{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--hair)}.track>span{padding-top:3px;color:var(--blue)}.track h3{font-size:1.08rem;line-height:1.22;margin:0 0 4px}.track p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.4}.foot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:19px 0 max(22px,env(safe-area-inset-bottom));border-top:1px solid var(--hair);color:var(--muted)}.foot a{min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px;color:var(--ink);white-space:nowrap}
+@keyframes arrival{from{opacity:0;transform:translateY(21px)}to{opacity:1;transform:none}}@keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.intro .tag,.intro h1,.intro .lead,.intro .aside-note,.stage{animation:arrival .9s var(--ease) both}.intro h1{animation-delay:.07s}.intro .lead{animation-delay:.15s}.intro .aside-note{animation-delay:.21s}.stage{animation-delay:.12s}}
+.motion-off *, .motion-off *:before,.motion-off *:after{animation:none!important;transition:none!important}.motion-off{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:1030px){.wrap{width:calc(100% - 56px)}.hero{gap:23px}.stage{min-height:512px}.intro h1{font-size:clamp(4.6rem,10.1vw,7rem)}}
+@media(max-width:760px){.wrap{width:calc(100% - 32px)}.mast{min-height:62px}.issue{display:none}.hero{display:block;margin-top:13px}.intro{padding:19px 3px 24px}.tag{margin:0 0 14px}.intro h1{font-size:clamp(4rem,14.8vw,6.8rem);margin-bottom:15px}.intro h1 span{display:inline-block}.intro h1 span+span{margin-left:.16em}.lead{max-width:24ch}.aside-note{display:none}.stage{min-height:0;grid-template-rows:auto clamp(210px,64vw,330px) auto;padding:12px 14px 14px}.story{min-height:77px}.deck{padding-top:10px}.story p{font-size:.91rem}.mode-row{margin-top:8px}.edition-line{margin-top:24px}.notes{margin:43px 0 45px;gap:19px;grid-template-columns:1fr}.notes h2{max-width:unset}.notes header p{margin-bottom:8px}.foot{padding-top:9px}.burst{font-size:92px}.inside-hint{font-size:.58rem}}
+@media(max-width:480px){.intro h1{font-size:clamp(3.5rem,13vw,4.2rem);letter-spacing:-.066em}.intro h1 span+span{margin-left:.12em}.intro .lead{font-size:1.22rem}.edition-line{font-size:.6rem;letter-spacing:.03em}}
+@media(max-width:363px){.wrap{width:calc(100% - 24px)}.intro h1{font-size:3rem}.stage{padding-left:10px;padding-right:10px}.mode{gap:3px}.story{min-height:90px}.identity .mono{font-size:.65rem}.toggle{padding-inline:9px}}
+/* Theme changes with the system; mood still controls the accent. */
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--paper:#101119;--ink:#f4f2ed;--muted:#b5b5c6;--hair:#444655;--blue:#a5b2ff;--panel:#191b44;--white:#f8f4f0}
+  body[data-mode="1"]{--panel:#3e202b;--blue:#ffb59d}
+  body[data-mode="2"]{--panel:#142f2c;--blue:#b9e99e}
+  .stage{box-shadow:inset 0 0 0 1px #ffffff2e,0 18px 60px #0004}
+  .stage:before{opacity:.17}
+  .brand{background:#292c43;color:#fbf9f4}
+  .skip{background:var(--ink);color:var(--paper)}
+  button:focus-visible,a:focus-visible{outline-color:#fcce83}
+  .stage button:focus-visible{outline-color:var(--light)}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body id="top" data-mode="0">
+<a class="skip" href="#intro">Skip to introduction</a>
+<div class="wrap">
+<header class="mast">
+  <a class="identity" href="#top" aria-label="Rahul Natha, back to top"><span class="brand" aria-hidden="true">RN</span></a>
+  <span class="issue mono">Internet corner / 01</span>
+  <button class="toggle mono" id="motion" type="button" aria-label="Pause animations" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span id="motion-label">Pause motion</span></button>
+</header>
+<main id="intro">
+<section class="hero" aria-labelledby="hello">
+  <div class="intro">
+    <div><p class="tag mono"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v22M1 12h22M4.3 4.3l15.4 15.4m0-15.4L4.3 19.7" stroke="currentColor" stroke-width="1.5"/></svg> Hi, I’m</p>
+    <h1 id="hello"><span>Rahul</span> <span>Natha.</span></h1>
+    <p class="lead">Too much of Rahul here.<br><a class="more" href="#more">Scroll for more <span aria-hidden="true">↓</span></a></p></div>
+    <p class="aside-note mono">Best experienced out of order</p>
+  </div>
+  <section class="stage" aria-label="Three sides of Rahul">
+    <div class="stage-top mono"><span class="active-label"><span class="lamp" aria-hidden="true"></span> The mood dial</span><span id="counter" aria-hidden="true">01 / 03</span></div>
+    <div class="visual" id="visual">
+      <span class="burst" id="ghost" aria-hidden="true">01</span>
+      <svg class="fallback-art" aria-hidden="true" viewBox="0 0 420 300" fill="none"><g stroke="currentColor" stroke-width="1.2" transform="rotate(-27 210 150)"><ellipse cx="210" cy="150" rx="168" ry="75"/><ellipse cx="210" cy="150" rx="159" ry="55"/><ellipse cx="210" cy="150" rx="140" ry="41"/><ellipse cx="210" cy="150" rx="118" ry="30"/><ellipse cx="210" cy="150" rx="90" ry="20"/><circle cx="210" cy="150" r="70"/><circle cx="210" cy="150" r="84"/><circle cx="210" cy="150" r="100"/></g><circle cx="260" cy="77" r="7" fill="currentColor"/></svg>
+      <canvas id="orbit" aria-hidden="true"></canvas>
+      <button class="ripple mono" id="ripple" type="button" hidden><span aria-hidden="true">✦</span>Send a ripple</button>
+      <p class="inside-hint mono" id="hint" hidden>Move to tilt</p>
+    </div>
+    <div class="deck">
+      <article class="story" id="story0" aria-labelledby="s0">
+        <h2 id="s0">Wait, but why?</h2><p>I like questions that turn ordinary things weird. How does a camera make a spinning wheel look like it’s going backwards?</p>
+      </article>
+      <article class="story" id="story1" aria-labelledby="s1" hidden>
+        <h2 id="s1">Sorry, one bad joke.</h2><p>If someone steals a Tesla, is it an Edison now?</p>
+      </article>
+      <article class="story" id="story2" aria-labelledby="s2" hidden>
+        <h2 id="s2">Taking the long way.</h2><p>Give me a good walk, a quiet chess game, or an episode of <em>Friends</em> I already know by heart.</p>
+      </article>
+      <div class="mode-row" id="dial" aria-label="Pick a mood" hidden>
+        <button class="mode" id="t0" type="button"><small aria-hidden="true">01</small> Curious</button>
+        <button class="mode" id="t1" type="button"><small aria-hidden="true">02</small> Goofy</button>
+        <button class="mode" id="t2" type="button"><small aria-hidden="true">03</small> Quiet</button>
+      </div>
+      <noscript><style>.story[hidden]{display:block!important;margin-top:14px}.stage{grid-template-rows:auto 245px auto}</style></noscript>
+    </div>
+  </section>
+</section>
+<div class="edition-line mono"><span>Look closer</span><span class="strip-mark" aria-hidden="true">✳</span><span>There’s usually more to it.</span></div>
+<section class="notes" id="more" aria-labelledby="notes-title">
+  <header><p class="mono">A few small tells</p><h2 id="notes-title">Things I’ll stop for.</h2></header>
+  <div class="tracks">
+    <article class="track"><span class="mono">01</span><div><h3>A chess position that looks lost.</h3><p>There’s still a move. Sometimes it’s just a terrible one.</p></div></article>
+    <article class="track"><span class="mono">02</span><div><h3>A badminton rally that gets out of hand.</h3><p>Especially after someone said, “Last point.”</p></div></article>
+    <article class="track"><span class="mono">03</span><div><h3>Someone who needs a good listener.</h3><p>I’m better at that than I am at small talk.</p></div></article>
+  </div>
+</section>
+</main>
+<footer class="foot mono"><span>Rahul Natha / made of questions</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const q = s => document.querySelector(s);
+  const stage = q('.stage'), visual = q('#visual'), canvas = q('#orbit');
+  const motion = q('#motion'), label = q('#motion-label'), dial = q('#dial');
+  const mq = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(pointer: fine)');
+  const buttons = [...dial.querySelectorAll('button')], stories = [...stage.querySelectorAll('.story')];
+  const colors = [[251,249,155],[255,229,154],[233,255,157]];
+  const TAU = Math.PI * 2, mix = (a,b,u) => a+(b-a)*u;
+  const ctx = canvas.getContext('2d');
+  let mode = 0, weights = [1,0,0], from = [...weights], change = 0, particles = [], rippleAt = -1200;
+  let manual = null, off = mq.matches, onScreen = true, raf = 0, last = 0, time = 0, w = 0, h = 0;
+  let px = 0, py = 0, sx = 0, sy = 0;
+  function shape(m,k,u,t) {
+    let a = u * TAU, v = (k-.5)*2;
+    if (m === 0) {
+      const r = .62+.33*Math.cos(a*3+t*.7+v*2.1), b = a + v*1.12 + t*.22;
+      return [Math.cos(b)*r, Math.sin(b)*r*.72, Math.sin(a*3+v*2.1+t*.7)*.34+v*.19];
+    }
+    if (m === 1) {
+      const r = .65+.16*Math.sin(a*6+t*1.3+v*2.2)+v*.18, b = a-t*.18+v*.19;
+      return [r*Math.cos(b),r*Math.sin(b)*.8,.34*Math.cos(a*4+v*4+t)+v*.11];
+    }
+    const r=.25+k*.63, b=a + v*.34 + t*.09;
+    return [Math.cos(b)*r,Math.sin(b)*r*.67,Math.sin(a*2-v*4+t*.42)*.28+v*.28];
+  }
+  function draw(now) {
+    if(!ctx || !w || !h) return;
+    const dt = last ? Math.min(32,Math.max(0,now-last)) : 0;
+    last=now;
+    if (!off) time+=dt/1000;
+    const k = off ? 1 : Math.min(1,Math.max(0,(now-change)/870));
+    const u = 1-(1-k)**4;
+    weights=from.map((a,i)=>mix(a,i===mode?1:0,u));
+    const blend=colors[0].map((_,i)=>Math.round(colors.reduce((v,c,j)=>v+c[i]*weights[j],0))).join(',');
+    sx=off?0:mix(sx,px,.09); sy=off?0:mix(sy,py,.09);
+    const spin = -.36+Math.sin(time*.34)*.22+sx*.26;
+    const lean = .6+sy*.38, turn = time*.14 + sx*.44;
+    const ca=Math.cos(spin),sa=Math.sin(spin),cb=Math.cos(lean),sb=Math.sin(lean),
+          cc=Math.cos(turn),sc=Math.sin(turn);
+    const rippleAge=(now-rippleAt)/975;
+    const wave=!off&&rippleAge>=0&&rippleAge<1 ? Math.sin(rippleAge*Math.PI*3)*(1-rippleAge)**2 : 0;
+    const scale=Math.min(w*.47,h*.63)*(1+.16*wave);
+    function proj(x,y,z) {
+      const X=x*cc+z*sc, Z=z*cc-x*sc, Y=y*cb-Z*sb, D=Z*cb+y*sb;
+      const p=2.9/(2.9-D);
+      return [w*.5+(X*ca-Y*sa)*scale*p,h*.51+(X*sa+Y*ca)*scale*p,D];
+    }
+    function combined(i,j) {
+      let x=0,y=0,z=0;
+      for(let m=0;m<3;m++) if(weights[m]>.0001){const s=shape(m,i,j,time);x+=s[0]*weights[m];y+=s[1]*weights[m];z+=s[2]*weights[m];}
+      return proj(x,y,z);
+    }
+    ctx.clearRect(0,0,w,h);
+    // Broad dashed orbit and a fine crosshair make the shape feel printed, not like a screensaver.
+    ctx.beginPath();ctx.ellipse(w*.5,h*.51,scale*.91,scale*.53,-.33,0,TAU);
+    ctx.setLineDash([2,6]);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,247,233,.34)';ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(w*.5-6,h*.51);ctx.lineTo(w*.5+6,h*.51);ctx.moveTo(w*.5,h*.51-6);ctx.lineTo(w*.5,h*.51+6);ctx.stroke();
+    for(let j=0;j<31;j++){
+      ctx.beginPath();
+      for(let i=0;i<=104;i++){const p=combined(j/30,i/104);if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
+      ctx.lineWidth=j%6===0?1.36:.76;
+      ctx.strokeStyle=j%6===0?'rgba('+blend+',.91)':'rgba('+blend+',.43)';
+      ctx.stroke();
+    }
+    for(let i=0;i<8;i++){
+      const a=off?i*.125:((time*(.039+.003*i)+i*.13)%1);
+      const p=combined(i*.131,a),r=i===3?4.5:1.8;
+      if(i===3){ctx.beginPath();ctx.arc(p[0],p[1],r+5,0,TAU);ctx.strokeStyle='rgba('+blend+',.58)';ctx.lineWidth=1;ctx.stroke();}
+      ctx.beginPath();ctx.arc(p[0],p[1],r,0,TAU);ctx.fillStyle='rgb('+blend+')';ctx.fill();
+    }
+    particles=off?[]:particles.filter(p=>now-p.t<780);
+    for(const p of particles){let f=(now-p.t)/780, x=p.x+p.dx*f, y=p.y+p.dy*f+f*f*10;ctx.globalAlpha=(1-f)**1.5;ctx.fillStyle='rgb('+blend+')';ctx.fillRect(x,y,p.s,p.s);}
+    ctx.globalAlpha=1;
+    if(!off&&rippleAge>=0&&rippleAge<1){
+      for(let r=0;r<2;r++){
+        let v=rippleAge-r*.14;if(v<0)continue;
+        const radius=scale*(.18+v*1.25);
+        ctx.beginPath();ctx.ellipse(w*.5,h*.51,radius,radius*.6,-.32,0,TAU);
+        ctx.lineWidth=1.1;ctx.strokeStyle='rgba('+blend+','+(.8*(1-v)**2)+')';ctx.stroke();
+      }
+    }
+  }
+  function frame(t){raf=0;draw(t);if(!off&&onScreen&&!document.hidden)raf=requestAnimationFrame(frame);}
+  function start(){if(ctx&&w&&!raf&&!off&&onScreen&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+  function fit(){
+    if(!ctx)return;
+    const r=visual.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.65);
+    if(r.width<1||r.height<1)return;
+    w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+    visual.classList.add('canvas-ready');draw(performance.now());start();
+  }
+  function tick(){
+    off=mq.matches||manual===true;document.documentElement.classList.toggle('motion-off',off);
+    motion.setAttribute('aria-pressed',String(off));motion.setAttribute('aria-label',off?'Animations paused':'Pause animations');
+    label.textContent=off?'Motion paused':'Pause motion';
+    motion.disabled=mq.matches;
+    if(off){stop();draw(performance.now());}else start();
+  }
+  function switchMood(next, focus=false){
+    if(next!==mode){
+      const now=performance.now();from=[...weights];change=now;mode=next;
+      document.body.dataset.mode=String(mode);q('#counter').textContent='0'+(mode+1)+' / 03';
+      q('#ghost').textContent='0'+(mode+1);
+      buttons.forEach((el,i)=>{const current=i===mode;el.setAttribute('aria-selected',String(current));el.tabIndex=current?0:-1;stories[i].hidden=!current;});
+      stage.classList.remove('flash');void stage.offsetWidth;stage.classList.add('flash');
+      if(!off)for(let i=0;i<28;i++){const a=(i/28)*TAU,s=30+(i*83%150);particles.push({x:w/2,y:h*.51,dx:Math.cos(a)*s,dy:Math.sin(a)*s*.7,s:1+(i%4)*.7,t:now});}
+      if(off||!raf){draw(now);start();}
+    }
+    if(focus)buttons[next].focus();
+  }
+  dial.setAttribute('role','tablist');buttons.forEach((el,i)=>{
+    el.setAttribute('role','tab');el.setAttribute('aria-controls','story'+i);
+    el.setAttribute('aria-selected',String(i===0));el.tabIndex=i===0?0:-1;
+    stories[i].setAttribute('role','tabpanel');stories[i].setAttribute('aria-labelledby','t'+i);stories[i].tabIndex=0;
+    el.addEventListener('click',()=>switchMood(i));
+    el.addEventListener('keydown', e=>{let next={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key];if(next!==undefined){e.preventDefault();switchMood(next,true);}});
+  });dial.hidden=false;
+  if(ctx){
+    motion.hidden=false;motion.addEventListener('click',()=>{manual=!off;tick();});
+    function hint(){q('#hint').hidden=!fine.matches||off;q('#ripple').hidden=off;}mq.addEventListener('change',()=>{tick();hint();});fine.addEventListener('change',hint);motion.addEventListener('click',hint);
+    visual.addEventListener('pointermove', e=>{if(e.pointerType==='touch'||off)return;const r=visual.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=(e.clientY-r.top)/r.height*2-1;},{passive:true});
+    visual.addEventListener('pointerleave',()=>{px=py=0;});
+    q('#ripple').addEventListener('click',()=>{if(!off){rippleAt=performance.now();start();}});
+    if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;if(onScreen)start();else stop();}).observe(visual);
+    if('ResizeObserver' in window)new ResizeObserver(fit).observe(visual);else window.addEventListener('resize',fit);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});
+    tick();hint();fit();
+  }
+})();
+</script>
+</body>
+</html>

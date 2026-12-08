@@ -48,17 +48,27 @@
 
 
 
-<!-- 
-fetch("https://www.allango.net/eksd/repo/public/607156/sf313-1069-360p-av1-250kbps.cmfv") 
+
+fetch("https://www.allango.net/eksd/repo/public/607172/sf313-1-mpeg-dash-video-1m") 
   .then(r => r.blob()) 
   .then(blob => { 
     const a = document.createElement("a"); 
     a.href = URL.createObjectURL(blob); 
     a.download = "video1069.mp4"; 
     a.click(); 
-  }); -->
+  });
 
+curl --url ^"https://www.allango.net/eksd/repo/public/607172/sf313-1-mpeg-dash-video-1m^" ^
+  -H ^"sec-ch-ua-platform: ^\^"Windows^\^"^" ^
+  -H ^"Referer: https://www.allango.net/product/MAXP-607172/aug/978-3-12-607172-7?shhh=true^&id=978-3-12-607172-7^%^2F1toc65^&type=video^&assetPage=9^" ^
+  -H ^"sec-ch-ua: ^\^"Not-A.Brand^\^";v=^\^"99^\^", ^\^"Microsoft Edge^\^";v=^\^"157^\^", ^\^"Chromium^\^";v=^\^"157^\^"^" ^
+  -H ^"sec-ch-ua-mobile: ?0^" ^
+  -H ^"User-Agent: Mozilla/5.0 ^(Windows NT 10.0; Win64; x64^) AppleWebKit/537.36 ^(KHTML, like Gecko^) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0^" ^
+  -H ^"Accept: */*^" ^
+  -H ^"DNT: 1^" ^
+  -H ^"range: bytes=3945541-5923678^"
 
+https://www.allango.net/eksd/repo/public/607172/sf313-1-mpeg-dash-video-1m
 <!-- 
 curl --url ^"^" ^
   -H ^"accept: */*^" ^
