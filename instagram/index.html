@@ -6,24 +6,20 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100f16" media="(prefers-color-scheme: dark)">
-<meta name="description" 
-content="Too much of Rahul here. Scroll for more.">
+<meta name="description" content="Too much of Rahul here. Scroll for more.">
 <title>Rahul Natha</title>
 <style>
 :root{color-scheme:light dark;--ink:#21182c;--sub:#5e526c;--paper:#f5f2eb;--home:#e9defd;--edge:#f5f2eb;--purple:#6331ae;--cyan:#15577c;--rust:#a02d16;--green:#22644e;--nav:#f5f2ebde;--line:#21182c24;font:16px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
-@media(prefers-color-scheme:dark){:root{--ink:#faf6ff;--sub:#c5bcd0;--paper:#100f16;--home:#32234c;--edge:#100f16;--purple:#c6a5ff;--cyan:#8cdfff;--rust:
-#ffb18f;--green:#9ce5be;--nav:#100f16e8;--line:#ffffff32}}
+@media(prefers-color-scheme:dark){:root{--ink:#faf6ff;--sub:#c5bcd0;--paper:#100f16;--home:#32234c;--edge:#100f16;--purple:#c6a5ff;--cyan:#8cdfff;--rust:#ffb18f;--green:#9ce5be;--nav:#100f16e8;--line:#ffffff32}}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}a{color:inherit;text-underline-offset:.25em}a:focus-visible{outline:2px solid currentColor;outline-offset:5px} h1,h2,p{margin:0}
 .top{height:3.4rem;display:flex;align-items:center;justify-content:space-between;padding-inline:clamp(1rem,4vw,4rem);position:fixed;inset:0 0 auto;z-index:5;background:var(--nav);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .rn{font-weight:800;text-decoration:none;letter-spacing:-.035em}.top nav{display:flex;align-items:center;gap:clamp(.75rem,3vw,2rem)}.top nav a{font-size:.79rem;text-decoration:none;color:var(--sub)}.top nav a[aria-current="location"]{color:var(--ink);text-decoration:underline}
 .progress{height:2px;position:absolute;inset:auto 0 -1px;background:currentColor;transform:scaleX(0);transform-origin:left;display:none}.motion .progress{display:block}
-.skip{position:fixed;top:-5rem;left:1rem;z-index:10;background:
-var(--paper);padding:1rem}.skip:focus{top:4rem}
+.skip{position:fixed;top:-5rem;left:1rem;z-index:10;background:var(--paper);padding:1rem}.skip:focus{top:4rem}
 .stage{position:relative;isolation:isolate;scroll-margin-top:3.4rem}
 .frame{min-height:100svh;display:grid;place-items:center;position:relative;overflow:hidden;padding:5rem max(1.2rem,5vw) 3.5rem;background:var(--back,var(--paper))}
 .motion .stage{height:192svh}.motion .intro{height:174svh}
-.motion 
-.frame{position:sticky;top:0;height:100svh}
+.motion .frame{position:sticky;top:0;height:100svh}
 .intro{--back:radial-gradient(ellipse at 50% 54%,var(--home),var(--edge) 72%)}
 .curious{--accent:var(--cyan);--back:radial-gradient(ellipse at 66% 50%,#518ae52f,transparent 69%),var(--paper)}
 .goofy{--accent:var(--rust);--back:radial-gradient(ellipse at 62% 47%,#ff754335,transparent 70%),var(--paper)}
@@ -34,129 +30,102 @@ var(--paper);padding:1rem}.skip:focus{top:4rem}
 h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;padding-inline:.09em .16em}
 .tagline{font-size:clamp(1.08rem,2.4vw,1.6rem);font-weight:620}.scroll{display:inline-block;font-size:.92rem;padding:.35rem .5rem;color:var(--sub);margin-top:.25rem}.scroll span{display:inline-block;margin-left:.3em}
 .orbit{position:absolute;width:min(91vmin,850px);aspect-ratio:1;color:var(--purple);pointer-events:none;opacity:.57}
-.orbit ellipse,.orbit circle{vector-effect:non-scaling-stroke}.orbit 
-svg{width:100%;height:100%;overflow:visible}
+.orbit ellipse,.orbit circle{vector-effect:non-scaling-stroke}.orbit svg{width:100%;height:100%;overflow:visible}
 .folio{position:absolute;bottom:1.35rem;inset-inline:clamp(1rem,4vw,4rem);display:flex;justify-content:space-between;color:var(--sub);pointer-events:none}
 .scene{width:min(1220px,100%);display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:clamp(.75rem,3vw,3.5rem)}
-.copy{z-index:2;position:relative;padding-block:1rem}.copy h2{font-size:clamp(2.65rem,6.75vw,7rem);line-height:.98;letter-spacing:-.066em;margin:.18em 
-0 .23em}.copy p:not(.label){font-size:clamp(1.02rem,1.7vw,1.35rem);max-width:29ch;color:var(--sub)}
+.copy{z-index:2;position:relative;padding-block:1rem}.copy h2{font-size:clamp(2.65rem,6.75vw,7rem);line-height:.98;letter-spacing:-.066em;margin:.18em 0 .23em}.copy p:not(.label){font-size:clamp(1.02rem,1.7vw,1.35rem);max-width:29ch;color:var(--sub)}
 .art{color:var(--accent);display:grid;place-items:center;aspect-ratio:1;position:relative;min-width:0;max-height:68svh}
 .art svg{width:100%;height:100%;overflow:visible;display:block}
 .art-label{position:absolute;bottom:0;right:0;font-size:.63rem;letter-spacing:.15em;text-align:right}
 .plate{fill:var(--paper);fill-opacity:.64;stroke:currentColor;stroke-opacity:.48}
 .ghost{stroke:currentColor;fill:none;stroke-opacity:.44}
 .joke-card{width:min(95%,570px);height:auto;aspect-ratio:1.45;position:relative;border-radius:7%;overflow:hidden;box-shadow:0 1.5rem 4rem #170b1140;background:#241524;display:grid;place-items:center;color:#fff3df;border:1px solid #e49674}
-.joke-card:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 74% 80%,#62243c,transparent 
-73%),repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 4px);pointer-events:none}
+.joke-card:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 74% 80%,#62243c,transparent 73%),repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 4px);pointer-events:none}
 .joke-word,.punch{position:absolute;display:grid;inset:0;place-items:center;font-weight:800;font-size:clamp(2rem,6vw,6rem);letter-spacing:.06em}
-.joke-word{display:none;color:#ffe9ba}.motion .joke-word{display:grid}.punch{color:#ffd8a5;text-shadow:0 0 .65em #ff8d4f6b}.joke-hint{position:absolute;inset:8% auto auto 
-7%;color:#ffd4ae;font-size:.61rem}.joke-hint.end{inset:auto 7% 8% auto}
+.joke-word{display:none;color:#ffe9ba}.motion .joke-word{display:grid}.punch{color:#ffd8a5;text-shadow:0 0 .65em #ff8d4f6b}.joke-hint{position:absolute;inset:8% auto auto 7%;color:#ffd4ae;font-size:.61rem}.joke-hint.end{inset:auto 7% 8% auto}
 .outro{min-height:93svh;max-width:1050px;margin:auto;padding:clamp(5rem,14vh,10rem) clamp(1.25rem,6vw,5rem) 4rem;display:grid;align-content:center}
 .outro h2{font-size:clamp(2.4rem,6vw,5rem);line-height:1;letter-spacing:-.062em;margin:.22em 0 .6em}.notes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.notes li{display:grid;grid-template-columns:2.5rem 1fr;padding:1rem 
-0;gap:.5rem;border-bottom:1px solid var(--line);font-size:clamp(1.02rem,2vw,1.3rem)}
+.notes li{display:grid;grid-template-columns:2.5rem 1fr;padding:1rem 0;gap:.5rem;border-bottom:1px solid var(--line);font-size:clamp(1.02rem,2vw,1.3rem)}
 .notes small{color:var(--purple);align-self:center}.back{margin-top:2.5rem;justify-self:start}
 @media(max-width:700px),(max-height:550px){.scene{gap:.25rem}.copy h2{font-size:clamp(2.45rem,8vw,5rem)}.folio{bottom:.8rem}.top{height:3rem}.stage{scroll-margin-top:3rem}}
-@media(max-width:700px) and 
-(orientation:portrait){.scene{text-align:center;grid-template-columns:1fr;justify-items:center;gap:.3rem}.copy{padding:0}.copy p:not(.label){margin:auto;max-width:34ch}.art{width:min(77vw,38svh,360px);max-height:38svh}.art-label{bottom:-.45rem;right:0}.frame{padding:3.95rem 1rem 2.8rem}.joke-word,.punch{font-size:clamp(2rem,11vw,4rem)}}
-@media(max-height:490px) and (orientation:landscape){.frame{padding-top:3.6rem;padding-bottom:1.55rem}.folio{visibility:hidden}.art{max-height:57svh}.c
-over{gap:.35rem}h1{font-size:clamp(2.9rem,14vh,5rem)}}
+@media(max-width:700px) and (orientation:portrait){.scene{text-align:center;grid-template-columns:1fr;justify-items:center;gap:.3rem}.copy{padding:0}.copy p:not(.label){margin:auto;max-width:34ch}.art{width:min(77vw,38svh,360px);max-height:38svh}.art-label{bottom:-.45rem;right:0}.frame{padding:3.95rem 1rem 2.8rem}.joke-word,.punch{font-size:clamp(2rem,11vw,4rem)}}
+@media(max-height:490px) and (orientation:landscape){.frame{padding-top:3.6rem;padding-bottom:1.55rem}.folio{visibility:hidden}.art{max-height:57svh}.cover{gap:.35rem}h1{font-size:clamp(2.9rem,14vh,5rem)}}
 @media(prefers-reduced-motion:no-preference){body:not(.instant){scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.motion .stage{height:auto}.motion .frame{height:auto;position:relative}.motion .progress{display:none}}
 </style>
 </head>
 <body id="top">
 <a href="#more" class="skip">Skip to the stories</a>
-<header class="top"><a 
-class="rn" href="#top" aria-label="Rahul Natha, back to top">RN<span aria-hidden="true">.</span></a><nav aria-label="Chapters"><a href="#more">Curious</a><a href="#goofy">Goofy</a><a href="#quiet">Quiet</a></nav><div class="progress" aria-hidden="true"></div></header>
+<header class="top"><a class="rn" href="#top" aria-label="Rahul Natha, back to top">RN<span aria-hidden="true">.</span></a><nav aria-label="Chapters"><a href="#more">Curious</a><a href="#goofy">Goofy</a><a href="#quiet">Quiet</a></nav><div class="progress" aria-hidden="true"></div></header>
 <main>
 <section class="stage intro" aria-labelledby="title">
   <div class="frame">
     <div class="orbit" aria-hidden="true">
-      <svg viewBox="0 0 640 640" fill="none"><defs><linearGradient id="orbit-ink" 
-x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".12"/><stop offset=".48" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".3"/></linearGradient></defs>
-      <g stroke="url(#orbit-ink)" stroke-width="1.2"><ellipse cx="320" cy="320" rx="309" ry="215" transform="rotate(-32 320 320)"/><ellipse cx="320" cy="320" rx="309" ry="215" transform="rotate(32 320 320)"/><ellipse cx="320" cy="320" rx="307" ry="271" transform="rotate(-32 320 320)"/><circle cx="320" 
-cy="320" r="306" stroke-dasharray="1 9"/><circle cx="320" cy="320" r="267" stroke-dasharray="2 11"/></g><g fill="currentColor"><circle cx="113" cy="102" r="4"/><circle cx="499" cy="547" r="4"/><path d="M528 131v22m-11-11h22" stroke="currentColor"/><path d="M51 408v18m-9-9h18" stroke="currentColor"/></g></svg>
+      <svg viewBox="0 0 640 640" fill="none"><defs><linearGradient id="orbit-ink" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".12"/><stop offset=".48" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".3"/></linearGradient></defs>
+      <g stroke="url(#orbit-ink)" stroke-width="1.2"><ellipse cx="320" cy="320" rx="309" ry="215" transform="rotate(-32 320 320)"/><ellipse cx="320" cy="320" rx="309" ry="215" transform="rotate(32 320 320)"/><ellipse cx="320" cy="320" rx="307" ry="271" transform="rotate(-32 320 320)"/><circle cx="320" cy="320" r="306" stroke-dasharray="1 9"/><circle cx="320" cy="320" r="267" stroke-dasharray="2 11"/></g><g fill="currentColor"><circle cx="113" cy="102" r="4"/><circle cx="499" cy="547" r="4"/><path d="M528 131v22m-11-11h22" stroke="currentColor"/><path d="M51 408v18m-9-9h18" stroke="currentColor"/></g></svg>
     </div>
-    <div class="cover"><p class="kicker">Hi, I’m</p><h1 id="title">Rahul Natha.</h1><p class="tagline">Too much of Rahul here.</p><a class="scroll" href="#more">Scroll for more 
-<span aria-hidden="true">↓</span></a></div>
+    <div class="cover"><p class="kicker">Hi, I’m</p><h1 id="title">Rahul Natha.</h1><p class="tagline">Too much of Rahul here.</p><a class="scroll" href="#more">Scroll for more <span aria-hidden="true">↓</span></a></div>
     <div class="folio" aria-hidden="true"><span>00 / 03</span><span>Personal edition</span></div>
   </div>
 </section>
 <section id="more" class="stage curious" aria-labelledby="curious-title">
   <div class="frame"><div class="scene">
-    <div class="copy"><p class="label">01 / Curious</p><h2 id="curious-title">Wait, but why?</h2><p>How does a camera make a spinning wheel 
-look like it’s going backwards? I like questions that make ordinary things weird.</p></div>
+    <div class="copy"><p class="label">01 / Curious</p><h2 id="curious-title">Wait, but why?</h2><p>How does a camera make a spinning wheel look like it’s going backwards? I like questions that make ordinary things weird.</p></div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 560 560" fill="none">
-      <defs><radialGradient id="glass"><stop stop-color="#60adfa" stop-opacity=".45"/><stop offset=".54" stop-color="#4386f7" stop-opacity=".13"/><stop offset=".84" stop-color="#279bff" stop-opacity=".32"/><stop offset="1" stop-color="#52a8ff" stop-opacity=".07"/></radialGradient><linearGradient id="steel" x1="0%" y1="0%" x2="100%" 
-y2="100%"><stop stop-color="#e8f4ff"/><stop offset=".43" stop-color="#4c90dc"/><stop offset=".72" stop-color="#32557d"/><stop offset="1" stop-color="#bdedff"/></linearGradient></defs>
-      <circle class="ghost" cx="280" cy="280" r="247" stroke-dasharray="1 9"/><circle class="ghost" cx="280" cy="280" r="230"/><circle class="plate" cx="280" cy="280" r="209" stroke-width="2"/><circle cx="280" cy="280" r="196" fill="url(#glass)" stroke="url(#steel)" 
-stroke-width="4"/>
+      <defs><radialGradient id="glass"><stop stop-color="#60adfa" stop-opacity=".45"/><stop offset=".54" stop-color="#4386f7" stop-opacity=".13"/><stop offset=".84" stop-color="#279bff" stop-opacity=".32"/><stop offset="1" stop-color="#52a8ff" stop-opacity=".07"/></radialGradient><linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e8f4ff"/><stop offset=".43" stop-color="#4c90dc"/><stop offset=".72" stop-color="#32557d"/><stop offset="1" stop-color="#bdedff"/></linearGradient></defs>
+      <circle class="ghost" cx="280" cy="280" r="247" stroke-dasharray="1 9"/><circle class="ghost" cx="280" cy="280" r="230"/><circle class="plate" cx="280" cy="280" r="209" stroke-width="2"/><circle cx="280" cy="280" r="196" fill="url(#glass)" stroke="url(#steel)" stroke-width="4"/>
       <g class="wheel"><circle cx="280" cy="280" r="176" stroke="currentColor" stroke-width="13" opacity=".75"/><circle cx="280" cy="280" r="116" class="ghost"/>
-      <g stroke="url(#steel)" stroke-width="10" stroke-linecap="round"><path d="M280 130v119m0 62v119M130 280h119m62 0h119M174 174l84 84m44 44 84 84m0-212-84 84m-44 44-84 84"/></g><circle cx="280" cy="280" r="29" fill="url(#steel)" stroke="currentColor" stroke-width="2"/><circle cx="280" cy="280" r="12" 
-class="plate"/><circle cx="279" cy="117" r="7" fill="currentColor"/></g>
+      <g stroke="url(#steel)" stroke-width="10" stroke-linecap="round"><path d="M280 130v119m0 62v119M130 280h119m62 0h119M174 174l84 84m44 44 84 84m0-212-84 84m-44 44-84 84"/></g><circle cx="280" cy="280" r="29" fill="url(#steel)" stroke="currentColor" stroke-width="2"/><circle cx="280" cy="280" r="12" class="plate"/><circle cx="279" cy="117" r="7" fill="currentColor"/></g>
       <path class="ghost" d="M28 260v40m-16-20h32m488-20v40m-16-20h32M260 32h40m-20-18v32m-20 480h40m-20-14v32"/>
     </svg><span class="art-label">Frame by frame</span></div>
   </div><div class="folio" aria-hidden="true"><span>01 / 03</span><span>Curious</span></div></div>
 </section>
-<section id="goofy" class="stage goofy" 
-aria-labelledby="goofy-title">
+<section id="goofy" class="stage goofy" aria-labelledby="goofy-title">
   <div class="frame"><div class="scene">
     <div class="copy"><p class="label">02 / Goofy</p><h2 id="goofy-title">Sorry, one bad joke.</h2><p>If someone steals a Tesla, is it an Edison now?</p></div>
-    <div class="art" aria-hidden="true"><div class="joke-card"><span class="joke-hint art-label">A questionable joke</span><span class="joke-word">TESLA</span><span class="punch">EDISON?</span><span class="joke-hint end art-label">Exhibit 
-02</span></div></div>
+    <div class="art" aria-hidden="true"><div class="joke-card"><span class="joke-hint art-label">A questionable joke</span><span class="joke-word">TESLA</span><span class="punch">EDISON?</span><span class="joke-hint end art-label">Exhibit 02</span></div></div>
   </div><div class="folio" aria-hidden="true"><span>02 / 03</span><span>Goofy</span></div></div>
 </section>
 <section id="quiet" class="stage quiet" aria-labelledby="quiet-title">
   <div class="frame"><div class="scene">
-    <div class="copy"><p class="label">03 / Quiet</p><h2 id="quiet-title">Taking the long way.</h2><p>Give me a good walk, a quiet chess game, or an episode of <em>Friends</em> I already know by 
-heart.</p></div>
+    <div class="copy"><p class="label">03 / Quiet</p><h2 id="quiet-title">Taking the long way.</h2><p>Give me a good walk, a quiet chess game, or an episode of <em>Friends</em> I already know by heart.</p></div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 560 560">
-      <defs><linearGradient id="marble" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="#f0ffdf"/><stop offset=".31" stop-color="#a9dbb8"/><stop offset=".68" stop-color="#3d7769"/><stop offset="1" stop-color="#204b4d"/></linearGradient><pattern id="board" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" 
-fill="#7ac3a2" opacity=".24"/><path d="M0 0h32v32H0zm32 32h32v32H32z" fill="#174437" opacity=".52"/></pattern></defs>
+      <defs><linearGradient id="marble" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="#f0ffdf"/><stop offset=".31" stop-color="#a9dbb8"/><stop offset=".68" stop-color="#3d7769"/><stop offset="1" stop-color="#204b4d"/></linearGradient><pattern id="board" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#7ac3a2" opacity=".24"/><path d="M0 0h32v32H0zm32 32h32v32H32z" fill="#174437" opacity=".52"/></pattern></defs>
       <circle class="ghost" cx="280" cy="262" r="193" stroke-dasharray="2 9"/><circle class="ghost" cx="280" cy="262" r="222"/><path d="m280 312 232 118-232 115L48 429Z" fill="url(#board)" stroke="currentColor" stroke-opacity=".5"/>
       <ellipse cx="289" cy="437" rx="103" ry="27" fill="#103d37" opacity=".3"/>
-      <g class="knight" stroke="#285953" stroke-width="2"><path d="M198 
-406q-12 17-12 36 4 21 94 21t94-21q0-17-12-36z" fill="url(#marble)"/><path d="M215 378q-16 12-17 34 14 16 82 16t82-16q-1-22-17-34z" fill="url(#marble)"/>
-      <path d="M231 379q-8-46 26-78l30-26-63 19q-23 4-37-11l-20-28q28-42 66-72l19-63 36 33q57 2 80 51 31 63-30 178-18 12-57 12t-50-15Z" fill="url(#marble)"/><path d="M286 155q48 13 60 60 12 46-25 105" fill="none" stroke="#e6ffdb" stroke-opacity=".48" stroke-width="5"/><circle cx="250" cy="210" r="8" fill="#173936"/><path d="m185 251 24-7m-6 21 29-8" fill="none" stroke-width="4" 
-stroke-linecap="round"/></g>
+      <g class="knight" stroke="#285953" stroke-width="2"><path d="M198 406q-12 17-12 36 4 21 94 21t94-21q0-17-12-36z" fill="url(#marble)"/><path d="M215 378q-16 12-17 34 14 16 82 16t82-16q-1-22-17-34z" fill="url(#marble)"/>
+      <path d="M231 379q-8-46 26-78l30-26-63 19q-23 4-37-11l-20-28q28-42 66-72l19-63 36 33q57 2 80 51 31 63-30 178-18 12-57 12t-50-15Z" fill="url(#marble)"/><path d="M286 155q48 13 60 60 12 46-25 105" fill="none" stroke="#e6ffdb" stroke-opacity=".48" stroke-width="5"/><circle cx="250" cy="210" r="8" fill="#173936"/><path d="m185 251 24-7m-6 21 29-8" fill="none" stroke-width="4" stroke-linecap="round"/></g>
     </svg><span class="art-label">No rush.</span></div>
   </div><div class="folio" aria-hidden="true"><span>03 / 03</span><span>Quiet</span></div></div>
 </section>
 <section class="outro" aria-labelledby="outro-title">
   <p class="kicker">A few small tells</p><h2 id="outro-title">Things I’ll stop for.</h2>
-  <ol class="notes"><li><small>01</small>A chess position that looks lost.</li><li><small>02</small>A badminton rally after someone says “last 
-point.”</li><li><small>03</small>Someone who needs a good listener.</li></ol>
+  <ol class="notes"><li><small>01</small>A chess position that looks lost.</li><li><small>02</small>A badminton rally after someone says “last point.”</li><li><small>03</small>Someone who needs a good listener.</li></ol>
   <a class="back" href="#top">Back to the top ↑</a>
 </section>
 </main>
 <script>
 (() => {
   const root=document.documentElement, reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const stages=[...document.querySelectorAll('.stage')], 
-links=[...document.querySelectorAll('nav a')];
+  const stages=[...document.querySelectorAll('.stage')], links=[...document.querySelectorAll('nav a')];
   const progress=document.querySelector('.progress'), cover=document.querySelector('.cover'), orbit=document.querySelector('.orbit');
   const scenes=stages.slice(1).map(el=>({el,copy:el.querySelector('.copy'),art:el.querySelector('.art')}));
-  const wheel=document.querySelector('.wheel'), knight=document.querySelector('.knight'), 
-tesla=document.querySelector('.joke-word'), edison=document.querySelector('.punch');
+  const wheel=document.querySelector('.wheel'), knight=document.querySelector('.knight'), tesla=document.querySelector('.joke-word'), edison=document.querySelector('.punch');
   const animated=[progress,cover,orbit,wheel,knight,tesla,edison,...scenes.flatMap(s=>[s.copy,s.art])];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const segment=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
   let pending=0, motion=false, active=-2;
-  function 
-current(index){if(index===active)return;active=index;links.forEach((a,i)=>i===index?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
+  function current(index){if(index===active)return;active=index;links.forEach((a,i)=>i===index?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
   function paint(){
     pending=0;
     if(!motion){const i=stages.findIndex(el=>{const r=el.getBoundingClientRect();return r.top<=innerHeight*.5&&r.bottom>innerHeight*.5});current(i-1);return}
-    const rects=stages.map(e=>e.getBoundingClientRect()), 
-height=innerHeight;
+    const rects=stages.map(e=>e.getBoundingClientRect()), height=innerHeight;
     progress.style.transform='scaleX('+clamp(scrollY/Math.max(1,root.scrollHeight-height))+')';
     const frameHeight=stages[0].firstElementChild.offsetHeight;
     const local=(rect)=>clamp(-rect.top/Math.max(1,rect.height-frameHeight));
     const intro=local(rects[0]), pull=segment(intro,0,.83), fade=segment(intro,.43,1);
     cover.style.transform='translate3d(0,'+(-24*pull)+'px,0) scale('+(1+1.1*pull)+')';
-    
-cover.style.opacity=1-fade*.98;
+    cover.style.opacity=1-fade*.98;
     orbit.style.transform='rotate('+(-14+58*pull)+'deg) scale('+(1+2.8*pull)+')';
     orbit.style.opacity=.58-.31*fade;
     const centered=rects.findIndex(r=>r.top<=height*.5&&r.bottom>height*.5);current(centered-1);
@@ -164,14 +133,12 @@ cover.style.opacity=1-fade*.98;
       const r=rects[i+1];
       const incoming=segment(height-r.top,0,height*.96);
       const p=local(r);
-      const 
-settle=segment(p,0,.27), exit=segment(p,.75,1);
+      const settle=segment(p,0,.27), exit=segment(p,.75,1);
       const enter=(.69*incoming+.31*settle);
       copy.style.transform='translate3d(0,'+(62*(1-enter)-27*exit)+'px,0) scale('+(.94+.06*enter+.035*exit)+')';
       copy.style.opacity=.2+.8*enter-.3*exit;
       let scale=i===1?1.48-.48*enter+.16*exit:.47+.53*enter+(i===0?.58:-.30)*exit;
-      art.style.transform='translate3d(0,'+(34*(1-enter)-18*exit)+'px,0) scale('+scale+') 
-rotate('+((i===1?7:-9)*(1-enter)+(i===1?-3:4)*exit)+'deg)';
+      art.style.transform='translate3d(0,'+(34*(1-enter)-18*exit)+'px,0) scale('+scale+') rotate('+((i===1?7:-9)*(1-enter)+(i===1?-3:4)*exit)+'deg)';
       art.style.opacity=.42+.58*enter-.24*exit;
       if(i===0){
         const twist=-95+260*incoming-385*segment(p,.09,1);
@@ -180,8 +147,7 @@ rotate('+((i===1?7:-9)*(1-enter)+(i===1?-3:4)*exit)+'deg)';
       if(i===1){
         const turn=segment(p,.14,.52);
         tesla.style.opacity=1-turn; edison.style.opacity=turn;
-        
-tesla.style.transform='translate3d('+(-34*turn)+'%,0,0) scale('+(1-.28*turn)+')';
+        tesla.style.transform='translate3d('+(-34*turn)+'%,0,0) scale('+(1-.28*turn)+')';
         edison.style.transform='translate3d('+(36*(1-turn))+'%,0,0) scale('+(1.28-.28*turn)+')';
       }
       if(i===2) knight.setAttribute('transform','translate(0 '+(-26*segment(p,.1,.65))+')');
@@ -189,14 +155,12 @@ tesla.style.transform='translate3d('+(-34*turn)+'%,0,0) scale('+(1-.28*turn)+')'
   }
   function queue(){if(!pending)pending=requestAnimationFrame(paint)}
   function mode(){
-    
-motion=!reduce.matches;root.classList.toggle('motion',motion);
+    motion=!reduce.matches;root.classList.toggle('motion',motion);
     if(!motion){animated.forEach(e=>e.removeAttribute('style'));wheel.removeAttribute('transform');knight.removeAttribute('transform')}
     queue();
   }
   addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});addEventListener('pageshow',queue);
-  if(reduce.addEventListener)reduce.addEventListener('change',mode);else 
-if(reduce.addListener)reduce.addListener(mode);
+  if(reduce.addEventListener)reduce.addEventListener('change',mode);else if(reduce.addListener)reduce.addListener(mode);
   mode();
   if(location.hash && document.getElementById(location.hash.slice(1))){
     document.body.classList.add('instant');
