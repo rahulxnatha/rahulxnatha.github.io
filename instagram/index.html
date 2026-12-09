@@ -52,6 +52,28 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
 @media(max-height:490px) and (orientation:landscape){.frame{padding-top:3.6rem;padding-bottom:1.55rem}.folio{visibility:hidden}.art{max-height:57svh}.cover{gap:.35rem}h1{font-size:clamp(2.9rem,14vh,5rem)}}
 @media(prefers-reduced-motion:no-preference){body:not(.instant){scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.motion .stage{height:auto}.motion .frame{height:auto;position:relative}.motion .progress{display:none}}
+
+/* Conversation card */
+.conversation{max-width:1050px;margin:auto;padding:clamp(5rem,13vh,9rem) clamp(1.25rem,6vw,5rem) 2rem;scroll-margin-top:4rem}
+.conversation h2{font-size:clamp(2.45rem,6.4vw,5.8rem);line-height:1;letter-spacing:-.067em;margin:.2em 0 .28em}
+.conversation>.lead{max-width:43ch;color:var(--sub);font-size:clamp(1.03rem,2.1vw,1.28rem);margin-bottom:1.5rem}
+.deck{position:relative;border:1px solid var(--line);border-radius:clamp(1rem,3vw,2rem);overflow:hidden;background:radial-gradient(ellipse at 80% 5%,#9179e439,transparent 70%),var(--nav);box-shadow:0 1rem 4rem #21182c18;padding:clamp(1.15rem,5vw,3.75rem)}
+.deck:before{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(123deg,transparent 0 30px,var(--line) 31px,transparent 32px 75px);opacity:.23;mask-image:linear-gradient(125deg,transparent 40%,black)}
+.faces{position:relative}.card-enhanced .faces{display:grid;perspective:1400px}
+.card-enhanced .face{grid-area:1/1;backface-visibility:hidden;transform:rotateY(var(--turn,0deg));transition:transform 650ms cubic-bezier(.22,.67,.2,1)}
+.card-enhanced .face-back{--turn:180deg}.card-enhanced .deck.is-flipped .face-front{--turn:-180deg}.card-enhanced .deck.is-flipped .face-back{--turn:0deg}
+.face h3{font-size:clamp(1.6rem,4.5vw,3.5rem);letter-spacing:-.045em;line-height:1.08;margin:.4em 0 .34em}
+.face p:not(.label){max-width:49ch;color:var(--sub);font-size:clamp(1rem,2vw,1.2rem)}
+.face-back{display:grid;align-content:center}.face-back .label{margin-top:1rem}
+.card-enhanced .face-back .label{margin-top:0}
+.interests{margin:1.2rem 0 .5rem;padding:0;list-style:none;display:flex;gap:.5rem;flex-wrap:wrap}
+.interests li{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:.42rem .77rem;font-size:.85rem;transform:translateY(var(--lift,0px)) scale(var(--grow,1));opacity:var(--show,1)}
+.flip{display:none}.card-enhanced .flip{display:inline-flex;position:relative;align-items:center;gap:.6rem;background:var(--ink);color:var(--paper);border:0;border-radius:100px;padding:.68rem 1.05rem;margin-top:1.2rem;font:inherit;font-weight:650;cursor:pointer}
+.flip:focus-visible{outline:2px solid var(--purple);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.card-enhanced .face{transition:none;transform:none}.card-enhanced .face[aria-hidden="true"]{visibility:hidden}}
+.dm-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1.15rem;margin-top:1.65rem}
+.dm-button{display:inline-flex;align-items:center;gap:.55rem;max-width:100%;border-radius:100px;padding:.75rem 1.1rem;background:var(--ink);color:var(--paper);font-weight:700;text-decoration:none}
+.dm-button:focus-visible{outline-color:var(--purple)}.dm-profile{color:var(--sub);font-size:.9rem}
 </style>
 </head>
 <body id="top">
@@ -97,9 +119,31 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
 </svg><span class="art-label">Taking my own route</span></div>
   </div><div class="folio" aria-hidden="true"><span>03 / 03</span><span>My way</span></div></div>
 </section>
+
+<section id="conversation" class="conversation" aria-labelledby="conversation-title">
+ <p class="kicker">A conversation starter</p><h2 id="conversation-title">There’s more to you.</h2>
+ <p class="lead">If you tell me what you’re into, I don’t assume that’s all you’re into. You can like one thing today and surprise yourself with what you like tomorrow.</p>
+ <div class="deck">
+  <div class="faces" id="conversation-faces">
+   <div class="face face-front">
+    <p class="label">My answer</p><h3>Turns out I had more than one lane.</h3>
+    <p>I never thought I’d go to a Model UN, get into psychology, or start learning new languages and exploring other cultures. None of that used to be my thing. Now it is.</p>
+    <ul class="interests" aria-label="Things that surprised me"><li>Model UN</li><li>Psychology</li><li>New languages</li></ul>
+   </div>
+   <div class="face face-back">
+    <p class="label">Your turn</p><h3>What’s something you never thought you’d like, but ended up loving?</h3>
+   </div>
+  </div>
+  <button class="flip" type="button" aria-controls="conversation-faces" aria-pressed="false"><span aria-hidden="true">↺</span> <span class="flip-caption">Flip the card</span></button>
+ </div>
+</section>
 <section class="outro" aria-labelledby="outro-title">
   <p class="kicker">Your turn</p><h2 id="outro-title">Tell me something you could talk about for hours.</h2>
   <p class="tagline">If I like it, we might actually talk for hours.</p>
+  <div class="dm-actions" id="instagram-contact">
+    <a class="dm-button" href="https://ig.me/m/rxhul.nxthx">Message me on Instagram <span aria-hidden="true">↗</span></a>
+    <a class="dm-profile" href="https://www.instagram.com/rxhul.nxthx/">Open profile instead</a>
+  </div>
   <a class="back" href="#top">Back to the top ↑</a>
 </section>
 </main>
@@ -166,6 +210,42 @@ h1{font-size:clamp(3rem,12.2vw,10rem);line-height:1;letter-spacing:-.075em;paddi
     document.getElementById(location.hash.slice(1)).scrollIntoView();
     document.body.classList.remove('instant');
   }
+})();
+</script>
+
+<script>
+(() => {
+  const chapter=document.getElementById('conversation'), deck=chapter.querySelector('.deck');
+  const front=deck.querySelector('.face-front'), back=deck.querySelector('.face-back');
+  const button=deck.querySelector('.flip');
+  const chips=[...deck.querySelectorAll('.interests li')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  document.documentElement.classList.add('card-enhanced');
+  back.setAttribute('aria-hidden','true');
+  button.addEventListener('click',()=>{
+    const flipped=deck.classList.toggle('is-flipped');
+    front.setAttribute('aria-hidden',String(flipped));
+    back.setAttribute('aria-hidden',String(!flipped));
+    button.setAttribute('aria-pressed',String(flipped));
+    button.querySelector('.flip-caption').textContent=flipped?'Flip back':'Flip the card';
+  });
+  let frame=0;
+  function update(){
+    frame=0;
+    const y=deck.getBoundingClientRect().top;
+    const seen=(innerHeight-y)/Math.max(1,innerHeight);
+    chips.forEach((chip,i)=>{
+      const t=reduced.matches?1:Math.max(0,Math.min(1,(seen-.26-i*.12)/.27));
+      const amount=t*t*(3-2*t);
+      chip.style.setProperty('--lift',((1-amount)*29)+'px');
+      chip.style.setProperty('--grow',.86+.14*amount);
+      chip.style.setProperty('--show',.23+.77*amount);
+    });
+  }
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});
+  if(reduced.addEventListener)reduced.addEventListener('change',queue);else if(reduced.addListener)reduced.addListener(queue);
+  update();
 })();
 </script>
 </body>
