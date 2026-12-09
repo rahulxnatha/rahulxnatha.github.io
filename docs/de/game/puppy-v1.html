@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wo ist der Ball? – Deutsch lernen</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183153;background:#f3f6fc}*{box-sizing:border-box}body{margin:0}header{height:70px;background:#fff;display:grid;place-items:center}h1{font-size:clamp(1.35rem,3vw,2rem);margin:0;font-weight:850}.wrap{max-width:1160px;margin:14px auto 34px;padding:0 18px}.scene{height:min(52vw,545px);min-height:340px;border:1px solid #d4e0f5;border-radius:25px;overflow:hidden;background:linear-gradient(#e7effa,#dfe3dc);position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}.sentence{margin-top:14px;padding:16px 12px;background:#fff;border:1px solid #d4e0f5;border-radius:20px;text-align:center}.de{font-size:clamp(1.35rem,3.3vw,2.1rem);font-weight:850;color:#3160d9;line-height:1.3}.en{margin-top:5px;color:#71819d}.prompt{text-align:center;color:#61728f;margin:18px 0 10px}.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.buttons button{border:1px solid #d4e0f5;border-radius:999px;padding:11px 19px;background:white;color:#183153;font-weight:750;font-size:1rem;cursor:pointer}.buttons button.active{background:#e2ebff;border-color:#8eafff;color:#2456d6}.hint{text-align:center;color:#168477;margin:14px 0 0}.help{text-align:center;font-size:.9rem;color:#71819d;margin-top:8px}@media(max-width:600px){.wrap{padding:0 10px}.scene{height:390px;min-height:300px;border-radius:18px}.sentence{padding:13px 9px}.buttons{gap:7px}.buttons button{padding:10px 14px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header><h1>Wo ist der Ball?</h1></header>
+<main class="wrap">
+ <div class="scene" id="scene" aria-label="3D-Szene mit Hund, Hundehütte und Ball"></div>
+ <section class="sentence"><div class="de" id="sentenceDe">Der Ball ist neben der Hundehütte.</div><div class="en" id="sentenceEn">The ball is next to the doghouse.</div></section>
+ <p class="prompt">Wo ist der Ball? Wähle eine Position.</p>
+ <div class="buttons" id="buttons"><button data-pos="behind">Hinter</button><button data-pos="infront">Vor</button><button data-pos="beside" class="active">Neben</button><button data-pos="on">Auf</button><button data-pos="under">Unter</button><button data-pos="between">Zwischen</button></div>
+ <p class="hint">Die Szene bewegt sich langsam.</p><p class="help">Du kannst den roten Ball mit der Maus oder dem Finger ziehen.</p>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e7effa');
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(-4.0,3.35,8.8);camera.lookAt(-.15,.95,.0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9b927f,2.0));const sun=new THREE.DirectionalLight(0xfff1d7,3.1);sun.position.set(-4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-7;sun.shadow.camera.right=7;sun.shadow.camera.top=7;sun.shadow.camera.bottom=-7;scene.add(sun);
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#dfe2dc'));ground.rotation.x=-Math.PI/2;ground.position.y=-.03;ground.receiveShadow=true;scene.add(ground);
+const stage=new THREE.Group();scene.add(stage);
+// Doghouse body: clean rectangular walls, front faces toward the camera (positive Z).
+const house=new THREE.Group();house.position.set(.45,0,0);house.rotation.y=-Math.PI/2;stage.add(house);
+const wood=mat('#bd783e'), sideWood=mat('#a96332'), trim=mat('#754024'), doorMat=mat('#7e4328'), roofMat=mat('#633323'), gold=mat('#d6a04c'), dark=mat('#3a2119');
+function box(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
+// House dimensions: width 2.1, wall height 1.35, depth 1.65.
+box(house,2.05,1.3,1.62,wood,0,.72,0);box(house,.035,1.28,.04,trim,-1.01,.72,.83);box(house,.035,1.28,.04,trim,1.01,.72,.83);
+// Front doorway is mounted flush to the front wall, with a visible frame.
+box(house,.72,.94,.075,trim,-.22,.48,.84);box(house,.62,.83,.09,doorMat,-.22,.46,.895);
+// Small doorway threshold.
+box(house,.82,.09,.19,gold,-.22,.075,.91);
+// Gable end silhouette on the front and rear, as two clean triangles (no stray roof triangles).
+function triangleShape(points,depth,material,x,y,z){const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;house.add(mesh);return mesh;}
+// The gables fill the space under the pitched roof, and are oriented in the front plane.
+triangleShape([[-1.025,1.32],[1.025,1.32],[0,2.05]],.055,sideWood,-0,0,.78);
+triangleShape([[-1.025,1.32],[1.025,1.32],[0,2.05]],.055,sideWood,0,0,-.835);
+// Correct roof: two solid rectangular sloped planes. Both share one ridge and have no free-standing triangle.
+const roofAngle=Math.atan2(.62,.93);const slopeLen=Math.sqrt(.93*.93+.62*.62);const roofDepth=1.98;const roofThickness=.12;
+const leftRoof=box(house,slopeLen,roofThickness,roofDepth,roofMat,-.465,1.77,0);leftRoof.rotation.z=roofAngle;
+const rightRoof=box(house,slopeLen,roofThickness,roofDepth,roofMat,.465,1.77,0);rightRoof.rotation.z=-roofAngle;
+// Roof edge fascia along the eaves and a narrow ridge cap, all aligned to the roof.
+const leftEave=box(house,.10,.15,2.04,trim,-.91,1.48,0);leftEave.rotation.z=roofAngle;
+const rightEave=box(house,.10,.15,2.04,trim,.91,1.48,0);rightEave.rotation.z=-roofAngle;
+const ridge=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,2.04,12),gold);ridge.rotation.x=Math.PI/2;ridge.position.set(0,2.10,0);ridge.castShadow=true;house.add(ridge);
+// Parallel decorative roof strips: run front-to-back and sit flush on each sloping plane.
+for(let side of [-1,1]){for(let i=0;i<7;i++){const u=(i+1)/8;const x=side*u*.89;const y=2.08-u*.59;const strip=box(house,.075,.035,2.00,i%2===0?gold:mat('#a74f35'),x,y,0);strip.rotation.z=side<0?roofAngle:-roofAngle;}}
+// Dog built from smooth ellipsoids, oriented toward the house.
+const dog=new THREE.Group();
+// Keep the dog clearly on the screen-left and in front of the house.
+// Its muzzle points diagonally toward the doorway and the camera can see its face.
+dog.position.set(-2.05,0,-.25);dog.rotation.y=0.08;stage.add(dog);
+function ellipsoid(parent,color,pos,scale,rough=.82){const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat(color,rough));m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ellipsoid(dog,'#c98a45',[0,.66,0],[.53,.42,.32]);ellipsoid(dog,'#dba867',[.40,.91,.015],[.32,.39,.29]);ellipsoid(dog,'#e8c99b',[.51,.79,.19],[.25,.19,.20]);ellipsoid(dog,'#d9a66a',[.54,1.12,.015],[.29,.31,.27]);ellipsoid(dog,'#f1d8ad',[.69,1.00,.17],[.22,.14,.18]);ellipsoid(dog,'#30241e',[.83,1.04,.27],[.055,.05,.045]);ellipsoid(dog,'#34231b',[.49,1.17,.245],[.035,.04,.025]);
+// floppy ears
+const ear1=ellipsoid(dog,'#74402a',[.39,1.13,-.20],[.12,.27,.085]);ear1.rotation.z=-.28;const ear2=ellipsoid(dog,'#74402a',[.28,1.12,.20],[.12,.26,.08]);ear2.rotation.z=.30;
+for(const x of [-.31,.31])for(const z of [-.20,.20]){const leg=ellipsoid(dog,'#b9783c',[x,.27,z],[.12,.28,.12]);ellipsoid(dog,'#e6c69a',[x,.095,z+.015],[.15,.09,.14]);}
+const tail=ellipsoid(dog,'#c98a45',[-.60,.88,-.015],[.25,.075,.075]);tail.rotation.z=.65;
+// Ball with glossy red material.
+const ballMat=new THREE.MeshPhysicalMaterial({color:'#f20d2d',roughness:.22,metalness:.02,clearcoat:.85,clearcoatRoughness:.12});const ball=new THREE.Mesh(new THREE.SphereGeometry(.25,36,28),ballMat);ball.castShadow=true;ball.receiveShadow=true;stage.add(ball);const ballShadow=new THREE.Mesh(new THREE.CircleGeometry(.31,32),new THREE.MeshBasicMaterial({color:'#77808a',transparent:true,opacity:.19}));ballShadow.rotation.x=-Math.PI/2;ballShadow.position.y=.006;stage.add(ballShadow);
+const positions={behind:[1.95,.25,-.1],infront:[-1.25,.25,-.15],beside:[.45,.25,1.45],on:[.45,2.35,0],under:[.45,.25,0],between:[-1.05,.25,-.2]};let current='beside';let target=new THREE.Vector3(...positions.beside);let dragging=false;let dragOffset=new THREE.Vector3();
+function updateSentence(pos){const de={behind:'Der Ball ist hinter der Hundehütte.',infront:'Der Ball ist vor der Hundehütte.',beside:'Der Ball ist neben der Hundehütte.',on:'Der Ball ist auf der Hundehütte.',under:'Der Ball ist unter der Hundehütte.',between:'Der Ball ist zwischen dem Hund und der Hundehütte.'};const en={behind:'The ball is behind the doghouse.',infront:'The ball is in front of the doghouse.',beside:'The ball is next to the doghouse.',on:'The ball is on the doghouse.',under:'The ball is under the doghouse.',between:'The ball is between the dog and the doghouse.'};document.getElementById('sentenceDe').textContent=de[pos];document.getElementById('sentenceEn').textContent=en[pos];document.querySelectorAll('button[data-pos]').forEach(b=>b.classList.toggle('active',b.dataset.pos===pos));}
+function setPosition(pos){current=pos;target.set(...positions[pos]);updateSentence(pos);}
+document.querySelectorAll('button[data-pos]').forEach(b=>b.addEventListener('click',()=>setPosition(b.dataset.pos)));
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();function pointerPos(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;}
+renderer.domElement.addEventListener('pointerdown',e=>{pointerPos(e);raycaster.setFromCamera(pointer,camera);if(raycaster.intersectObject(ball).length){dragging=true;renderer.domElement.setPointerCapture(e.pointerId);dragOffset.copy(ball.position).sub(new THREE.Vector3(ball.position.x,0,ball.position.z));e.preventDefault();}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;pointerPos(e);raycaster.setFromCamera(pointer,camera);if(raycaster.ray.intersectPlane(groundPlane,hit)){target.x=THREE.MathUtils.clamp(hit.x,-2.8,2.8);target.z=THREE.MathUtils.clamp(hit.z,-2.0,2.0);target.y=.25;current='custom';document.querySelectorAll('button[data-pos]').forEach(b=>b.classList.remove('active'));document.getElementById('sentenceDe').textContent='Der Ball ist an einer neuen Position.';document.getElementById('sentenceEn').textContent='The ball is in a new position.';}});
+renderer.domElement.addEventListener('pointerup',()=>{dragging=false});renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();camera.position.x=-4.0+Math.sin(t*.22)*.10;camera.position.y=3.35+Math.sin(t*.19)*.025;camera.position.z=8.8+Math.cos(t*.18)*.08;camera.lookAt(-.15,.95,.0);dog.rotation.y=Math.sin(t*.7)*.025;ball.position.lerp(target,dragging?.22:.08);if(current==='on')ball.position.y=Math.max(2.35,ball.position.y);else if(current!=='custom')ball.position.y=THREE.MathUtils.lerp(ball.position.y,target.y,.12);ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.material.opacity=THREE.MathUtils.clamp(.22-(ball.position.y-.25)*.06,.06,.22);ball.rotation.x+=.003;ball.rotation.z+=.006;renderer.render(scene,camera);}animate();
+</script>
+</body></html>
