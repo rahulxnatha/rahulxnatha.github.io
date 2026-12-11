@@ -33,7 +33,7 @@ h1,h2{margin:0;line-height:.94;letter-spacing:-.075em;font-weight:660;font-size:
 <section class="chapter" id="home"><div class="words"><h1>Rahul Natha.</h1><p class="sub">Too much of Rahul here.</p><a class="scroll" href="#shift">Scroll for more</a></div></section>
 <section class="chapter" id="shift"><div class="words"><h2>Hard to pin down.</h2></div></section>
 <section class="chapter" id="yes"><div class="words"><h2>Beware of my yeses.</h2></div></section>
-<section class="chapter" id="hello"><div class="words final"><h2>Say hi.</h2><div class="actions"><a class="action primary" href="https://www.instagram.com/rahul.natha/">Follow on Instagram</a><a class="action" href="https://ig.me/m/rahul.natha">Message me</a></div></div></section>
+<section class="chapter" id="hello"><div class="words final"><h2>Say hi.</h2><div class="actions"><a class="action primary" id="instagram-profile" href="https://www.instagram.com/rahul.natha/">Follow on Instagram</a><a class="action" id="instagram-message" href="https://ig.me/m/rahul.natha">Message me</a></div></div></section>
 </main>
 <nav class="progress" aria-label="Scenes"><a href="#home" aria-label="Start" aria-current="true"><i></i></a><a href="#shift" aria-label="Hard to pin down"><i></i></a><a href="#yes" aria-label="Beware of my yeses"><i></i></a><a href="#hello" aria-label="Say hi"><i></i></a></nav>
 <script>
@@ -108,6 +108,17 @@ window.addEventListener('pointerdown',e=>{if(!paused&&e.clientY<H*.65&&!e.target
 document.addEventListener('visibilitychange',()=>{prev=0;request()});
 measure();mode();
 })();
+</script>
+<script>
+(function installInstagramLinks(platform, profile, message) {
+  if (!/\bAndroid\b/i.test(platform) || !profile || !message) return;
+  const androidIntent = (target, scheme, fallback) =>
+    "intent://" + target + "#Intent;scheme=" + scheme +
+    ";package=com.instagram.android;S.browser_fallback_url=" +
+    encodeURIComponent(fallback) + ";end";
+  profile.href = androidIntent("user?username=rahul.natha", "instagram", profile.href);
+  message.href = androidIntent("ig.me/m/rahul.natha", "https", message.href);
+})(navigator.userAgent, document.querySelector('#instagram-profile'), document.querySelector('#instagram-message'));
 </script>
 </body>
 </html>
