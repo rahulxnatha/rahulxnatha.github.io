@@ -10,7 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>German Nouns</title>
+    <title>Nomen</title>
 
     <link
         rel="stylesheet"
@@ -224,6 +224,73 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
 #grammarReferenceTable,#nounTable{width:100%!important;table-layout:fixed!important}
 #grammarReferenceContainer{overflow:visible!important}
 }
+
+/* Two content-sized study cards, with a shared scrolling surface. */
+@media screen{
+.nomen-hero{align-self:flex-start;width:max-content;max-width:100%;min-height:3rem;gap:.88rem;align-items:center;flex-wrap:wrap;padding:.45rem .8rem .45rem .54rem;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 3px 12px #18264917}
+.nomen-hero::after{display:none}
+.nomen-hero .hero-kicker{display:flex;align-items:center;gap:.62rem}
+.nomen-hero .hero-kicker::after{display:none}
+.nomen-brand-image{display:block;height:1.72rem;width:auto;max-width:5.6rem;padding:.16rem .28rem;object-fit:contain;background:#fff;border-radius:.38rem}
+.control-bar{align-self:flex-start;width:max-content;max-width:100%;background:var(--surface)}
+#resetButton{margin-left:0}
+.sheet-scroll{align-self:flex-start;width:max-content;max-width:100%;border:0;border-radius:.3rem;background:transparent;box-shadow:none;padding:0 .28rem .5rem 0}
+.app[data-layout=table] .sheet-plane{width:var(--sheet-fit,35rem);min-width:0}
+.app[data-layout=cards] .sheet-scroll{width:min(100%,51rem)}
+.app[data-layout=cards] .sheet-plane{width:100%}
+.app[data-layout=table] .grammar-panel:not([hidden]){margin-bottom:.72rem}
+.grammar-panel{border:0;border-radius:.83rem;background:var(--surface);box-shadow:0 2px 8px #18264920}
+.grammar-panel summary{border-radius:.83rem;background:var(--surface);padding-left:.67rem}
+.grammar-panel[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#grammarReferenceContainer{border-bottom:0;border-radius:0 0 .83rem .83rem}
+#grammarReferenceTable thead th,.table-container{background:var(--surface)}
+.table-container{border-radius:.83rem;box-shadow:0 2px 8px #18264920}
+#nounTable thead tr{background:transparent}
+#nounTable thead tr:first-child th:first-child{border-start-start-radius:.83rem}
+#nounTable thead tr:first-child th:last-child{border-start-end-radius:.83rem}
+#grammarReferenceTable tbody tr:last-child td:first-child,#nounTable tbody tr:last-child td:first-child{border-end-start-radius:.83rem}
+#grammarReferenceTable tbody tr:last-child td:last-child,#nounTable tbody tr:last-child td:last-child{border-end-end-radius:.83rem}
+#nounTable tbody tr:last-child td{border-bottom:0}
+#grammarReferenceTable .grammar-extra{background:var(--surface-2)}
+.table-hint{max-width:100%}
+@media(max-width:39rem){
+ .nomen-hero{gap:.55rem;padding:.48rem .65rem}
+ .nomen-hero .hero-kicker{gap:.5rem}
+ .nomen-brand-image{height:1.5rem}
+ .sheet-scroll{width:100%;padding-right:0}
+}
+}
+
+@media screen{
+.control-bar{
+ color-scheme:light;
+ --surface:#fff;--surface-2:#f4f6fc;--surface-hover:#edf0fc;
+ --text:#18213b;--text-secondary:#4e5c79;--text-muted:#586785;
+ --border:#d6def0;--border-soft:#e1e8f7;--accent:#4541b4;--accent-text:#fff;--soft:#e9e8ff;
+ color:var(--text);background:var(--surface);border-color:var(--border);
+}
+.control-bar .control-button,.control-bar .dropdown-action,.control-bar .more-button{border-radius:999px}
+.control-bar[data-locked=true]{display:flex}
+.control-bar[data-locked=true]>:not(.nomen-brand){display:none}
+.nomen-brand{display:flex;align-items:center;flex:0 0 auto;gap:.52rem;padding-right:.55rem;border-right:1px solid var(--border-soft)}
+.control-bar[data-locked=true] .nomen-brand{border-right:0;padding-right:.25rem}
+.nomen-brand h1{margin:0;font-size:1.16rem;letter-spacing:-.035em;line-height:1.2;font-weight:740}
+.nomen-brand-image{height:1.57rem}
+@media(max-width:66.99rem){
+ .nomen-brand{border-right:0;padding-right:.04rem}
+ .nomen-tools{flex:1 1 15rem;min-width:0;padding-bottom:0;margin:0;border:0}
+}
+@media(max-width:39rem){
+ .control-bar{width:100%}
+ .nomen-brand{flex:0 0 auto;gap:.28rem}
+ .nomen-brand h1{font-size:1rem}
+ .nomen-brand-image{height:1.27rem;padding:.11rem .16rem}
+ .nomen-tools{flex:1 1 11.35rem}
+ .nomen-search{padding:0 .4rem}
+ .nomen-search svg{width:.91rem;height:.91rem}
+ .view-switch button{padding:0 .38rem;font-size:.74rem;min-height:39px}
+}
+}
 </style>
 </head>
 
@@ -231,11 +298,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
 <body>
 
 <div class="app" data-mobile-default="table">
-<section class="nomen-hero">
-  <div class="hero-kicker">DOCS · Wortschatz</div>
-  <h1>German nouns</h1>
-  <p>Search · Compare · Print</p>
-</section>
+
 
 
     <!-- =================================================
@@ -243,6 +306,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
          ================================================= -->
 
     <header class="control-bar" data-locked="true">
+  <div class="nomen-brand"><img class="nomen-brand-image" src="../../docs.png" alt="DOCS"><h1>Nomen</h1></div>
 <div class="nomen-tools">
   <label class="nomen-search">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
@@ -1019,13 +1083,38 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
 
  const sheetScroll=document.getElementById("nounWorkspace");
  const degrees = ["masculine","feminine","neuter","plural"];
- const weights = {number:2.6,level:3.6,chapter:4.2,theme:7.5,importance:6.7,english:9.6,masculine:6.6,feminine:6.6,neuter:6.6,plural:7.2,why:13.5};
+ const limits = {number:[38,60],level:[58,86],chapter:[67,94],theme:[86,158],importance:[99,138],english:[124,250],masculine:[95,169],feminine:[91,164],neuter:[86,159],plural:[97,178],why:[132,248]};
+ const textMeasure=document.createElement("canvas").getContext("2d");
+ let sizeRows, sizeRef, widths={};
+ function measureColumns(){
+   if(sizeRows===rows && sizeRef===grammarRows && Object.keys(widths).length) return widths;
+   sizeRows=rows;sizeRef=grammarRows;
+   for(const key of Object.keys(limits)){
+      const [min,max]=limits[key];
+      if(!textMeasure){widths[key]=min;continue;}
+      textMeasure.font=(key==="english" ? "650 16px" : "400 16px")+' "Segoe UI", system-ui, sans-serif';
+      const need = value => {
+         const valueText=String(value??"");
+         return Math.min(max,Math.ceil(textMeasure.measureText(valueText.slice(0,120)).width+23));
+      };
+      const samples=new Set(rows.map(row=>row[columnMap[key]]).filter(Boolean));
+      const lengths=Array.from(samples,need).sort((a,b)=>a-b);
+      const index=matchingColumns.indexOf(key)+1;
+      // Keep unusually long cells from claiming the whole reading area.
+      const typical = lengths[Math.floor((lengths.length-1)*.94)]||0;
+      const refLabel = key === "english" ? Math.max(0,...grammarRows.filter((v,i)=>i===0||v[0]!==grammarRows[i-1][0]).map(v=>need(v[1]))) : 0;
+      const refValues = index>1 ? Math.max(0,...grammarRows.map(v=>need(v[index]))) : 0;
+      widths[key]=Math.max(min,typical,refLabel,refValues,need(cardLabels[key]));
+   }
+   return widths;
+ }
  function selectedKeys(){
    return getVisibleColumnKeys().map(col=>Object.keys(columnMap).find(key=>columnMap[key]===col)).filter(Boolean);
  }
  function addColumnGrid(target,keys){
    target.querySelector(":scope > colgroup")?.remove();
    if(!keys.length)return;
+   const weights=measureColumns();
    const total=keys.reduce((sum,key)=>sum+weights[key],0);
    const group=document.createElement("colgroup");
    for(const key of keys){
@@ -1041,7 +1130,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
    const full=app.dataset.layout==="cards"||!selectedKeys().length;
    const keys=full?matchingColumns:selectedKeys();
    if(!keys.length) return;
-   const signature=keys.join(",");
+   const signature=keys.map(key=>key+":"+measureColumns()[key]).join(",");
    if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
    lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
    const values=grammarHeaders[0];
@@ -1114,18 +1203,19 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  alignGrammarColumns = function(){
     const keys=selectedKeys();
     const layout=app.dataset.layout||"table";
-    const signature=layout+":"+keys.join(",");
+    const widths=measureColumns();
+    const signature=layout+":"+keys.map(key=>key+":"+widths[key]).join(",");
     if(signature!==lastGrid){
       lastGrid=signature;
-      const total=keys.reduce((sum,key)=>sum+weights[key],0);
-      sheetScroll.style.setProperty("--sheet-min",(layout==="table"?total:0)+"rem");
+      const total=keys.reduce((sum,key)=>sum+widths[key],0);
+      sheetScroll.style.setProperty("--sheet-fit",(layout==="table"&&total?total:560)+"px");
       addColumnGrid(table,keys);
     }
     drawReference();
  };
  renderGrammarReference=function(){
    if(!grammarRows.length)return;
-   drawReference(true);
+   alignGrammarColumns();
  };
  document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
  grammarToggle.addEventListener("change",()=>{
