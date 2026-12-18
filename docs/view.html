@@ -120,6 +120,23 @@ a{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Google Noto Emoji illustrations for the resource cards. */
+.tile-art{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 clamp(3.2rem,6.4vw,4.4rem);height:clamp(3.2rem,6.4vw,4.4rem);border-radius:.82rem;overflow:hidden;background:var(--accent2);--art-tint:#7668ea38}
+.tile-art[data-color=sky]{--art-tint:#27b7e34a}
+.tile-art[data-color=mint]{--art-tint:#39cda247}
+.tile-art[data-color=peach]{--art-tint:#ff8a6949}
+.tile-art[data-color=gold]{--art-tint:#ffca544f}
+.tile-art[data-color=rose]{--art-tint:#eb72b64d}
+.tile-art::before{position:absolute;inset:0;z-index:-1;content:"";background:radial-gradient(ellipse at 30% 27%,var(--art-tint) 30%,transparent 82%),radial-gradient(circle at 87% 17%,#ffffff90 0 1px,transparent 2px),radial-gradient(circle at 11% 78%,#ffffffa0 0 1px,transparent 2px)}
+.tile-art .tile-icon{background:transparent;height:auto;width:auto}
+.tile-art-img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 3px 3px #1519413b);transition:transform .32s var(--ease)}
+#viewer .tile-art-img{height:78%}
+.tile-art:not(.is-loaded) .tile-art-img{visibility:hidden}
+.tile-art.is-loaded .tile-icon{visibility:hidden}
+.tile-art.is-loaded .tile-art-img{animation:tile-art-in .42s var(--ease) both}
+@keyframes tile-art-in{from{opacity:0;scale:.89}to{opacity:1;scale:1}}
+@media(hover:hover) and (pointer:fine){.resource-tile:hover .tile-art-img{transform:translateY(-2px) rotate(-5deg) scale(1.08)}}
 </style>
 </head>
 <body>
@@ -198,7 +215,61 @@ a{color:var(--accent)}
     addEventListener("resize", queueProgress, { passive:true });
     if ("ResizeObserver" in window) new ResizeObserver(queueProgress).observe(viewer);
 
+
+    function addTileArt(container) {
+      const designs = [
+        [/hundeh|doghouse|welpe|puppy|\bwohin\b/, "1f436", "mint"],
+        [/hör|hoer|listen|headphone|audio|volume/, "1f3a7", "sky"],
+        [/sprech|speak|dialog|konvers|message|\bredemittel\b/, "1f4ac", "peach"],
+        [/schreib|writ|brief|e-mail|mail|pencil|pen-line/, "1f4dd", "rose"],
+        [/lese|reading|book-open|textverständnis/, "1f4d6", "sky"],
+        [/quiz|übung|uebung|practice|spiel|game|puzzle/, "1f9e9", "mint"],
+        [/prüfung|pruefung|exam|test|clipboard-check/, "1f3af", "peach"],
+        [/wörter|woerter|wortschatz|vocab|dictionary|glossar/, "1f4da", "gold"],
+        [/verb|konjug|conjug|grammatik|grammar|tempus|syntax|deklin|dativ|akkusativ|präpos|praepos|adjektiv|nomen|pronomen|artikel/, "1f4d8", "rose"],
+        [/video|film|play-circle/, "1f3ac", "sky"],
+        [/hilfe|tipps|\btips\b|regel|notes|übersicht|uebersicht/, "1f4a1", "gold"]
+      ];
+      const general = [["1f4d2","sky"],["1f4da","gold"],["1f9ed","mint"],["1f4d6","peach"]];
+      const tiles = container.matches?.(".resource-tile") ? [container] : [];
+      tiles.push(...container.querySelectorAll(".resource-tile"));
+      for (const tile of tiles) {
+        if (tile.querySelector(".tile-art")) continue;
+        const icon = tile.querySelector(".tile-icon");
+        const title = tile.querySelector(".tile-title")?.textContent || tile.textContent;
+        const hint = (title + " " + (tile.getAttribute("href") || "")).toLowerCase();
+        const iconHint = (icon?.className || "").toLowerCase();
+        const match = designs.find(([rule]) => rule.test(hint)) || designs.find(([rule]) => rule.test(iconHint));
+        const seed = Array.from(hint).reduce((value, letter) => Math.imul(31, value) + letter.codePointAt(0) | 0, 0);
+        const [id, color] = match ? match.slice(1) : general[(seed >>> 0) % general.length];
+        const art = document.createElement("span");
+        art.className = "tile-art";
+        art.dataset.color = color;
+        art.setAttribute("aria-hidden", "true");
+        if (icon) { icon.before(art); art.append(icon); }
+        else {
+          const fallback = document.createElement("span");
+          fallback.className = "tile-icon";
+          art.append(fallback);
+          tile.prepend(art);
+        }
+        const img = document.createElement("img");
+        img.className = "tile-art-img";
+        img.alt = "";
+        img.width = 64;
+        img.height = 64;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("load", () => art.classList.add("is-loaded"), {once:true});
+        img.addEventListener("error", () => img.remove(), {once:true});
+        art.append(img);
+        img.src = "https://fonts.gstatic.com/s/e/notoemoji/latest/" + id + "/emoji.svg";
+      }
+    }
+
     function polishDocument() {
+      addTileArt(viewer);
       const sections = Array.from(viewer.querySelectorAll(".dashboard-section"));
       if (sections.length && !viewer.querySelector("h1")) {
         const intro = document.createElement("div");
