@@ -136,6 +136,94 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  #nounTable tr{break-inside:avoid}
 }
 
+
+/* Reading desk: both tables share one scroll surface and one column grid. */
+@media screen{
+.app{width:100%;margin:0;padding:clamp(.55rem,1.5vw,1.35rem);gap:.6rem}
+.nomen-hero{border-radius:.95rem;padding:clamp(.75rem,1.65vw,1.15rem) clamp(.84rem,2vw,1.5rem);background:linear-gradient(108deg,#172143,#2b387d 76%,#3849a0)}
+.nomen-hero::after{width:clamp(13rem,43vw,30rem);top:-215%;right:clamp(-4rem,2vw,2rem);border-radius:32%;opacity:.85}
+.nomen-hero h1{font-size:clamp(1.35rem,2.15vw,1.74rem);margin:0;letter-spacing:-.03em;line-height:1.15}
+.nomen-hero p{font-size:.87rem;margin:0;max-width:none}.nomen-hero{display:flex;align-items:baseline;gap:clamp(.55rem,1.4vw,1.1rem);padding:.58rem .86rem}.hero-kicker{white-space:nowrap}
+.hero-kicker{font-size:.69rem}
+.control-bar{border-radius:.85rem;padding:.57rem}
+.main-area{gap:.48rem}
+.filter-status{border-radius:.55rem;font-size:.83rem;padding:.38rem .65rem;align-self:flex-start}
+.sheet-scroll{isolation:isolate;min-width:0;min-height:0;max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:.85rem;border:1px solid var(--border);background:var(--surface);scrollbar-color:var(--text-muted) var(--surface);box-shadow:var(--lift)}
+.app:has(.control-bar[data-locked=true]) .sheet-scroll{display:none}
+.sheet-scroll:focus-visible{outline-offset:-2px}
+.sheet-plane{min-width:0;width:100%}
+.app[data-layout=table] .sheet-plane{width:max(100%,var(--sheet-min,0px))}
+.grammar-panel{border:0;border-bottom:1px solid var(--border);border-radius:0;overflow:visible}
+.grammar-panel summary{justify-content:flex-start;gap:.72rem;background:var(--surface);min-height:34px;padding:.28rem .58rem}
+.grammar-panel summary:after{margin-left:.25rem}
+#grammarReferenceContainer,.table-container{overflow:visible!important;width:100%;max-width:none;max-height:none!important;min-height:0;border:0;border-radius:0;box-shadow:none}
+#grammarReferenceContainer{border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border)}
+#grammarReferenceTable,#nounTable{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:0;text-align:left}
+#grammarReferenceTable :is(th,td),#nounTable :is(th,td){
+ min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;padding:.32rem .56rem;
+ border-right:1px solid var(--border-soft);text-align:left;line-height:1.38
+}
+#nounTable :is(th,td)[data-col]{min-width:0}
+#grammarReferenceTable :is(th,td):last-child,#nounTable :is(th,td):last-child{border-right:0}
+#grammarReferenceTable :is(th,td){background:var(--surface)}
+.grammar-group-toggle{min-height:1.25rem;line-height:1.1}
+#grammarReferenceTable th{background:var(--surface-2);font-weight:690}
+#grammarReferenceTable .grammar-group-row td{background:var(--surface-2)}
+#grammarReferenceTable .grammar-stripe-label{display:block;font-size:.75rem;color:var(--text-secondary);margin-bottom:.14rem}
+#grammarReferenceTable .grammar-extra{min-width:0}
+:is(#nounTable,#grammarReferenceTable) th[data-col=masculine]{color:var(--der)}
+:is(#nounTable,#grammarReferenceTable) th[data-col=feminine]{color:var(--die)}
+:is(#nounTable,#grammarReferenceTable) th[data-col=neuter]{color:var(--das)}
+:is(#nounTable,#grammarReferenceTable) th[data-col=plural]{color:var(--plural)}
+#nounTable tbody tr:nth-child(even){background:var(--surface-2)}
+#nounTable tbody tr:hover{background:var(--surface-hover)}
+#nounTable td[data-col=english]{font-weight:690}
+#nounTable thead{z-index:3}
+.table-hint{display:none;margin:0 .14rem;font-size:.77rem}
+.sheet-scroll .state-in{animation:table-state-in .21s ease-out both}
+.app[data-layout=cards] .sheet-scroll{background:transparent;border-color:transparent;box-shadow:none}
+.app[data-layout=cards] .table-container{padding:.06rem}
+.app[data-layout=cards] #tableBody td{border-right:0}
+.app[data-layout=cards] #tableBody td:empty{display:none}
+.app[data-layout=cards] #grammarReferenceContainer{overflow:auto!important}
+.app[data-layout=cards] #grammarReferenceTable{min-width:28rem}
+.app[data-layout=cards] .grammar-panel{border:1px solid var(--border);border-radius:.7rem;overflow:hidden;margin-bottom:.58rem}
+@keyframes table-state-in{from{opacity:.73;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(min-width:67rem){
+ .nomen-tools{flex:0 1 21rem;padding:0;margin:0 .18rem 0 0;border:0}
+ .nomen-search input{min-height:34px}
+ .view-switch button{min-height:29px}
+ .control-button,.header-action{min-height:35px;padding:.4rem .57rem}
+}
+@media(min-width:49rem) and (min-height:30rem){
+ html,body{height:100%;overflow:hidden}
+ .app{height:100dvh;min-height:0;overflow:hidden}
+ .nomen-hero{flex:none}
+ .main-area{flex:1 1 0;min-height:0}
+ .sheet-scroll{flex:1 1 0;min-height:0}
+}
+@media(max-width:48.99rem),(max-height:29.99rem){
+ .sheet-scroll{overflow-x:auto;overflow-y:hidden}
+ .app[data-layout=table] .table-hint:not(.hidden){display:block}
+ #nounTable thead{position:static}
+}
+@media(max-width:39rem){
+ .nomen-hero::after{top:-120%;right:-36%}
+ .nomen-hero{flex-wrap:wrap;align-items:center;gap:.28rem .65rem}.nomen-hero p{display:none}
+ .control-bar .control{flex:1 0 28%}
+ .control-button,.header-action{font-size:.81rem;padding:.42rem .48rem}
+ .grammar-panel summary{min-height:40px}
+ .grammar-group-toggle{min-height:28px}
+ .control-bar>#resetButton,.control-bar>#printButton{flex:1 1 35%}
+ #grammarReferenceTable :is(th,td),#nounTable :is(th,td){padding:.34rem .42rem;font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){.sheet-scroll .state-in{animation:none}}
+}
+@media print{
+.sheet-scroll,.sheet-plane{min-width:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;border:0!important;box-shadow:none!important}
+#grammarReferenceTable,#nounTable{width:100%!important;table-layout:fixed!important}
+#grammarReferenceContainer{overflow:visible!important}
+}
 </style>
 </head>
 
@@ -146,7 +234,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
 <section class="nomen-hero">
   <div class="hero-kicker">DOCS · Wortschatz</div>
   <h1>German nouns</h1>
-  <p>Find a noun, compare gender and plural, or print a study list.</p>
+  <p>Search · Compare · Print</p>
 </section>
 
 
@@ -590,6 +678,8 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
      GRAMMAR REFERENCE
      ===================================================== -->
 
+<p id="tableHint" class="table-hint hidden">Swipe sideways to see more columns.</p>
+<section id="nounWorkspace" class="sheet-scroll" tabindex="0" aria-label="Noun study tables"><div class="sheet-plane">
 <details id="grammarPanel" class="grammar-panel" hidden><summary>Grammar reference</summary>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div
@@ -602,7 +692,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
     ></table>
 </div>
 </details>
-<p id="tableHint" class="table-hint hidden">Swipe the table sideways to see more columns.</p>
+
 <p id="nomenEmpty" class="nomen-empty hidden" role="status"></p>
        
 
@@ -611,7 +701,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
              ================================================= -->
 
         <div
-            id="tableContainer" tabindex="0" role="region" aria-label="German nouns"
+            id="tableContainer"
             class="table-container hidden"
         >
 
@@ -638,6 +728,8 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
             </table>
 
         </div>
+</div></section>
+
 
 
         <!-- =================================================
@@ -880,7 +972,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  let timer;
  search.addEventListener("input",()=>{
     clearTimeout(timer);
-    timer=setTimeout(()=>{renderTable();if(document.activeElement===search) tableTarget.scrollTop=0;},90);
+    timer=setTimeout(()=>{renderTable();if(document.activeElement===search) sheetScroll.scrollTop=0;},90);
  });
  document.getElementById("resetButton").addEventListener("click",()=>{
     clearTimeout(timer);
@@ -924,41 +1016,116 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
    document.getElementById("filterStatus").textContent = statusParts.filter(Boolean).join(" · ");
    alignGrammarColumns();
  };
- alignGrammarColumns = function(){
-   const ref = document.getElementById("grammarReferenceTable");
-   const widths = getVisibleColumnKeys();
-   const active = panel.open && !refContainer.classList.contains("hidden") && app.dataset.layout==="table" &&
-     widths.length===5 && widths.every((key,i)=>key===columnMap[matchingColumns[i]]) &&
-     table.tHead.rows[0].cells.length===5 && !tableTarget.classList.contains("hidden");
-   const header = table.tHead.rows[0].cells;
-   for (const row of ref.rows) for (const [index,cell] of Array.from(row.cells).entries()) {
-     cell.style.maxWidth="";
-     cell.style.minWidth="";
-     cell.style.width=active && header[index] ? header[index].getBoundingClientRect().width+"px" : "";
+
+ const sheetScroll=document.getElementById("nounWorkspace");
+ const degrees = ["masculine","feminine","neuter","plural"];
+ const weights = {number:2.6,level:3.6,chapter:4.2,theme:7.5,importance:6.7,english:9.6,masculine:6.6,feminine:6.6,neuter:6.6,plural:7.2,why:13.5};
+ function selectedKeys(){
+   return getVisibleColumnKeys().map(col=>Object.keys(columnMap).find(key=>columnMap[key]===col)).filter(Boolean);
+ }
+ function addColumnGrid(target,keys){
+   target.querySelector(":scope > colgroup")?.remove();
+   if(!keys.length)return;
+   const total=keys.reduce((sum,key)=>sum+weights[key],0);
+   const group=document.createElement("colgroup");
+   for(const key of keys){
+     const col=document.createElement("col");
+     col.style.width=(100*weights[key]/total)+"%";
+     group.append(col);
    }
- };
- if ("ResizeObserver" in window) {
-    const resize = new ResizeObserver(()=>{requestAnimationFrame(alignGrammarColumns);});
-    resize.observe(tableTarget);
- } else addEventListener("resize",alignGrammarColumns,{passive:true});
- const baseGrammar=renderGrammarReference;
- renderGrammarReference=function(){
-   baseGrammar();
-   for(const row of refContainer.querySelectorAll(".grammar-group-row")){
-     const first=row.cells[0];
-     if(!first) continue;
-     const button=document.createElement("button");
-     button.type="button";
-     button.className="grammar-group-toggle";
-     button.setAttribute("aria-expanded",String(expandedGrammarGroups.has(row.dataset.group)));
-     button.textContent=first.textContent;
-     first.replaceChildren(button);
-     button.addEventListener("click",()=>{
-       grammarFocus=document.activeElement===button?row.dataset.group:null;
-     });
-     if(grammarFocus===row.dataset.group) button.focus({preventScroll:true});
+   target.prepend(group);
+ }
+ let lastGrid="",lastRef="",refSource,refHeaderSource;
+ function drawReference(force=false){
+   if(!grammarRows.length||!grammarHeaders[0]?.length) return;
+   const full=app.dataset.layout==="cards"||!selectedKeys().length;
+   const keys=full?matchingColumns:selectedKeys();
+   if(!keys.length) return;
+   const signature=keys.join(",");
+   if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
+   lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
+   const values=grammarHeaders[0];
+   const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
+   const indices=Object.fromEntries(degrees.map((key,i)=>{
+      const found=values.findIndex((v,pos)=>pos>1&&aliases[key].test(plain(v)));
+      return [key,found>=0?found:i+2];
+   }));
+   const titleKey=keys.includes("english")?"english":(keys.find(key=>!degrees.includes(key))||keys[0]);
+   const titleCombined=degrees.includes(titleKey);
+   const ref=document.getElementById("grammarReferenceTable");
+   const head=document.createElement("thead");const headRow=head.insertRow();
+   const body=document.createElement("tbody");
+   for(const key of keys){
+      const cell=document.createElement("th");cell.scope="col";cell.dataset.col=key;
+      if(degrees.includes(key)){cell.textContent=values[indices[key]]||cardLabels[key];}
+      else if(key===titleKey)cell.textContent=values[1]||"Aspect";
+      else cell.className="grammar-extra";
+      headRow.append(cell);
    }
+   let activeGroup=null;
+   let restore;
+   for(const entry of grammarRows){
+      const group=String(entry[0]??"").trim();
+      const first=group!==activeGroup;
+      activeGroup=group;
+      if(!first&&group&&!expandedGrammarGroups.has(group))continue;
+      const row=body.insertRow();
+      if(group&&first)row.classList.add("grammar-group-row");
+      const label=String(entry[1]??"");
+      for(const key of keys){
+         const cell=row.insertCell();cell.dataset.col=key;
+         if(key===titleKey){
+           if(group&&first){
+             const button=document.createElement("button");
+             button.type="button";button.className="grammar-group-toggle";
+             button.setAttribute("aria-expanded",String(expandedGrammarGroups.has(group)));
+             button.textContent=label||group;
+             row.addEventListener("click",()=>{
+                grammarFocus=document.activeElement===button?group:null;
+                if(expandedGrammarGroups.has(group))expandedGrammarGroups.delete(group);
+                else expandedGrammarGroups.add(group);
+                drawReference(true);
+             });
+             if(grammarFocus===group)restore=button;
+             cell.append(button);
+           }else{
+             const labelEl=document.createElement("span");
+             if(titleCombined)labelEl.className="grammar-stripe-label";
+             labelEl.textContent=label;
+             cell.append(labelEl);
+           }
+         }
+         if(degrees.includes(key)){
+           const value=String(entry[indices[key]]??"");
+           if(key===titleKey){
+             const line=document.createElement("span");
+             line.className="grammar-stripe-label";
+             line.textContent=value;cell.append(line);
+           }else cell.textContent=value;
+         }else if(key!==titleKey)cell.className="grammar-extra";
+      }
+   }
+   ref.replaceChildren(head,body);
+   addColumnGrid(ref,keys);
+   refContainer.classList.remove("hidden");
+   if(restore)restore.focus({preventScroll:true});
    grammarFocus=null;
+ }
+ alignGrammarColumns = function(){
+    const keys=selectedKeys();
+    const layout=app.dataset.layout||"table";
+    const signature=layout+":"+keys.join(",");
+    if(signature!==lastGrid){
+      lastGrid=signature;
+      const total=keys.reduce((sum,key)=>sum+weights[key],0);
+      sheetScroll.style.setProperty("--sheet-min",(layout==="table"?total:0)+"rem");
+      addColumnGrid(table,keys);
+    }
+    drawReference();
+ };
+ renderGrammarReference=function(){
+   if(!grammarRows.length)return;
+   drawReference(true);
  };
  document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
  grammarToggle.addEventListener("change",()=>{
