@@ -291,6 +291,33 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  .view-switch button{padding:0 .38rem;font-size:.74rem;min-height:39px}
 }
 }
+
+/* Each reference has its own horizontal overflow; the page alone scrolls vertically. */
+@media screen{
+ html,body,.app{height:auto!important;min-height:100%;overflow:visible!important}
+ html,body{overflow-x:clip!important}
+ .control:not(.open)>.dropdown{display:none}
+ .control.open>.dropdown{display:block}
+ @media(min-width:60rem){.control-bar #nounSettings,.control-bar .control:has([data-filter=importance])>.dropdown{left:auto;right:0}}
+ .app{min-height:100vh}
+ .main-area{flex:0 0 auto;min-height:0}
+ .sheet-scroll{flex:0 0 auto;max-height:none;overflow-x:auto;overflow-y:hidden}
+ .grammar-panel:not([hidden]){width:min(100%,var(--ref-fit,34rem));align-self:flex-start;margin-bottom:.16rem!important}
+ #grammarReferenceContainer{max-width:100%;overflow-x:auto!important;overflow-y:hidden!important}
+ #grammarReferenceTable{width:var(--ref-fit,34rem);min-width:0}
+ #nounTable thead{position:static}
+ #grammarReferenceTable :is(th,td),#nounTable :is(th,td){white-space:nowrap!important;overflow-wrap:normal;word-break:normal}
+ .grammar-group-toggle,.grammar-aspect{position:relative;display:inline-block;padding-left:1.12rem}
+ .grammar-group-toggle:before{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;width:.78rem;text-align:left}
+ .app[data-layout=cards] #nounTable td{white-space:normal!important;overflow-wrap:anywhere}
+ .app[data-layout=cards] .grammar-panel:not([hidden]){width:min(100%,var(--ref-fit,34rem));margin-bottom:.16rem!important}
+ .noun-picture{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.55rem;height:1.35rem;margin-right:.36rem;border-radius:.3rem;font-size:1rem;line-height:1;background:var(--surface-hover);font-weight:400}
+ .noun-picture img{display:block;width:1.08rem;height:1.08rem;object-fit:contain}
+ .noun-picture img[hidden]{display:none}
+ .app[data-layout=cards] .noun-picture{height:1.57rem;width:1.62rem}
+ @media(min-width:67rem){.control-bar{position:sticky;top:.3rem}}
+}
+@media print{.noun-picture{display:none!important}.grammar-panel{width:100%!important}}
 </style>
 </head>
 
@@ -669,6 +696,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
   <div class="dropdown" id="nounSettings">
     <div class="dropdown-section">Study options</div>
     <label class="dropdown-option"><input type="checkbox" id="showGrammar" aria-controls="grammarPanel"> <span>Show grammar reference</span></label>
+    <label class="dropdown-option"><input type="checkbox" id="showNounPictures" checked> <span>Show noun pictures</span></label>
   </div>
 </div>
 
@@ -742,12 +770,11 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
      GRAMMAR REFERENCE
      ===================================================== -->
 
-<p id="tableHint" class="table-hint hidden">Swipe sideways to see more columns.</p>
-<section id="nounWorkspace" class="sheet-scroll" tabindex="0" aria-label="Noun study tables"><div class="sheet-plane">
+<p id="tableHint" class="table-hint hidden">Swipe either table sideways to see more columns.</p>
 <details id="grammarPanel" class="grammar-panel" hidden><summary>Grammar reference</summary>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div
-    id="grammarReferenceContainer"
+    id="grammarReferenceContainer" tabindex="0" role="region" aria-label="Scroll the grammar reference"
     class="grammar-reference-container hidden"
 >
     <table
@@ -757,6 +784,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
 </div>
 </details>
 
+<section id="nounWorkspace" class="sheet-scroll" tabindex="0" aria-label="Scroll the noun table"><div class="sheet-plane">
 <p id="nomenEmpty" class="nomen-empty hidden" role="status"></p>
        
 
@@ -995,6 +1023,12 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  const baseFilter = getFilteredRows;
  const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const matchingColumns = ["english","masculine","feminine","neuter","plural"];
+ const baseVisibleColumns=getVisibleColumnKeys;
+ getVisibleColumnKeys=function(){
+   const selected=baseVisibleColumns();
+   const common=matchingColumns.map(key=>columnMap[key]).filter(i=>selected.includes(i));
+   return [...common,...selected.filter(i=>!common.includes(i))];
+ };
  const cardLabels = {english:"English",masculine:"Maskulin",feminine:"Feminin",neuter:"Neuter",plural:"Plural",why:"Why",number:"#",level:"Level",chapter:"Kapitel",theme:"Thema",importance:"Importance"};
  let chosenView = null;
  const grammarOverrides = {};
@@ -1042,6 +1076,41 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
     clearTimeout(timer);
     search.value="";
  },true);
+
+ const pictureBox = document.getElementById("showNounPictures");
+ try{pictureBox.checked=localStorage.getItem("DOCSnounPictures")!=="off";}catch{}
+ const pictogramGroups = [
+ ["🛣️","motorway|highway|autobahn"],["🚆","train|zug"],["🚉","train station|bahnhof"],["🚋","tram|straßenbahn"],["🚢","ship|schiff"],["🛫","departure|abflug"],["🛬","arrival|ankunft"],["🛵","motorcycle|motorrad"],["🚲","bicycle|bike|fahrrad"],["🌉","bridge|brücke"],["⚓","harbour|harbor|hafen"],["🌊","sea|meer"],["🌧️","rain|regen"],["🌙","night|nacht"],["🌅","morning|morgen"],["🌆","evening|abend"],["⭐","star|stern"],["🌍","world|welt"],["🏙️","city|stadt"],["🏫","school|schule"],["⛪","church|kirche"],["🏬","department store|kaufhaus"],["🏕️","camping holiday|camping"],["⛺","tent|zelt"],["🛗","elevator|lift|aufzug"],["🏠","house|home|haus"],["🛏️","bed|bett"],["🪟","window|fenster"],["🚪","door|tür"],["🪑","chair|stuhl"],["🛋️","sofa|couch|sofa / couch"],["🚿","shower|dusche"],["🚽","toilet|toilette"],["🪴","plant|pflanze"],["💡","light bulb|glühbirne"],["💺","seat|sitz"],["📦","box|package|paket|karton"],["🧳","suitcase|luggage|koffer"],["🎒","rucksack|backpack"],["👜","handbag|handtasche"],["🪪","id card|identity card|personalausweis"],["💳","credit card|kreditkarte"],["🎫","ticket|eintrittskarte"],["🏷️","price tag|preisschild"],["🧾","receipt|quittung"],["📄","document|form / document|documents|dokument"],["📚","library|bibliothek"],["📕","book|buch"],["🗞️","newspaper|zeitung"],["📅","calendar|kalender"],["📷","camera|kamera|fotoapparat"],["📸","photo|photograph|foto"],["🎬","film|movie"],["📺","television|television set|fernseher"],["📻","radio|radio programme|radioprogramm"],["📀","cd|compact disc"],["🌐","internet|web"],["📱","mobile phone|smartphone|handy"],["☎️","telephone|telefon"],["📞","telephone conversation|telefongespräch"],["📧","email|email / mail|e-mail"],["✉️","letter|brief"],["💬","conversation|dialogue|dialog|unterhaltung"],["❓","question|frage"],["🔠","alphabet"],["🎵","music|song|musik|lied"],["🎻","violin|geige|violine"],["🎺","trumpet|trompete"],["🎷","saxophone|saxofon|saxophon"],["⚽","football|soccer|fußball"],["🎿","ski|skis|skiing holiday"],["🧩","puzzle|picture puzzle|bilderrätsel"],["🎁","gift|present|geschenk"],["🎂","birthday|geburtstag"],["🎉","celebration|feier"],["🐕","dog|hund"],["🐹","hamster"],["🐁","mouse|maus"],["👩","woman|frau"],["👨","man|man / husband|mann"],["🧑","person"],["👶","baby"],["👦","boy|junge"],["👧","girl|mädchen"],["👵","grandma|grandmother|großmutter|oma"],["👴","grandpa|grandfather|großvater|opa"],["👪","family|familie"],["🦵","leg|bein"],["🦶","foot|fuß"],["✋","hand"],["👁️","eye|auge"],["👃","nose|nase"],["👂","ear|ohr"],["👄","mouth|mund"],["🦷","tooth|zahn"],["🩹","bandage|plaster / band-aid|pflaster"],["🌡️","fever|fieber"],["🧴","shower gel|sunscreen|duschgel|sonnencreme"],["🧼","soap|seife"],["🧥","coat|winter coat|rain jacket|mantel|jacke"],["👕","t-shirt|shirt"],["👖","trousers|jeans|hose"],["👗","dress|kleid"],["👔","tie|krawatte"],["🩱","swimsuit|badeanzug"],["👙","bikini"],["👒","hat|hut"],["🧣","scarf|schal"],["🧤","glove|handschuh"],["👟","sports shoes|trainer / sports shoe|turnschuh"],["👢","boot|stiefel"],["☂️","umbrella|regenschirm"],["🕶️","sunglasses|sonnenbrille"],["🏖️","beach holiday"],["🧪","experiment"],["🍎","apple|apfel"],["🍌","banana|banane"],["🥔","potato|kartoffel"],["🥒","cucumber|gurke"],["🍅","tomato|tomate"],["🥗","salad|salat"],["🥪","sandwich"],["🍞","bread|brot|buttered bread|butterbrot"],["🥖","bread roll|brötchen"],["🧈","butter"],["🥚","egg|ei"],["🥩","meat|fleisch"],["🥛","milk|milch"],["🧀","cheese|käse"],["🍖","ham|schinken"],["🍳","breakfast|frühstück"],["🍝","noodle|spaghetti|nudel"],["🌭","sausage|little sausage|wurst|würstchen"],["🍕","pizza"],["🍣","sushi"],["🥙","kebab|döner"],["🥣","soup|tomato soup|suppe|tomatensuppe"],["🍦","ice cream|eis"],["🍟","chips / fries|fries|pommes"],["🍫","chocolate|schokolade"],["🍪","cookie|keks"],["🍰","cake|kuchen"],["🧂","salt|salz"],["🍵","tea|tee"],["☕","coffee|kaffee"],["🧃","juice|apple juice|orange juice|saft|apfelsaft|orangensaft"],["🍋","lemon|zitrone"],["🧊","ice cube|eiswürfel"],["🍴","fork|gabel"],["🥄","spoon|löffel"],["🔪","knife|messer"],["🍽️","plate|teller"],["🥤","soft drink|cola"],["🍾","bottle|flasche"],["🥫","tin / can|can|dose"],["🏟️","stadium|stadion"],["🛒","shopping cart|einkaufswagen"],["🏪","shop|store|laden"],["🧺","basket|korb"],["🥤","plastic cup"],["💶","euro"],["💻","computer|laptop"],["🖊️","pen|kugelschreiber"],["✏️","pencil|bleistift"],["🧻","toilet paper"],["🧹","broom|besen"],["🪞","mirror|spiegel"],["🧯","fire extinguisher|feuerlöscher"]
+ ];
+ const pictureByWord=new Map(pictogramGroups.flatMap(([icon,list])=>list.split("|").map(word=>[plain(word),icon])));
+ function pictureForNoun(row){
+   for(const field of ["english","masculine","feminine","neuter"]){
+     const key=plain(row[columnMap[field]]).trim();
+     if(pictureByWord.has(key))return pictureByWord.get(key);
+   }
+   return "";
+ }
+ function addNounPicture(rowData,cells){
+   if(!pictureBox.checked)return;
+   const icon=pictureForNoun(rowData||[]);
+   if(!icon) return;
+   const cell=cells.find(c=>c.dataset.col==="english"&&c.textContent.trim())||
+      cells.find(c=>degrees.includes(c.dataset.col)&&c.dataset.col!=="plural"&&c.textContent.trim());
+   if(!cell)return;
+   const seal=document.createElement("span");seal.className="noun-picture";seal.setAttribute("aria-hidden","true");seal.textContent=icon;
+   const img=document.createElement("img");img.alt="";img.hidden=true;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.width=18;img.height=18;
+   img.addEventListener("load",()=>{seal.firstChild?.remove();img.hidden=false;},{once:true});
+   img.addEventListener("error",()=>img.remove(),{once:true});
+   seal.append(img);
+   cell.prepend(seal);
+   img.src="https://fonts.gstatic.com/s/e/notoemoji/latest/"+Array.from(icon).filter(c=>c!=="\ufe0f").map(c=>c.codePointAt(0).toString(16)).join("_")+"/emoji.svg";
+ }
+ pictureBox.addEventListener("change",()=>{
+   try{localStorage.setItem("DOCSnounPictures",pictureBox.checked?"on":"off");}catch{}
+   sizeRows=null;
+   renderTable();
+ });
+
  const baseRender = renderTable;
  renderTable = function(){
    if (!validIndex(columnMap.english)) return;
@@ -1052,12 +1121,17 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
      cell.dataset.col=labels[i]||"";
      cell.scope="col";
    });
-   tbody.querySelectorAll("tr").forEach(row=>Array.from(row.cells,(cell,i)=>{
+   const visibleNouns=pictureBox.checked?getFilteredRows():null;
+   tbody.querySelectorAll("tr").forEach((row,rowIndex)=>{
+      const cells=Array.from(row.cells);
+      cells.forEach((cell,i)=>{
      const key=labels[i]||"";
      cell.dataset.col=key;
      cell.dataset.label=cardLabels[key]||"";
      if (!cell.textContent.trim()) cell.textContent="";
-   }));
+      });
+      if(visibleNouns)addNounPicture(visibleNouns[rowIndex],cells);
+   });
    const nounCount=tbody.rows.length;
    bar.dataset.locked="false";
    document.getElementById("tableHint").classList.toggle("hidden",!nounCount||!indices.length);
@@ -1085,26 +1159,29 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  const degrees = ["masculine","feminine","neuter","plural"];
  const limits = {number:[38,60],level:[58,86],chapter:[67,94],theme:[86,158],importance:[99,138],english:[124,250],masculine:[95,169],feminine:[91,164],neuter:[86,159],plural:[97,178],why:[132,248]};
  const textMeasure=document.createElement("canvas").getContext("2d");
- let sizeRows, sizeRef, widths={};
+ let sizeRows, sizeRef, sizeEnglish, sizeGrammarTitle, widths={};
  function measureColumns(){
-   if(sizeRows===rows && sizeRef===grammarRows && Object.keys(widths).length) return widths;
-   sizeRows=rows;sizeRef=grammarRows;
+   const indices=getVisibleColumnKeys();
+   const englishVisible=indices.includes(columnMap.english);
+   const grammarTitle=englishVisible?"english":(degrees.find(k=>indices.includes(columnMap[k]))||"english");
+   if(sizeRows===rows && sizeRef===grammarRows && sizeEnglish===englishVisible && sizeGrammarTitle===grammarTitle && Object.keys(widths).length) return widths;
+   sizeRows=rows;sizeRef=grammarRows;sizeEnglish=englishVisible;sizeGrammarTitle=grammarTitle;
    for(const key of Object.keys(limits)){
-      const [min,max]=limits[key];
+      const [min]=limits[key];
       if(!textMeasure){widths[key]=min;continue;}
       textMeasure.font=(key==="english" ? "650 16px" : "400 16px")+' "Segoe UI", system-ui, sans-serif';
       const need = value => {
          const valueText=String(value??"");
-         return Math.min(max,Math.ceil(textMeasure.measureText(valueText.slice(0,120)).width+23));
+         return Math.ceil(textMeasure.measureText(valueText).width+24);
       };
       const samples=new Set(rows.map(row=>row[columnMap[key]]).filter(Boolean));
       const lengths=Array.from(samples,need).sort((a,b)=>a-b);
       const index=matchingColumns.indexOf(key)+1;
-      // Keep unusually long cells from claiming the whole reading area.
-      const typical = lengths[Math.floor((lengths.length-1)*.94)]||0;
-      const refLabel = key === "english" ? Math.max(0,...grammarRows.filter((v,i)=>i===0||v[0]!==grammarRows[i-1][0]).map(v=>need(v[1]))) : 0;
+      const widest = lengths.at(-1)||0;
+      const refLabel = (key === "english" || key===grammarTitle) ? Math.max(0,...grammarRows.map(v=>need(v[1])+23)) : 0;
       const refValues = index>1 ? Math.max(0,...grammarRows.map(v=>need(v[index]))) : 0;
-      widths[key]=Math.max(min,typical,refLabel,refValues,need(cardLabels[key]));
+      const pictureSpace=pictureBox.checked&&(key==="english"||degrees.includes(key)&&key!=="plural"&&!getVisibleColumnKeys().includes(columnMap.english))?32:0;
+      widths[key]=Math.max(min,widest+pictureSpace,refLabel,refValues,need(cardLabels[key]),key==="english"?need("noun (in English)"):0);
    }
    return widths;
  }
@@ -1127,12 +1204,13 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  let lastGrid="",lastRef="",refSource,refHeaderSource;
  function drawReference(force=false){
    if(!grammarRows.length||!grammarHeaders[0]?.length) return;
-   const full=app.dataset.layout==="cards"||!selectedKeys().length;
-   const keys=full?matchingColumns:selectedKeys();
+   const core=selectedKeys().filter(key=>matchingColumns.includes(key));
+   const keys=app.dataset.layout==="cards"||!core.length?matchingColumns:core;
    if(!keys.length) return;
    const signature=keys.map(key=>key+":"+measureColumns()[key]).join(",");
    if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
    lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
+   panel.style.setProperty("--ref-fit",keys.reduce((sum,key)=>sum+measureColumns()[key],0)+"px");
    const values=grammarHeaders[0];
    const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
    const indices=Object.fromEntries(degrees.map((key,i)=>{
@@ -1179,7 +1257,7 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
              cell.append(button);
            }else{
              const labelEl=document.createElement("span");
-             if(titleCombined)labelEl.className="grammar-stripe-label";
+             labelEl.className=titleCombined?"grammar-aspect grammar-stripe-label":"grammar-aspect";
              labelEl.textContent=label;
              cell.append(labelEl);
            }
