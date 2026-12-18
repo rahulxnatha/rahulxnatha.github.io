@@ -16,23 +16,155 @@
         rel="stylesheet"
         href="nouns.css"
     >
-<link
-    href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600&display=swap"
-    rel="stylesheet"
->
+
+<style>
+@media screen {
+:root{
+ --page-bg:#eceff8;--surface:#fff;--surface-2:#f5f6fd;--surface-hover:#eef0ff;--text:#19213a;--text-secondary:#4e5c7a;--text-muted:#586785;--border:#d7dff0;--border-soft:#e2e8f5;--accent:#4844bb;--accent-text:#fff;
+ --hero:#1d224f;--soft:#e9e8ff;--der:#2559a0;--die:#a13664;--das:#107769;--plural:#6444a8;--lift:0 12px 32px #273a7414
+}
+@media(prefers-color-scheme:dark){:root{
+ --page-bg:#0b1121;--surface:#172039;--surface-2:#1b2540;--surface-hover:#222e4e;--text:#f2f5ff;--text-secondary:#bfcae7;--text-muted:#a9b8da;--border:#354464;--border-soft:#2a3957;--accent:#bcb7ff;--accent-text:#1d174a;--soft:#232b51;
+ --der:#9cc8ff;--die:#ffaad3;--das:#86e6d1;--plural:#d3baff;--lift:0 12px 32px #0003
+}}
+html,body{height:auto;min-height:100%;overflow:visible}
+body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 8% 0%,#7d78ff24,transparent 47rem),var(--page-bg)}
+.app{min-height:100vh;height:auto;overflow:visible;width:min(100%,78rem);padding:clamp(.65rem,2.7vw,2rem);margin:0 auto;gap:.8rem}
+.nomen-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(1rem,2vw,1.6rem);padding:clamp(1.1rem,3vw,2.3rem);background:linear-gradient(118deg,#202653,#343281 65%,#3d398f);color:#fff;animation:nomen-in .52s cubic-bezier(.2,.8,.25,1) both}
+.nomen-hero::after{position:absolute;z-index:-1;content:"";width:clamp(13rem,39vw,27rem);aspect-ratio:1;border-radius:38%;border:1px solid #d2c9ff71;box-shadow:0 0 0 1.3rem #a5a0ff2a,0 0 0 2.8rem #a5a0ff1a,0 0 0 4.5rem #a0a1ff16;right:-4%;top:-113%;animation:nomen-orbit 45s linear infinite}
+.hero-kicker{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:690;color:#e1e0ff}
+.nomen-hero h1{font-size:clamp(2rem,5.1vw,3.9rem);line-height:1.06;letter-spacing:-.047em;margin:.38rem 0 .5rem}
+.nomen-hero p{margin:0;color:#e0e5ff;max-width:49ch}
+.control-bar{z-index:50;flex-wrap:wrap;gap:.46rem;padding:.7rem;min-height:0;border:1px solid var(--border);border-radius:1.04rem;box-shadow:var(--lift)}
+.control-bar[data-locked=true]{display:none}
+.nomen-tools{display:flex;align-items:center;gap:.45rem;flex:1 1 100%;padding-bottom:.54rem;margin-bottom:.16rem;border-bottom:1px solid var(--border-soft);min-width:0}
+.nomen-search{display:flex;flex:1 1 auto;align-items:center;gap:.5rem;min-width:0;border:1px solid var(--border);border-radius:.68rem;padding:0 .64rem;background:var(--surface-2);color:var(--text-secondary)}
+.nomen-search svg{width:1.12rem;height:1.12rem;flex:none}
+.nomen-search input{width:100%;min-width:0;min-height:43px;padding:0;background:none;border:0;color:var(--text);font:inherit;outline:none}
+.nomen-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.nomen-search input::placeholder{color:var(--text-muted)}
+.view-switch{display:flex;gap:.13rem;background:var(--surface-2);border:1px solid var(--border);border-radius:.68rem;padding:.15rem;flex:none}
+.view-switch button{min-height:38px;color:var(--text-secondary);font-size:.8rem;font-weight:650;border:0;background:transparent;border-radius:.52rem;padding:0 .55rem}
+.view-switch button[aria-pressed=true]{color:var(--accent);background:var(--surface);box-shadow:0 1px 4px #0002}
+.control-button,.header-action{font-size:.87rem;min-height:44px;height:auto;padding:.55rem .7rem;border-radius:.66rem;white-space:normal;min-width:0}
+.control-button:focus-visible,.header-action:focus-visible,:where(button,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.control.open>.control-button{color:var(--accent);background:var(--soft)}
+.arrow{font-size:.59rem}
+.dropdown,.more-dropdown{box-shadow:0 17px 42px #080d3040;border-radius:.9rem;max-width:calc(100vw - 2rem)}
+.dropdown{max-height:min(27rem,54vh);overflow:auto;width:min(20rem,calc(100vw - 2rem));padding:.57rem}
+.dropdown-section{font-size:.76rem;color:var(--text-secondary);text-transform:uppercase}
+.dropdown-option,.dropdown-action,.more-button{min-height:44px}
+.control-bar .control,.more-control{position:static}
+.control-bar .dropdown{top:calc(100% + .25rem);left:0;right:auto}
+.more-dropdown{position:static;width:100%;display:none;max-height:none;padding:.1rem;transform:none;border:0;box-shadow:none}
+.more-control.open>.more-dropdown{display:block}
+.more-control.open .more-arrow{transform:rotate(90deg)}
+#resetButton{margin-left:auto}
+#printButton:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.main-area{overflow:visible;padding:0;gap:.7rem;min-width:0}
+.filter-status{width:fit-content;max-width:100%;margin:0;padding:.44rem .7rem;color:var(--text-secondary);background:var(--surface);border-radius:.6rem;overflow-wrap:anywhere}
+.loading-state,.error-state,.nomen-empty{margin:0;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--border);border-radius:.95rem;background:var(--surface);line-height:1.45;color:var(--text-secondary);text-align:center}
+#error:not(.hidden)~.grammar-panel{display:none}
+.grammar-panel{min-width:0;border:1px solid var(--border);border-radius:.93rem;background:var(--surface);overflow:hidden}
+.grammar-panel summary{min-height:48px;display:flex;justify-content:space-between;gap:.65rem;align-items:center;padding:.68rem .85rem;font-weight:690;cursor:pointer;list-style:none}
+.grammar-panel summary::-webkit-details-marker{display:none}
+.grammar-panel summary:after{content:"＋";color:var(--accent)}
+.grammar-panel[open] summary:after{content:"−"}
+#grammarReferenceContainer{border:0;border-top:1px solid var(--border);border-radius:0;margin:0;width:100%;max-width:100%;overflow:auto}
+.grammar-reference-table{min-width:100%}
+.grammar-reference-table th,.grammar-reference-table td{font-family:inherit;font-size:.9rem}
+.grammar-reference-table th{background:var(--surface-2)}
+.grammar-group-toggle{border:0;background:transparent;color:inherit;font:inherit;font-weight:640;min-height:38px;padding:0;text-align:left}
+.grammar-group-toggle:before{content:"＋";display:inline-block;color:var(--accent);margin-right:.45rem}
+.grammar-group-toggle[aria-expanded=true]:before{content:"−"}
+.grammar-unavailable{margin:0;padding:.7rem .9rem;color:var(--text-secondary)}
+.table-container{width:100%;max-width:100%;overflow:auto;max-height:min(66vh,49rem);background:var(--surface);box-shadow:var(--lift);border-radius:.95rem}
+#nounTable{min-width:100%;width:100%}
+#nounTable :is(th,td){white-space:normal;overflow-wrap:anywhere;min-width:4.65rem;padding:.7rem .65rem;line-height:1.4}
+#nounTable th{text-transform:none;background:var(--surface-2);font-size:.83rem}
+#nounTable td{font-size:.97rem}
+#nounTable th[data-col=masculine],.degree-masculine{color:var(--der)}
+#nounTable th[data-col=feminine],.degree-feminine{color:var(--die)}
+#nounTable th[data-col=neuter],.degree-neuter{color:var(--das)}
+#nounTable th[data-col=plural],.degree-plural{color:var(--plural)}
+#nounTable th[data-col=why],#nounTable td[data-col=why]{min-width:12rem}
+#nounTable :is(th,td)[data-col=number]{min-width:2.35rem}
+#nounTable :is(th,td)[data-col=english]{min-width:8.2rem}
+#nounTable :is(th,td)[data-col=theme]{min-width:7rem}
+#nounTable td[data-col=masculine]:not(:empty){box-shadow:inset 2px 0 var(--der)}
+#nounTable td[data-col=feminine]:not(:empty){box-shadow:inset 2px 0 var(--die)}
+#nounTable td[data-col=neuter]:not(:empty){box-shadow:inset 2px 0 var(--das)}
+.table-hint{display:none;font-size:.8rem;color:var(--text-secondary);margin:0 .15rem}
+.app[data-layout=cards] .table-container{overflow:visible;max-height:none;box-shadow:none;background:none;border:0}
+.app[data-layout=cards] #nounTable{display:block;min-width:0}
+.app[data-layout=cards] #nounTable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.app[data-layout=cards] #tableBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.61rem}
+.app[data-layout=cards] #tableBody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:.52rem;padding:.78rem;background:var(--surface);border:1px solid var(--border);border-radius:.84rem;box-shadow:var(--lift)}
+.app[data-layout=cards] #tableBody td{display:block;min-width:0;white-space:normal;border:0;padding:.28rem .45rem;overflow-wrap:anywhere;border-radius:.32rem}
+.app[data-layout=cards] #tableBody td:empty{display:none}
+.app[data-layout=cards] #tableBody td:before{content:attr(data-label);display:block;font-size:.72rem;line-height:1.25;color:var(--text-secondary);font-weight:660;padding-bottom:.17rem}
+.app[data-layout=cards] #tableBody td[data-col=english]{order:-3;grid-column:1/-1;font-weight:720;color:var(--text);padding:.04rem 0 .3rem;border-bottom:1px solid var(--border-soft);border-radius:0}
+.app[data-layout=cards] #tableBody td[data-col=english]:before{display:none}
+.app[data-layout=cards] #tableBody td:is([data-col=masculine],[data-col=feminine],[data-col=neuter]){order:-2;font-weight:650;background:var(--surface-2)}
+.app[data-layout=cards] #tableBody td[data-col=plural]{order:-1}
+.app[data-layout=cards] #tableBody td[data-col=why]{grid-column:1/-1}
+.print-dialog{max-height:calc(100dvh - 2rem);overflow:auto}
+.print-dialog-button,.print-close{min-height:44px}
+@media(min-width:60rem){.control-bar .control{position:relative}.control-bar .dropdown{top:calc(100% + .38rem)}}
+@media(max-width:39rem){
+ .nomen-hero::after{right:-37%;top:-52%}
+ .nomen-hero p{font-size:.9rem}
+
+ .control-bar .control{flex:1 0 auto}
+ .control-button{width:100%}
+ #resetButton{margin-left:0}
+ .app[data-layout=table] .table-hint:not(.hidden){display:block}
+ .table-container{max-height:62vh}
+}
+@keyframes nomen-in{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes nomen-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+}
+@media print {
+ .nomen-hero,.nomen-tools,.table-hint,.nomen-empty,.grammar-panel>summary,.grammar-unavailable,.grammar-group-toggle::before{display:none!important}
+ html,body,.app{height:auto!important;overflow:visible!important;display:block!important}
+ #nounTable{width:100%!important;table-layout:auto}
+ #nounTable :is(th,td),.grammar-reference-table :is(th,td){white-space:normal!important;overflow-wrap:anywhere;color:#000!important;background:#fff!important}
+ .grammar-reference-table td{font-family:inherit}
+ .grammar-group-toggle{font:inherit;border:0;background:none;padding:0;color:#000}
+ .table-container{width:auto!important}
+ #nounTable tr{break-inside:avoid}
+}
+
+</style>
 </head>
 
 
 <body>
 
-<div class="app">
+<div class="app" data-mobile-default="table">
+<section class="nomen-hero">
+  <div class="hero-kicker">DOCS · Wortschatz</div>
+  <h1>German nouns</h1>
+  <p>Find a noun, compare gender and plural, or print a study list.</p>
+</section>
 
 
     <!-- =================================================
          CONTROL BAR
          ================================================= -->
 
-    <header class="control-bar">
+    <header class="control-bar" data-locked="true">
+<div class="nomen-tools">
+  <label class="nomen-search">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
+    <input id="nounSearch" type="search" aria-label="Search English or German nouns" placeholder="Search nouns…" autocomplete="off">
+  </label>
+  <div class="view-switch" role="group" aria-label="Noun layout">
+    <button type="button" data-view-option="table" aria-pressed="true">Table</button>
+    <button type="button" data-view-option="cards" aria-pressed="false">Cards</button>
+  </div>
+</div>
 
 
         <!-- =================================================
@@ -48,7 +180,7 @@
                 type="button"
                 class="control-button"
             >
-                <span>columns</span>
+                <span>Columns</span>
                 <span class="arrow">▼</span>
             </button>
 
@@ -72,7 +204,7 @@
                         class="more-button"
                         id="moreButton"
                     >
-                        <span>more</span>
+                        <span>Extra columns</span>
                         <span class="more-arrow">›</span>
                     </button>
 
@@ -125,7 +257,7 @@
                 type="button"
                 class="control-button"
             >
-                <span>level</span>
+                <span>Level</span>
                 <span class="arrow">▼</span>
             </button>
 
@@ -299,7 +431,7 @@
                 type="button"
                 class="control-button"
             >
-                <span>importance</span>
+                <span>Importance</span>
                 <span class="arrow">▼</span>
             </button>
 
@@ -380,13 +512,13 @@
 
         </div>
 
-<button
-    type="button"
-    class="header-action"
-    id="grammarReferenceButton"
->
-    grammar reference
-</button>
+<div class="control settings-control">
+  <button type="button" class="control-button" aria-controls="nounSettings"><span>Options</span><span class="arrow" aria-hidden="true">▼</span></button>
+  <div class="dropdown" id="nounSettings">
+    <div class="dropdown-section">Study options</div>
+    <label class="dropdown-option"><input type="checkbox" id="showGrammar" aria-controls="grammarPanel"> <span>Show grammar reference</span></label>
+  </div>
+</div>
 
         <!-- =================================================
              RESET / PRINT
@@ -397,7 +529,7 @@
             class="header-action"
             id="resetButton"
         >
-            reset
+            Reset
         </button>
 
 
@@ -406,7 +538,7 @@
             class="header-action print-header-button"
             id="printButton"
         >
-            print
+            Print
         </button>
 
 
@@ -426,7 +558,7 @@
              ================================================= -->
 
         <div
-            id="filterStatus"
+            id="filterStatus" role="status" aria-live="polite"
             class="filter-status hidden"
         ></div>
 
@@ -448,7 +580,7 @@
              ================================================= -->
 
         <div
-            id="error"
+            id="error" role="alert"
             class="error-state hidden"
         ></div>
 
@@ -458,6 +590,8 @@
      GRAMMAR REFERENCE
      ===================================================== -->
 
+<details id="grammarPanel" class="grammar-panel" hidden><summary>Grammar reference</summary>
+<p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div
     id="grammarReferenceContainer"
     class="grammar-reference-container hidden"
@@ -467,6 +601,9 @@
         class="grammar-reference-table"
     ></table>
 </div>
+</details>
+<p id="tableHint" class="table-hint hidden">Swipe the table sideways to see more columns.</p>
+<p id="nomenEmpty" class="nomen-empty hidden" role="status"></p>
        
 
         <!-- =================================================
@@ -474,7 +611,7 @@
              ================================================= -->
 
         <div
-            id="tableContainer"
+            id="tableContainer" tabindex="0" role="region" aria-label="German nouns"
             class="table-container hidden"
         >
 
@@ -544,7 +681,7 @@
 
     <div
         class="print-modal hidden"
-        id="printModal"
+        id="printModal" role="dialog" aria-modal="true" aria-label="Print settings"
     >
 
         <div class="print-modal-backdrop"></div>
@@ -563,7 +700,7 @@
                 <button
                     type="button"
                     class="print-close"
-                    id="printClose"
+                    id="printClose" aria-label="Close print settings"
                 >
                     ×
                 </button>
@@ -685,6 +822,186 @@
 
 
 <script src="nouns.js"></script>
+<script>
+(() => {
+ const app = document.querySelector(".app");
+ const bar = document.querySelector(".control-bar");
+ const search = document.getElementById("nounSearch");
+ const table = document.getElementById("nounTable");
+ const tbody = document.getElementById("tableBody");
+ const empty = document.getElementById("nomenEmpty");
+ const panel = document.getElementById("grammarPanel");
+ const grammarToggle = document.getElementById("showGrammar");
+ const refContainer = document.getElementById("grammarReferenceContainer");
+ const media = matchMedia("(max-width: 39rem)");
+ const tableTarget = document.getElementById("tableContainer");
+ const baseFilter = getFilteredRows;
+ const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const matchingColumns = ["english","masculine","feminine","neuter","plural"];
+ const cardLabels = {english:"English",masculine:"Maskulin",feminine:"Feminin",neuter:"Neuter",plural:"Plural",why:"Why",number:"#",level:"Level",chapter:"Kapitel",theme:"Thema",importance:"Importance"};
+ let chosenView = null;
+ let grammarPreference = null;
+ try { const saved = localStorage.getItem("DOCSnounGrammar"); if(saved==="show"||saved==="hide") grammarPreference=saved==="show"; } catch {}
+ function syncGrammarVisibility(){
+   const show = grammarPreference ?? false;
+   grammarToggle.checked = show;
+   panel.hidden = !show;
+   panel.open = show;
+   alignGrammarColumns();
+ }
+ let grammarFocus = null;
+ let refStatus = document.getElementById("grammarStatus");
+ getFilteredRows = function(){
+   const filtered = baseFilter();
+   const tokens = plain(search.value).trim().split(/\s+/).filter(Boolean);
+   return tokens.length ? filtered.filter(row => {
+     const words = matchingColumns.map(key => plain(row[columnMap[key]])).join(" ");
+     return tokens.every(token => words.includes(token));
+   }) : filtered;
+ };
+ function syncView(){
+    app.dataset.layout = chosenView || (media.matches && app.dataset.mobileDefault === "cards" ? "cards" : "table");
+    for(const button of document.querySelectorAll("[data-view-option]")) button.setAttribute("aria-pressed",String(button.dataset.viewOption === app.dataset.layout));
+    alignGrammarColumns();
+ }
+ const respondToSize = ()=>{syncView();syncGrammarVisibility();};
+ if ("addEventListener" in media) media.addEventListener("change",respondToSize);
+ else media.addListener(respondToSize);
+ document.querySelectorAll("[data-view-option]").forEach(button=>button.addEventListener("click",()=>{
+    chosenView=button.dataset.viewOption;
+    syncView();
+ }));
+ let timer;
+ search.addEventListener("input",()=>{
+    clearTimeout(timer);
+    timer=setTimeout(()=>{renderTable();if(document.activeElement===search) tableTarget.scrollTop=0;},90);
+ });
+ document.getElementById("resetButton").addEventListener("click",()=>{
+    clearTimeout(timer);
+    search.value="";
+ },true);
+ const baseRender = renderTable;
+ renderTable = function(){
+   if (!validIndex(columnMap.english)) return;
+   baseRender();
+   const indices = getVisibleColumnKeys();
+   const labels = indices.map(i => Object.keys(columnMap).find(key => columnMap[key] === i));
+   Array.from(table.querySelectorAll("thead th"),(cell,i)=>{
+     cell.dataset.col=labels[i]||"";
+     cell.scope="col";
+   });
+   tbody.querySelectorAll("tr").forEach(row=>Array.from(row.cells,(cell,i)=>{
+     const key=labels[i]||"";
+     cell.dataset.col=key;
+     cell.dataset.label=cardLabels[key]||"";
+     if (!cell.textContent.trim()) cell.textContent="";
+   }));
+   const nounCount=tbody.rows.length;
+   bar.dataset.locked="false";
+   document.getElementById("tableHint").classList.toggle("hidden",!nounCount||!indices.length);
+   if (!indices.length || !nounCount) {
+      empty.textContent=!indices.length?"No columns selected. Open Columns to show some, or choose Default.":"No nouns match. Try another word or broaden your filters.";
+      empty.classList.remove("hidden");
+      tableTarget.classList.add("hidden");
+   } else {
+      empty.classList.add("hidden");
+      tableTarget.classList.remove("hidden");
+   }
+   const statusParts = [
+     nounCount + (nounCount===1 ? " noun" : " nouns"),
+     selectedLevels.size ? "Level: " + Array.from(selectedLevels, v=>v.toUpperCase()).join(", ") : "All levels",
+     selectedChapters.size ? "Kapitel: " + Array.from(selectedChapters).join(", ") : "",
+     selectedThemes.size ? "Thema: " + Array.from(selectedThemes).join(", ") : "",
+     selectedImportance.size === 3 ? "All priorities" : Array.from(selectedImportance).join(", ") || "No priorities selected",
+     search.value.trim() ? "Search: " + search.value.trim() : ""
+   ];
+   document.getElementById("filterStatus").textContent = statusParts.filter(Boolean).join(" · ");
+   alignGrammarColumns();
+ };
+ alignGrammarColumns = function(){
+   const ref = document.getElementById("grammarReferenceTable");
+   const widths = getVisibleColumnKeys();
+   const active = panel.open && !refContainer.classList.contains("hidden") && app.dataset.layout==="table" &&
+     widths.length===5 && widths.every((key,i)=>key===columnMap[matchingColumns[i]]) &&
+     table.tHead.rows[0].cells.length===5 && !tableTarget.classList.contains("hidden");
+   const header = table.tHead.rows[0].cells;
+   for (const row of ref.rows) for (const [index,cell] of Array.from(row.cells).entries()) {
+     cell.style.maxWidth="";
+     cell.style.minWidth="";
+     cell.style.width=active && header[index] ? header[index].getBoundingClientRect().width+"px" : "";
+   }
+ };
+ if ("ResizeObserver" in window) {
+    const resize = new ResizeObserver(()=>{requestAnimationFrame(alignGrammarColumns);});
+    resize.observe(tableTarget);
+ } else addEventListener("resize",alignGrammarColumns,{passive:true});
+ const baseGrammar=renderGrammarReference;
+ renderGrammarReference=function(){
+   baseGrammar();
+   for(const row of refContainer.querySelectorAll(".grammar-group-row")){
+     const first=row.cells[0];
+     if(!first) continue;
+     const button=document.createElement("button");
+     button.type="button";
+     button.className="grammar-group-toggle";
+     button.setAttribute("aria-expanded",String(expandedGrammarGroups.has(row.dataset.group)));
+     button.textContent=first.textContent;
+     first.replaceChildren(button);
+     button.addEventListener("click",()=>{
+       grammarFocus=document.activeElement===button?row.dataset.group:null;
+     });
+     if(grammarFocus===row.dataset.group) button.focus({preventScroll:true});
+   }
+   grammarFocus=null;
+ };
+ grammarToggle.addEventListener("change",()=>{
+   grammarPreference=grammarToggle.checked;
+   try { localStorage.setItem("DOCSnounGrammar",grammarPreference?"show":"hide"); } catch {}
+   syncGrammarVisibility();
+ });
+ panel.addEventListener("toggle",alignGrammarColumns);
+ const baseLoadGrammar=loadGrammarReference;
+ loadGrammarReference=async function(){
+   await baseLoadGrammar();
+   if(refContainer.classList.contains("hidden")){
+     refStatus.textContent="Grammar reference isn’t available for this session.";
+   } else refStatus.classList.add("hidden");
+ };
+ const observed = document.querySelectorAll(".control, .more-control");
+ function reportMenus(){
+   observed.forEach(el=>{
+     const button=el.querySelector(":scope > button");
+     if(button) button.setAttribute("aria-expanded",String(el.classList.contains("open")));
+   });
+ }
+ const menus = new MutationObserver(reportMenus);
+ observed.forEach(el=>menus.observe(el,{attributes:true,attributeFilter:["class"]}));
+ const dialog=document.getElementById("printModal");
+ const printTrigger=document.getElementById("printButton");
+ const dialogWatcher=new MutationObserver(()=>{
+   if(!dialog.classList.contains("hidden")) dialog.querySelector('input[name=printPaper]:checked').focus();
+   else if(dialog.contains(document.activeElement)||document.activeElement===document.body) printTrigger.focus();
+ });
+ dialogWatcher.observe(dialog,{attributes:true,attributeFilter:["class"]});
+ dialog.querySelector(".print-modal-backdrop").addEventListener("click",closePrintSettings);
+ document.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){
+      if(!dialog.classList.contains("hidden")){closePrintSettings();printTrigger.focus();return;}
+      const control=document.querySelector(".control.open");
+      if(control){closeAllMenus();control.querySelector(".control-button").focus();}
+   }
+   if(event.key==="Tab"&&!dialog.classList.contains("hidden")){
+      const focusable=[...dialog.querySelectorAll('button,input:checked')];
+      if(event.shiftKey && document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+      else if(!event.shiftKey && document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+   }
+ });
+ reportMenus();
+ syncView();
+ syncGrammarVisibility();
+})();
+
+</script>
 
 </body>
 
