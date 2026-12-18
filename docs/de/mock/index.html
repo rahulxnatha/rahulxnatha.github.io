@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kurze Deutsch-Übungstests von A1 bis C2 mit Auswertung.">
+<title>Mock · DOCS</title>
+<style>
+:root{font-family:"Segoe UI",system-ui,sans-serif;color-scheme:light dark;--bg:#f1f3fb;--paper:#fff;--ink:#17213e;--muted:#525e7c;--line:#dce2f2;--brand:#453baa;--soft:#eeedff;--good:#137147;--wrong:#9b4052;--shadow:0 12px 40px #25337a10}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1527;--paper:#19243e;--ink:#f0f3ff;--muted:#b6c2e1;--line:#394767;--brand:#c8c1ff;--soft:#2e3264;--good:#8beac1;--wrong:#ffa5bd;--shadow:0 12px 30px #0004}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#7763e820,transparent 47rem),var(--bg);color:var(--ink);line-height:1.55;min-height:100vh}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+[hidden]{display:none!important}
+header{background:#fff;color:#17213e;border-bottom:1px solid #dce2f2}
+.bar{max-width:66rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.45rem;padding:.68rem clamp(.85rem,3.5vw,2rem);min-height:3.35rem}
+.brand{display:flex;align-items:center;gap:.62rem;font-weight:740;letter-spacing:-.03em;font-size:1.18rem}
+.brand img{display:block;width:3.15rem;height:auto;aspect-ratio:369/146}
+.brand:has(img[hidden])::before{content:"DOCS";font-size:.82rem;letter-spacing:.045em;color:#524ca1}
+.bar-label{font-size:.82rem;color:#525e7c}
+main{width:min(100%,66rem);margin:auto;padding:clamp(1rem,3.7vw,2.45rem) clamp(.85rem,3.5vw,2rem) 2rem}
+.intro{padding:clamp(1.05rem,3vw,2rem);border-radius:1.35rem;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(122deg,#202553,#3e3390);color:white}
+.intro::after{position:absolute;content:"";z-index:-1;right:-2%;top:-100%;width:clamp(11rem,37vw,24rem);aspect-ratio:1;border:1px solid #d3caff57;border-radius:35%;box-shadow:0 0 0 1rem #aaa0ff22,0 0 0 2.6rem #aaa0ff19,0 0 0 4rem #aaa0ff16}
+.eyebrow{font-size:.73rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+.intro .eyebrow{color:#ddd8ff}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,4.5vw,3rem);line-height:1.12;letter-spacing:-.052em;margin:.25rem 0 .45rem}
+.intro p:last-child{color:#edeaff}
+.levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin:1rem 0}
+.level{min-height:47px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:720}
+.level[aria-pressed=true]{border-color:var(--brand);color:var(--brand);background:var(--soft)}
+.panel,.writing{background:var(--paper);border:1px solid var(--line);border-radius:1.15rem;padding:clamp(.86rem,3.4vw,1.7rem);box-shadow:var(--shadow)}
+.heading{display:flex;justify-content:space-between;align-items:start;gap:.65rem;margin-bottom:1.15rem}
+h2{font-size:clamp(1.25rem,3vw,1.75rem);letter-spacing:-.028em;line-height:1.22}
+.caption,.hint,.notice,footer{font-size:.87rem;color:var(--muted)}
+.meter{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brand);font-weight:700;font-size:.8rem;background:var(--soft);padding:.32rem .65rem;border-radius:999px}
+.section-label{color:var(--brand);font-weight:720;font-size:.79rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.36rem}
+.passage{white-space:pre-line;max-width:74ch;padding:.9rem 1rem;border-left:3px solid var(--brand);background:var(--soft);border-radius:0 .73rem .73rem 0;margin-bottom:1rem}
+.questions{display:grid;gap:.82rem}
+.item{margin:0;min-width:0;padding:.7rem;border:1px solid var(--line);border-radius:.85rem}
+.item legend{font-size:.96rem;font-weight:690;padding:0 .25rem}
+.choice{display:flex;align-items:center;gap:.68rem;min-height:45px;padding:.35rem .45rem;border-radius:.6rem;cursor:pointer}
+.choice:has(input:checked){background:var(--soft)}
+.choice:has(input:focus-visible){outline:2px solid var(--brand)}
+.choice input{width:1.05rem;height:1.05rem;flex:none;margin:0;accent-color:var(--brand)}
+.choice.correct{color:var(--good);font-weight:670}
+.choice.incorrect{color:var(--wrong)}
+.explain{margin:.5rem .45rem 0;color:var(--muted);font-size:.87rem}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
+.primary,.secondary{min-height:46px;padding:.45rem 1rem;border-radius:999px;font-weight:690;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.primary{background:#453baa;color:white;border-color:#453baa}
+.score{margin-top:.85rem;background:var(--soft);padding:.7rem .85rem;border-radius:.75rem;font-weight:690;color:var(--ink)}
+.writing{margin-top:.85rem}
+.writing summary{font-weight:700;cursor:pointer;color:var(--brand)}
+.writing p{margin-top:.45rem}
+footer{padding:.9rem .14rem}footer a{color:var(--brand)}
+@media(max-width:25rem){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.bar-label{font-size:.73rem}.heading{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><img src="../../docs.png" alt="DOCS" width="369" height="146" onerror="this.hidden=true">Mock</div><span class="bar-label">Deutsch · A1–C2</span></div></header>
+<main>
+<section class="intro"><p class="eyebrow">Deutsch üben</p><h1>Deutsch-Minitests</h1><p>Wähle dein Niveau und prüfe dein Leseverständnis und deinen Sprachgebrauch.</p></section>
+<nav class="levels" aria-label="Niveau wählen" id="levels"></nav>
+<section class="panel" aria-labelledby="test-title">
+<div class="heading"><div><h2 id="test-title"></h2><p class="caption" id="test-description"></p></div><p class="meter" id="meter"></p></div>
+<form id="test-form">
+<p class="section-label">Lesen</p><p class="passage" id="passage"></p>
+<div class="questions" id="questions"></div>
+<div class="actions"><button type="submit" class="primary">Auswerten</button><button type="button" class="secondary" id="retry">Neu starten</button></div>
+<p class="score" id="score" role="status" aria-live="polite" tabindex="-1" hidden></p>
+</form>
+</section>
+<details class="writing"><summary>Extra: Schreibaufgabe ohne Bewertung</summary><p id="writing"></p><p class="hint">Diese Aufgabe zählt nicht zum Ergebnis.</p></details>
+<footer>Kurze, eigene Übungen. Kein vollständiger Einstufungstest. <a href="https://www.goethe.de/ins/in/en/spr/prf/ueb.html" rel="noreferrer">Offizielle Goethe-Modellsätze</a>.</footer>
+<noscript>Für die interaktive Auswertung ist JavaScript nötig.</noscript>
+</main>
+<script>
+const bank = {
+A1:{title:'Alltag', portrait:'Schilder und kurze Nachrichten', passage:'Hallo Lea,\nmein Zug kommt am Samstag um 10 Uhr an. Ich warte vor dem Haupteingang am Bahnhof. Wir können zuerst im Café frühstücken. Das Stadtmuseum öffnet erst um 12 Uhr. Bring bitte einen Regenschirm mit.\nBis Samstag!\nMila', task:'Du kannst am Samstag nicht kommen. Schreib Mila eine kurze Nachricht. Sag warum und schlage einen anderen Tag vor.', items:[
+['Wann kommt Milas Zug an?',['Samstag um zehn Uhr','Samstag um zwölf Uhr','Sonntag um zehn Uhr'],0,'Mila schreibt: „am Samstag um 10 Uhr“.'],
+['Wo wartet Mila?',['Vor dem Museum','Vor dem Haupteingang am Bahnhof','Im Café'],1,'Der Treffpunkt ist der Haupteingang am Bahnhof.'],
+['Was soll Lea mitbringen?',['Eine Eintrittskarte','Ein Frühstück','Einen Regenschirm'],2,'Mila bittet Lea um einen Regenschirm.'],
+['Ergänze: „Ich ___ am Samstag nach Bonn.“',['fährst','fahre','fahren'],1,'Die erste Person Singular lautet „ich fahre“.'],
+['Ergänze: „Das Café öffnet ___ acht Uhr.“',['am','im','um'],2,'Vor einer Uhrzeit steht „um“.']]},
+A2:{title:'Termine und Pläne', portrait:'Kurze Mitteilungen und Gründe', passage:'Liebe Frau Keller,\nder Fotokurs beginnt diese Woche ausnahmsweise am Donnerstag um 18 Uhr. Der Kursraum ist wegen einer Reparatur geschlossen. Deshalb treffen wir uns in Zimmer 204. Bitte bringen Sie Ihre Kamera mit. Wer keine Kamera hat, kann kostenlos eine ausleihen. Schreiben Sie mir bitte bis Mittwoch, wenn Sie eine Kamera brauchen.\nViele Grüße\nNora Wolf', task:'Schreib Nora eine E-Mail. Sag, ob du am Donnerstag kommen kannst, und bitte entweder um eine Kamera oder stelle eine Frage zum Kurs.',items:[
+['Was ist diese Woche anders?',['Die Teilnehmer zahlen für Kameras.','Der Kurs findet am Donnerstag in Zimmer 204 statt.','Der Kurs fällt aus.'],1,'Donnerstag um 18 Uhr und Zimmer 204 sind ausdrücklich genannt.'],
+['Warum ist der gewöhnliche Kursraum geschlossen?',['Dort findet eine Prüfung statt.','Es gibt zu wenige Teilnehmer.','Er wird repariert.'],2,'„Wegen einer Reparatur“ nennt den Grund.'],
+['Bis wann soll man schreiben, wenn man eine Kamera braucht?',['Bis Mittwoch','Bis Donnerstag um 18 Uhr','Bis Freitag'],0,'Die Frist ist Mittwoch.'],
+['Welche Satzstellung stimmt?',['Ich komme nicht, weil ich muss arbeiten.','Ich komme nicht, weil muss ich arbeiten.','Ich komme nicht, weil ich arbeiten muss.'],2,'Im Nebensatz mit „weil“ steht das finite Verb hier am Ende.'],
+['Ergänze: „Gestern ___ ich meine Kamera vergessen.“',['habe','bin','werde'],0,'„Vergessen“ bildet das Perfekt mit „haben“.']]},
+B1:{title:'Vorschläge und Meinungen',portrait:'Argumente und Bedingungen',passage:'In unserer Stadt soll die Bibliothek sonntags öffnen. Laut einer Umfrage wünschen sich das besonders Berufstätige und Familien. Die Direktorin warnt aber: Ohne zusätzliches Personal wäre eine Sonntagsöffnung nur möglich, wenn die Bibliothek an einem Werktag geschlossen bliebe. Deshalb schlägt der Stadtrat zuerst einen dreimonatigen Versuch vor. Er will nicht nur die Besucher zählen, sondern auch fragen, ob sich die Öffnungszeiten im Alltag bewähren.',task:'Schreib einen kurzen Beitrag für das Stadtforum. Sag, ob du den Versuch unterstützt. Nenne einen Vorteil, einen möglichen Nachteil und deine Empfehlung.',items:[
+['Wer wünscht sich die Sonntagsöffnung besonders?',['Mitarbeitende und Touristen','Schüler und Lehrkräfte','Berufstätige und Familien'],2,'Diese beiden Gruppen werden in der Umfrage genannt.'],
+['Was wäre laut Direktorin ohne zusätzliches Personal nötig?',['An einem Werktag müsste die Bibliothek geschlossen bleiben.','Die Eintrittspreise müssten steigen.','Die Bibliothek müsste umziehen.'],0,'Der Text nennt einen geschlossenen Werktag als Bedingung.'],
+['Was will der Stadtrat außer den Besucherzahlen erfahren?',['Wie viele neue Bücher gekauft werden','Ob die Zeiten im Alltag funktionieren','Wie viele Personen die Umfrage ausgefüllt haben'],1,'Er will wissen, ob sich die Zeiten „im Alltag bewähren“.'],
+['Ergänze: „Wenn ich sonntags Zeit hätte, ___ ich öfter in die Bibliothek gehen.“',['werde','würde','wurde'],1,'„Hätte“ und „würde … gehen“ bilden hier die gedachte Bedingung.'],
+['Welcher Konnektor drückt einen Gegensatz aus? „Die Nachfrage ist groß. ___ fehlt Personal.“',['Daher','Nämlich','Allerdings'],2,'„Allerdings“ schränkt die erste Aussage ein.']]},
+B2:{title:'Argumente abwägen',portrait:'Befunde und Schlussfolgerungen', passage:'Ein Betrieb führte für sechs Monate eine Vier-Tage-Woche ein, ohne die Wochenarbeitszeit zu verkürzen. In der anschließenden Befragung lobten viele Beschäftigte den zusätzlichen freien Tag. Einige berichteten jedoch, dass sie sich an den längeren Arbeitstagen schlechter konzentrieren konnten. Die Leitung bezeichnete das Modell als Erfolg, weil die Zahl der erledigten Aufträge gleich blieb. Die Personalvertretung hielt dagegen, dieser Wert sage wenig über Arbeitsqualität oder Dauerbelastung aus. Sie plädierte deshalb dafür, vor einer dauerhaften Einführung weitere Kennzahlen zu erheben.',task:'Verfasse eine kurze Stellungnahme. Unterscheide zwischen einer Vier-Tage-Woche mit und ohne Arbeitszeitverkürzung und schlage zwei Kriterien für eine faire Bewertung vor.',items:[
+['Was änderte sich im Versuch ausdrücklich nicht?',['Die Zahl der Arbeitstage','Die Wochenarbeitszeit','Die Länge eines Arbeitstags'],1,'Der Versuch verteilte gleich viele Wochenstunden auf vier Tage.'],
+['Womit begründete die Leitung ihre positive Bewertung?',['Die Auftragszahl blieb stabil.','Die Qualität nahm nachweislich zu.','Die Krankmeldungen gingen zurück.'],0,'Sie bezog sich auf die Zahl erledigter Aufträge.'],
+['Welcher Einwand trifft den Kern der Kritik?',['Befragungen von Beschäftigten sind grundsätzlich unzulässig.','Mehr Kennzahlen ersetzen immer das persönliche Gespräch.','Die Menge erledigter Aufträge allein erfasst nicht alle Folgen.'],2,'Die Personalvertretung nennt Qualität und Dauerbelastung als fehlende Aspekte.'],
+['Welche Umformulierung bewahrt den Sinn? „Vor einer dauerhaften Einführung sollen weitere Kennzahlen erhoben werden.“',['Man hat bereits dauerhaft umgestellt und prüft nun die Folgen.','Bevor man das Modell dauerhaft einführt, soll man weitere Kennzahlen erheben.','Eine dauerhafte Einführung findet statt, obwohl weitere Kennzahlen unnötig sind.'],1,'„Bevor“ bildet die zeitliche Reihenfolge korrekt ab.'],
+['Welcher Ausdruck passt zum formellen Bericht?',['Die Daten erlauben keine belastbare Aussage.','Die Daten bringen’s irgendwie nicht.','Mit den Daten ist alles total egal.'],0,'Nur die erste Aussage ist präzise und formell.']]},
+C1:{title:'Positionen und Nuancen',portrait:'Einschränkungen, Register und Textlogik',passage:'Barrierefreiheit wird in Verwaltungsprojekten häufig erst am fertigen Produkt überprüft. Zwar können nachträgliche Tests konkrete Hindernisse sichtbar machen; sie ersetzen aber nicht die Beratung durch Betroffene in der Entwurfsphase. Wer ausschließlich auf das Prüfprotokoll blickt, läuft Gefahr, formale Konformität mit tatsächlicher Nutzbarkeit gleichzusetzen. Das bedeutet nicht, dass Standards verzichtbar wären. Vielmehr sollten sie als überprüfbare Mindestanforderungen verstanden werden, deren Erfüllung durch Beobachtungen im Nutzungskontext ergänzt wird. Der entscheidende Perspektivwechsel besteht folglich nicht darin, weniger zu messen, sondern darin, die Aussagekraft einzelner Messungen nicht zu überschätzen.',task:'Schreibe eine kurze Empfehlung für eine Verwaltung. Formuliere zwei Schritte für ein inklusives Projekt und erkläre, warum standardisierte Prüfungen allein nicht ausreichen.',items:[
+['Welches Verhältnis zwischen Standards und Beobachtung vertritt der Text?',['Beobachtungen sollen Standards ergänzen.','Beobachtungen sollen sämtliche Standards ersetzen.','Beobachtungen sind nur bei nicht bestandener Prüfung zulässig.'],0,'Standards bleiben Mindestanforderungen; Beobachtungen ergänzen sie.'],
+['Worauf zielt die Warnung vor einer Gleichsetzung?',['Normen und Nutzertests würden denselben Aufwand verursachen.','Eine bestandene Prüfung könne fälschlich als Beleg praktischer Nutzbarkeit gelten.','Barrierefreiheit sei ohne Prüfprotokoll überhaupt nicht definierbar.'],1,'Formale Konformität ist nicht automatisch tatsächliche Nutzbarkeit.'],
+['Welche Fortführung entspricht dem Schluss des Textes?',['Künftig werden keine Tests mehr benötigt.','Ein Prüfprotokoll sollte nur noch von Betroffenen unterschrieben werden.','Ein positives Prüfergebnis sollte im Licht weiterer Hinweise interpretiert werden.'],2,'Der Text fordert eine begrenzte Interpretation einzelner Messungen.'],
+['Welche Umschreibung erhält den Sinn von „nicht zu überschätzen“?',['richtig einzuschätzen und nicht für aussagekräftiger zu halten, als sie sind','aus Prinzip zu unterschätzen','durch zusätzliche Messungen zu vergrößern'],0,'Nicht zu überschätzen bedeutet nicht, den Wert grundsätzlich kleinzureden.'],
+['Welche Fortsetzung stellt eine Einräumung mit anschließender Einschränkung dar?',['Darum geben Tests keine Hinweise, folglich entfallen sie.','Tests können zwar Hindernisse zeigen, doch eine frühe Beratung ersetzen sie nicht.','Sobald Tests erfolgreich sind, erübrigt sich die Entwurfsphase.'],1,'„Zwar … doch“ verbindet Einräumung und Einschränkung.']]},
+C2:{title:'Implikationen und Stil',portrait:'Ungesagtes, Begriffsarbeit und feine Äquivalenz',passage:'Eine Stadt, die ihr Archiv digitalisiert, verspricht mitunter, die Vergangenheit „für alle“ zugänglich zu machen. Das Versprechen ist nicht falsch; es ist nur unvollständig. Schon die Auswahl des zu digitalisierenden Materials entscheidet mit darüber, welche Stimmen künftig ohne weiteres auffindbar sind. Was nicht digitalisiert wird, verschwindet nicht aus dem Archiv, wohl aber leicht aus der Wahrnehmung jener, für die Suche und Auffindbarkeit zusammenfallen. Daran ändert eine leistungsfähigere Suchmaschine wenig. Um den Zugang tatsächlich zu erweitern, müsste das Archiv deshalb nicht nur Bestände erschließen, sondern auch seine Auswahl sichtbar machen. Transparenz wäre hier kein freundlicher Zusatz zur Digitalisierung, sondern ein Teil dessen, was erst verhindert, dass leichtere Suche mit vollständigerer Überlieferung verwechselt wird.',task:'Schreibe einen kurzen Kommentar zur These „Was online auffindbar ist, prägt das kollektive Gedächtnis“. Arbeite mit einem Gegenargument und zeige, wo die These an Grenzen stößt.',items:[
+['Warum nennt der Text das Versprechen „unvollständig“?',['Das Archiv ist nach der Digitalisierung grundsätzlich nicht mehr zugänglich.','Niemand kann digitale Dokumente ohne Suchmaschine finden.','Die digitale Auswahl beeinflusst Sichtbarkeit, ohne dass diese Grenze im Versprechen benannt wird.'],2,'Der Text beanstandet nicht den Zugangszuwachs, sondern die verschwiegene Selektivität.'],
+['Welche Funktion hat „wohl aber“ im Satz zum nicht digitalisierten Material?',['Es korrigiert eine mögliche Folgerung: nicht physisch verschwunden, aber praktisch weniger sichtbar.','Es bekräftigt, dass nicht digitalisierte Dokumente aus dem Archiv entfernt werden.','Es drückt Unsicherheit darüber aus, ob überhaupt digitalisiert wurde.'],0,'Die Wendung setzt den zweiten Verlust ausdrücklich gegen den ersten.'],
+['Welche Annahme über die bessere Suchmaschine kritisiert der Text indirekt?',['Sie könne auch Metadaten durchsuchen.','Bessere Auffindbarkeit könne fehlende digitale Bestände ausgleichen.','Sie könnte für verschiedene Zielgruppen nützlich sein.'],1,'Eine bessere Suche ändert nicht, was überhaupt digital erfasst wurde.'],
+['Welche Formulierung gibt die Rolle der Transparenz am genauesten wieder?',['Sie ist ein optionales Mittel der Öffentlichkeitsarbeit.','Sie stellt sicher, dass alle Originale digitalisiert werden.','Sie macht die Grenzen des digitalen Ausschnitts erkennbar und beugt einer Fehlinterpretation vor.'],2,'Der Schluss beschreibt Transparenz als Schutz vor einer Gleichsetzung, nicht als Vollständigkeitsgarantie.'],
+['Welche Folgerung wäre durch den Text gedeckt?',['Ein transparentes Digitalisat erlaubt es, den Bestand als bewusst ausgewählten Ausschnitt zu lesen.','Erst eine lückenlose Digitalisierung macht Transparenz erforderlich.','Ein nicht erfasster Bestand ist bereits aus der Überlieferung getilgt.'],0,'Die Sichtbarkeit der Auswahl schafft einen Rahmen zur Einordnung des digitalen Bestands.']]}
+};
+
+const $=id=>document.getElementById(id);
+const answers=new Map();
+let level=Object.hasOwn(bank,location.hash.slice(1).toUpperCase())?location.hash.slice(1).toUpperCase():'A1';
+let evaluated=false;
+function make(tag, cls, text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+function progress(){const total=bank[level].items.length;$('meter').textContent=(answers.get(level)?.size||0)+' / '+total+' beantwortet';}
+for(const key of Object.keys(bank)){
+ const button=make('button','level',key);button.type='button';button.dataset.level=key;button.setAttribute('aria-controls','test-form');
+ button.addEventListener('click',()=>{if(key===level)return;level=key;history.replaceState(null,'','#'+key);render();});$('levels').append(button);
+}
+function render(){
+ const test=bank[level], current=answers.get(level)||new Map();answers.set(level,current);evaluated=false;
+ for(const b of $('levels').children)b.setAttribute('aria-pressed',String(b.dataset.level===level));
+ $('test-title').textContent=level+' · '+test.title;$('test-description').textContent=test.portrait;
+ $('passage').textContent=test.passage;$('writing').textContent=test.task;$('score').hidden=true;$('score').textContent='';
+ $('questions').replaceChildren();
+ test.items.forEach(([prompt,options],i)=>{
+   if(i===3)$('questions').append(make('p','section-label','Sprachgebrauch'));
+   const group=make('fieldset','item');group.dataset.index=i;group.append(make('legend','',(i+1)+'. '+prompt));
+   options.forEach((choice,j)=>{
+     const label=make('label','choice');const input=make('input');input.type='radio';input.name='item-'+i;input.value=j;input.checked=current.get(i)===j;
+     input.addEventListener('change',()=>{current.set(i,j);if(evaluated){evaluated=false;clearFeedback();}progress();});
+     label.append(input,make('span','',choice));group.append(label);
+   });
+   $('questions').append(group);
+ });
+ progress();
+}
+function clearFeedback(){
+ $('score').hidden=true;$('score').textContent='';
+ $('questions').querySelectorAll('.correct,.incorrect').forEach(el=>el.classList.remove('correct','incorrect'));
+ $('questions').querySelectorAll('.explain').forEach(el=>el.remove());
+}
+$('test-form').addEventListener('submit',e=>{
+ e.preventDefault();clearFeedback();
+ const current=answers.get(level),items=bank[level].items;
+ if(current.size<items.length){const remaining=items.length-current.size;$('score').textContent=remaining===1?'Bitte beantworte noch eine Frage.':'Bitte beantworte noch '+remaining+' Fragen.';$('score').hidden=false;
+ $('questions').querySelectorAll('.item').forEach(group=>{if(!current.has(Number(group.dataset.index)))group.querySelector('input').setAttribute('data-unanswered','true');else group.querySelector('input').removeAttribute('data-unanswered');});
+ $('questions').querySelector('[data-unanswered]')?.focus();return;}
+ let correct=0;
+ $('questions').querySelectorAll('.item').forEach((group,i)=>{
+    const selected=current.get(i),key=items[i][2];
+    if(selected===key)correct++;
+    const choices=group.querySelectorAll('.choice');choices[key].classList.add('correct');if(selected!==key)choices[selected].classList.add('incorrect');
+    group.append(make('p','explain',(selected===key?'Richtig. ':'Richtige Antwort: '+items[i][1][key]+' · ')+items[i][3]));
+ });
+ evaluated=true;$('score').textContent=correct+' von '+items.length+' richtig.';$('score').hidden=false;$('score').focus();
+});
+$('retry').addEventListener('click',()=>{answers.delete(level);render();$('questions').querySelector('input')?.focus();});
+window.addEventListener('hashchange',()=>{const next=location.hash.slice(1).toUpperCase();if(Object.hasOwn(bank,next)&&next!==level){level=next;render();}});
+render();
+</script>
+</body>
+</html>
