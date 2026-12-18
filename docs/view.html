@@ -1,758 +1,278 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>DOCS</title>
-
-   <style>
-/* =====================================================
-   GLOBAL RESET
-===================================================== */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-
-/* =====================================================
-   BODY
-===================================================== */
-
-body {
-    font-family:
-        "Segoe UI",
-        SegoeUI,
-        "Helvetica Neue",
-        Helvetica,
-        Arial,
-        sans-serif;
-
-    background: #f5f5f5;
-    color: #111;
-
-    transition:
-        background 0.25s,
-        color 0.25s;
-}
-
-
-/* =====================================================
-   PAGE SCROLLBAR
-===================================================== */
-
-html {
-    scrollbar-width: auto;
-    scrollbar-color: #a8a8a8 #e5e5e5;
-}
-
-html::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-}
-
-html::-webkit-scrollbar-track {
-    background: #e5e5e5;
-}
-
-html::-webkit-scrollbar-thumb {
-    background: #a8a8a8;
-    border: 3px solid #e5e5e5;
-    border-radius: 999px;
-}
-
-html::-webkit-scrollbar-thumb:hover {
-    background: #888;
-}
-
-
-/* =====================================================
-   DARK THEME SCROLLBAR
-===================================================== */
-
-html.dark-theme {
-    scrollbar-color: #555 #111;
-}
-
-html.dark-theme::-webkit-scrollbar-track {
-    background: #111;
-}
-
-html.dark-theme::-webkit-scrollbar-thumb {
-    background: #555;
-    border-color: #111;
-}
-
-html.dark-theme::-webkit-scrollbar-thumb:hover {
-    background: #707070;
-}
-
-
-/* =====================================================
-   FLOATING ACRYLIC HEADER
-===================================================== */
-
-header {
-    position: sticky;
-    top: 20px;
-    z-index: 1000;
-
-    margin: 20px 40px 0;
-    height: 64px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 18px;
-
-    border-radius: 16px;
-
-    background: rgba(212, 212, 212, 0.67);
-    color: #102847;
-
-    border: 0 solid rgba(255, 255, 255, 0.65);
-
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0.12);
-
-    font-size: 26px;
-    font-weight: 400;
-
-    transition:
-        background 0.25s,
-        color 0.25s,
-        border-color 0.25s,
-        box-shadow 0.25s;
-}
-
-.header-title {
-    flex: 1;
-    text-align: center;
-    margin-left: 54px;
-    user-select: none;
-}
-
-.logo {
-    width: 100px;
-}
-
-
-/* =====================================================
-   DASHBOARD SECTIONS
-===================================================== */
-
-.dashboard-section {
-    margin: 20px;
-
-    border: 1px solid #ddd;
-    border-radius: 8px;
-
-    overflow: visible;
-
-    background: #fff;
-
-    transition:
-        background 0.25s,
-        border-color 0.25s;
-}
-
-
-/* =====================================================
-   SECTION HEADINGS
-===================================================== */
-
-.dashboard-section h2 {
-    position: sticky;
-    top: 104px;
-    z-index: 500;
-
-    padding: 15px 20px;
-
-    background: rgba(219, 219, 219, 0.689);
-    color: #102847;
-
-    border-left: 6px solid #0e2c55;
-    border-radius: 8px;
-
-    font-size: 28px;
-    font-weight: 400;
-
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0.08);
-
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
-    transition:
-        background 0.25s,
-        color 0.25s,
-        border-color 0.25s;
-}
-
-
-/* =====================================================
-   SECTION CONTENT
-===================================================== */
-
-.section-content {
-    margin: 20px 24px;
-    padding: 20px 24px;
-}
-
-.section-content > p {
-    margin-bottom: 20px;
-    line-height: 1.6;
-}
-
-
-/* =====================================================
-   RESOURCE GROUPS
-===================================================== */
-
-.resource-group {
-    margin: 28px 0;
-}
-
-.resource-group:last-child {
-    margin-bottom: 8px;
-}
-
-.resource-group h3 {
-    margin-bottom: 14px;
-
-    font-size: 19px;
-    font-weight: 500;
-
-    color: #333;
-}
-
-
-
-/* =====================================================
-   RESOURCE GRID
-===================================================== */
-
-.resource-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(auto-fill, minmax(min(100%, 350px), 350px));
-
-    gap: 16px;
-
-    margin: 20px 0;
-
-    justify-content: start;
-}
-
-
-/* =====================================================
-   RESOURCE TILES
-===================================================== */
-
-.resource-tile {
-    display: flex;
-    align-items: center;
-
-    gap: 14px;
-
-    width: 100%;
-    min-height: 90px;
-
-    padding: 16px;
-
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-
-    background: #f8f8f8;
-    color: #222;
-
-    text-decoration: none;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-
-/* Tile icon */
-
-.tile-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 44px;
-    height: 44px;
-
-    border-radius: 10px;
-    background: #e8e8e8;
-
-    font-size: 21px;
-}
-
-
-/* Lucide SVG sizing */
-
-.tile-icon svg {
-    width: 22px;
-    height: 22px;
-    stroke-width: 1.8;
-}
-
-.tile-action svg {
-    width: 17px;
-    height: 17px;
-    stroke-width: 1.8;
-}
-
-
-/* Tile content */
-
-.tile-content {
-    display: flex;
-    flex-direction: column;
-
-    flex: 1;
-    min-width: 0;
-    gap: 4px;
-}
-
-
-/* Tile action */
-
-.tile-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 30px;
-    height: 30px;
-}
-
-
-/* =====================================================
-   RESOURCE TILES
-===================================================== */
-
-.resource-tile {
-    display: flex;
-    align-items: center;
-
-    gap: 14px;
-
-    min-width: 0;
-    min-height: 76px;
-
-    padding: 14px 16px;
-
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-
-    background: #f8f8f8;
-    color: #222;
-
-    text-decoration: none;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-
-/* Tile hover */
-
-.resource-tile:hover {
-    background: #fff;
-
-    border-color: #c5c5c5;
-
-    transform: translateY(-2px);
-
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
-}
-
-
-/* Keyboard accessibility */
-
-.resource-tile:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 3px;
-}
-
-
-/* =====================================================
-   TILE LEFT ICON
-===================================================== */
-
-.tile-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 42px;
-    height: 42px;
-
-    border-radius: 10px;
-
-    background: #e8e8e8;
-    color: #333;
-
-    font-size: 21px;
-}
-
-
-/* =====================================================
-   TILE CONTENT
-===================================================== */
-
-.tile-content {
-    display: flex;
-    flex-direction: column;
-
-    flex: 1;
-    min-width: 0;
-
-    gap: 4px;
-}
-
-.tile-title {
-    font-size: 15px;
-    font-weight: 600;
-
-    line-height: 1.4;
-
-    color: inherit;
-}
-
-.tile-description {
-    font-size: 12px;
-    font-weight: 400;
-
-    line-height: 1.4;
-
-    color: #777;
-}
-
-
-/* =====================================================
-   TILE RIGHT ACTION ICON
-===================================================== */
-
-.tile-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 30px;
-    height: 30px;
-
-    color: #888;
-
-    font-size: 15px;
-
-    transition:
-        color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.resource-tile:hover .tile-action {
-    color: #222;
-    transform: translate(2px, -2px);
-}
-
-
-/* =====================================================
-   GENERAL IFRAME
-===================================================== */
-
-iframe {
-    width: 100%;
-    min-height: 600px;
-    height: auto;
-
-    border: none;
-    border-radius: 8px;
-}
-
-
-/* =====================================================
-   PDF
-===================================================== */
-
-.docs-pdf {
-    width: 100%;
-    height: 600px;
-
-    border-radius: 8px;
-    border: none;
-
-    transition: filter 0.25s;
-}
-
-
-/* =====================================================
-   DARK THEME
-===================================================== */
-
-body.dark-theme {
-    background: #111;
-    color: #fff;
-}
-
-
-/* Dark acrylic header */
-
-body.dark-theme header {
-    background: rgba(55, 55, 55, 0.7);
-    color: #f5f5f5;
-
-    border-color: rgba(255, 255, 255, 0.12);
-
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-}
-
-
-/* Dark sections */
-
-body.dark-theme .dashboard-section {
-    background: #1a1a1a;
-    border-color: #333;
-}
-
-
-/* Dark sticky headings */
-
-body.dark-theme .dashboard-section h2 {
-    background: rgba(35, 35, 35, 0.685);
-    color: #e5e7eb;
-
-    border-left-color: #1a73e8;
-
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-
-/* Dark resource group headings */
-
-body.dark-theme .resource-group h3 {
-    color: #e5e7eb;
-}
-
-
-/* Dark resource tiles */
-
-body.dark-theme .resource-tile {
-    background: #242424;
-    color: #f5f5f5;
-
-    border-color: #383838;
-}
-
-body.dark-theme .resource-tile:hover {
-    background: #303030;
-    border-color: #555;
-
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-
-/* Dark tile icons */
-
-body.dark-theme .tile-icon {
-    background: #353535;
-    color: #e5e5e5;
-}
-
-
-/* Dark tile descriptions */
-
-body.dark-theme .tile-description {
-    color: #aaa;
-}
-
-
-/* Dark tile action */
-
-body.dark-theme .tile-action {
-    color: #999;
-}
-
-body.dark-theme .resource-tile:hover .tile-action {
-    color: #fff;
-}
-
-
-/* Dark PDF */
-
-body.dark-theme .docs-pdf {
-    filter: invert(1) hue-rotate(180deg);
-}
-
-
-/* =====================================================
-   RESPONSIVE LAYOUT
-===================================================== */
-
-@media (max-width: 768px) {
-
-    header {
-        margin: 12px 12px 0;
-        top: 12px;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOCS</title>
+  <script>
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    function applySystemTheme() {
+      document.documentElement.classList.toggle("dark-theme", systemTheme.matches);
+      if (document.body) document.body.classList.toggle("dark-theme", systemTheme.matches);
     }
-
-    .header-title {
-        margin-left: 0;
-    }
-
-    .dashboard-section {
-        margin: 12px;
-    }
-
-    .dashboard-section h2 {
-        top: 88px;
-        font-size: 22px;
-        padding: 13px 16px;
-    }
-
-    .section-content {
-        margin: 12px 0;
-        padding: 14px;
-    }
-
-   .resource-grid {
-        grid-template-columns:
-            repeat(auto-fill, minmax(min(100%, 350px), 350px));
-    }
-
-    .resource-tile {
-        min-height: 70px;
-        padding: 12px;
-    }
-
+    applySystemTheme();
+    if (systemTheme.addEventListener) systemTheme.addEventListener("change", applySystemTheme);
+    else if (systemTheme.addListener) systemTheme.addListener(applySystemTheme);
+  </script>
+  <style>
+:root{
+  color-scheme:light;--bg:#ecf0fa;--paper:#f9fbff;--card:#fff;--ink:#17213e;--muted:#4b5776;--line:#d6def0;
+  --accent:#3b38b1;--accent2:#e7e8ff;--bar:#fff;--shadow:0 18px 46px #293d7d14;--pill:#fffaff;--frame:#fff;
+  --shell:72rem;--gutter:clamp(.8rem,3.2vw,2rem);--ease:cubic-bezier(.2,.8,.25,1);
+}
+html.dark-theme{
+  color-scheme:dark;--bg:#0c1121;--paper:#131b30;--card:#19233d;--ink:#f2f4ff;--muted:#b2bddc;--line:#344260;
+  --accent:#c8c5ff;--accent2:#283061;--bar:#161f35;--shadow:0 22px 56px #0306174d;--pill:#22294c;--frame:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:6.4rem;scrollbar-color:var(--muted) var(--bg)}
+body{margin:0;min-height:100vh;font:1rem/1.55 "Segoe UI",system-ui,sans-serif;background:
+  radial-gradient(ellipse at 7% 0%,#7d78ff29,transparent 38rem),
+  radial-gradient(ellipse at 98% 13%,#37b5ec21,transparent 33rem),var(--bg);color:var(--ink)}
+h1,h2,h3,p{margin:0}
+button{font:inherit}
+a{color:var(--accent)}
+:where(a,button,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.skip{position:fixed;top:.6rem;left:1rem;z-index:20;background:var(--card);padding:.65rem 1rem;border-radius:.65rem;transform:translateY(-180%)}
+.skip:focus{transform:none}
+.viewer-bar{position:sticky;z-index:10;top:0;background:var(--bar);border-bottom:1px solid var(--line)}
+@supports (background:color-mix(in srgb,#fff 90%,transparent)){
+.viewer-bar{background:color-mix(in srgb,var(--bar) 91%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+}
+.bar-inner{margin:auto;max-width:var(--shell);min-height:4.25rem;padding:.6rem var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.brand{display:flex;align-items:center;gap:.52rem;font-weight:720;letter-spacing:.04em;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.62rem;background:#4542c4;color:white;box-shadow:0 3px 10px #5145ce46}
+.brand-mark svg{width:1.2rem;height:1.2rem}
+.bar-context{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.scroll-track{position:absolute;width:100%;height:3px;inset:auto 0 -1px;overflow:hidden;pointer-events:none}
+.scroll-fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#5449db,#8c64e9,#17a9ba)}
+.shell{width:min(100%,var(--shell));margin:auto;padding:clamp(1.1rem,4vw,3rem) var(--gutter) max(2.5rem,env(safe-area-inset-bottom))}
+#viewer{min-width:0}
+.status-panel{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:clamp(1rem,4vw,4rem);min-height:25rem;padding:clamp(1.25rem,4.3vw,4rem);overflow:hidden;
+  border:1px solid var(--line);border-radius:clamp(1.2rem,3.8vw,2.5rem);background:linear-gradient(155deg,var(--paper),var(--card));box-shadow:var(--shadow);animation:panel-in .62s var(--ease) both}
+.status-copy{position:relative;z-index:1}
+.status-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.32rem .68rem;border-radius:99px;border:1px solid var(--line);color:var(--accent);background:var(--pill);font-size:.74rem;font-weight:720;letter-spacing:.085em;text-transform:uppercase}
+.status-dot{width:.44rem;height:.44rem;border-radius:50%;background:currentColor}
+.status-panel[data-state=loading] .status-dot{animation:throb 1.4s ease-in-out infinite}
+.status-title,.library-head h1{margin:.72rem 0;font-size:clamp(2rem,5.2vw,4.05rem);line-height:1.05;letter-spacing:-.055em;font-weight:740;text-wrap:balance}
+.status-summary,.library-head p{max-width:38ch;color:var(--muted);font-size:clamp(.96rem,1.6vw,1.12rem)}
+.status-action{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;margin-top:1.3rem;padding:.65rem .95rem;border:0;border-radius:.85rem;background:#4542c4;color:white;text-decoration:none;font-weight:680;cursor:pointer;transition:background .2s,transform .2s var(--ease)}
+.status-action:hover{background:#3935a7;transform:translateY(-2px)}
+.status-action:active{transform:scale(.97)}
+.status-action svg{width:1.05rem;height:1.05rem}
+.motion-art{width:100%;max-width:23rem;height:auto;max-height:17rem;justify-self:center;overflow:visible}
+.orbit-line{stroke:#7f86e390;stroke-width:1;fill:none;stroke-dasharray:4 6}
+.orbit-dot{fill:#6b62ed;transform-origin:170px 116px;animation:orbit 13s linear infinite}
+.orbit-dot.alt{fill:#0d9fb2;animation-duration:17s;animation-direction:reverse}
+.art-sheet{transform-box:fill-box;transform-origin:center;animation:float 5s ease-in-out infinite}
+.art-sheet.back{animation-delay:-2s}
+.art-shine{animation:throb 3s ease-in-out infinite}
+.library-head{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.18rem,4.5vw,3rem);margin-bottom:1.1rem;border:1px solid var(--line);border-radius:clamp(1.15rem,3vw,2rem);background:linear-gradient(137deg,var(--paper),var(--accent2));box-shadow:var(--shadow);animation:panel-in .55s var(--ease) both}
+.library-head::after{content:"";pointer-events:none;position:absolute;z-index:-1;top:-73%;right:-6%;width:clamp(13rem,42vw,29rem);aspect-ratio:1;border:1px solid #7c71fc61;border-radius:39%;background:radial-gradient(ellipse at 65% 35%,#7c71fc30,transparent 60%);box-shadow:0 0 0 17px #7c71fc16,0 0 0 36px #7c71fc12,0 0 0 60px #7c71fc10;animation:orbit 36s linear infinite}
+.library-head h1{font-size:clamp(1.85rem,4vw,3.35rem)}
+.library-head p{max-width:55ch}
+.dashboard-section{margin:0 0 1rem;min-width:0;border:1px solid var(--line);border-radius:clamp(1rem,2.5vw,1.55rem);background:var(--paper);box-shadow:var(--shadow)}
+.dashboard-section h2{position:sticky;top:4.35rem;z-index:2;margin:0;padding:clamp(.76rem,2vw,1.25rem) clamp(.8rem,3vw,1.6rem);border-bottom:1px solid var(--line);border-radius:clamp(1rem,2.5vw,1.55rem) clamp(1rem,2.5vw,1.55rem) 0 0;background:var(--paper);color:var(--ink);font-size:clamp(1.12rem,2.7vw,1.76rem);font-weight:690;letter-spacing:-.025em;line-height:1.22;overflow-wrap:anywhere}
+.section-content{padding:clamp(.72rem,2.7vw,1.65rem);min-width:0}
+.section-content>p{margin-bottom:1rem;color:var(--muted)}
+.resource-group{margin:1.22rem 0}
+.resource-group:first-child{margin-top:.1rem}
+.resource-group:last-child{margin-bottom:.1rem}
+.resource-group h3{margin-bottom:.65rem;color:var(--muted);font-weight:700;font-size:1rem}
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18.25rem),1fr));gap:clamp(.58rem,1.6vw,1rem);margin:.65rem 0 1.2rem}
+.resource-grid:last-child{margin-bottom:.15rem}
+.resource-tile{position:relative;display:flex;align-items:center;gap:clamp(.6rem,1.3vw,.9rem);width:100%;min-width:0;min-height:4.55rem;padding:.78rem .85rem;
+  border:1px solid var(--line);border-radius:1rem;background:var(--card);color:var(--ink);text-decoration:none;overflow-wrap:anywhere;
+  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;-webkit-tap-highlight-color:#6b62ed22}
+@media(hover:hover) and (pointer:fine){.resource-tile:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px #20245d23}.resource-tile:hover .tile-action{transform:translate(3px,-2px);color:var(--accent)}}
+.resource-tile:active{transform:scale(.985)}
+.tile-icon{display:grid;place-items:center;flex:0 0 2.65rem;height:2.65rem;border-radius:.78rem;background:var(--accent2);color:var(--accent);font-size:1.15rem}
+.tile-icon:empty::before{content:"";width:1rem;height:1.15rem;border:1.6px solid;border-radius:.18rem;box-shadow:inset 0 -.22rem var(--accent2),inset 0 -.32rem currentColor}
+.tile-icon svg{width:1.23rem;height:1.23rem;stroke-width:1.8}
+.tile-content{display:flex;flex:1;min-width:0;flex-direction:column;gap:.15rem}
+.tile-title{font-size:.98rem;line-height:1.35;font-weight:690}
+.tile-description{font-size:.85rem;line-height:1.38;color:var(--muted)}
+.tile-action{display:grid;place-items:center;flex:0 0 1.24rem;color:var(--muted);transition:transform .25s var(--ease),color .25s}
+.tile-action:empty::before{content:"↗"}
+.tile-action svg{width:1.1rem;height:1.1rem;stroke-width:1.8}
+#viewer img,#viewer video{max-width:100%;height:auto}
+#viewer iframe,#viewer .docs-pdf{display:block;width:100%;min-height:60vh;border:0;border-radius:.7rem;background:var(--frame);height:72vh}
+#viewer table{max-width:100%}
+.table-scroll{overflow:auto;max-width:100%;border-radius:.65rem}
+.table-scroll:focus-visible{outline-offset:1px}
+.reveal-now{animation:resource-in .52s var(--ease) both;animation-delay:var(--enter-delay,0ms)}
+@keyframes resource-in{from{opacity:.6;translate:0 13px;scale:.99}to{opacity:1;translate:0 0;scale:1}}
+@keyframes panel-in{from{opacity:.3;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes throb{50%{opacity:.44}}
+@media(max-width:42rem){
+  html{scroll-padding-top:4.15rem}
+  .bar-inner{min-height:3.35rem}
+  .library-head::after{right:-34%;top:-53%}
+  .dashboard-section h2{position:static}
+  .status-panel{grid-template-columns:minmax(0,1fr);min-height:0;gap:1rem}
+  .motion-art{order:2;width:min(100%,16rem);max-height:10rem}
+  .resource-grid{grid-template-columns:minmax(0,1fr)}
+  .status-action{width:100%;max-width:22rem}
+  #viewer iframe,#viewer .docs-pdf{height:70vh}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
-  </head>
-
-  <body>
-    <header>
-  <div class="header-title">
-    <img src="docs.png" alt="DOCS" class="logo" />
-  </div>
-</header>
-
+</head>
+<body>
+  <a href="#document-shell" class="skip">Skip to document</a>
+  <header class="viewer-bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg>
+      </span>DOCS</div>
+      <div class="bar-context">Document viewer</div>
+    </div>
+    <div class="scroll-track" aria-hidden="true"><div class="scroll-fill"></div></div>
+  </header>
+  <main class="shell" id="document-shell" tabindex="-1">
     <div id="viewer"></div>
-
-    <script>
-/* =========================
-   SYSTEM THEME
-   ========================= */
-
-const systemTheme =
-  window.matchMedia("(prefers-color-scheme: dark)");
-
-
-function applySystemTheme() {
-
-  if (systemTheme.matches) {
-
-    document.body.classList.add("dark-theme");
-    document.documentElement.classList.add("dark-theme");
-
-  } else {
-
-    document.body.classList.remove("dark-theme");
-    document.documentElement.classList.remove("dark-theme");
-
-  }
-
-}
-
-
-/* Apply system theme on page load */
-
-applySystemTheme();
-
-
-/* Follow system theme changes dynamically */
-
-systemTheme.addEventListener(
-  "change",
-  applySystemTheme
-);
-
-
-      /* =========================
-   DOCSviewer
-   ========================= */
-
-      const SCRIPT_URL =
+    <noscript>JavaScript is required to open documents in DOCS.</noscript>
+  </main>
+  <script>
+    applySystemTheme();
+    const SCRIPT_URL =
         "https://script.google.com/macros/s/AKfycbzIWFNsu6ugUZapOte41HXwSDOfC--TSdXTAWIIg7H19e3bm5svEapdwJHaOqkobFhkDg/exec";
+    const params = new URLSearchParams(window.location.search);
+    const docsId = params.get("id");
+    const viewer = document.getElementById("viewer");
+    const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+    const art = `<svg class="motion-art" aria-hidden="true" focusable="false" viewBox="0 0 340 232">
+      <defs>
+        <linearGradient id="sheetInk" x2="1" y2="1"><stop stop-color="#9691ff"/><stop offset="1" stop-color="#4744c1"/></linearGradient>
+        <linearGradient id="sheetBack" x2="1" y2="1"><stop stop-color="#bbf0fd"/><stop offset="1" stop-color="#6faadf"/></linearGradient>
+      </defs>
+      <ellipse class="orbit-line" cx="170" cy="116" rx="155" ry="74" transform="rotate(-14 170 116)"/>
+      <ellipse class="orbit-line" cx="170" cy="116" rx="126" ry="92" transform="rotate(19 170 116)"/>
+      <circle class="orbit-dot" cx="255" cy="45" r="4"/><circle class="orbit-dot alt" cx="76" cy="160" r="4"/>
+      <g transform="translate(102 40) rotate(-15 65 80)"><g class="art-sheet back">
+        <rect width="118" height="149" rx="20" fill="url(#sheetBack)" stroke="#e8fcff" stroke-opacity=".8"/>
+        <path d="M21 31h51m-51 17h32m-32 17h61" stroke="#234b7d" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+      </g></g>
+      <g transform="translate(139 37) rotate(10 65 80)"><g class="art-sheet">
+        <rect width="116" height="153" rx="19" fill="url(#sheetInk)" stroke="#e5e3ff" stroke-opacity=".7"/>
+        <path d="M19 31h48m-48 17h67m-67 15h51" stroke="#fff" stroke-width="4" stroke-opacity=".68" stroke-linecap="round"/>
+        <rect x="20" y="86" width="76" height="46" rx="11" fill="#f3f1ff" fill-opacity=".9"/>
+        <path d="M49 107h18v12H49zM52.5 107v-4a5.5 5.5 0 0 1 11 0v4" fill="none" stroke="#403bb1" stroke-width="2" stroke-linejoin="round"/>
+      </g></g>
+      <path class="art-shine" d="M262 147v22m-11-11h22M63 66v16m-8-8h16" stroke="#8274f7" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
 
-      const params = new URLSearchParams(window.location.search);
-
-      const docsId = params.get("id");
-
-      const docsNode = localStorage.getItem("DOCSnode");
-
-      const viewer = document.getElementById("viewer");
-
-      if (!docsId) {
-        viewer.innerHTML = "<h2>Invalid DOCSid.</h2>";
-      } else if (!docsNode) {
-        viewer.innerHTML = "<h2>This browser has no DOCSlicense.</h2>";
-      } else {
-        fetch(
-          SCRIPT_URL +
-            "?id=" +
-            encodeURIComponent(docsId) +
-            "&node=" +
-            encodeURIComponent(docsNode),
-        )
-          .then((r) => r.json())
-
-          .then((data) => {
-            if (!data.html) {
-              viewer.innerHTML = "<h2>Access denied.</h2>";
-
-              return;
-            }
-
-            viewer.innerHTML = data.html;
-          })
-
-          .catch(() => {
-            viewer.innerHTML = "<h2>Unable to contact DOCSviewer.</h2>";
-          });
+    function status(state, label, title, description, action) {
+      viewer.dataset.state = state;
+      viewer.setAttribute("aria-busy", String(state === "loading"));
+      viewer.innerHTML = `<section class="status-panel" data-state="${state}">
+        <div class="status-copy"><div class="status-pill"><span class="status-dot" aria-hidden="true"></span>${label}</div>
+        <h1 class="status-title">${title}</h1><p class="status-summary" role="status">${description}</p></div>${art}</section>`;
+      if (action) {
+        const control = document.createElement(action.href ? "a" : "button");
+        control.className = "status-action";
+        if (action.href) control.href = action.href;
+        else { control.type = "button"; control.addEventListener("click", action.click); }
+        control.textContent = action.label;
+        control.insertAdjacentHTML("beforeend", arrow);
+        viewer.querySelector(".status-copy").append(control);
       }
-    </script>
+      updateProgress();
+    }
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    function updateProgress() {
+      const total = document.documentElement.scrollHeight - innerHeight;
+      document.querySelector(".scroll-fill").style.transform = "scaleX(" + (total > 0 ? Math.min(1, Math.max(0,scrollY / total)) : 0) + ")";
+    }
+    let progressTick = false;
+    function queueProgress() {
+      if (progressTick) return;
+      progressTick = true;
+      requestAnimationFrame(() => { progressTick = false; updateProgress(); });
+    }
+    addEventListener("scroll", queueProgress, { passive:true });
+    addEventListener("resize", queueProgress, { passive:true });
+    if ("ResizeObserver" in window) new ResizeObserver(queueProgress).observe(viewer);
 
-<script>
-    
-/* =====================================================
-   LUCIDE ICON SYSTEM
-===================================================== */
+    function polishDocument() {
+      const sections = Array.from(viewer.querySelectorAll(".dashboard-section"));
+      if (sections.length && !viewer.querySelector("h1")) {
+        const intro = document.createElement("div");
+        intro.className = "library-head";
+        intro.innerHTML = '<span class="status-pill">DOCS library</span><h1>' +
+          (docsId === "de.siic.shared" ? "German Learning Resources" : "Document library") +
+          '</h1><p>Choose a resource to open it.</p>';
+        viewer.prepend(intro);
+      }
+      viewer.querySelectorAll("iframe:not([title])").forEach(el => el.title = "Embedded document");
+      viewer.querySelectorAll(".section-content table").forEach(table => {
+        if (table.closest(".table-scroll") || table.parentElement.tagName === "TD") return;
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-scroll";
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Scrollable document table");
+        table.before(wrapper);
+        wrapper.append(table);
+      });
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const reveal = new IntersectionObserver(entries => {
+          let batch = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.style.setProperty("--enter-delay", Math.min(batch++, 4) * 42 + "ms");
+            entry.target.classList.add("reveal-now");
+            reveal.unobserve(entry.target);
+          }
+        }, { threshold:.12 });
+        viewer.querySelectorAll(".resource-tile, .dashboard-section h2").forEach(node => reveal.observe(node));
+      }
+      queueProgress();
+    }
 
+    async function loadDocument() {
+      if (!docsId) {
+        status("invalid", "Document link", "No document ID", "Open the complete document link to continue.");
+        return;
+      }
+      const accessLink = "./?id=" + encodeURIComponent(docsId);
+      let docsNode;
+      try { docsNode = localStorage.getItem("DOCSnode"); }
+      catch {
+        status("storage", "Browser storage", "Allow browser storage", "DOCS needs browser storage to read your license. Allow it, then try again.", {label:"Try again", click:loadDocument});
+        return;
+      }
+      if (!docsNode) {
+        status("locked", "DOCSlicense required", "This document is locked", "This browser has no DOCSlicense. Open the access page to get started.", {label:"Open access page",href:accessLink});
+        return;
+      }
+      status("loading", "Checking access", "Opening your document", "Checking this browser’s DOCSlicense.");
+      let data;
+      try {
+        const response = await fetch(SCRIPT_URL + "?id=" + encodeURIComponent(docsId) + "&node=" + encodeURIComponent(docsNode));
+        if (!response.ok) throw new Error("Request failed");
+        data = await response.json();
+      } catch {
+        status("error", "Connection issue", "Couldn’t load the document", "DOCSviewer couldn’t be reached. Check your connection and try again.", {label:"Try again",click:loadDocument});
+        return;
+      }
+      if (!data || !data.html) {
+        status("denied", "License not verified", "Access denied", "DOCS couldn’t verify access to this document for this browser.", {label:"Check access",href:accessLink});
+        return;
+      }
+      viewer.dataset.state = "ready";
+      viewer.innerHTML = data.html;
+      viewer.setAttribute("aria-busy", "false");
+      polishDocument();
+    }
+    loadDocument();
+</script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script>
 function startIconSystem() {
 
     const viewer = document.getElementById("viewer");
@@ -874,11 +394,6 @@ if (document.readyState === "loading") {
     startIconSystem();
 
 }
-
-
-    
 </script>
-
-
-  </body>
+</body>
 </html>
