@@ -834,16 +834,20 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
  const grammarToggle = document.getElementById("showGrammar");
  const refContainer = document.getElementById("grammarReferenceContainer");
  const media = matchMedia("(max-width: 39rem)");
+ const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
  const tableTarget = document.getElementById("tableContainer");
  const baseFilter = getFilteredRows;
  const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const matchingColumns = ["english","masculine","feminine","neuter","plural"];
  const cardLabels = {english:"English",masculine:"Maskulin",feminine:"Feminin",neuter:"Neuter",plural:"Plural",why:"Why",number:"#",level:"Level",chapter:"Kapitel",theme:"Thema",importance:"Importance"};
  let chosenView = null;
- let grammarPreference = null;
- try { const saved = localStorage.getItem("DOCSnounGrammar"); if(saved==="show"||saved==="hide") grammarPreference=saved==="show"; } catch {}
+ const grammarOverrides = {};
+ const grammarProfile = () => roomyDesktop.matches ? "Wide" : "Compact";
  function syncGrammarVisibility(){
-   const show = grammarPreference ?? false;
+   const profile = grammarProfile();
+   let saved;
+   try { saved=localStorage.getItem("DOCSnounGrammar"+profile); } catch {}
+   const show = grammarOverrides[profile] ?? (saved==="show" ? true : saved==="hide" ? false : roomyDesktop.matches);
    grammarToggle.checked = show;
    panel.hidden = !show;
    panel.open = show;
@@ -865,8 +869,10 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
     alignGrammarColumns();
  }
  const respondToSize = ()=>{syncView();syncGrammarVisibility();};
- if ("addEventListener" in media) media.addEventListener("change",respondToSize);
- else media.addListener(respondToSize);
+ for(const breakpoint of [media,roomyDesktop]){
+    if ("addEventListener" in breakpoint) breakpoint.addEventListener("change",respondToSize);
+    else breakpoint.addListener(respondToSize);
+ }
  document.querySelectorAll("[data-view-option]").forEach(button=>button.addEventListener("click",()=>{
     chosenView=button.dataset.viewOption;
     syncView();
@@ -954,9 +960,11 @@ body{font:1rem/1.52 "Segoe UI",system-ui,sans-serif;background:radial-gradient(e
    }
    grammarFocus=null;
  };
+ document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
  grammarToggle.addEventListener("change",()=>{
-   grammarPreference=grammarToggle.checked;
-   try { localStorage.setItem("DOCSnounGrammar",grammarPreference?"show":"hide"); } catch {}
+   const profile=grammarProfile();
+   grammarOverrides[profile]=grammarToggle.checked;
+   try { localStorage.setItem("DOCSnounGrammar"+profile,grammarToggle.checked?"show":"hide"); } catch {}
    syncGrammarVisibility();
  });
  panel.addEventListener("toggle",alignGrammarColumns);
