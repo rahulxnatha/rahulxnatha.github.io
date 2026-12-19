@@ -1080,6 +1080,7 @@
  const refContainer = document.getElementById("grammarReferenceContainer");
  const media = matchMedia("(max-width: 39rem)");
  const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
+ const desktopGrammarDefault = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
  const tableTarget = document.getElementById("tableContainer");
  const baseFilter = getFilteredRows;
  const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1098,7 +1099,7 @@
    const profile=grammarProfile();
    let saved;
    try{saved=localStorage.getItem("DOCSbetaNounGrammar"+profile);}catch{}
-   grammarEnabled=grammarOverrides[profile]??(saved==="show"?true:saved==="hide"?false:roomyDesktop.matches);
+   grammarEnabled=grammarOverrides[profile]??(saved==="show"?true:saved==="hide"?false:desktopGrammarDefault.matches);
    grammarToggle.checked=grammarEnabled;
    alignGrammarColumns();
    fitGrammarRows();
@@ -1262,7 +1263,7 @@
     alignGrammarColumns();
  }
  const respondToSize = ()=>{syncView();syncGrammarVisibility();};
- for(const breakpoint of [media,roomyDesktop]){
+ for(const breakpoint of [media,roomyDesktop,desktopGrammarDefault]){
     if ("addEventListener" in breakpoint) breakpoint.addEventListener("change",respondToSize);
     else breakpoint.addListener(respondToSize);
  }
