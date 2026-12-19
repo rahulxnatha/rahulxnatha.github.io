@@ -63,11 +63,26 @@
   #nounTable :is(th,td):last-child,#grammarReferenceTable :is(th,td):last-child {border-right:0}
   .app[data-layout=table] #nounTable tbody td {height:37px;line-height:16px}
   .grammar-panel {width:min(100%,var(--ref-fit,35rem));max-width:100%;align-self:flex-start}
-  .grammar-panel summary {width:fit-content;margin:0 0 5px;padding:5px 9px;color:var(--text);cursor:pointer}
-  #grammarReferenceContainer {width:100%;margin:0;overflow-x:auto;overflow-y:hidden}
-  #grammarReferenceTable {width:var(--ref-fit,35rem)}
+  #grammarReferenceContainer {width:100%;margin:0;overflow:hidden}
+  #grammarReferenceTable {width:100%}
+  #grammarReferenceTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
+  #grammarReferenceTable thead {cursor:pointer}
+  #grammarReferenceTable thead:hover th {background:var(--surface-hover)}
+  .grammar-header-toggle {
+    display:inline-flex;align-items:center;gap:5px;padding:0;max-width:100%;
+    background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer
+  }
+  .grammar-header-toggle span {min-width:0;overflow-wrap:anywhere}
+  .grammar-header-toggle svg {width:.8em;height:.8em;flex:none}
+  .grammar-header-toggle:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  .grammar-closed-note {margin:0;font-size:13px;color:var(--text-secondary)}
+  @media(max-width:440px){
+    #grammarReferenceTable :is(th,td){padding-inline:4px}
+    .grammar-header-toggle{gap:3px}
+    .grammar-group-toggle,.grammar-aspect{padding-left:.8rem}
+  }
   .grammar-group-toggle,.grammar-aspect {display:inline-block;position:relative;padding-left:1.1rem}
-  .grammar-group-toggle {border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .grammar-group-toggle {border:0;background:none;color:inherit;font:inherit;cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .grammar-group-toggle::before {content:"+";position:absolute;left:0}
   .grammar-group-toggle[aria-expanded=true]::before {content:"−"}
   .grammar-unavailable,.nomen-empty {margin:.4rem 0;color:var(--text-secondary)}
@@ -120,7 +135,8 @@
 @media print {
   .noun-speak,.noun-speech-status{display:none!important}
   .sheet-scroll,.sheet-plane,.table-container,#grammarReferenceContainer {width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
-  .table-hint,.credits-trigger,.photo-credits {display:none!important}
+  .table-hint,.credits-trigger,.photo-credits,.grammar-closed-note,.grammar-header-toggle svg {display:none!important}
+  .grammar-header-toggle{padding:0;border:0;background:transparent;color:inherit;font:inherit}
   #nounTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
   .photo-source img {width:48px;height:30px;object-fit:contain}
 }
@@ -577,11 +593,12 @@
      ===================================================== -->
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
-<p id="tableHint" class="table-hint hidden">Swipe either table sideways to see more columns.</p>
-<details id="grammarPanel" class="grammar-panel" hidden><summary>Grammar reference</summary>
+<p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
+<p id="grammarClosedNote" class="grammar-closed-note" tabindex="-1" hidden>Find the setting to enable this in 'Options'</p>
+<section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div
-    id="grammarReferenceContainer" tabindex="0" role="region" aria-label="Scroll the grammar reference"
+    id="grammarReferenceContainer"
     class="grammar-reference-container hidden"
 >
     <table
@@ -589,7 +606,7 @@
         class="grammar-reference-table"
     ></table>
 </div>
-</details>
+</section>
 
 <section id="nounWorkspace" class="sheet-scroll" tabindex="0" aria-label="Scroll the noun table"><div class="sheet-plane">
 <p id="nomenEmpty" class="nomen-empty hidden" role="status"></p>
@@ -834,6 +851,7 @@
  const empty = document.getElementById("nomenEmpty");
  const panel = document.getElementById("grammarPanel");
  const grammarToggle = document.getElementById("showGrammar");
+ const grammarClosedNote = document.getElementById("grammarClosedNote");
  const refContainer = document.getElementById("grammarReferenceContainer");
  const media = matchMedia("(max-width: 39rem)");
  const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
@@ -860,8 +878,14 @@
    const show = grammarOverrides[profile] ?? (saved==="show" ? true : saved==="hide" ? false : roomyDesktop.matches);
    grammarToggle.checked = show;
    panel.hidden = !show;
-   panel.open = show;
+   grammarClosedNote.hidden = show || !(grammarOverrides[profile]===false || saved==="hide");
    alignGrammarColumns();
+ }
+ function setGrammarVisibility(show){
+   const profile=grammarProfile();
+   grammarOverrides[profile]=show;
+   try{localStorage.setItem("DOCSbetaNounGrammar"+profile,show?"show":"hide");}catch{}
+   syncGrammarVisibility();
  }
  let grammarFocus = null;
  let refStatus = document.getElementById("grammarStatus");
@@ -1159,6 +1183,23 @@
       else cell.className="grammar-extra";
       headRow.append(cell);
    }
+   const titleCell=headRow.cells[keys.indexOf(titleKey)];
+   const collapse=document.createElement("button");
+   collapse.type="button";
+   collapse.className="grammar-header-toggle";
+   collapse.setAttribute("aria-label","Hide grammar reference");
+   collapse.setAttribute("aria-controls","grammarPanel");
+   collapse.setAttribute("aria-expanded","true");
+   collapse.title="Hide grammar reference";
+   const headingText=document.createElement("span");
+   headingText.textContent=titleCell.textContent;
+   collapse.append(headingText);
+   collapse.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4-4 4 4"/></svg>');
+   titleCell.replaceChildren(collapse);
+   headRow.addEventListener("click",()=>{
+      setGrammarVisibility(false);
+      grammarClosedNote.focus({preventScroll:true});
+   });
    let activeGroup=null;
    let restore;
    for(const entry of grammarRows){
@@ -1226,13 +1267,7 @@
    alignGrammarColumns();
  };
  document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
- grammarToggle.addEventListener("change",()=>{
-   const profile=grammarProfile();
-   grammarOverrides[profile]=grammarToggle.checked;
-   try { localStorage.setItem("DOCSbetaNounGrammar"+profile,grammarToggle.checked?"show":"hide"); } catch {}
-   syncGrammarVisibility();
- });
- panel.addEventListener("toggle",alignGrammarColumns);
+ grammarToggle.addEventListener("change",()=>setGrammarVisibility(grammarToggle.checked));
  const baseLoadGrammar=loadGrammarReference;
  loadGrammarReference=async function(){
    await baseLoadGrammar();
