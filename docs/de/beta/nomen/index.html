@@ -985,6 +985,10 @@
  const grammarPageText=document.getElementById("grammarPageText");
  const phoneGrammar=matchMedia("(max-width:600px)");
  const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
+ // The noun workspace flexes into the released height on each animation frame.
+ // Drive both regions from one layout animation so their edges stay in sync.
+ const grammarFoldDuration=1200;
+ const grammarFoldEasing="cubic-bezier(.33,0,.2,1)";
  let grammarEnabled=false,grammarAutoFolded=false,grammarPage=0,grammarPages=1,grammarAnimation=null;
  let grammarViewRows=[],grammarHintTimer=0,stopGrammarMorph=null;
  const grammarPinTable=document.getElementById("grammarReferenceTable");
@@ -1130,7 +1134,7 @@
    panel.style.setProperty("--grammar-note-height",newBox.height+"px");
    panel.classList.add("is-morphing","is-folding");
    note.hidden=false;
-   const timing={duration:360,easing:"cubic-bezier(.22,.75,.22,1)",fill:"both"};
+   const timing={duration:grammarFoldDuration,easing:grammarFoldEasing,fill:"both"};
    const fadeTiming={...timing,easing:"linear"};
    const fade=element=>element.animate([{opacity:1},{opacity:0,offset:.68},{opacity:0}],fadeTiming);
    const animations=[
@@ -1182,7 +1186,7 @@
    const nextHeight=panel.getBoundingClientRect().height;
    if(!oldHeight||!nextHeight||Math.abs(oldHeight-nextHeight)<2||reducedMotion.matches)return;
    panel.classList.add("is-folding");
-   const animation=panel.animate([{height:oldHeight+"px"},{height:nextHeight+"px"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"});
+   const animation=panel.animate([{height:oldHeight+"px"},{height:nextHeight+"px"}],{duration:grammarFoldDuration,easing:grammarFoldEasing});
    grammarAnimation=animation;
    animation.onfinish=animation.oncancel=()=>{
       if(grammarAnimation===animation){
@@ -1471,15 +1475,20 @@
      const rail=audioRail.getBoundingClientRect();
      const cardView=app.dataset.layout==="cards";
      const headerBottom=cardView?-Infinity:(table.tHead?.getBoundingClientRect().bottom??-Infinity);
-     Array.from(audioRail.children,(button,i)=>{
-       const row=tbody.rows[i];
-       if(!row)return;
-       const rect=row.getBoundingClientRect();
-       button.style.left=(cardView?rect.right-rail.left-37:1)+"px";
+     const positions=Array.from(audioRail.children,(button,i)=>{
+       const rect=tbody.rows[i]?.getBoundingClientRect();
+       if(!rect)return null;
        const buttonTop=cardView?rect.top+5:rect.top+(rect.height-34)/2;
-       button.style.top=(buttonTop-rail.top)+"px";
-       button.style.visibility=buttonTop<headerBottom?"hidden":"";
+       return [button,(cardView?rect.right-rail.left-37:1)+"px",(buttonTop-rail.top)+"px",buttonTop<headerBottom?"hidden":""];
      });
+     // Read geometry first; interleaving layout reads with per-row writes blocks frames.
+     for(const entry of positions){
+       if(!entry)continue;
+       const [button,left,top,visibility]=entry;
+       if(button.style.left!==left)button.style.left=left;
+       if(button.style.top!==top)button.style.top=top;
+       if(button.style.visibility!==visibility)button.style.visibility=visibility;
+     }
    });
  }
  if("ResizeObserver" in window){
