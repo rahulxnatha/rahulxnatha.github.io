@@ -90,6 +90,33 @@
   .grammar-header-toggle svg {width:.8em;height:.8em;flex:none}
   .grammar-header-toggle:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
   .grammar-closed-note {margin:0;font-size:13px;color:var(--text-secondary)}
+  .grammar-label-with-pin {display:flex;align-items:center;gap:4px;min-width:0}
+  .grammar-label-with-pin>span,.grammar-label-with-pin>.grammar-group-toggle {min-width:0}
+  .grammar-pin {
+    flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;
+    border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--text-secondary);background:transparent
+  }
+  .grammar-pin svg {width:16px;height:16px}
+  .grammar-pin:is(:hover,[aria-pressed=true]) {background:var(--surface-hover);border-color:var(--border);color:var(--text)}
+  .grammar-pin[aria-pressed=true] svg path {fill:currentColor;fill-opacity:.28}
+  .grammar-pin:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  .grammar-pins {
+    position:sticky;top:0;z-index:30;width:min(100%,var(--ref-fit,35rem));align-self:flex-start;
+    max-height:38vh;max-height:38dvh;overflow-x:hidden;overflow-y:auto;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    box-shadow:0 3px 10px #0002
+  }
+  .grammar-pins-label {position:sticky;top:0;z-index:1;margin:0;padding:6px 9px;background:var(--surface-2);font-size:12px}
+  .grammar-pins table {width:100%;table-layout:fixed;border-spacing:0;text-align:left}
+  .grammar-pins :is(th,td) {padding:4px 8px;border-top:1px solid var(--border-soft);overflow-wrap:anywhere}
+  .grammar-pins th {font-size:12px;font-weight:600}
+  .grammar-pins .grammar-pin {width:30px;height:30px}
+  .app:has(.control-bar[data-locked=true]) .grammar-pins {display:none}
+  @media(max-width:440px){
+    .grammar-pin,.grammar-pins .grammar-pin {width:28px;height:32px}
+    .grammar-label-with-pin {gap:2px}
+    .grammar-pins :is(th,td) {padding-inline:3px;font-size:12px}
+  }
   @media(max-width:440px){
     #grammarReferenceTable :is(th,td){padding-inline:3px;font-size:12px}
     .grammar-header-toggle{gap:3px}
@@ -148,7 +175,7 @@
 @media print {
   .noun-speak,.noun-speech-status{display:none!important}
   .sheet-scroll,.sheet-plane,.table-container,#grammarReferenceContainer {width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
-  .table-hint,.credits-trigger,.photo-credits,.grammar-closed-note,.grammar-header-toggle svg,.noun-audio-rail {display:none!important}
+  .table-hint,.credits-trigger,.photo-credits,.grammar-closed-note,.grammar-header-toggle svg,.noun-audio-rail,.grammar-pins,.grammar-pin {display:none!important}
   .grammar-header-toggle{padding:0;border:0;background:transparent;color:inherit;font:inherit}
   #nounTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
   .photo-source img {width:48px;height:30px;object-fit:contain}
@@ -607,6 +634,10 @@
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
 <p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
+<section id="grammarPins" class="grammar-pins" aria-label="Pinned grammar" hidden>
+  <h2 class="grammar-pins-label">Pinned grammar</h2>
+  <table id="grammarPinsTable" aria-label="Pinned grammar rows"></table>
+</section>
 <p id="grammarClosedNote" class="grammar-closed-note" tabindex="-1" hidden>Find the setting to enable this in 'Options'</p>
 <section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
@@ -868,6 +899,46 @@
  const panel = document.getElementById("grammarPanel");
  const grammarToggle = document.getElementById("showGrammar");
  const grammarClosedNote = document.getElementById("grammarClosedNote");
+ const grammarPins=document.getElementById("grammarPins");
+ const grammarPinsTable=document.getElementById("grammarPinsTable");
+ const pinKey="DOCSbetaNounGrammarPins";
+ const pins=new Set();
+ try{
+   const saved=JSON.parse(localStorage.getItem(pinKey)||"[]");
+   if(Array.isArray(saved))for(const key of saved)if(typeof key==="string")pins.add(key);
+ }catch{}
+ const grammarEntryKey=entry=>JSON.stringify([String(entry[0]??"").trim(),String(entry[1]??"").trim()]);
+ const referencePinButtons=new Map();
+ let refreshGrammarPins=()=>{};
+ function makeGrammarPin(entry,inTray=false){
+   const key=grammarEntryKey(entry);
+   const label=String(entry[1]||entry[0]||"grammar row");
+   const button=document.createElement("button");
+   button.type="button";
+   button.className="grammar-pin";
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 3 7 7-3 1-3 3v4l-2 2-4-4-5 5-1-1 5-5-4-4 2-2h4l3-3z"/></svg>';
+   const describe=()=>{
+      const isPinned=pins.has(key);
+      button.setAttribute("aria-pressed",String(isPinned));
+      button.setAttribute("aria-label",(isPinned?"Unpin ":"Pin ")+label);
+      button.title=(isPinned?"Unpin ":"Pin ")+label;
+   };
+   describe();
+   if(!inTray) referencePinButtons.set(key,{button,describe});
+   button.addEventListener("click",event=>{
+      event.stopPropagation();
+      if(pins.has(key))pins.delete(key);else pins.add(key);
+      try{localStorage.setItem(pinKey,JSON.stringify([...pins]));}catch{}
+      referencePinButtons.get(key)?.describe();
+      refreshGrammarPins();
+      if(inTray){
+         const target=referencePinButtons.get(key)?.button;
+         const fallback=grammarPins.querySelector("button")||document.querySelector('[aria-controls="nounSettings"]');
+         (target?.getClientRects().length?target:fallback)?.focus({preventScroll:true});
+      }
+   });
+   return button;
+ }
  const refContainer = document.getElementById("grammarReferenceContainer");
  const media = matchMedia("(max-width: 39rem)");
  const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
@@ -1214,6 +1285,7 @@
    const ref=document.getElementById("grammarReferenceTable");
    const head=document.createElement("thead");const headRow=head.insertRow();
    const body=document.createElement("tbody");
+   referencePinButtons.clear();
    for(const key of keys){
       const cell=document.createElement("th");cell.scope="col";cell.dataset.col=key;
       if(degrees.includes(key)){cell.textContent=values[indices[key]]||cardLabels[key];}
@@ -1251,6 +1323,10 @@
       for(const key of keys){
          const cell=row.insertCell();cell.dataset.col=key;
          if(key===titleKey){
+           const labelWithPin=document.createElement("div");
+           labelWithPin.className="grammar-label-with-pin";
+           labelWithPin.append(makeGrammarPin(entry));
+           cell.append(labelWithPin);
            if(group&&first){
              const button=document.createElement("button");
              button.type="button";button.className="grammar-group-toggle";
@@ -1263,12 +1339,12 @@
                 drawReference(true);
              });
              if(grammarFocus===group)restore=button;
-             cell.append(button);
+             labelWithPin.append(button);
            }else{
              const labelEl=document.createElement("span");
              labelEl.className=titleCombined?"grammar-aspect grammar-stripe-label":"grammar-aspect";
              labelEl.textContent=label;
-             cell.append(labelEl);
+             labelWithPin.append(labelEl);
            }
          }
          if(degrees.includes(key)){
@@ -1283,6 +1359,39 @@
    }
    ref.replaceChildren(head,body);
    addColumnGrid(ref,keys);
+   refreshGrammarPins=()=>{
+      const pinnedRows=grammarRows.filter(entry=>pins.has(grammarEntryKey(entry)));
+      grammarPins.hidden=!pinnedRows.length;
+      if(!pinnedRows.length){grammarPinsTable.replaceChildren();return;}
+      grammarPins.style.setProperty("--ref-fit",panel.style.getPropertyValue("--ref-fit"));
+      const pinHeaders=document.createElement("thead");
+      const pinHeading=pinHeaders.insertRow();
+      const pinBody=document.createElement("tbody");
+      for(const key of keys){
+         const cell=document.createElement("th");
+         cell.scope="col";
+         cell.textContent=degrees.includes(key) ? (values[indices[key]]||cardLabels[key]) : (values[1]||"Aspect");
+         pinHeading.append(cell);
+      }
+      for(const entry of pinnedRows){
+         const row=pinBody.insertRow();
+         for(const key of keys){
+            const cell=row.insertCell();
+            const value=degrees.includes(key)?String(entry[indices[key]]??""):"";
+            if(key===titleKey){
+               const label=document.createElement("span");
+               label.textContent=[String(entry[1]||entry[0]||""),value].filter(Boolean).join(" · ");
+               const wrap=document.createElement("div");
+               wrap.className="grammar-label-with-pin";
+               wrap.append(makeGrammarPin(entry,true),label);
+               cell.append(wrap);
+            }else cell.textContent=value;
+         }
+      }
+      grammarPinsTable.replaceChildren(pinHeaders,pinBody);
+      addColumnGrid(grammarPinsTable,keys);
+   };
+   refreshGrammarPins();
    refContainer.classList.remove("hidden");
    if(restore)restore.focus({preventScroll:true});
    grammarFocus=null;
