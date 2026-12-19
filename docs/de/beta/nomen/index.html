@@ -28,12 +28,18 @@
   .control-bar {flex-wrap:wrap}
   .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .sheet-scroll {display:none}
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
-  .nomen-brand {flex:none;margin-right:3px}
-  .nomen-brand h1 {margin:0;font-size:18px}
-  .nomen-brand-image {width:auto;height:23px}
+  .nomen-brand {flex:none;margin-right:3px;font-size:18px;line-height:1}
+  .nomen-brand h1 {margin:0;font-size:inherit;line-height:inherit}
+  .nomen-brand-image {display:block;width:auto;height:16px;height:1.15cap}
+  .nomen-brand-divider {display:block;flex:none;height:1em;border-inline-start:1px solid var(--border)}
   @media(prefers-color-scheme:dark) {.nomen-brand-image{filter:brightness(2.4)}}
-  .nomen-tools {flex:0 1 300px;min-width:0}
-  .nomen-search {flex:1;min-width:0;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text-secondary)}
+  .nomen-tools {flex:0 1 auto;min-width:0;max-width:100%}
+  .nomen-search {
+    flex:0 1 auto;min-width:0;
+    width:clamp(var(--noun-search-floor,190px),var(--noun-search-width,0px),var(--noun-search-ceiling,min(600px,54vw)));
+    padding:0 10px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface-2);color:var(--text-secondary);transition:width .24s ease-out
+  }
   .nomen-search svg {width:15px;flex:none}
   .nomen-search input {width:100%;min-width:0;height:36px;background:none;border:0;color:var(--text);outline:none}
   .view-switch {flex:none;gap:1px;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2)}
@@ -98,7 +104,8 @@
   .app[data-layout=cards] #tableBody td[data-col=english] {grid-column:1/-1;order:-1;font-weight:600}
   @media(max-width:700px) {
     .control-bar,.main-area {padding:8px 10px}
-    .nomen-tools {flex:1 1 235px}
+    .nomen-tools {flex:1 0 100%}
+    .nomen-search {--noun-search-floor:clamp(110px,43vw,170px);--noun-search-ceiling:calc(100% - 110px)}
     .control-bar>.control,.control-bar>.header-action {flex:1 1 auto}
     .control-bar .control-button {width:100%}
     .control-bar .dropdown {position:fixed;top:auto;left:10px!important;right:10px!important;width:auto;max-height:55vh;overflow:auto}
@@ -132,7 +139,7 @@
          ================================================= -->
 
     <header class="control-bar" data-locked="true">
-  <div class="nomen-brand"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"><h1>Nomen</h1></div>
+  <div class="nomen-brand"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"><span class="nomen-brand-divider" aria-hidden="true"></span><h1>Nomen</h1></div>
 <div class="nomen-tools">
   <label class="nomen-search">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
@@ -812,6 +819,16 @@
  const app = document.querySelector(".app");
  const bar = document.querySelector(".control-bar");
  const search = document.getElementById("nounSearch");
+ const searchShell=search.closest(".nomen-search");
+ const searchMeasure=document.createElement("canvas").getContext("2d");
+ function fitSearchWidth(){
+   const value=search.value;
+   if(!value||!searchMeasure){searchShell.style.removeProperty("--noun-search-width");return;}
+   const style=getComputedStyle(search);
+   searchMeasure.font=style.fontWeight+" "+style.fontSize+" "+style.fontFamily;
+   const textWidth=Math.ceil(searchMeasure.measureText(value).width);
+   searchShell.style.setProperty("--noun-search-width",Math.min(600,textWidth+60)+"px");
+ }
  const table = document.getElementById("nounTable");
  const tbody = document.getElementById("tableBody");
  const empty = document.getElementById("nomenEmpty");
@@ -872,13 +889,16 @@
  }));
  let timer;
  search.addEventListener("input",()=>{
+    fitSearchWidth();
     clearTimeout(timer);
     timer=setTimeout(()=>{renderTable();if(document.activeElement===search) sheetScroll.scrollTop=0;},90);
  });
  document.getElementById("resetButton").addEventListener("click",()=>{
     clearTimeout(timer);
     search.value="";
+    fitSearchWidth();
  },true);
+ window.addEventListener("pageshow",fitSearchWidth);
 
  const pictureBox = document.getElementById("showNounPictures");
  try{pictureBox.checked=localStorage.getItem("DOCSbetaNounPictures")==="on";}catch{}
