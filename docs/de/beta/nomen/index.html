@@ -239,6 +239,38 @@
   #nounTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
 }
 </style>
+<style>
+.phone-menu-trigger,.nomen-phone-drawer{display:none}
+@media screen and (max-width:700px){
+ .control-bar{flex-wrap:nowrap;gap:7px;padding:7px 10px;--nomen-header-control-height:44px}
+ .control-bar .nomen-brand{gap:5px;margin:0}
+ .control-bar .nomen-brand-mark{height:21px}
+ .control-bar .nomen-page-control>.control-button{padding-inline:7px;font-size:14px}
+ .control-bar .nomen-page-control .arrow{font-size:9px}
+ .control-bar>.nomen-tools{flex:1 1 0;min-width:0}
+ .control-bar .nomen-search{width:100%;flex:1 1 0;padding:0 8px;gap:4px}
+ .control-bar .nomen-search input{font-size:16px;padding-inline:0}
+ .phone-menu-trigger,.nomen-drawer-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text);cursor:pointer}
+ .phone-menu-trigger svg,.nomen-drawer-close svg{width:21px;height:21px}
+ .nomen-phone-drawer[open]{display:block;position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,calc(100% - 28px));height:100%;max-width:none;max-height:none;padding:0;border:0;border-inline-end:1px solid var(--border);background:var(--surface);color:var(--text);overflow:auto;overscroll-behavior:contain;animation:nomen-drawer-in .24s cubic-bezier(.2,.7,.3,1) both}
+ .nomen-phone-drawer::backdrop{background:rgb(0 0 0 / .53);animation:nomen-scrim-in .24s ease-out both}
+ .nomen-drawer-panel{min-height:100%;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+ .nomen-drawer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+ .nomen-drawer-heading h2{margin:0;font-size:18px}
+ .nomen-drawer-controls{display:grid;gap:8px}
+ .nomen-drawer-controls .view-switch{display:flex;width:100%;height:44px}
+ .nomen-drawer-controls .view-switch button{flex:1;height:100%;font-size:14px}
+ .nomen-drawer-controls .control{display:block;width:100%;min-width:0}
+ .nomen-drawer-controls .control-button{display:flex;justify-content:space-between;align-items:center}
+ .control-bar .nomen-drawer-controls .dropdown,.control-bar .nomen-drawer-controls #nounSettings{position:relative;inset:auto!important;width:100%;min-width:0;max-width:none;max-height:42dvh;margin:5px 0 0;box-shadow:none;overflow:auto;transform:none}
+ .control-bar .nomen-drawer-controls .columns-dropdown:has(.more-control.open){overflow:auto;min-height:0}
+ .control-bar .nomen-drawer-controls .columns-dropdown .more-dropdown{position:static;width:100%;min-width:0;max-width:none;margin-top:5px;box-shadow:none;transform:none}
+ .nomen-drawer-controls .header-action{width:100%}
+ @keyframes nomen-drawer-in{from{transform:translateX(-100%)}}
+ @keyframes nomen-scrim-in{from{opacity:0}}
+ @media(prefers-reduced-motion:reduce){.nomen-phone-drawer[open],.nomen-phone-drawer::backdrop{animation:none}}
+}
+</style>
 </head>
 
 
@@ -253,6 +285,7 @@
          ================================================= -->
 
     <header class="control-bar" data-locked="true">
+  <button type="button" class="phone-menu-trigger" aria-label="Open Nomen menu" aria-controls="nomenPhoneDrawer" aria-expanded="false" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="nomen-brand"><span class="nomen-brand-mark"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"></span><span class="nomen-brand-divider" aria-hidden="true"></span>
     <h1 class="nomen-page-heading">Nomen</h1>
     <nav class="control nomen-page-control" aria-label="German grammar pages">
@@ -650,6 +683,12 @@
         </button>
 
 
+    <dialog id="nomenPhoneDrawer" class="nomen-phone-drawer" aria-labelledby="nomenDrawerTitle">
+      <div class="nomen-drawer-panel">
+        <div class="nomen-drawer-heading"><h2 id="nomenDrawerTitle">Nomen menu</h2><button type="button" class="nomen-drawer-close" aria-label="Close Nomen menu" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <div class="nomen-drawer-controls"></div>
+      </div>
+    </dialog>
     </header>
 
 
@@ -1854,14 +1893,14 @@
  const printTrigger=document.getElementById("printButton");
  const dialogWatcher=new MutationObserver(()=>{
    if(!dialog.classList.contains("hidden")) dialog.querySelector('input[name=printPaper]:checked').focus();
-   else if(dialog.contains(document.activeElement)||document.activeElement===document.body) printTrigger.focus();
+   else if(dialog.contains(document.activeElement)||document.activeElement===document.body) (phoneHeader.matches?phoneMenuButton:printTrigger).focus();
  });
  dialogWatcher.observe(dialog,{attributes:true,attributeFilter:["class"]});
  dialog.querySelector(".print-modal-backdrop").addEventListener("click",closePrintSettings);
  document.addEventListener("keydown",event=>{
    if(event.key==="Escape"){
       if(activePreviewRow){closeNounPreview(previewMode==="keyboard");return;}
-      if(!dialog.classList.contains("hidden")){closePrintSettings();printTrigger.focus();return;}
+      if(!dialog.classList.contains("hidden")){closePrintSettings();(phoneHeader.matches?phoneMenuButton:printTrigger).focus();return;}
       const nested=document.querySelector(".more-control.open");
       if(nested){nested.classList.remove("open");document.getElementById("moreButton").focus();event.preventDefault();return;}
       const control=document.querySelector(".control.open");
@@ -1873,6 +1912,47 @@
       else if(!event.shiftKey && document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
    }
  });
+ const phoneHeader=matchMedia("(max-width:700px)");
+ const phoneMenuButton=bar.querySelector(".phone-menu-trigger");
+ const phoneDrawer=bar.querySelector(".nomen-phone-drawer");
+ const phoneDrawerControls=phoneDrawer.querySelector(".nomen-drawer-controls");
+ const phoneMenuItems=[bar.querySelector(".view-switch"),...bar.querySelectorAll(":scope > .control,:scope > .header-action")].map(el=>{
+   const marker=document.createComment("desktop control slot");
+   el.before(marker);
+   return {el,marker};
+ });
+ function closePhoneDrawer(restoreFocus=true){
+   if(!phoneDrawer.open)return;
+   closeAllMenus();
+   phoneDrawer.close();
+   phoneMenuButton.setAttribute("aria-expanded","false");
+   if(restoreFocus&&phoneHeader.matches)phoneMenuButton.focus({preventScroll:true});
+ }
+ function placePhoneMenu(){
+   search.placeholder=phoneHeader.matches?"Search":"Search nouns…";
+   closePhoneDrawer(false);
+   closeAllMenus();
+   phoneMenuItems.forEach(({el,marker})=>{
+     if(phoneHeader.matches)phoneDrawerControls.append(el);
+     else marker.after(el);
+   });
+ }
+ phoneHeader.addEventListener("change",placePhoneMenu);
+ phoneMenuButton.addEventListener("click",()=>{
+   closeAllMenus();
+   phoneDrawer.showModal();
+   phoneMenuButton.setAttribute("aria-expanded","true");
+ });
+ phoneDrawer.querySelector(".nomen-drawer-close").addEventListener("click",()=>closePhoneDrawer());
+ phoneDrawer.addEventListener("click",event=>{if(event.target===phoneDrawer)closePhoneDrawer()});
+ phoneDrawer.addEventListener("cancel",event=>{event.preventDefault();closePhoneDrawer()});
+ phoneDrawer.addEventListener("keydown",event=>{
+   if(event.key!=="Escape"||!phoneDrawer.open)return;
+   if(phoneDrawer.querySelector(".control.open,.more-control.open"))event.preventDefault();
+   else{event.stopPropagation();event.preventDefault();closePhoneDrawer()}
+ });
+ printTrigger.addEventListener("click",()=>closePhoneDrawer(false),true);
+ placePhoneMenu();
  reportMenus();
  syncView();
  syncGrammarVisibility();
