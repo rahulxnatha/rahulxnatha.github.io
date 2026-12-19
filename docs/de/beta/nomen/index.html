@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="robots" content="noindex">
+    <title>Nomen Beta</title>
+
+    <link
+        rel="stylesheet"
+        href="../../nomen/nouns.css"
+    >
+
+<style>
+/* Layout and accessibility fixes on top of the original nouns.css. */
+@media screen {
+  html,body {height:auto;min-height:100%;overflow:visible}
+  body {overflow-x:clip}
+  .app {height:auto;min-height:100vh;overflow:visible}
+  .main-area {overflow:visible;gap:12px;padding:14px 20px}
+  .control-bar {flex-wrap:wrap}
+  .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .sheet-scroll {display:none}
+  .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
+  .nomen-brand {flex:none;margin-right:3px}
+  .nomen-brand h1 {margin:0;font-size:18px}
+  .nomen-brand-image {width:auto;height:23px}
+  @media(prefers-color-scheme:dark) {.nomen-brand-image{filter:brightness(2.4)}}
+  .nomen-tools {flex:0 1 300px;min-width:0}
+  .nomen-search {flex:1;min-width:0;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text-secondary)}
+  .nomen-search svg {width:15px;flex:none}
+  .nomen-search input {width:100%;min-width:0;height:36px;background:none;border:0;color:var(--text);outline:none}
+  .view-switch {flex:none;gap:1px;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2)}
+  .view-switch button {border:1px solid transparent;border-radius:999px;padding:6px 8px;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px}
+  .view-switch button[aria-pressed=true] {border-color:var(--border);background:var(--surface);color:var(--text)}
+  .nomen-search:focus-within,.control-bar :is(button,input):focus-visible,.nested-back:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  .control-bar .header-action,.control-bar .control-button,.control-bar .dropdown-action,.control-bar .more-button,.control-bar .dropdown-option {border-radius:999px}
+  .control:not(.open)>.dropdown,.more-control:not(.open)>.more-dropdown {display:none}
+  .dropdown,.more-dropdown {max-width:calc(100vw - 20px)}
+  .filter-dropdown,#nounSettings {max-height:min(55vh,480px);overflow:auto}
+  .control-bar #nounSettings,.control-bar .control:has([data-filter=importance])>.dropdown {left:auto;right:0}
+  .nested-back {display:none}
+  .filter-status {margin:0;padding:5px 10px;max-width:100%;overflow-wrap:anywhere}
+  .table-hint {display:none;font-size:12px;margin:0;color:var(--text-secondary)}
+  .sheet-scroll {align-self:flex-start;max-width:100%;overflow-x:auto;overflow-y:hidden}
+  .app[data-layout=table] .sheet-plane {width:var(--sheet-fit,35rem)}
+  .table-container {width:100%;max-width:100%;overflow:visible}
+  #nounTable,#grammarReferenceTable {width:100%;min-width:0;table-layout:fixed;text-align:left}
+  #nounTable thead {position:static}
+  #nounTable :is(th,td),#grammarReferenceTable :is(th,td) {white-space:nowrap;padding-inline:9px;border-right:1px solid var(--border-soft)}
+  #nounTable :is(th,td):last-child,#grammarReferenceTable :is(th,td):last-child {border-right:0}
+  .app[data-layout=table] #nounTable tbody td {height:37px;line-height:16px}
+  .grammar-panel {width:min(100%,var(--ref-fit,35rem));max-width:100%;align-self:flex-start}
+  .grammar-panel summary {width:fit-content;margin:0 0 5px;padding:5px 9px;color:var(--text);cursor:pointer}
+  #grammarReferenceContainer {width:100%;margin:0;overflow-x:auto;overflow-y:hidden}
+  #grammarReferenceTable {width:var(--ref-fit,35rem)}
+  .grammar-group-toggle,.grammar-aspect {display:inline-block;position:relative;padding-left:1.1rem}
+  .grammar-group-toggle {border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .grammar-group-toggle::before {content:"+";position:absolute;left:0}
+  .grammar-group-toggle[aria-expanded=true]::before {content:"−"}
+  .grammar-unavailable,.nomen-empty {margin:.4rem 0;color:var(--text-secondary)}
+  #nounTable tbody td.has-row-speaker{position:relative;padding-inline-start:47px;min-height:37px}
+  #nounTable .noun-speak{
+    position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:999px;
+    border:1px solid transparent;background:transparent;color:var(--text-secondary);cursor:pointer
+  }
+  #nounTable .noun-speak:hover,#nounTable .noun-speak[aria-pressed=true]{
+    color:var(--text);background:var(--surface-hover);border-color:var(--border)
+  }
+  #nounTable .noun-speak:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .noun-speak svg{width:17px;height:17px}
+  .noun-speak[aria-pressed=false] .noun-stop,.noun-speak[aria-pressed=true] .noun-play{display:none}
+  .noun-speech-status{margin:0;color:var(--text-secondary);font-size:13px}
+  .photo-source {display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+  .photo-source img {display:block;width:56px;height:28px;object-fit:contain}
+  #nounTable [data-col=picture] {text-align:center}
+  .app[data-layout=table] #nounTable tbody td[data-col=picture] {position:relative}
+  .app[data-layout=table] #nounTable td[data-col=picture] .photo-source {position:absolute;inset:0;margin:auto;width:62px;height:30px}
+  .credits-trigger {margin-left:4px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
+  .photo-credits {width:min(425px,calc(100% - 30px));max-height:70vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+  .photo-credits a {color:inherit}
+  .photo-credits::backdrop {background:#0006}
+  .app[data-layout=cards] .sheet-scroll {width:min(100%,800px)}
+  .app[data-layout=cards] .table-container {border:0}
+  .app[data-layout=cards] #nounTable thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .app[data-layout=cards] #tableBody {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+  .app[data-layout=cards] #tableBody tr {display:grid;grid-template-columns:1fr 1fr;padding:9px;border:1px solid var(--border);border-radius:14px}
+  .app[data-layout=cards] #tableBody td {display:block;border:0;white-space:normal;overflow-wrap:anywhere;padding:5px 8px}
+  .app[data-layout=cards] #tableBody td:empty {display:none}
+  .app[data-layout=cards] #tableBody td::before {content:attr(data-label);display:block;font-size:11px;color:var(--text-secondary)}
+  .app[data-layout=cards] #tableBody td[data-col=english] {grid-column:1/-1;order:-1;font-weight:600}
+  @media(max-width:700px) {
+    .control-bar,.main-area {padding:8px 10px}
+    .nomen-tools {flex:1 1 235px}
+    .control-bar>.control,.control-bar>.header-action {flex:1 1 auto}
+    .control-bar .control-button {width:100%}
+    .control-bar .dropdown {position:fixed;top:auto;left:10px!important;right:10px!important;width:auto;max-height:55vh;overflow:auto}
+    .control-bar .columns-dropdown:has(.more-control.open) {min-height:220px;overflow:hidden}
+    .columns-dropdown .more-control {position:static}
+    .columns-dropdown .more-dropdown {inset:0;width:100%;max-width:100%;min-height:100%;transform:none}
+    .nested-back {display:inline-block;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);padding:5px 10px}
+    .table-hint:not(.hidden) {display:block}
+  }
+  @media(prefers-reduced-motion:reduce) {.control-bar * {transition:none!important}}
+}
+@media print {
+  .noun-speak,.noun-speech-status{display:none!important}
+  .sheet-scroll,.sheet-plane,.table-container,#grammarReferenceContainer {width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  .table-hint,.credits-trigger,.photo-credits {display:none!important}
+  #nounTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
+  .photo-source img {width:48px;height:30px;object-fit:contain}
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="app" data-mobile-default="table">
+
+
+
+    <!-- =================================================
+         CONTROL BAR
+         ================================================= -->
+
+    <header class="control-bar" data-locked="true">
+  <div class="nomen-brand"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"><h1>Nomen</h1></div>
+<div class="nomen-tools">
+  <label class="nomen-search">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
+    <input id="nounSearch" type="search" aria-label="Search English or German nouns" placeholder="Search nouns…" autocomplete="off">
+  </label>
+  <div class="view-switch" role="group" aria-label="Noun layout">
+    <button type="button" data-view-option="table" aria-pressed="true">Table</button>
+    <button type="button" data-view-option="cards" aria-pressed="false">Cards</button>
+  </div>
+</div>
+
+
+        <!-- =================================================
+             COLUMNS
+             ================================================= -->
+
+        <div
+            class="control"
+            id="columnsControl"
+        >
+
+            <button
+                type="button"
+                class="control-button"
+            >
+                <span>Columns</span>
+                <span class="arrow">▼</span>
+            </button>
+
+
+            <div
+                class="dropdown columns-dropdown"
+            >
+
+                <div class="dropdown-section">
+                    columns
+                </div>
+
+
+                <div id="mainColumnOptions"></div>
+
+
+                <div class="more-control">
+
+                    <button
+                        type="button"
+                        class="more-button"
+                        id="moreButton"
+                    >
+                        <span>Extra columns</span>
+                        <span class="more-arrow">›</span>
+                    </button>
+
+
+                    <div
+                        class="more-dropdown"
+                        id="moreColumnOptions"
+                    ></div>
+
+                </div>
+
+
+                <div class="dropdown-divider"></div>
+
+
+                <div class="dropdown-actions">
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        id="showAllColumns"
+                    >
+                        all
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        id="defaultColumns"
+                    >
+                        default
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             LEVEL
+             ================================================= -->
+
+        <div class="control">
+
+            <button
+                type="button"
+                class="control-button"
+            >
+                <span>Level</span>
+                <span class="arrow">▼</span>
+            </button>
+
+
+            <div
+                class="dropdown filter-dropdown"
+                id="levelDropdown"
+            >
+
+                <div class="dropdown-section">
+                    level
+                </div>
+
+
+                <div id="levelOptions"></div>
+
+
+                <div class="dropdown-divider"></div>
+
+
+                <div class="dropdown-actions">
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-all-filter="level"
+                    >
+                        all
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-default-filter="level"
+                    >
+                        default
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             KAPITEL
+             ================================================= -->
+
+        <div class="control">
+
+            <button
+                type="button"
+                class="control-button"
+            >
+                <span>Kapitel</span>
+                <span class="arrow">▼</span>
+            </button>
+
+
+            <div
+                class="dropdown filter-dropdown"
+                id="chapterDropdown"
+            >
+
+                <div class="dropdown-section">
+                    Kapitel
+                </div>
+
+
+                <div id="chapterOptions"></div>
+
+
+                <div class="dropdown-divider"></div>
+
+
+                <div class="dropdown-actions">
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-all-filter="chapter"
+                    >
+                        all
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-default-filter="chapter"
+                    >
+                        default
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             THEMA
+             ================================================= -->
+
+        <div class="control">
+
+            <button
+                type="button"
+                class="control-button"
+            >
+                <span>Thema</span>
+                <span class="arrow">▼</span>
+            </button>
+
+
+            <div
+                class="dropdown filter-dropdown"
+                id="themeDropdown"
+            >
+
+                <div class="dropdown-section">
+                    Thema
+                </div>
+
+
+                <div id="themeOptions"></div>
+
+
+                <div class="dropdown-divider"></div>
+
+
+                <div class="dropdown-actions">
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-all-filter="theme"
+                    >
+                        all
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-default-filter="theme"
+                    >
+                        default
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             IMPORTANCE
+             ================================================= -->
+
+        <div class="control">
+
+            <button
+                type="button"
+                class="control-button"
+            >
+                <span>Importance</span>
+                <span class="arrow">▼</span>
+            </button>
+
+
+            <div
+                class="dropdown filter-dropdown"
+            >
+
+                <div class="dropdown-section">
+                    importance
+                </div>
+
+
+                <label class="dropdown-option">
+
+                    <input
+                        type="checkbox"
+                        value="must know"
+                        data-filter="importance"
+                    >
+
+                    <span>must know</span>
+
+                </label>
+
+
+                <label class="dropdown-option">
+
+                    <input
+                        type="checkbox"
+                        value="good to know"
+                        data-filter="importance"
+                    >
+
+                    <span>good to know</span>
+
+                </label>
+
+
+                <label class="dropdown-option">
+
+                    <input
+                        type="checkbox"
+                        value="ignore"
+                        data-filter="importance"
+                    >
+
+                    <span>ignore</span>
+
+                </label>
+
+
+                <div class="dropdown-divider"></div>
+
+
+                <div class="dropdown-actions">
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-all-filter="importance"
+                    >
+                        all
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="dropdown-action"
+                        data-default-filter="importance"
+                    >
+                        default
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+<div class="control settings-control">
+  <button type="button" class="control-button" aria-controls="nounSettings"><span>Options</span><span class="arrow" aria-hidden="true">▼</span></button>
+  <div class="dropdown" id="nounSettings">
+    <div class="dropdown-section">Study options</div>
+    <label class="dropdown-option"><input type="checkbox" id="showGrammar" aria-controls="grammarPanel"> <span>Show grammar reference</span></label>
+    <label class="dropdown-option"><input type="checkbox" id="showNounPictures"> <span>Show noun pictures</span></label>
+  </div>
+</div>
+
+        <!-- =================================================
+             RESET / PRINT
+             ================================================= -->
+
+        <button
+            type="button"
+            class="header-action"
+            id="resetButton"
+        >
+            Reset
+        </button>
+
+
+        <button
+            type="button"
+            class="header-action print-header-button"
+            id="printButton"
+        >
+            Print
+        </button>
+
+
+    </header>
+
+
+
+    <!-- =====================================================
+         MAIN
+         ===================================================== -->
+
+    <main class="main-area">
+
+
+        <!-- =================================================
+             STATUS
+             ================================================= -->
+
+        <div
+            id="filterStatus" role="status" aria-live="polite"
+            class="filter-status hidden"
+        ></div>
+
+
+        <!-- =================================================
+             LOADING
+             ================================================= -->
+
+        <div
+            id="loading"
+            class="loading-state"
+        >
+            Loading…
+        </div>
+
+
+        <!-- =================================================
+             ERROR
+             ================================================= -->
+
+        <div
+            id="error" role="alert"
+            class="error-state hidden"
+        ></div>
+
+
+
+        <!-- =====================================================
+     GRAMMAR REFERENCE
+     ===================================================== -->
+
+<p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
+<p id="tableHint" class="table-hint hidden">Swipe either table sideways to see more columns.</p>
+<details id="grammarPanel" class="grammar-panel" hidden><summary>Grammar reference</summary>
+<p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
+<div
+    id="grammarReferenceContainer" tabindex="0" role="region" aria-label="Scroll the grammar reference"
+    class="grammar-reference-container hidden"
+>
+    <table
+        id="grammarReferenceTable"
+        class="grammar-reference-table"
+    ></table>
+</div>
+</details>
+
+<section id="nounWorkspace" class="sheet-scroll" tabindex="0" aria-label="Scroll the noun table"><div class="sheet-plane">
+<p id="nomenEmpty" class="nomen-empty hidden" role="status"></p>
+       
+
+        <!-- =================================================
+             TABLE
+             ================================================= -->
+
+        <div
+            id="tableContainer"
+            class="table-container hidden"
+        >
+
+
+ 
+       
+
+
+
+
+            <table id="nounTable">
+
+                <thead>
+
+                    <tr id="groupHeader"></tr>
+
+                    <tr id="columnHeader"></tr>
+
+                </thead>
+
+
+                <tbody id="tableBody"></tbody>
+
+            </table>
+
+        </div>
+</div></section>
+
+
+
+        <!-- =================================================
+             PRINT FOOTER
+             ================================================= -->
+
+        <div class="print-footer">
+
+            <div class="print-note">
+
+                <strong>Note:</strong>
+                Gender is indicated by the
+                <i>Maskulin</i>,
+                <i>Feminin</i>,
+                and
+                <i>Neuter</i>
+                columns. Articles are omitted.
+
+            </div>
+
+
+            <div class="print-credit">
+
+                This document is prepared by
+                <strong>Rahul Natha</strong>
+                and issued under
+                <strong>DOCS from Rahul</strong>.
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         PRINT MODAL
+         ===================================================== -->
+
+    <div
+        class="print-modal hidden"
+        id="printModal" role="dialog" aria-modal="true" aria-label="Print settings"
+    >
+
+        <div class="print-modal-backdrop"></div>
+
+
+        <div class="print-dialog">
+
+
+            <div class="print-dialog-header">
+
+                <span>
+                    Print
+                </span>
+
+
+                <button
+                    type="button"
+                    class="print-close"
+                    id="printClose" aria-label="Close print settings"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="print-dialog-body">
+
+
+                <div class="print-setting">
+
+                    <div class="print-setting-title">
+                        Paper
+                    </div>
+
+
+                    <label class="print-radio">
+
+                        <input
+                            type="radio"
+                            name="printPaper"
+                            value="A4"
+                            checked
+                        >
+
+                        <span>A4</span>
+
+                    </label>
+
+
+                    <label class="print-radio">
+
+                        <input
+                            type="radio"
+                            name="printPaper"
+                            value="A3"
+                        >
+
+                        <span>A3</span>
+
+                    </label>
+
+                </div>
+
+
+
+                <div class="print-setting">
+
+                    <div class="print-setting-title">
+                        Orientation
+                    </div>
+
+
+                    <label class="print-radio">
+
+                        <input
+                            type="radio"
+                            name="printOrientation"
+                            value="portrait"
+                        >
+
+                        <span>Portrait</span>
+
+                    </label>
+
+
+                    <label class="print-radio">
+
+                        <input
+                            type="radio"
+                            name="printOrientation"
+                            value="landscape"
+                            checked
+                        >
+
+                        <span>Landscape</span>
+
+                    </label>
+
+                </div>
+
+
+                <div
+                    id="printSummary"
+                    class="print-summary"
+                ></div>
+
+            </div>
+
+
+            <div class="print-dialog-footer">
+
+                <button
+                    type="button"
+                    class="print-dialog-button"
+                    id="printCancel"
+                >
+                    Cancel
+                </button>
+
+
+                <button
+                    type="button"
+                    class="print-dialog-button primary"
+                    id="printConfirm"
+                >
+                    Print
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<dialog id="photoCredits" class="photo-credits" aria-labelledby="photoCreditsTitle"><h2 id="photoCreditsTitle">Photo credits</h2><p>Photos from Wikimedia Commons, displayed at thumbnail size.</p><ul></ul><form method="dialog"><button class="print-dialog-button">Close</button></form></dialog>
+<script src="../../nomen/nouns.js"></script>
+<script>
+(() => {
+ const app = document.querySelector(".app");
+ const bar = document.querySelector(".control-bar");
+ const search = document.getElementById("nounSearch");
+ const table = document.getElementById("nounTable");
+ const tbody = document.getElementById("tableBody");
+ const empty = document.getElementById("nomenEmpty");
+ const panel = document.getElementById("grammarPanel");
+ const grammarToggle = document.getElementById("showGrammar");
+ const refContainer = document.getElementById("grammarReferenceContainer");
+ const media = matchMedia("(max-width: 39rem)");
+ const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
+ const tableTarget = document.getElementById("tableContainer");
+ const baseFilter = getFilteredRows;
+ const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const matchingColumns = ["english","masculine","feminine","neuter","plural"];
+ const originalPrintSummary=updatePrintSummary;
+ updatePrintSummary=function(){originalPrintSummary();if(pictureBox.checked&&getVisibleColumnKeys().length){const el=document.getElementById("printSummary");el.textContent=el.textContent.replace(/\b(\d+) columns\b/,(_,n)=>(Number(n)+1)+" columns");}};
+ const baseVisibleColumns=getVisibleColumnKeys;
+ getVisibleColumnKeys=function(){
+   const selected=baseVisibleColumns();
+   const common=matchingColumns.map(key=>columnMap[key]).filter(i=>selected.includes(i));
+   return [...common,...selected.filter(i=>!common.includes(i))];
+ };
+ const cardLabels = {english:"English",masculine:"Maskulin",feminine:"Feminin",neuter:"Neuter",plural:"Plural",why:"Why",number:"#",level:"Level",chapter:"Kapitel",theme:"Thema",importance:"Importance"};
+ let chosenView = null;
+ const grammarOverrides = {};
+ const grammarProfile = () => roomyDesktop.matches ? "Wide" : "Compact";
+ function syncGrammarVisibility(){
+   const profile = grammarProfile();
+   let saved;
+   try { saved=localStorage.getItem("DOCSbetaNounGrammar"+profile); } catch {}
+   const show = grammarOverrides[profile] ?? (saved==="show" ? true : saved==="hide" ? false : roomyDesktop.matches);
+   grammarToggle.checked = show;
+   panel.hidden = !show;
+   panel.open = show;
+   alignGrammarColumns();
+ }
+ let grammarFocus = null;
+ let refStatus = document.getElementById("grammarStatus");
+ getFilteredRows = function(){
+   const filtered = baseFilter();
+   const tokens = plain(search.value).trim().split(/\s+/).filter(Boolean);
+   return tokens.length ? filtered.filter(row => {
+     const words = matchingColumns.map(key => plain(row[columnMap[key]])).join(" ");
+     return tokens.every(token => words.includes(token));
+   }) : filtered;
+ };
+ function syncView(){
+    app.dataset.layout = chosenView || (media.matches && app.dataset.mobileDefault === "cards" ? "cards" : "table");
+    for(const button of document.querySelectorAll("[data-view-option]")) button.setAttribute("aria-pressed",String(button.dataset.viewOption === app.dataset.layout));
+    alignGrammarColumns();
+ }
+ const respondToSize = ()=>{syncView();syncGrammarVisibility();};
+ for(const breakpoint of [media,roomyDesktop]){
+    if ("addEventListener" in breakpoint) breakpoint.addEventListener("change",respondToSize);
+    else breakpoint.addListener(respondToSize);
+ }
+ document.querySelectorAll("[data-view-option]").forEach(button=>button.addEventListener("click",()=>{
+    chosenView=button.dataset.viewOption;
+    syncView();
+ }));
+ let timer;
+ search.addEventListener("input",()=>{
+    clearTimeout(timer);
+    timer=setTimeout(()=>{renderTable();if(document.activeElement===search) sheetScroll.scrollTop=0;},90);
+ });
+ document.getElementById("resetButton").addEventListener("click",()=>{
+    clearTimeout(timer);
+    search.value="";
+ },true);
+
+ const pictureBox = document.getElementById("showNounPictures");
+ try{pictureBox.checked=localStorage.getItem("DOCSbetaNounPictures")==="on";}catch{}
+
+ const photoCredits = document.getElementById("photoCredits");
+ const nounPhotos = [{"words":["motorway","highway","autobahn"],"title":"US 131, M-6, 68th St interchange.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/US_131%2C_M-6%2C_68th_St_interchange.jpg/250px-US_131%2C_M-6%2C_68th_St_interchange.jpg","file":"https://commons.wikimedia.org/wiki/File:US_131,_M-6,_68th_St_interchange.jpg","author":"Michigan Department of Transportation","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["buttered bread","butterbrot"],"title":"Butterbrot.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Butterbrot.png/250px-Butterbrot.png","file":"https://commons.wikimedia.org/wiki/File:Butterbrot.png","author":"Kaj Beuter","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["dog","hund"],"title":"Golden Retriever (Pet Dog).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Golden_Retriever_%28Pet_Dog%29.jpg/250px-Golden_Retriever_%28Pet_Dog%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Golden_Retriever_(Pet_Dog).jpg","author":"Apurv013","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["bottle","flasche"],"title":"Bouteille.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Bouteille.jpg/250px-Bouteille.jpg","file":"https://commons.wikimedia.org/wiki/File:Bouteille.jpg","author":"Aurélien Mole","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["towel","handtuch"],"title":"Zusammengelegte Handtücher.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Zusammengelegte_Handt%C3%BCcher.jpg/250px-Zusammengelegte_Handt%C3%BCcher.jpg","file":"https://commons.wikimedia.org/wiki/File:Zusammengelegte_Handt%C3%BCcher.jpg","author":"User:Mattes","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["suitcase","koffer"],"title":"Suitcase1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Suitcase1.jpg/250px-Suitcase1.jpg","file":"https://commons.wikimedia.org/wiki/File:Suitcase1.jpg","author":"JEXP","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["noodle","nudel"],"title":"Dalian Liaoning China Noodlemaker-01.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Dalian_Liaoning_China_Noodlemaker-01.jpg/250px-Dalian_Liaoning_China_Noodlemaker-01.jpg","file":"https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Noodlemaker-01.jpg","author":"Photo by CEphoto, Uwe Aranas or alternatively © CEphoto, Uwe Aranas","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["sausage","little sausage","wurst","würstchen"],"title":"Wurstplatte.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Wurstplatte.jpg/250px-Wurstplatte.jpg","file":"https://commons.wikimedia.org/wiki/File:Wurstplatte.jpg","author":"© Alice Wiegand / CC-BY-SA 4.0 (via Wikimedia Commons)","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["table","tisch"],"title":"Beautiful Baroque gilded table from the Cinquantenaire Museum (Bruxelles, Belgium).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_%28Bruxelles%2C_Belgium%29.jpg/250px-Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_%28Bruxelles%2C_Belgium%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_(Bruxelles,_Belgium).jpg","author":"Neoclassicism Enthusiast","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["cinema","movie theatre","kino"],"title":"Ptuj, city cinema.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Ptuj%2C_city_cinema.jpg/250px-Ptuj%2C_city_cinema.jpg","file":"https://commons.wikimedia.org/wiki/File:Ptuj,_city_cinema.jpg","author":"Ajznponar","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["book","buch"],"title":"Gutenberg Bible, Lenox Copy, New York Public Library, 2009. Pic 01.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg/250px-Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg","file":"https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg","author":"NYC Wanderer (Kevin Eng)","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},{"words":["apple","apfel"],"title":"Red Apple.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/250px-Red_Apple.jpg","file":"https://commons.wikimedia.org/wiki/File:Red_Apple.jpg","author":"Abhijit Tembhekar from Mumbai, India","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["banana","banane"],"title":"Bananavarieties.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Bananavarieties.jpg/250px-Bananavarieties.jpg","file":"https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg","author":"TimothyPilgrim","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["butter"],"title":"Švédský koláč naruby 904 (cropped).JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_%28cropped%29.JPG/250px-%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_%28cropped%29.JPG","file":"https://commons.wikimedia.org/wiki/File:%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_(cropped).JPG","author":"Matěj Baťha","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["egg","ei"],"title":"Huevo frito.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Huevo_frito.jpg/250px-Huevo_frito.jpg","file":"https://commons.wikimedia.org/wiki/File:Huevo_frito.jpg","author":"Horacio Cambeiro","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["vinegar","essig"],"title":"Eguilles 20110828 14.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Eguilles_20110828_14.jpg/250px-Eguilles_20110828_14.jpg","file":"https://commons.wikimedia.org/wiki/File:Eguilles_20110828_14.jpg","author":"Georges Seguin ( Okki )","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["potato","kartoffel"],"title":"Patates.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/250px-Patates.jpg","file":"https://commons.wikimedia.org/wiki/File:Patates.jpg","author":"Scott Bauer, USDA ARS","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["cheese","käse"],"title":"International cheese platters.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/International_cheese_platters.jpg/250px-International_cheese_platters.jpg","file":"https://commons.wikimedia.org/wiki/File:International_cheese_platters.jpg","author":"Tim Reckmann","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["milk","milch"],"title":"Glass of Milk (33657535532).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/250px-Glass_of_Milk_%2833657535532%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg","author":"NIAID","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["bread","brot"],"title":"Korb mit Brötchen.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Korb_mit_Br%C3%B6tchen.JPG/250px-Korb_mit_Br%C3%B6tchen.JPG","file":"https://commons.wikimedia.org/wiki/File:Korb_mit_Br%C3%B6tchen.JPG","author":"3268zauber","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["cucumber","gurke"],"title":"ARS cucumber.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/ARS_cucumber.jpg/250px-ARS_cucumber.jpg","file":"https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg","author":"Stephen Ausmus, USDA ARS","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["coffee","kaffee"],"title":"Latte and dark coffee.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Latte_and_dark_coffee.jpg/250px-Latte_and_dark_coffee.jpg","file":"https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg","author":"Bex Walton","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["cake","kuchen"],"title":"Pound layer cake.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Pound_layer_cake.jpg/250px-Pound_layer_cake.jpg","file":"https://commons.wikimedia.org/wiki/File:Pound_layer_cake.jpg","author":"Scheinwerfermann","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["chocolate","schokolade"],"title":"Three Bars (1).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Three_Bars_%281%29.jpg/250px-Three_Bars_%281%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Three_Bars_(1).jpg","author":"Lynnereal","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["soup","suppe"],"title":"Asparagus soup (spargelsuppe).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Asparagus_soup_%28spargelsuppe%29.jpg/250px-Asparagus_soup_%28spargelsuppe%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Asparagus_soup_(spargelsuppe).jpg","author":"Petar Milošević","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["tomato","tomate"],"title":"Tomato je.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/250px-Tomato_je.jpg","file":"https://commons.wikimedia.org/wiki/File:Tomato_je.jpg","author":"Softeis","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["sugar","zucker"],"title":"Sucre blanc cassonade complet rapadura.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Sucre_blanc_cassonade_complet_rapadura.jpg/250px-Sucre_blanc_cassonade_complet_rapadura.jpg","file":"https://commons.wikimedia.org/wiki/File:Sucre_blanc_cassonade_complet_rapadura.jpg","author":"Romain Behar","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["tea","tee"],"title":"Longjing tea steeping in gaiwan.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Longjing_tea_steeping_in_gaiwan.jpg/250px-Longjing_tea_steeping_in_gaiwan.jpg","file":"https://commons.wikimedia.org/wiki/File:Longjing_tea_steeping_in_gaiwan.jpg","author":"Difference engine","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["pizza"],"title":"Pizza-3007395.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/250px-Pizza-3007395.jpg","file":"https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg","author":"igorovsyannykov","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["sushi"],"title":"Sushi platter.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/250px-Sushi_platter.jpg","file":"https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg","author":"chidorian from Japan","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},{"words":["lemonade","limonade"],"title":"Lemonade - 27682817724.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Lemonade_-_27682817724.jpg/250px-Lemonade_-_27682817724.jpg","file":"https://commons.wikimedia.org/wiki/File:Lemonade_-_27682817724.jpg","author":"HarshLight","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["apple juice","apfelsaft"],"title":"Apfelsaft im Glas.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Apfelsaft_im_Glas.jpg/250px-Apfelsaft_im_Glas.jpg","file":"https://commons.wikimedia.org/wiki/File:Apfelsaft_im_Glas.jpg","author":"Verband der deutschen Fruchtsaftindustrie e.V.","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["orange juice","orangensaft"],"title":"Orangejuice.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Orangejuice.jpg/250px-Orangejuice.jpg","file":"https://commons.wikimedia.org/wiki/File:Orangejuice.jpg","author":"rawpixel.com","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["pasta","spaghetti"],"title":"Spaghettoni.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Spaghettoni.jpg/250px-Spaghettoni.jpg","file":"https://commons.wikimedia.org/wiki/File:Spaghettoni.jpg","author":"Nnaluci","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["spoon","löffel"],"title":"Soup Spoon.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Soup_Spoon.jpg/250px-Soup_Spoon.jpg","file":"https://commons.wikimedia.org/wiki/File:Soup_Spoon.jpg","author":"Donovan Govan.","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["knife","messer"],"title":"Damascus Bowie.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Damascus_Bowie.jpg/250px-Damascus_Bowie.jpg","file":"https://commons.wikimedia.org/wiki/File:Damascus_Bowie.jpg","author":"Carter Cutlery","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"},{"words":["cup","tasse"],"title":"Cup and Saucer LACMA 47.35.6a-b (1 of 3).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cup_and_Saucer_LACMA_47.35.6a-b_%281_of_3%29.jpg/250px-Cup_and_Saucer_LACMA_47.35.6a-b_%281_of_3%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Cup_and_Saucer_LACMA_47.35.6a-b_(1_of_3).jpg","author":"Vincennes Porcelain (France, circa 1739–1756), Francois Binet (France, active 1750-1775, born 1731)","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["plate","teller"],"title":"Botanical plate with spray of fruiting Indian Bean Tree MET DP-1687-038 (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_%28cropped%29.jpg/250px-Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_(cropped).jpg","author":"Chelsea porcelain factory","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["bicycle","bike","fahrrad"],"title":"Left side of Flying Pigeon.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Left_side_of_Flying_Pigeon.jpg/250px-Left_side_of_Flying_Pigeon.jpg","file":"https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg","author":"齐健 from Peking, People's Republic of China","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["motorcycle","motorrad"],"title":"Istockphoto-114285168-612x612.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Istockphoto-114285168-612x612.jpg/250px-Istockphoto-114285168-612x612.jpg","file":"https://commons.wikimedia.org/wiki/File:Istockphoto-114285168-612x612.jpg","author":"Devanand.j","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["ship","schiff"],"title":"Containerterminal Altenwerder (Hamburg-Altenwerder).Iris Bolten.4.phb.ajb.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Containerterminal_Altenwerder_%28Hamburg-Altenwerder%29.Iris_Bolten.4.phb.ajb.jpg/250px-Containerterminal_Altenwerder_%28Hamburg-Altenwerder%29.Iris_Bolten.4.phb.ajb.jpg","file":"https://commons.wikimedia.org/wiki/File:Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg","author":"Bild: © Ajepbah / Wikimedia Commons","license":"CC BY-SA 3.0 de","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"},{"words":["train","zug"],"title":"Поезд на фоне горы Шатрище. Воронежская область.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg/250px-%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg","file":"https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg","author":"Алексей Задонский","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["tram","straßenbahn"],"title":"Muzeum MHD, tramvaje T3 8084 a 6149, zepředu.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Muzeum_MHD%2C_tramvaje_T3_8084_a_6149%2C_zep%C5%99edu.jpg/250px-Muzeum_MHD%2C_tramvaje_T3_8084_a_6149%2C_zep%C5%99edu.jpg","file":"https://commons.wikimedia.org/wiki/File:Muzeum_MHD,_tramvaje_T3_8084_a_6149,_zep%C5%99edu.jpg","author":"ŠJů, Wikimedia Commons","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["train station","bahnhof"],"title":"Gare Du Nord Interior, Paris, France - Diliff (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Gare_Du_Nord_Interior%2C_Paris%2C_France_-_Diliff_%28cropped%29.jpg/250px-Gare_Du_Nord_Interior%2C_Paris%2C_France_-_Diliff_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Gare_Du_Nord_Interior,_Paris,_France_-_Diliff_(cropped).jpg","author":"Diliff","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["harbour","harbor","hafen"],"title":"Jebel Ali Port 2 Imresolt.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Jebel_Ali_Port_2_Imresolt.jpg/250px-Jebel_Ali_Port_2_Imresolt.jpg","file":"https://commons.wikimedia.org/wiki/File:Jebel_Ali_Port_2_Imresolt.jpg","author":"Imre Solt","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["river","fluss"],"title":"Pirogue running on the Mekong at golden hour between Don Det and Don Khon Laos.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg/250px-Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg","file":"https://commons.wikimedia.org/wiki/File:Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg","author":"Basile Morin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["church","kirche"],"title":"Husby-Sjuhundra kyrka.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Husby-Sjuhundra_kyrka.jpg/250px-Husby-Sjuhundra_kyrka.jpg","file":"https://commons.wikimedia.org/wiki/File:Husby-Sjuhundra_kyrka.jpg","author":"Atleett","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["library","bibliothek"],"title":"SanDiegoCityCollegeLearningResource - bookshelf.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg/250px-SanDiegoCityCollegeLearningResource_-_bookshelf.jpg","file":"https://commons.wikimedia.org/wiki/File:SanDiegoCityCollegeLearningResource_-_bookshelf.jpg","author":"Joe Crawford from Moorpark, California, USA","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["camera","kamera"],"title":"LEI0440 Leica IIIf chrom - Sn. 580566 1951-52-M39 Blitzsynchron front view-6531 hf-.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg/250px-LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg","file":"https://commons.wikimedia.org/wiki/File:LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg","author":"© Kameraprojekt Graz 2015 / Wikimedia Commons","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["mobile phone","handy"],"title":"Mobile Phone Evolution 1992 - 2014.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mobile_Phone_Evolution_1992_-_2014.jpg/250px-Mobile_Phone_Evolution_1992_-_2014.jpg","file":"https://commons.wikimedia.org/wiki/File:Mobile_Phone_Evolution_1992_-_2014.jpg","author":"Jojhnjoy","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["telephone","telefon"],"title":"Telefon BW 2012-02-18 13-44-32.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Telefon_BW_2012-02-18_13-44-32.JPG/250px-Telefon_BW_2012-02-18_13-44-32.JPG","file":"https://commons.wikimedia.org/wiki/File:Telefon_BW_2012-02-18_13-44-32.JPG","author":"Berthold Werner","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["newspaper","zeitung"],"title":"NYTimes-Page1-11-11-1918.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/NYTimes-Page1-11-11-1918.jpg/250px-NYTimes-Page1-11-11-1918.jpg","file":"https://commons.wikimedia.org/wiki/File:NYTimes-Page1-11-11-1918.jpg","author":"Charles Ransom Miller","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["violin","geige"],"title":"Violin VL100.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Violin_VL100.png/250px-Violin_VL100.png","file":"https://commons.wikimedia.org/wiki/File:Violin_VL100.png","author":"Just plain Bill","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["trumpet","trompete"],"title":"Yamaha Trumpet YTR-8335LA crop.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Yamaha_Trumpet_YTR-8335LA_crop.jpg/250px-Yamaha_Trumpet_YTR-8335LA_crop.jpg","file":"https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg","author":"Yamaha Corporation","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["saxophone","saxophon"],"title":"Eight saxophone sizes smaller.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Eight_saxophone_sizes_smaller.png/250px-Eight_saxophone_sizes_smaller.png","file":"https://commons.wikimedia.org/wiki/File:Eight_saxophone_sizes_smaller.png","author":"Jonathanischoice","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0"},{"words":["hamster"],"title":"European hamster (Cricetus cricetus) Meidling.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/European_hamster_%28Cricetus_cricetus%29_Meidling.jpg/250px-European_hamster_%28Cricetus_cricetus%29_Meidling.jpg","file":"https://commons.wikimedia.org/wiki/File:European_hamster_(Cricetus_cricetus)_Meidling.jpg","author":"Charles J. Sharp","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["mouse","maus"],"title":"Mouse white background.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Mouse_white_background.jpg/250px-Mouse_white_background.jpg","file":"https://commons.wikimedia.org/wiki/File:Mouse_white_background.jpg","author":"Unknown author Unknown author (original) / Ilmari Karonen (editing)","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["umbrella","regenschirm"],"title":"M0354 000727-005 1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/M0354_000727-005_1.jpg/250px-M0354_000727-005_1.jpg","file":"https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg","author":"MONNIN Jacques","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["t-shirt"],"title":"Woman in a V-Neck T-Shirt.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Woman_in_a_V-Neck_T-Shirt.jpg/250px-Woman_in_a_V-Neck_T-Shirt.jpg","file":"https://commons.wikimedia.org/wiki/File:Woman_in_a_V-Neck_T-Shirt.jpg","author":"Spreadshirt","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["jeans"],"title":"Jeans.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Jeans.jpg/250px-Jeans.jpg","file":"https://commons.wikimedia.org/wiki/File:Jeans.jpg","author":"uploaded by Juanmak","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["scarf","schal"],"title":"100% Kaschmir Wolle vonk kaschmirprodukte.de.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg/250px-100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg","file":"https://commons.wikimedia.org/wiki/File:100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg","author":"https://www.kaschmirprodukte.de","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["boot","stiefel"],"title":"Cliff Climbers Combat boot Shoes Blast.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Cliff_Climbers_Combat_boot_Shoes_Blast.png/250px-Cliff_Climbers_Combat_boot_Shoes_Blast.png","file":"https://commons.wikimedia.org/wiki/File:Cliff_Climbers_Combat_boot_Shoes_Blast.png","author":"Cliff Climbers","license":"CC BY-SA 2.5","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.5"},{"words":["handbag","handtasche"],"title":"Mi'kmaq porcupine quill purse (40412695490).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Mi%27kmaq_porcupine_quill_purse_%2840412695490%29.jpg/250px-Mi%27kmaq_porcupine_quill_purse_%2840412695490%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Mi%27kmaq_porcupine_quill_purse_(40412695490).jpg","author":"Thomas Quine","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["rucksack","backpack"],"title":"Rucksack1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Rucksack1.jpg/250px-Rucksack1.jpg","file":"https://commons.wikimedia.org/wiki/File:Rucksack1.jpg","author":"de:Benutzer:sjr","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["bed","bett"],"title":"2008-04-12 Freilichtmuseum Detmold (11).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/2008-04-12_Freilichtmuseum_Detmold_%2811%29.jpg/250px-2008-04-12_Freilichtmuseum_Detmold_%2811%29.jpg","file":"https://commons.wikimedia.org/wiki/File:2008-04-12_Freilichtmuseum_Detmold_(11).jpg","author":"R-E-AL ( talk | contribs | Gallery ) (German Wikipedia)","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["window","fenster"],"title":"Atua Kosua shrine4.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Atua_Kosua_shrine4.jpg/250px-Atua_Kosua_shrine4.jpg","file":"https://commons.wikimedia.org/wiki/File:Atua_Kosua_shrine4.jpg","author":"Shahadusadik","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["chair","stuhl"],"title":"Set of fourteen side chairs MET DP110780.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Set_of_fourteen_side_chairs_MET_DP110780.jpg/250px-Set_of_fourteen_side_chairs_MET_DP110780.jpg","file":"https://commons.wikimedia.org/wiki/File:Set_of_fourteen_side_chairs_MET_DP110780.jpg","author":"Thomas Chippendale","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["sofa","couch","sofa / couch"],"title":"2009-05-16 Main office lobby at Hampton Forest Apartments.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg/250px-2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg","file":"https://commons.wikimedia.org/wiki/File:2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg","author":"Ildar Sagdejev ( Specious )","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["refrigerator","kühlschrank"],"title":"Open refrigerator with food at night.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Open_refrigerator_with_food_at_night.jpg/250px-Open_refrigerator_with_food_at_night.jpg","file":"https://commons.wikimedia.org/wiki/File:Open_refrigerator_with_food_at_night.jpg","author":"W.carter","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["washing machine","waschmaschine"],"title":"LG 드럼세탁기와 식기세척기, 영국서 물사용 효율 최우수 제품 수상.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0%2C_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg/250px-LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0%2C_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg","file":"https://commons.wikimedia.org/wiki/File:LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0,_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg","author":"LG전자","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["dishwasher","geschirrspüler"],"title":"Dishwasher with dishes.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Dishwasher_with_dishes.JPG/250px-Dishwasher_with_dishes.JPG","file":"https://commons.wikimedia.org/wiki/File:Dishwasher_with_dishes.JPG","author":"No machine-readable author provided. Piotrus assumed (based on copyright claims).","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["toilet","toilette"],"title":"Toilet photo.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Toilet_photo.jpg/250px-Toilet_photo.jpg","file":"https://commons.wikimedia.org/wiki/File:Toilet_photo.jpg","author":"Amin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["kitchen","küche"],"title":"Julie child kitchen.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Julie_child_kitchen.jpg/250px-Julie_child_kitchen.jpg","file":"https://commons.wikimedia.org/wiki/File:Julie_child_kitchen.jpg","author":"RadioFan at English Wikipedia","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["carpet","teppich"],"title":"Wollteppich 1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Wollteppich_1.jpg/250px-Wollteppich_1.jpg","file":"https://commons.wikimedia.org/wiki/File:Wollteppich_1.jpg","author":"Ryj","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["sunglasses","sonnenbrille"],"title":"Allef Vinicius 2016-10-20 (Unsplash) (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Allef_Vinicius_2016-10-20_%28Unsplash%29_%28cropped%29.jpg/250px-Allef_Vinicius_2016-10-20_%28Unsplash%29_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Allef_Vinicius_2016-10-20_(Unsplash)_(cropped).jpg","author":"Allef Vinicius seteales","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["elevator","aufzug"],"title":"Spalding Building, Portland, Oregon (2012) - 15.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Spalding_Building%2C_Portland%2C_Oregon_%282012%29_-_15.JPG/250px-Spalding_Building%2C_Portland%2C_Oregon_%282012%29_-_15.JPG","file":"https://commons.wikimedia.org/wiki/File:Spalding_Building,_Portland,_Oregon_(2012)_-_15.JPG","author":"Another Believer","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["box","karton"],"title":"Box.agr.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Box.agr.jpg/250px-Box.agr.jpg","file":"https://commons.wikimedia.org/wiki/File:Box.agr.jpg","author":"ArnoldReinhold","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["ticket","fahrkarte"],"title":"Ticket (unseparated) Kurkino-Berchtesgaden.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Ticket_%28unseparated%29_Kurkino-Berchtesgaden.JPG/250px-Ticket_%28unseparated%29_Kurkino-Berchtesgaden.JPG","file":"https://commons.wikimedia.org/wiki/File:Ticket_(unseparated)_Kurkino-Berchtesgaden.JPG","author":"Andreas -horn- Hornig","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["rain","regen"],"title":"Hard rain on a roof.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hard_rain_on_a_roof.jpg/250px-Hard_rain_on_a_roof.jpg","file":"https://commons.wikimedia.org/wiki/File:Hard_rain_on_a_roof.jpg","author":"W.carter","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["school","schule"],"title":"Школа №2 г. Краснотурьинска.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg/250px-%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg","file":"https://commons.wikimedia.org/wiki/File:%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg","author":"S. Kleinmichel","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0"},{"words":["concert hall","konzerthalle"],"title":"Teatro dal Verme Interior Circa 1875.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Teatro_dal_Verme_Interior_Circa_1875.jpg/250px-Teatro_dal_Verme_Interior_Circa_1875.jpg","file":"https://commons.wikimedia.org/wiki/File:Teatro_dal_Verme_Interior_Circa_1875.jpg","author":"Unknown author Unknown author","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["soap","seife"],"title":"Handmade soap cropped and simplified.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Handmade_soap_cropped_and_simplified.jpg/250px-Handmade_soap_cropped_and_simplified.jpg","file":"https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg","author":"I, Malene","license":"CC BY 2.5","licenseUrl":"https://creativecommons.org/licenses/by/2.5"},{"words":["stove","herd"],"title":"Iron stove.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Iron_stove.jpg/250px-Iron_stove.jpg","file":"https://commons.wikimedia.org/wiki/File:Iron_stove.jpg","author":"Hardyplants at English Wikipedia","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"}];
+ const photoMap = new Map(nounPhotos.flatMap(item=>item.words.map(word=>[plain(word),item])));
+ function pictureForNoun(row){
+   for(const field of ["english","masculine","feminine","neuter"]){
+     const key=plain(row[columnMap[field]]).trim();
+     if(photoMap.has(key))return photoMap.get(key);
+   }
+   return null;
+ }
+ const pictureAt = () => selectedKeys().filter(key=>matchingColumns.includes(key)).length;
+ function nounGrid(){
+   const keys=selectedKeys();
+   if(pictureBox.checked&&keys.length)keys.splice(pictureAt(),0,"picture");
+   return keys;
+ }
+ function appendCreditButton(header){
+   const button=document.createElement("button");
+   button.type="button";
+   button.className="credits-trigger";
+   button.textContent="Credits";
+   button.setAttribute("aria-label","Photo credits");
+   button.addEventListener("click",()=>photoCredits.showModal());
+   header.append(document.createElement("br"),button);
+ }
+ function pictureCell(tr,row){
+   const td=tr.insertCell(pictureAt());
+   td.dataset.col="picture";td.dataset.label="Picture";
+   const item=pictureForNoun(row||[]);
+   if(!item)return;
+   const a=document.createElement("a");
+   a.className="photo-source";a.href=item.file;a.target="_blank";a.rel="noopener noreferrer";
+   a.title=item.author+" · "+item.license+" · View full image and source";
+   const image=document.createElement("img");
+   image.alt="Photo: "+String(row[columnMap.english]||item.words[0]);
+   image.width=56;image.height=38;image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";
+   image.addEventListener("error",()=>a.remove(),{once:true});
+   a.append(image);td.append(a);image.src=item.src;
+ }
+ const creditsList=photoCredits.querySelector("ul");
+ for(const item of nounPhotos){
+   const li=document.createElement("li"), a=document.createElement("a"), license=document.createElement("a");
+   a.href=item.file;a.textContent=item.title;a.target="_blank";a.rel="noopener noreferrer";
+   license.href=item.licenseUrl;license.textContent=item.license;license.target="_blank";license.rel="noopener noreferrer";
+   li.append(document.createTextNode(item.words[0]+" — "),a,document.createTextNode(" — "+item.author+" · "),license);creditsList.append(li);
+ }
+ const backButton=document.createElement("button");
+ backButton.type="button";backButton.className="nested-back";backButton.textContent="‹ Back to columns";
+ backButton.addEventListener("click",event=>{
+    event.stopPropagation();
+    document.getElementById("moreButton").closest(".more-control").classList.remove("open");
+    document.getElementById("moreButton").focus();
+ });
+ pictureBox.addEventListener("change",()=>{
+   try{localStorage.setItem("DOCSbetaNounPictures",pictureBox.checked?"on":"off");}catch{}
+   renderTable();
+ });
+
+ const synth = window.speechSynthesis;
+ const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
+ const germanFields = new Set(["theme","masculine","feminine","neuter","plural"]);
+ const speechStatus = document.getElementById("nounSpeechStatus");
+ const speakerPadding = 38;
+ let activeSpeaker = null, speechRun = 0;
+ function setSpeakerState(button, playing){
+   button.setAttribute("aria-pressed",String(playing));
+   button.setAttribute("aria-label", (playing ? "Stop reading" : "Listen to") + " " + button.dataset.rowName);
+   button.title = playing ? "Stop reading" : "Listen to this row";
+ }
+ function stopRowSpeech(){
+   ++speechRun;
+   if(!activeSpeaker)return;
+   setSpeakerState(activeSpeaker,false);
+   activeSpeaker=null;
+   synth.cancel();
+ }
+ function speakRow(parts,button){
+   speechStatus.hidden=true;
+   if(activeSpeaker===button){ stopRowSpeech(); return; }
+   stopRowSpeech();
+   const run=++speechRun;
+   activeSpeaker=button;
+   setSpeakerState(button,true);
+   const voices=synth.getVoices();
+   function next(i){
+     if(run!==speechRun)return;
+     if(i===parts.length){setSpeakerState(button,false);activeSpeaker=null;return;}
+     const part=parts[i];
+     const phrase=new SpeechSynthesisUtterance(part.text);
+     phrase.lang=part.lang;
+     phrase.rate=.9;
+     const exact=voices.filter(v=>v.lang.toLowerCase().replace("_","-")===part.lang.toLowerCase());
+     const family=voices.filter(v=>v.lang.toLowerCase().slice(0,2)===part.lang.slice(0,2));
+     const voice=exact.find(v=>v.localService)||family.find(v=>v.localService)||exact[0]||family[0];
+     if(voice) phrase.voice=voice;
+     phrase.onend=()=>next(i+1);
+     phrase.onerror=()=>{
+       if(run!==speechRun)return;
+       setSpeakerState(button,false);activeSpeaker=null;
+       speechStatus.textContent="This browser couldn’t play the pronunciation. Check that a "+(part.lang==="de-DE"?"German":"matching English")+" voice is installed and try again.";
+       speechStatus.hidden=false;
+     };
+     synth.speak(phrase);
+   }
+   next(0);
+ }
+ function addRowSpeaker(cells){
+   if(!canSpeak||!cells.length)return;
+   const parts=[];
+   for(const cell of cells){
+     const value=cell.textContent.trim().replace(/\s+/g," ");
+     if(!value||/^[\s\-–—·/]+$/.test(value))continue;
+     const lang=germanFields.has(cell.dataset.col)?"de-DE":"en-GB";
+     if(parts.at(-1)?.lang===lang)parts.at(-1).text+=". "+value;
+     else parts.push({lang,text:value});
+   }
+   if(!parts.length)return;
+   const first=cells[0],button=document.createElement("button");
+   button.type="button";
+   button.className="noun-speak";
+   button.dataset.rowName=cells.find(c=>c.dataset.col==="english")?.textContent.trim()||"this noun row";
+   button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="noun-play"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></g><rect class="noun-stop" x="6" y="6" width="12" height="12" rx="2"/></svg>';
+   setSpeakerState(button,false);
+   button.addEventListener("click",()=>speakRow(parts,button));
+   first.classList.add("has-row-speaker");
+   first.prepend(button);
+ }
+ window.addEventListener("pagehide",stopRowSpeech);
+
+ const baseRender = renderTable;
+ renderTable = function(){
+   if (!validIndex(columnMap.english)) return;
+   stopRowSpeech();
+   speechStatus.hidden=true;
+   baseRender();
+   const indices = getVisibleColumnKeys();
+   const labels = indices.map(i => Object.keys(columnMap).find(key => columnMap[key] === i));
+   Array.from(table.querySelectorAll("thead th"),(cell,i)=>{
+     cell.dataset.col=labels[i]||"";
+     cell.scope="col";
+   });
+   const extra=document.getElementById("moreColumnOptions");
+   if(extra&&!extra.contains(backButton))extra.prepend(backButton);
+   const visibleNouns=pictureBox.checked&&indices.length?getFilteredRows():null;
+   if(visibleNouns){const heading=document.createElement("th");heading.scope="col";heading.dataset.col="picture";heading.rowSpan=2;heading.textContent="Picture";appendCreditButton(heading);table.tHead.rows[0].insertBefore(heading,table.tHead.rows[0].children[pictureAt()]||null);}
+   tbody.querySelectorAll("tr").forEach((row,rowIndex)=>{
+      const cells=Array.from(row.cells);
+      cells.forEach((cell,i)=>{
+     const key=labels[i]||"";
+     cell.dataset.col=key;
+     cell.dataset.label=cardLabels[key]||"";
+     if (!cell.textContent.trim()) cell.textContent="";
+      });
+      addRowSpeaker(cells);
+      if(visibleNouns)pictureCell(row,visibleNouns[rowIndex]);
+   });
+   const nounCount=tbody.rows.length;
+   bar.dataset.locked="false";
+   document.getElementById("tableHint").classList.toggle("hidden",!nounCount||!indices.length);
+   if (!indices.length || !nounCount) {
+      empty.textContent=!indices.length?"No columns selected. Open Columns to show some, or choose Default.":"No nouns match. Try another word or broaden your filters.";
+      empty.classList.remove("hidden");
+      tableTarget.classList.add("hidden");
+   } else {
+      empty.classList.add("hidden");
+      tableTarget.classList.remove("hidden");
+   }
+   const statusParts = [
+     nounCount + (nounCount===1 ? " noun" : " nouns"),
+     selectedLevels.size ? "Level: " + Array.from(selectedLevels, v=>v.toUpperCase()).join(", ") : "All levels",
+     selectedChapters.size ? "Kapitel: " + Array.from(selectedChapters).join(", ") : "",
+     selectedThemes.size ? "Thema: " + Array.from(selectedThemes).join(", ") : "",
+     selectedImportance.size === 3 ? "All priorities" : Array.from(selectedImportance).join(", ") || "No priorities selected",
+     search.value.trim() ? "Search: " + search.value.trim() : ""
+   ];
+   document.getElementById("filterStatus").textContent = statusParts.filter(Boolean).join(" · ");
+   alignGrammarColumns();
+ };
+
+ const sheetScroll=document.getElementById("nounWorkspace");
+ const degrees = ["masculine","feminine","neuter","plural"];
+ const limits = {number:[38,60],level:[58,86],chapter:[67,94],theme:[86,158],importance:[99,138],english:[124,250],masculine:[95,169],feminine:[91,164],neuter:[86,159],plural:[97,178],why:[132,248]};
+ const textMeasure=document.createElement("canvas").getContext("2d");
+ let sizeRows, sizeRef, sizeEnglish, sizeGrammarTitle, sizeSpeakerKey, widths={};
+ function measureColumns(){
+   const indices=getVisibleColumnKeys();
+   const englishVisible=indices.includes(columnMap.english);
+   const grammarTitle=englishVisible?"english":(degrees.find(k=>indices.includes(columnMap[k]))||"english");
+   const speakerKey=canSpeak?selectedKeys()[0]:null;
+   if(sizeRows===rows && sizeRef===grammarRows && sizeEnglish===englishVisible && sizeGrammarTitle===grammarTitle && sizeSpeakerKey===speakerKey && Object.keys(widths).length) return widths;
+   sizeSpeakerKey=speakerKey;
+   sizeRows=rows;sizeRef=grammarRows;sizeEnglish=englishVisible;sizeGrammarTitle=grammarTitle;
+   for(const key of Object.keys(limits)){
+      const [min]=limits[key];
+      if(!textMeasure){widths[key]=min;continue;}
+      textMeasure.font=(key==="english" ? "650 16px" : "400 16px")+' "Segoe UI", system-ui, sans-serif';
+      const need = value => {
+         const valueText=String(value??"");
+         return Math.ceil(textMeasure.measureText(valueText).width+24);
+      };
+      const samples=new Set(rows.map(row=>row[columnMap[key]]).filter(Boolean));
+      const lengths=Array.from(samples,need).sort((a,b)=>a-b);
+      const index=matchingColumns.indexOf(key)+1;
+      const widest = lengths.at(-1)||0;
+      const refLabel = (key === "english" || key===grammarTitle) ? Math.max(0,...grammarRows.map(v=>need(v[1])+23)) : 0;
+      const refValues = index>1 ? Math.max(0,...grammarRows.map(v=>need(v[index]))) : 0;
+      widths[key]=Math.max(min,widest,refLabel,refValues,need(cardLabels[key]),key==="english"?need("noun (in English)"):0);
+   }
+   if(speakerKey in widths)widths[speakerKey]+=speakerPadding;
+   widths.picture=87;
+   return widths;
+ }
+ function selectedKeys(){
+   return getVisibleColumnKeys().map(col=>Object.keys(columnMap).find(key=>columnMap[key]===col)).filter(Boolean);
+ }
+ function addColumnGrid(target,keys){
+   target.querySelector(":scope > colgroup")?.remove();
+   if(!keys.length)return;
+   const weights=measureColumns();
+   const total=keys.reduce((sum,key)=>sum+weights[key],0);
+   const group=document.createElement("colgroup");
+   for(const key of keys){
+     const col=document.createElement("col");
+     col.style.width=(100*weights[key]/total)+"%";
+     group.append(col);
+   }
+   target.prepend(group);
+ }
+ let lastGrid="",lastRef="",refSource,refHeaderSource;
+ function drawReference(force=false){
+   if(!grammarRows.length||!grammarHeaders[0]?.length) return;
+   const core=selectedKeys().filter(key=>matchingColumns.includes(key));
+   const keys=app.dataset.layout==="cards"||!core.length?matchingColumns:core;
+   if(!keys.length) return;
+   const signature=keys.map(key=>key+":"+measureColumns()[key]).join(",");
+   if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
+   lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
+   panel.style.setProperty("--ref-fit",keys.reduce((sum,key)=>sum+measureColumns()[key],0)+"px");
+   const values=grammarHeaders[0];
+   const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
+   const indices=Object.fromEntries(degrees.map((key,i)=>{
+      const found=values.findIndex((v,pos)=>pos>1&&aliases[key].test(plain(v)));
+      return [key,found>=0?found:i+2];
+   }));
+   const titleKey=keys.includes("english")?"english":(keys.find(key=>!degrees.includes(key))||keys[0]);
+   const titleCombined=degrees.includes(titleKey);
+   const ref=document.getElementById("grammarReferenceTable");
+   const head=document.createElement("thead");const headRow=head.insertRow();
+   const body=document.createElement("tbody");
+   for(const key of keys){
+      const cell=document.createElement("th");cell.scope="col";cell.dataset.col=key;
+      if(degrees.includes(key)){cell.textContent=values[indices[key]]||cardLabels[key];}
+      else if(key===titleKey)cell.textContent=values[1]||"Aspect";
+      else cell.className="grammar-extra";
+      headRow.append(cell);
+   }
+   let activeGroup=null;
+   let restore;
+   for(const entry of grammarRows){
+      const group=String(entry[0]??"").trim();
+      const first=group!==activeGroup;
+      activeGroup=group;
+      if(!first&&group&&!expandedGrammarGroups.has(group))continue;
+      const row=body.insertRow();
+      if(group&&first)row.classList.add("grammar-group-row");
+      const label=String(entry[1]??"");
+      for(const key of keys){
+         const cell=row.insertCell();cell.dataset.col=key;
+         if(key===titleKey){
+           if(group&&first){
+             const button=document.createElement("button");
+             button.type="button";button.className="grammar-group-toggle";
+             button.setAttribute("aria-expanded",String(expandedGrammarGroups.has(group)));
+             button.textContent=label||group;
+             row.addEventListener("click",()=>{
+                grammarFocus=document.activeElement===button?group:null;
+                if(expandedGrammarGroups.has(group))expandedGrammarGroups.delete(group);
+                else expandedGrammarGroups.add(group);
+                drawReference(true);
+             });
+             if(grammarFocus===group)restore=button;
+             cell.append(button);
+           }else{
+             const labelEl=document.createElement("span");
+             labelEl.className=titleCombined?"grammar-aspect grammar-stripe-label":"grammar-aspect";
+             labelEl.textContent=label;
+             cell.append(labelEl);
+           }
+         }
+         if(degrees.includes(key)){
+           const value=String(entry[indices[key]]??"");
+           if(key===titleKey){
+             const line=document.createElement("span");
+             line.className="grammar-stripe-label";
+             line.textContent=value;cell.append(line);
+           }else cell.textContent=value;
+         }else if(key!==titleKey)cell.className="grammar-extra";
+      }
+   }
+   ref.replaceChildren(head,body);
+   addColumnGrid(ref,keys);
+   refContainer.classList.remove("hidden");
+   if(restore)restore.focus({preventScroll:true});
+   grammarFocus=null;
+ }
+ alignGrammarColumns = function(){
+    const keys=nounGrid();
+    const layout=app.dataset.layout||"table";
+    const widths=measureColumns();
+    const signature=layout+":"+keys.map(key=>key+":"+widths[key]).join(",");
+    if(signature!==lastGrid){
+      lastGrid=signature;
+      const total=keys.reduce((sum,key)=>sum+widths[key],0);
+      sheetScroll.style.setProperty("--sheet-fit",(layout==="table"&&total?total:560)+"px");
+      addColumnGrid(table,keys);
+    }
+    drawReference();
+ };
+ renderGrammarReference=function(){
+   if(!grammarRows.length)return;
+   alignGrammarColumns();
+ };
+ document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
+ grammarToggle.addEventListener("change",()=>{
+   const profile=grammarProfile();
+   grammarOverrides[profile]=grammarToggle.checked;
+   try { localStorage.setItem("DOCSbetaNounGrammar"+profile,grammarToggle.checked?"show":"hide"); } catch {}
+   syncGrammarVisibility();
+ });
+ panel.addEventListener("toggle",alignGrammarColumns);
+ const baseLoadGrammar=loadGrammarReference;
+ loadGrammarReference=async function(){
+   await baseLoadGrammar();
+   if(refContainer.classList.contains("hidden")){
+     refStatus.textContent="Grammar reference isn’t available for this session.";
+   } else refStatus.classList.add("hidden");
+ };
+ const observed = document.querySelectorAll(".control, .more-control");
+ function reportMenus(){
+   observed.forEach(el=>{
+     const button=el.querySelector(":scope > button");
+     if(button) button.setAttribute("aria-expanded",String(el.classList.contains("open")));
+   });
+ }
+ const menus = new MutationObserver(reportMenus);
+ observed.forEach(el=>menus.observe(el,{attributes:true,attributeFilter:["class"]}));
+ const dialog=document.getElementById("printModal");
+ const printTrigger=document.getElementById("printButton");
+ const dialogWatcher=new MutationObserver(()=>{
+   if(!dialog.classList.contains("hidden")) dialog.querySelector('input[name=printPaper]:checked').focus();
+   else if(dialog.contains(document.activeElement)||document.activeElement===document.body) printTrigger.focus();
+ });
+ dialogWatcher.observe(dialog,{attributes:true,attributeFilter:["class"]});
+ dialog.querySelector(".print-modal-backdrop").addEventListener("click",closePrintSettings);
+ document.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){
+      if(!dialog.classList.contains("hidden")){closePrintSettings();printTrigger.focus();return;}
+      const nested=document.querySelector(".more-control.open");
+      if(nested){nested.classList.remove("open");document.getElementById("moreButton").focus();event.preventDefault();return;}
+      const control=document.querySelector(".control.open");
+      if(control){closeAllMenus();control.querySelector(".control-button").focus();}
+   }
+   if(event.key==="Tab"&&!dialog.classList.contains("hidden")){
+      const focusable=[...dialog.querySelectorAll('button,input:checked')];
+      if(event.shiftKey && document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+      else if(!event.shiftKey && document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+   }
+ });
+ reportMenus();
+ syncView();
+ syncGrammarVisibility();
+})();
+
+</script>
+
+</body>
+
+</html>
