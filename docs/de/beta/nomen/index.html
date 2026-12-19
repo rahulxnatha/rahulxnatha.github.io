@@ -144,6 +144,10 @@
   #grammarPanel.is-hint #grammarReferenceContainer {display:flex;align-items:center;flex:0 1 auto;width:max-content;height:var(--grammar-closed-height,37px);border-radius:999px;overflow:hidden;background:var(--surface-2)}
   #grammarPanel.is-hint :is(#grammarReferenceTable,.grammar-pin-rail,.grammar-unavailable,.grammar-pager) {display:none}
   #grammarPanel.is-hint .grammar-pin-band {overflow:hidden}
+  #grammarPanel.is-morphing .grammar-pin-band {overflow:clip}
+  #grammarPanel.is-morphing #grammarReferenceContainer {position:relative;flex:none}
+  #grammarPanel.is-morphing .grammar-closed-note {position:absolute;inset:0 auto auto 0;display:flex;align-items:center;height:var(--grammar-closed-height);width:var(--grammar-note-width);opacity:0;pointer-events:none}
+
   .grammar-pin {
     position:absolute;inset-inline-start:1px;top:0;display:grid;place-items:center;width:34px;height:34px;padding:0;
     border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--text-secondary);background:transparent
@@ -970,7 +974,7 @@
  const phoneGrammar=matchMedia("(max-width:600px)");
  const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
  let grammarEnabled=false,grammarAutoFolded=false,grammarPage=0,grammarPages=1,grammarAnimation=null;
- let grammarViewRows=[],grammarHintTimer=0;
+ let grammarViewRows=[],grammarHintTimer=0,stopGrammarMorph=null;
  const grammarPinTable=document.getElementById("grammarReferenceTable");
  const grammarReferenceRail=document.getElementById("grammarReferenceRail");
  const mainArea=document.querySelector(".main-area");
@@ -1087,25 +1091,70 @@
    alignGrammarColumns();
    fitGrammarRows();
  }
+ function showGrammarHint(){
+   grammarHintTimer=setTimeout(()=>{
+      grammarHintTimer=0;
+      fitGrammarRows();
+   },5000);
+   fitGrammarRows();
+ }
+ function morphGrammarIntoHint(oldHeight,headerHeight){
+   grammarAnimation?.cancel();
+   const box=grammarPinTable.parentElement;
+   const oldBox=box.getBoundingClientRect();
+   const oldFill=getComputedStyle(box).backgroundColor;
+   panel.classList.add("is-hint");
+   grammarClosedNote.hidden=false;
+   const newBox=box.getBoundingClientRect();
+   const newFill=getComputedStyle(box).backgroundColor;
+   panel.classList.remove("is-hint");
+   grammarClosedNote.hidden=true;
+   if(!oldBox.width||!newBox.width){showGrammarHint();return;}
+   panel.style.setProperty("--grammar-note-width",newBox.width+"px");
+   panel.classList.add("is-morphing","is-folding");
+   grammarClosedNote.hidden=false;
+   const timing={duration:360,easing:"cubic-bezier(.22,.75,.22,1)",fill:"both"};
+   const fadeTiming={...timing,easing:"linear"};
+   const fade=element=>element.animate([{opacity:1},{opacity:0,offset:.68},{opacity:0}],fadeTiming);
+   const animations=[
+      panel.animate([{height:oldHeight+"px"},{height:newBox.height+"px"}],timing),
+      box.animate([
+         {width:oldBox.width+"px",height:oldBox.height+"px",borderRadius:"14px",backgroundColor:oldFill},
+         {width:newBox.width+"px",height:headerHeight+"px",borderRadius:(headerHeight/2)+"px",backgroundColor:newFill}
+      ],timing),
+      fade(grammarPinTable),fade(grammarReferenceRail),fade(grammarPager),
+      grammarClosedNote.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],fadeTiming)
+   ];
+   const cleanup=()=>{
+      stopGrammarMorph=null;
+      animations[0].onfinish=null;
+      for(const animation of animations)animation.cancel();
+      panel.classList.remove("is-morphing","is-folding");
+      grammarClosedNote.hidden=true;
+   };
+   stopGrammarMorph=cleanup;
+   animations[0].onfinish=()=>{cleanup();showGrammarHint();};
+ }
  function setGrammarVisibility(show){
+   stopGrammarMorph?.();
    const oldHeight=panel.getBoundingClientRect().height;
    const wasEnabled=grammarEnabled;
    const headerHeight=grammarPinTable.tHead?.getBoundingClientRect().height||0;
    clearTimeout(grammarHintTimer);
    grammarHintTimer=0;
-   if(!show&&wasEnabled&&headerHeight){
-      panel.style.setProperty("--grammar-closed-height",headerHeight+"px");
-      grammarHintTimer=setTimeout(()=>{
-         grammarHintTimer=0;
-         fitGrammarRows();
-      },5000);
-   }
    const profile=grammarProfile();
    grammarOverrides[profile]=show;
    if(show)grammarAutoFolded=false;
    try{localStorage.setItem("DOCSbetaNounGrammar"+profile,show?"show":"hide");}catch{}
-   syncGrammarVisibility();
-   animateGrammarFold(oldHeight);
+   if(!show&&wasEnabled&&headerHeight){
+      panel.style.setProperty("--grammar-closed-height",headerHeight+"px");
+      if(reducedMotion.matches||typeof panel.animate!=="function")showGrammarHint();
+      else morphGrammarIntoHint(oldHeight,headerHeight);
+      syncGrammarVisibility();
+   }else{
+      syncGrammarVisibility();
+      animateGrammarFold(oldHeight);
+   }
    queueGrammarPinLayout();
  }
  function animateGrammarFold(oldHeight){
@@ -1125,6 +1174,7 @@
    };
  }
  function fitGrammarRows(){
+   if(stopGrammarMorph&&!grammarEnabled)return;
    const pinned=grammarViewRows.filter(item=>item.pinned);
    const showAll=grammarEnabled&&!grammarAutoFolded;
    const showHint=!grammarEnabled&&Boolean(grammarHintTimer);
