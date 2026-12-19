@@ -21,10 +21,9 @@
 <style>
 /* Layout and accessibility fixes on top of the original nouns.css. */
 @media screen {
-  html,body {height:auto;min-height:100%;overflow:visible}
-  body {overflow-x:clip}
-  .app {height:auto;min-height:100vh;overflow:visible}
-  .main-area {overflow:visible;gap:12px;padding:14px 20px}
+  html,body {height:100%;overflow:hidden}
+  .app {height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .main-area {flex:1 1 0;min-height:0;overflow:hidden;gap:12px;padding:14px 20px}
   .control-bar {flex-wrap:wrap}
   .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .noun-grid-with-audio {display:none}
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
@@ -54,24 +53,39 @@
   .nested-back {display:none}
   .filter-status {margin:0;padding:5px 10px;max-width:100%;overflow-wrap:anywhere}
   .table-hint {display:none;font-size:12px;margin:0;color:var(--text-secondary)}
-  .noun-grid-with-audio {display:flex;position:relative;align-self:flex-start;max-width:100%;min-width:0;gap:4px}
-  .sheet-scroll {flex:0 1 auto;min-width:0;align-self:flex-start;max-width:100%;overflow-x:auto;overflow-y:hidden}
-  .noun-audio-rail {position:relative;align-self:stretch;flex:0 0 36px}
+  .noun-grid-with-audio {display:flex;flex:1 1 0;position:relative;align-self:flex-start;max-width:100%;min-width:0;min-height:0;gap:4px}
+  .sheet-scroll {flex:0 1 auto;min-width:0;min-height:0;align-self:stretch;max-width:100%;overflow:auto;border-radius:14px}
+  .noun-audio-rail {position:relative;align-self:stretch;flex:0 0 36px;overflow:clip}
   .noun-audio-rail[hidden] {display:none}
   .app[data-layout=cards] .noun-grid-with-audio {width:min(100%,800px)}
   .app[data-layout=cards] .noun-audio-rail {position:absolute;inset:0;pointer-events:none}
   .app[data-layout=cards] .noun-audio-rail button {pointer-events:auto}
   .app[data-layout=cards] .noun-grid-with-audio:has(.noun-audio-rail:not([hidden])) #tableBody tr {padding-inline-end:40px}
   .app[data-layout=table] .sheet-plane {width:var(--sheet-fit,35rem)}
-  .table-container {width:100%;max-width:100%;overflow:visible}
+  .table-container {width:100%;max-width:100%;overflow:clip}
   #nounTable,#grammarReferenceTable {width:100%;min-width:0;table-layout:fixed;text-align:left}
   #nounTable thead {position:static}
   #nounTable :is(th,td),#grammarReferenceTable :is(th,td) {white-space:nowrap;padding-inline:9px;border-right:1px solid var(--border-soft)}
   #nounTable :is(th,td):last-child,#grammarReferenceTable :is(th,td):last-child {border-right:0}
   .app[data-layout=table] #nounTable tbody td {height:37px;line-height:16px}
-  .grammar-panel {width:min(100%,var(--grammar-action-span,calc(var(--ref-fit,35rem) + 40px)));max-width:100%;align-self:flex-start}
+  .grammar-panel {flex:none;width:min(100%,var(--grammar-action-span,calc(var(--ref-fit,35rem) + 40px)));max-width:100%;align-self:flex-start}
+  .grammar-panel.is-folding {overflow:clip}
+  .grammar-panel[hidden],#grammarReferenceTable tr[hidden],.grammar-pin[hidden],.grammar-pager[hidden] {display:none}
+  #grammarReferenceTable .grammar-pinned-row td {background:var(--surface-2)}
+  #grammarReferenceTable .grammar-pinned-row td:first-child {box-shadow:inset 2px 0 var(--text-secondary)}
+  .grammar-header-toggle[aria-expanded=false] svg {transform:rotate(180deg)}
+  .grammar-pager {display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:var(--text-secondary)}
+  .grammar-pager button {padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text)}
+  .grammar-pager button:disabled {opacity:.55}
+  @media(max-width:600px){
+    .grammar-pin-band {max-height:clamp(88px,27vh,195px);max-height:clamp(88px,27dvh,195px);overflow-x:hidden;overflow-y:auto}
+    #grammarReferenceContainer {overflow:visible}
+    #grammarReferenceTable {border-collapse:separate;border-spacing:0}
+    #grammarReferenceTable thead th {position:sticky;top:0;z-index:4;background:var(--surface-2)}
+    #grammarReferenceTable .grammar-pinned-row td {position:sticky;top:var(--pinned-row-top,0px);z-index:2;background:var(--surface-2)}
+  }
   .grammar-pin-band {display:flex;align-items:stretch;gap:4px;width:100%;min-width:0}
-  #grammarReferenceContainer,.grammar-pin-table-wrap {flex:0 1 var(--ref-fit,35rem);min-width:0;margin:0;overflow:hidden}
+  #grammarReferenceContainer {flex:0 1 var(--ref-fit,35rem);min-width:0;margin:0;overflow:visible}
   .grammar-pin-rail {position:relative;flex:0 0 36px;margin-inline-start:auto}
   #grammarReferenceTable {width:100%}
   #grammarReferenceTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
@@ -79,8 +93,12 @@
   #grammarReferenceTable tbody .grammar-group-child td {background:var(--surface)}
   #grammarReferenceTable .grammar-group-row:hover td {background:#e1e1e6}
   @media(prefers-color-scheme:dark) {
-    #grammarReferenceTable tbody .grammar-group-row td {background:#252525}
-    #grammarReferenceTable tbody .grammar-group-row:hover td {background:#2d2d2d}
+    #grammarReferenceTable thead th {background:#1e1e1e}
+    #grammarReferenceTable thead:hover th {background:#222}
+    #grammarReferenceTable tbody .grammar-group-row td {background:#1a1a1a}
+    #grammarReferenceTable tbody .grammar-group-row:hover td {background:#212121}
+    #grammarReferenceTable tbody .grammar-group-child td {background:#111}
+    #grammarReferenceTable tbody .grammar-pinned-row td {background:#202020}
   }
   #grammarReferenceTable thead {cursor:pointer}
   #grammarReferenceTable thead:hover th {background:var(--surface-hover)}
@@ -100,18 +118,6 @@
   .grammar-pin:is(:hover,[aria-pressed=true]) {background:var(--surface-hover);border-color:var(--border);color:var(--text)}
   .grammar-pin[aria-pressed=true] svg path {fill:currentColor;fill-opacity:.28}
   .grammar-pin:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
-  .grammar-pins {
-    position:sticky;top:0;z-index:30;width:min(100%,var(--grammar-action-span,calc(var(--ref-fit,35rem) + 40px)));align-self:flex-start;
-    max-height:38vh;max-height:38dvh;overflow-x:hidden;overflow-y:auto;
-    background:var(--surface);border-radius:12px;box-shadow:0 3px 10px #0002;
-    scrollbar-width:none
-  }
-  .grammar-pins-label {position:sticky;top:0;z-index:1;margin:0;padding:6px 9px;background:var(--surface-2);font-size:12px}
-  .grammar-pins table {width:100%;table-layout:fixed;border-spacing:0;text-align:left}
-  .grammar-pins :is(th,td) {height:36px;padding:4px 8px;border-top:1px solid var(--border-soft);overflow-wrap:anywhere}
-  .grammar-pins th {font-size:12px;font-weight:600}
-  .app:has(.control-bar[data-locked=true]) .grammar-pins {display:none}
-  @media(max-width:440px){.grammar-pins :is(th,td) {padding-inline:3px;font-size:12px}}
   @media(max-width:440px){
     #grammarReferenceTable :is(th,td){padding-inline:3px;font-size:12px}
     .grammar-header-toggle{gap:3px}
@@ -134,17 +140,31 @@
   .noun-speak svg{width:17px;height:17px}
   .noun-speak[aria-pressed=false] .noun-stop,.noun-speak[aria-pressed=true] .noun-play{display:none}
   .noun-speech-status{margin:0;color:var(--text-secondary);font-size:13px}
-  .photo-source {display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
-  .photo-source img {display:block;width:56px;height:28px;object-fit:contain}
-  #nounTable [data-col=picture] {text-align:center}
-  .app[data-layout=table] #nounTable tbody td[data-col=picture] {position:relative}
-  .app[data-layout=table] #nounTable td[data-col=picture] .photo-source {position:absolute;inset:0;margin:auto;width:62px;height:30px}
-  .credits-trigger {margin-left:4px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
-  .photo-credits {width:min(425px,calc(100% - 30px));max-height:70vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border)}
-  .photo-credits a {color:inherit}
-  .photo-credits::backdrop {background:#0006}
-  .app[data-layout=cards] .sheet-scroll {width:min(100%,800px)}
-  .app[data-layout=cards] .table-container {border:0}
+  #tableBody tr[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .noun-preview {
+    z-index:900;position:fixed;width:min(360px,calc(100vw - 24px));min-width:min(288px,calc(100vw - 24px));
+    max-width:min(380px,calc(100vw - 24px));min-height:min(228px,calc(100dvh - 24px));max-height:min(400px,calc(100dvh - 24px));
+    display:flex;flex-direction:column;gap:9px;padding:13px;overflow:auto;border-radius:15px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);box-shadow:0 12px 36px #0004;animation:noun-preview-in .2s ease-out;
+  }
+  .noun-preview[hidden]{display:none}
+  @keyframes noun-preview-in {from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.noun-preview{animation:none}}
+  .noun-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+  .noun-preview-top h2{margin:0;font-size:17px;overflow-wrap:anywhere}
+  .noun-preview-close{flex:none;width:32px;height:32px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;font-size:20px;cursor:pointer}
+  .noun-preview-media {
+    flex:none;display:grid;place-items:center;width:100%;height:clamp(120px,24dvh,172px);
+    min-height:120px;max-height:172px;border-radius:10px;overflow:hidden;background:var(--surface-2);color:var(--text-secondary)
+  }
+  .noun-preview-media img{width:100%;height:100%;max-width:100%;max-height:172px;object-fit:contain}
+  .noun-preview-media span{padding:8px;text-align:center;font-size:12px}
+  .noun-preview-media [hidden]{display:none}
+  .noun-preview-example{margin:0;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
+  .noun-preview-credit{font-size:11px;color:var(--text-secondary);overflow-wrap:anywhere}
+  .noun-preview-credit a{color:inherit}
+  .app[data-layout=cards] .sheet-scroll {width:min(100%,800px);border-radius:0}
+  .app[data-layout=cards] .table-container {border:0;overflow:visible}
   .app[data-layout=cards] #nounTable thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
   .app[data-layout=cards] #tableBody {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
   .app[data-layout=cards] #tableBody tr {display:grid;grid-template-columns:1fr 1fr;padding:9px;border:1px solid var(--border);border-radius:14px}
@@ -170,10 +190,9 @@
 @media print {
   .noun-speak,.noun-speech-status{display:none!important}
   .sheet-scroll,.sheet-plane,.table-container,#grammarReferenceContainer {width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
-  .table-hint,.credits-trigger,.photo-credits,.grammar-closed-note,.grammar-header-toggle svg,.noun-audio-rail,.grammar-pins,.grammar-pin-rail {display:none!important}
+  .table-hint,.noun-preview,.grammar-closed-note,.grammar-header-toggle svg,.noun-audio-rail,.grammar-pin-rail,.grammar-pager {display:none!important}
   .grammar-header-toggle{padding:0;border:0;background:transparent;color:inherit;font:inherit}
   #nounTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
-  .photo-source img {width:48px;height:30px;object-fit:contain}
 }
 </style>
 </head>
@@ -553,7 +572,6 @@
   <div class="dropdown" id="nounSettings">
     <div class="dropdown-section">Study options</div>
     <label class="dropdown-option"><input type="checkbox" id="showGrammar" aria-controls="grammarPanel"> <span>Show grammar reference</span></label>
-    <label class="dropdown-option"><input type="checkbox" id="showNounPictures"> <span>Show noun pictures</span></label>
   </div>
 </div>
 
@@ -629,17 +647,10 @@
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
 <p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
-<section id="grammarPins" class="grammar-pins" aria-label="Pinned grammar" hidden>
-  <h2 class="grammar-pins-label">Pinned grammar</h2>
-  <div class="grammar-pin-band">
-    <div class="grammar-pin-table-wrap"><table id="grammarPinsTable" aria-label="Pinned grammar rows"></table></div>
-    <div id="pinnedGrammarRail" class="grammar-pin-rail" role="group" aria-label="Remove grammar pins"></div>
-  </div>
-</section>
 <p id="grammarClosedNote" class="grammar-closed-note" tabindex="-1" hidden>Find the setting to enable this in 'Options'</p>
 <section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
-<div class="grammar-pin-band">
+<div id="grammarPane" class="grammar-pin-band" tabindex="0" role="region" aria-label="Grammar reference table">
 <div
     id="grammarReferenceContainer"
     class="grammar-reference-container hidden"
@@ -650,6 +661,9 @@
     ></table>
 </div>
 <div id="grammarReferenceRail" class="grammar-pin-rail" role="group" aria-label="Grammar row pins"></div>
+</div>
+<div class="grammar-pager" id="grammarPager" hidden>
+  <button type="button" id="grammarPrevious">Previous rows</button><span id="grammarPageText" aria-live="polite"></span><button type="button" id="grammarNext">Next rows</button>
 </div>
 </section>
 
@@ -877,7 +891,12 @@
 </div>
 
 
-<dialog id="photoCredits" class="photo-credits" aria-labelledby="photoCreditsTitle"><h2 id="photoCreditsTitle">Photo credits</h2><p>Photos from Wikimedia Commons, displayed at thumbnail size.</p><ul></ul><form method="dialog"><button class="print-dialog-button">Close</button></form></dialog>
+<aside id="nounPreview" class="noun-preview" role="dialog" aria-labelledby="nounPreviewTitle" hidden>
+  <div class="noun-preview-top"><h2 id="nounPreviewTitle"></h2><button type="button" class="noun-preview-close" aria-label="Close noun preview">×</button></div>
+  <div class="noun-preview-media"><img alt="" referrerpolicy="no-referrer" hidden><span>No photo for this noun yet.</span></div>
+  <p class="noun-preview-example" lang="de"></p>
+  <div class="noun-preview-credit" hidden><a class="noun-photo-attribution" target="_blank" rel="noopener noreferrer"></a> · <a class="noun-photo-license" target="_blank" rel="noopener noreferrer"></a></div>
+</aside>
 <script src="../../nomen/nouns.js"></script>
 <script>
 (() => {
@@ -900,11 +919,17 @@
  const panel = document.getElementById("grammarPanel");
  const grammarToggle = document.getElementById("showGrammar");
  const grammarClosedNote = document.getElementById("grammarClosedNote");
- const grammarPins=document.getElementById("grammarPins");
- const grammarPinsTable=document.getElementById("grammarPinsTable");
+ const grammarPane=document.getElementById("grammarPane");
+ const grammarPager=document.getElementById("grammarPager");
+ const grammarPrevious=document.getElementById("grammarPrevious");
+ const grammarNext=document.getElementById("grammarNext");
+ const grammarPageText=document.getElementById("grammarPageText");
+ const phoneGrammar=matchMedia("(max-width:600px)");
+ const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
+ let grammarEnabled=false,grammarAutoFolded=false,grammarPage=0,grammarPages=1,grammarAnimation=null;
+ let grammarViewRows=[];
  const grammarPinTable=document.getElementById("grammarReferenceTable");
  const grammarReferenceRail=document.getElementById("grammarReferenceRail");
- const pinnedGrammarRail=document.getElementById("pinnedGrammarRail");
  const mainArea=document.querySelector(".main-area");
  let grammarPinFrame=0;
  function queueGrammarPinLayout(){
@@ -916,22 +941,33 @@
        const span=nounAudio.getBoundingClientRect().right-mainArea.getBoundingClientRect().left-parseFloat(getComputedStyle(mainArea).paddingLeft||0);
        if(span>36)mainArea.style.setProperty("--grammar-action-span",span+"px");
      }else mainArea.style.removeProperty("--grammar-action-span");
-     for(const [rail,grid] of [[grammarReferenceRail,grammarPinTable],[pinnedGrammarRail,grammarPinsTable]]){
-       if(!rail.getClientRects().length)continue;
-       const origin=rail.getBoundingClientRect().top;
-       const rows=grid.tBodies[0]?.rows??[];
-       Array.from(rail.children,(btn,i)=>{
-          const r=rows[i]?.getBoundingClientRect();
-          if(r)btn.style.top=r.top-origin+(r.height-btn.offsetHeight)/2+"px";
-       });
+     if(grammarReferenceRail.getClientRects().length){
+       const origin=grammarReferenceRail.getBoundingClientRect().top;
+       let stickyTop=grammarPinTable.tHead?.getBoundingClientRect().height||0;
+       const pinnedHeight=grammarViewRows.filter(item=>item.pinned&&!item.row.hidden).reduce((total,item)=>total+item.row.getBoundingClientRect().height,0);
+       for(const item of grammarViewRows){
+          if(item.row.hidden)continue;
+          if(item.pinned){
+             item.row.style.setProperty("--pinned-row-top",stickyTop+"px");
+             stickyTop+=item.row.getBoundingClientRect().height;
+          }
+          const cell=item.row.cells[0];
+          if(!cell)continue;
+          const pos=cell.getBoundingClientRect();
+          const clipTop=grammarPane.getBoundingClientRect().top+(grammarPinTable.tHead?.getBoundingClientRect().height||0)+pinnedHeight;
+          item.button.style.visibility=phoneGrammar.matches&&!item.pinned&&pos.top+(pos.height/2)<clipTop?"hidden":"";
+          item.button.style.top=pos.top-origin+(pos.height-item.button.offsetHeight)/2+"px";
+       }
      }
    });
  }
  if("ResizeObserver" in window){
    const grammarPinObserver=new ResizeObserver(queueGrammarPinLayout);
-   for(const el of [grammarPinTable,grammarPinsTable,document.getElementById("nounWorkspace"),document.getElementById("nounAudioRail")])grammarPinObserver.observe(el);
+   for(const el of [grammarPinTable,document.getElementById("nounWorkspace"),document.getElementById("nounAudioRail")])grammarPinObserver.observe(el);
  }
- window.addEventListener("resize",queueGrammarPinLayout);
+ window.addEventListener("resize",()=>{fitGrammarRows();queueGrammarPinLayout();});
+ grammarPane.addEventListener("scroll",queueGrammarPinLayout,{passive:true});
+ phoneGrammar.addEventListener("change",()=>{fitGrammarRows();queueGrammarPinLayout();});
  const pinKey="DOCSbetaNounGrammarPins";
  const pins=new Set();
  try{
@@ -940,8 +976,7 @@
  }catch{}
  const grammarEntryKey=entry=>JSON.stringify([String(entry[0]??"").trim(),String(entry[1]??"").trim()]);
  const referencePinButtons=new Map();
- let refreshGrammarPins=()=>{};
- function makeGrammarPin(entry,inTray=false){
+ function makeGrammarPin(entry){
    const key=grammarEntryKey(entry);
    const label=String(entry[1]||entry[0]||"grammar row");
    const button=document.createElement("button");
@@ -955,17 +990,27 @@
       button.title=(isPinned?"Unpin ":"Pin ")+label;
    };
    describe();
-   if(!inTray) referencePinButtons.set(key,{button,describe});
+   referencePinButtons.set(key,{button,describe});
    button.addEventListener("click",event=>{
       event.stopPropagation();
       if(pins.has(key))pins.delete(key);else pins.add(key);
       try{localStorage.setItem(pinKey,JSON.stringify([...pins]));}catch{}
-      referencePinButtons.get(key)?.describe();
-      refreshGrammarPins();
-      if(inTray){
-         const target=referencePinButtons.get(key)?.button;
-         const fallback=pinnedGrammarRail.querySelector("button")||document.querySelector('[aria-controls="nounSettings"]');
-         (target?.getClientRects().length?target:fallback)?.focus({preventScroll:true});
+      const before=panel.getBoundingClientRect().height;
+      const rowBefore=button.getBoundingClientRect().top;
+      const hadFocus=document.activeElement===button;
+      drawReference(true);
+      animateGrammarFold(before);
+      const next=referencePinButtons.get(key)?.button;
+      if(next?.getClientRects().length){
+         if(hadFocus)next.focus({preventScroll:true});
+         if(!reducedMotion.matches){
+           const drift=Math.max(-40,Math.min(40,rowBefore-next.getBoundingClientRect().top));
+           next.animate([{opacity:.55,transform:"translateY("+drift+"px)"},{opacity:1,transform:"none"}],{duration:250,easing:"ease-out"});
+         }
+      }else if(hadFocus){
+         (grammarPinTable.querySelector(".grammar-header-toggle")?.getClientRects().length
+           ?grammarPinTable.querySelector(".grammar-header-toggle")
+           :document.querySelector('[aria-controls="nounSettings"]'))?.focus({preventScroll:true});
       }
    });
    return button;
@@ -977,8 +1022,6 @@
  const baseFilter = getFilteredRows;
  const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const matchingColumns = ["english","masculine","feminine","neuter","plural"];
- const originalPrintSummary=updatePrintSummary;
- updatePrintSummary=function(){originalPrintSummary();if(pictureBox.checked&&getVisibleColumnKeys().length){const el=document.getElementById("printSummary");el.textContent=el.textContent.replace(/\b(\d+) columns\b/,(_,n)=>(Number(n)+1)+" columns");}};
  const baseVisibleColumns=getVisibleColumnKeys;
  getVisibleColumnKeys=function(){
    const selected=baseVisibleColumns();
@@ -990,22 +1033,87 @@
  const grammarOverrides = {};
  const grammarProfile = () => roomyDesktop.matches ? "Wide" : "Compact";
  function syncGrammarVisibility(){
-   const profile = grammarProfile();
+   const profile=grammarProfile();
    let saved;
-   try { saved=localStorage.getItem("DOCSbetaNounGrammar"+profile); } catch {}
-   const show = grammarOverrides[profile] ?? (saved==="show" ? true : saved==="hide" ? false : roomyDesktop.matches);
-   grammarToggle.checked = show;
-   panel.hidden = !show;
-   grammarClosedNote.hidden = show || !(grammarOverrides[profile]===false || saved==="hide");
+   try{saved=localStorage.getItem("DOCSbetaNounGrammar"+profile);}catch{}
+   grammarEnabled=grammarOverrides[profile]??(saved==="show"?true:saved==="hide"?false:roomyDesktop.matches);
+   grammarToggle.checked=grammarEnabled;
    alignGrammarColumns();
+   fitGrammarRows();
  }
  function setGrammarVisibility(show){
+   const oldHeight=panel.getBoundingClientRect().height;
    const profile=grammarProfile();
    grammarOverrides[profile]=show;
+   if(show)grammarAutoFolded=false;
    try{localStorage.setItem("DOCSbetaNounGrammar"+profile,show?"show":"hide");}catch{}
    syncGrammarVisibility();
+   animateGrammarFold(oldHeight);
    queueGrammarPinLayout();
  }
+ function animateGrammarFold(oldHeight){
+   grammarAnimation?.cancel();
+   panel.classList.remove("is-folding");
+   const nextHeight=panel.getBoundingClientRect().height;
+   if(!oldHeight||!nextHeight||Math.abs(oldHeight-nextHeight)<2||reducedMotion.matches)return;
+   panel.classList.add("is-folding");
+   const animation=panel.animate([{height:oldHeight+"px"},{height:nextHeight+"px"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"});
+   grammarAnimation=animation;
+   animation.onfinish=animation.oncancel=()=>{
+      if(grammarAnimation===animation){
+         grammarAnimation=null;
+         panel.classList.remove("is-folding");
+         queueGrammarPinLayout();
+      }
+   };
+ }
+ function fitGrammarRows(){
+   const pinned=grammarViewRows.filter(item=>item.pinned);
+   const showAll=grammarEnabled&&!grammarAutoFolded;
+   panel.hidden=!grammarEnabled&&!pinned.length;
+   grammarClosedNote.hidden=grammarEnabled||grammarOverrides[grammarProfile()]!==false;
+   if(!grammarEnabled){
+      try{if(localStorage.getItem("DOCSbetaNounGrammar"+grammarProfile())==="hide")grammarClosedNote.hidden=false;}catch{}
+   }
+   const headButton=grammarPinTable.querySelector(".grammar-header-toggle");
+   if(headButton){
+      const action=showAll?"Hide grammar reference":"Expand grammar reference";
+      headButton.setAttribute("aria-expanded",String(showAll));
+      headButton.setAttribute("aria-label",action);
+      headButton.title=action;
+   }
+   grammarPager.hidden=true;
+   for(const item of grammarViewRows){
+      item.row.hidden=!(item.pinned||showAll&&item.normal);
+      item.button.hidden=item.row.hidden;
+   }
+   if(showAll&&!phoneGrammar.matches&&!panel.hidden){
+      const normal=grammarViewRows.filter(item=>!item.pinned&&item.normal);
+      const reserve=Math.max(110,Math.round(mainArea.clientHeight*.24));
+      const gapAndStatus=70;
+      const tableBase=(grammarPinTable.tHead?.getBoundingClientRect().height||37)+pinned.reduce((a,item)=>a+item.row.getBoundingClientRect().height,0);
+      const maxRowsHeight=Math.max(38,mainArea.clientHeight-reserve-gapAndStatus-tableBase);
+      const pages=[[]];let used=0;
+      for(const item of normal){
+         const h=item.row.getBoundingClientRect().height;
+         if(pages.at(-1).length&&used+h>maxRowsHeight){pages.push([]);used=0;}
+         pages.at(-1).push(item);used+=h;
+      }
+      grammarPages=pages.length;
+      grammarPage=Math.min(grammarPage,grammarPages-1);
+      if(grammarPages>1){
+         const displayed=new Set(pages[grammarPage]);
+         for(const item of normal)item.button.hidden=item.row.hidden=!displayed.has(item);
+         grammarPageText.textContent=(grammarPage+1)+" / "+grammarPages;
+         grammarPrevious.disabled=grammarPage===0;
+         grammarNext.disabled=grammarPage===grammarPages-1;
+         grammarPager.hidden=false;
+      }
+   }
+   queueGrammarPinLayout();
+ }
+ grammarPrevious.addEventListener("click",()=>{if(grammarPage>0){grammarPage--;fitGrammarRows();}});
+ grammarNext.addEventListener("click",()=>{if(grammarPage<grammarPages-1){grammarPage++;fitGrammarRows();}});
  let grammarFocus = null;
  let refStatus = document.getElementById("grammarStatus");
  getFilteredRows = function(){
@@ -1043,10 +1151,6 @@
  },true);
  window.addEventListener("pageshow",fitSearchWidth);
 
- const pictureBox = document.getElementById("showNounPictures");
- try{pictureBox.checked=localStorage.getItem("DOCSbetaNounPictures")==="on";}catch{}
-
- const photoCredits = document.getElementById("photoCredits");
  const nounPhotos = [{"words":["motorway","highway","autobahn"],"title":"US 131, M-6, 68th St interchange.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/US_131%2C_M-6%2C_68th_St_interchange.jpg/250px-US_131%2C_M-6%2C_68th_St_interchange.jpg","file":"https://commons.wikimedia.org/wiki/File:US_131,_M-6,_68th_St_interchange.jpg","author":"Michigan Department of Transportation","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["buttered bread","butterbrot"],"title":"Butterbrot.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Butterbrot.png/250px-Butterbrot.png","file":"https://commons.wikimedia.org/wiki/File:Butterbrot.png","author":"Kaj Beuter","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["dog","hund"],"title":"Golden Retriever (Pet Dog).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Golden_Retriever_%28Pet_Dog%29.jpg/250px-Golden_Retriever_%28Pet_Dog%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Golden_Retriever_(Pet_Dog).jpg","author":"Apurv013","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["bottle","flasche"],"title":"Bouteille.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Bouteille.jpg/250px-Bouteille.jpg","file":"https://commons.wikimedia.org/wiki/File:Bouteille.jpg","author":"Aurélien Mole","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["towel","handtuch"],"title":"Zusammengelegte Handtücher.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Zusammengelegte_Handt%C3%BCcher.jpg/250px-Zusammengelegte_Handt%C3%BCcher.jpg","file":"https://commons.wikimedia.org/wiki/File:Zusammengelegte_Handt%C3%BCcher.jpg","author":"User:Mattes","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["suitcase","koffer"],"title":"Suitcase1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Suitcase1.jpg/250px-Suitcase1.jpg","file":"https://commons.wikimedia.org/wiki/File:Suitcase1.jpg","author":"JEXP","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["noodle","nudel"],"title":"Dalian Liaoning China Noodlemaker-01.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Dalian_Liaoning_China_Noodlemaker-01.jpg/250px-Dalian_Liaoning_China_Noodlemaker-01.jpg","file":"https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Noodlemaker-01.jpg","author":"Photo by CEphoto, Uwe Aranas or alternatively © CEphoto, Uwe Aranas","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["sausage","little sausage","wurst","würstchen"],"title":"Wurstplatte.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Wurstplatte.jpg/250px-Wurstplatte.jpg","file":"https://commons.wikimedia.org/wiki/File:Wurstplatte.jpg","author":"© Alice Wiegand / CC-BY-SA 4.0 (via Wikimedia Commons)","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["table","tisch"],"title":"Beautiful Baroque gilded table from the Cinquantenaire Museum (Bruxelles, Belgium).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_%28Bruxelles%2C_Belgium%29.jpg/250px-Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_%28Bruxelles%2C_Belgium%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_(Bruxelles,_Belgium).jpg","author":"Neoclassicism Enthusiast","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["cinema","movie theatre","kino"],"title":"Ptuj, city cinema.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Ptuj%2C_city_cinema.jpg/250px-Ptuj%2C_city_cinema.jpg","file":"https://commons.wikimedia.org/wiki/File:Ptuj,_city_cinema.jpg","author":"Ajznponar","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["book","buch"],"title":"Gutenberg Bible, Lenox Copy, New York Public Library, 2009. Pic 01.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg/250px-Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg","file":"https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg","author":"NYC Wanderer (Kevin Eng)","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},{"words":["apple","apfel"],"title":"Red Apple.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/250px-Red_Apple.jpg","file":"https://commons.wikimedia.org/wiki/File:Red_Apple.jpg","author":"Abhijit Tembhekar from Mumbai, India","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["banana","banane"],"title":"Bananavarieties.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Bananavarieties.jpg/250px-Bananavarieties.jpg","file":"https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg","author":"TimothyPilgrim","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["butter"],"title":"Švédský koláč naruby 904 (cropped).JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_%28cropped%29.JPG/250px-%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_%28cropped%29.JPG","file":"https://commons.wikimedia.org/wiki/File:%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_(cropped).JPG","author":"Matěj Baťha","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["egg","ei"],"title":"Huevo frito.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Huevo_frito.jpg/250px-Huevo_frito.jpg","file":"https://commons.wikimedia.org/wiki/File:Huevo_frito.jpg","author":"Horacio Cambeiro","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["vinegar","essig"],"title":"Eguilles 20110828 14.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Eguilles_20110828_14.jpg/250px-Eguilles_20110828_14.jpg","file":"https://commons.wikimedia.org/wiki/File:Eguilles_20110828_14.jpg","author":"Georges Seguin ( Okki )","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["potato","kartoffel"],"title":"Patates.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/250px-Patates.jpg","file":"https://commons.wikimedia.org/wiki/File:Patates.jpg","author":"Scott Bauer, USDA ARS","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["cheese","käse"],"title":"International cheese platters.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/International_cheese_platters.jpg/250px-International_cheese_platters.jpg","file":"https://commons.wikimedia.org/wiki/File:International_cheese_platters.jpg","author":"Tim Reckmann","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["milk","milch"],"title":"Glass of Milk (33657535532).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/250px-Glass_of_Milk_%2833657535532%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg","author":"NIAID","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["bread","brot"],"title":"Korb mit Brötchen.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Korb_mit_Br%C3%B6tchen.JPG/250px-Korb_mit_Br%C3%B6tchen.JPG","file":"https://commons.wikimedia.org/wiki/File:Korb_mit_Br%C3%B6tchen.JPG","author":"3268zauber","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["cucumber","gurke"],"title":"ARS cucumber.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/ARS_cucumber.jpg/250px-ARS_cucumber.jpg","file":"https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg","author":"Stephen Ausmus, USDA ARS","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["coffee","kaffee"],"title":"Latte and dark coffee.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Latte_and_dark_coffee.jpg/250px-Latte_and_dark_coffee.jpg","file":"https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg","author":"Bex Walton","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["cake","kuchen"],"title":"Pound layer cake.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Pound_layer_cake.jpg/250px-Pound_layer_cake.jpg","file":"https://commons.wikimedia.org/wiki/File:Pound_layer_cake.jpg","author":"Scheinwerfermann","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["chocolate","schokolade"],"title":"Three Bars (1).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Three_Bars_%281%29.jpg/250px-Three_Bars_%281%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Three_Bars_(1).jpg","author":"Lynnereal","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["soup","suppe"],"title":"Asparagus soup (spargelsuppe).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Asparagus_soup_%28spargelsuppe%29.jpg/250px-Asparagus_soup_%28spargelsuppe%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Asparagus_soup_(spargelsuppe).jpg","author":"Petar Milošević","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["tomato","tomate"],"title":"Tomato je.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/250px-Tomato_je.jpg","file":"https://commons.wikimedia.org/wiki/File:Tomato_je.jpg","author":"Softeis","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["sugar","zucker"],"title":"Sucre blanc cassonade complet rapadura.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Sucre_blanc_cassonade_complet_rapadura.jpg/250px-Sucre_blanc_cassonade_complet_rapadura.jpg","file":"https://commons.wikimedia.org/wiki/File:Sucre_blanc_cassonade_complet_rapadura.jpg","author":"Romain Behar","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["tea","tee"],"title":"Longjing tea steeping in gaiwan.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Longjing_tea_steeping_in_gaiwan.jpg/250px-Longjing_tea_steeping_in_gaiwan.jpg","file":"https://commons.wikimedia.org/wiki/File:Longjing_tea_steeping_in_gaiwan.jpg","author":"Difference engine","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["pizza"],"title":"Pizza-3007395.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/250px-Pizza-3007395.jpg","file":"https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg","author":"igorovsyannykov","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["sushi"],"title":"Sushi platter.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/250px-Sushi_platter.jpg","file":"https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg","author":"chidorian from Japan","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},{"words":["lemonade","limonade"],"title":"Lemonade - 27682817724.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Lemonade_-_27682817724.jpg/250px-Lemonade_-_27682817724.jpg","file":"https://commons.wikimedia.org/wiki/File:Lemonade_-_27682817724.jpg","author":"HarshLight","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["apple juice","apfelsaft"],"title":"Apfelsaft im Glas.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Apfelsaft_im_Glas.jpg/250px-Apfelsaft_im_Glas.jpg","file":"https://commons.wikimedia.org/wiki/File:Apfelsaft_im_Glas.jpg","author":"Verband der deutschen Fruchtsaftindustrie e.V.","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["orange juice","orangensaft"],"title":"Orangejuice.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Orangejuice.jpg/250px-Orangejuice.jpg","file":"https://commons.wikimedia.org/wiki/File:Orangejuice.jpg","author":"rawpixel.com","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["pasta","spaghetti"],"title":"Spaghettoni.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Spaghettoni.jpg/250px-Spaghettoni.jpg","file":"https://commons.wikimedia.org/wiki/File:Spaghettoni.jpg","author":"Nnaluci","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["spoon","löffel"],"title":"Soup Spoon.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Soup_Spoon.jpg/250px-Soup_Spoon.jpg","file":"https://commons.wikimedia.org/wiki/File:Soup_Spoon.jpg","author":"Donovan Govan.","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["knife","messer"],"title":"Damascus Bowie.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Damascus_Bowie.jpg/250px-Damascus_Bowie.jpg","file":"https://commons.wikimedia.org/wiki/File:Damascus_Bowie.jpg","author":"Carter Cutlery","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"},{"words":["cup","tasse"],"title":"Cup and Saucer LACMA 47.35.6a-b (1 of 3).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cup_and_Saucer_LACMA_47.35.6a-b_%281_of_3%29.jpg/250px-Cup_and_Saucer_LACMA_47.35.6a-b_%281_of_3%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Cup_and_Saucer_LACMA_47.35.6a-b_(1_of_3).jpg","author":"Vincennes Porcelain (France, circa 1739–1756), Francois Binet (France, active 1750-1775, born 1731)","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["plate","teller"],"title":"Botanical plate with spray of fruiting Indian Bean Tree MET DP-1687-038 (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_%28cropped%29.jpg/250px-Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Botanical_plate_with_spray_of_fruiting_Indian_Bean_Tree_MET_DP-1687-038_(cropped).jpg","author":"Chelsea porcelain factory","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["bicycle","bike","fahrrad"],"title":"Left side of Flying Pigeon.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Left_side_of_Flying_Pigeon.jpg/250px-Left_side_of_Flying_Pigeon.jpg","file":"https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg","author":"齐健 from Peking, People's Republic of China","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["motorcycle","motorrad"],"title":"Istockphoto-114285168-612x612.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Istockphoto-114285168-612x612.jpg/250px-Istockphoto-114285168-612x612.jpg","file":"https://commons.wikimedia.org/wiki/File:Istockphoto-114285168-612x612.jpg","author":"Devanand.j","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["ship","schiff"],"title":"Containerterminal Altenwerder (Hamburg-Altenwerder).Iris Bolten.4.phb.ajb.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Containerterminal_Altenwerder_%28Hamburg-Altenwerder%29.Iris_Bolten.4.phb.ajb.jpg/250px-Containerterminal_Altenwerder_%28Hamburg-Altenwerder%29.Iris_Bolten.4.phb.ajb.jpg","file":"https://commons.wikimedia.org/wiki/File:Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg","author":"Bild: © Ajepbah / Wikimedia Commons","license":"CC BY-SA 3.0 de","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"},{"words":["train","zug"],"title":"Поезд на фоне горы Шатрище. Воронежская область.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg/250px-%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg","file":"https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg","author":"Алексей Задонский","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["tram","straßenbahn"],"title":"Muzeum MHD, tramvaje T3 8084 a 6149, zepředu.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Muzeum_MHD%2C_tramvaje_T3_8084_a_6149%2C_zep%C5%99edu.jpg/250px-Muzeum_MHD%2C_tramvaje_T3_8084_a_6149%2C_zep%C5%99edu.jpg","file":"https://commons.wikimedia.org/wiki/File:Muzeum_MHD,_tramvaje_T3_8084_a_6149,_zep%C5%99edu.jpg","author":"ŠJů, Wikimedia Commons","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["train station","bahnhof"],"title":"Gare Du Nord Interior, Paris, France - Diliff (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Gare_Du_Nord_Interior%2C_Paris%2C_France_-_Diliff_%28cropped%29.jpg/250px-Gare_Du_Nord_Interior%2C_Paris%2C_France_-_Diliff_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Gare_Du_Nord_Interior,_Paris,_France_-_Diliff_(cropped).jpg","author":"Diliff","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["harbour","harbor","hafen"],"title":"Jebel Ali Port 2 Imresolt.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Jebel_Ali_Port_2_Imresolt.jpg/250px-Jebel_Ali_Port_2_Imresolt.jpg","file":"https://commons.wikimedia.org/wiki/File:Jebel_Ali_Port_2_Imresolt.jpg","author":"Imre Solt","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["river","fluss"],"title":"Pirogue running on the Mekong at golden hour between Don Det and Don Khon Laos.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg/250px-Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg","file":"https://commons.wikimedia.org/wiki/File:Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg","author":"Basile Morin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["church","kirche"],"title":"Husby-Sjuhundra kyrka.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Husby-Sjuhundra_kyrka.jpg/250px-Husby-Sjuhundra_kyrka.jpg","file":"https://commons.wikimedia.org/wiki/File:Husby-Sjuhundra_kyrka.jpg","author":"Atleett","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["library","bibliothek"],"title":"SanDiegoCityCollegeLearningResource - bookshelf.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg/250px-SanDiegoCityCollegeLearningResource_-_bookshelf.jpg","file":"https://commons.wikimedia.org/wiki/File:SanDiegoCityCollegeLearningResource_-_bookshelf.jpg","author":"Joe Crawford from Moorpark, California, USA","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["camera","kamera"],"title":"LEI0440 Leica IIIf chrom - Sn. 580566 1951-52-M39 Blitzsynchron front view-6531 hf-.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg/250px-LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg","file":"https://commons.wikimedia.org/wiki/File:LEI0440_Leica_IIIf_chrom_-_Sn._580566_1951-52-M39_Blitzsynchron_front_view-6531_hf-.jpg","author":"© Kameraprojekt Graz 2015 / Wikimedia Commons","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["mobile phone","handy"],"title":"Mobile Phone Evolution 1992 - 2014.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mobile_Phone_Evolution_1992_-_2014.jpg/250px-Mobile_Phone_Evolution_1992_-_2014.jpg","file":"https://commons.wikimedia.org/wiki/File:Mobile_Phone_Evolution_1992_-_2014.jpg","author":"Jojhnjoy","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["telephone","telefon"],"title":"Telefon BW 2012-02-18 13-44-32.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Telefon_BW_2012-02-18_13-44-32.JPG/250px-Telefon_BW_2012-02-18_13-44-32.JPG","file":"https://commons.wikimedia.org/wiki/File:Telefon_BW_2012-02-18_13-44-32.JPG","author":"Berthold Werner","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["newspaper","zeitung"],"title":"NYTimes-Page1-11-11-1918.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/NYTimes-Page1-11-11-1918.jpg/250px-NYTimes-Page1-11-11-1918.jpg","file":"https://commons.wikimedia.org/wiki/File:NYTimes-Page1-11-11-1918.jpg","author":"Charles Ransom Miller","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["violin","geige"],"title":"Violin VL100.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Violin_VL100.png/250px-Violin_VL100.png","file":"https://commons.wikimedia.org/wiki/File:Violin_VL100.png","author":"Just plain Bill","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["trumpet","trompete"],"title":"Yamaha Trumpet YTR-8335LA crop.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Yamaha_Trumpet_YTR-8335LA_crop.jpg/250px-Yamaha_Trumpet_YTR-8335LA_crop.jpg","file":"https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg","author":"Yamaha Corporation","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["saxophone","saxophon"],"title":"Eight saxophone sizes smaller.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Eight_saxophone_sizes_smaller.png/250px-Eight_saxophone_sizes_smaller.png","file":"https://commons.wikimedia.org/wiki/File:Eight_saxophone_sizes_smaller.png","author":"Jonathanischoice","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0"},{"words":["hamster"],"title":"European hamster (Cricetus cricetus) Meidling.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/European_hamster_%28Cricetus_cricetus%29_Meidling.jpg/250px-European_hamster_%28Cricetus_cricetus%29_Meidling.jpg","file":"https://commons.wikimedia.org/wiki/File:European_hamster_(Cricetus_cricetus)_Meidling.jpg","author":"Charles J. Sharp","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["mouse","maus"],"title":"Mouse white background.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Mouse_white_background.jpg/250px-Mouse_white_background.jpg","file":"https://commons.wikimedia.org/wiki/File:Mouse_white_background.jpg","author":"Unknown author Unknown author (original) / Ilmari Karonen (editing)","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["umbrella","regenschirm"],"title":"M0354 000727-005 1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/M0354_000727-005_1.jpg/250px-M0354_000727-005_1.jpg","file":"https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg","author":"MONNIN Jacques","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["t-shirt"],"title":"Woman in a V-Neck T-Shirt.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Woman_in_a_V-Neck_T-Shirt.jpg/250px-Woman_in_a_V-Neck_T-Shirt.jpg","file":"https://commons.wikimedia.org/wiki/File:Woman_in_a_V-Neck_T-Shirt.jpg","author":"Spreadshirt","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["jeans"],"title":"Jeans.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Jeans.jpg/250px-Jeans.jpg","file":"https://commons.wikimedia.org/wiki/File:Jeans.jpg","author":"uploaded by Juanmak","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["scarf","schal"],"title":"100% Kaschmir Wolle vonk kaschmirprodukte.de.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg/250px-100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg","file":"https://commons.wikimedia.org/wiki/File:100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg","author":"https://www.kaschmirprodukte.de","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["boot","stiefel"],"title":"Cliff Climbers Combat boot Shoes Blast.png","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Cliff_Climbers_Combat_boot_Shoes_Blast.png/250px-Cliff_Climbers_Combat_boot_Shoes_Blast.png","file":"https://commons.wikimedia.org/wiki/File:Cliff_Climbers_Combat_boot_Shoes_Blast.png","author":"Cliff Climbers","license":"CC BY-SA 2.5","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.5"},{"words":["handbag","handtasche"],"title":"Mi'kmaq porcupine quill purse (40412695490).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Mi%27kmaq_porcupine_quill_purse_%2840412695490%29.jpg/250px-Mi%27kmaq_porcupine_quill_purse_%2840412695490%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Mi%27kmaq_porcupine_quill_purse_(40412695490).jpg","author":"Thomas Quine","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["rucksack","backpack"],"title":"Rucksack1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Rucksack1.jpg/250px-Rucksack1.jpg","file":"https://commons.wikimedia.org/wiki/File:Rucksack1.jpg","author":"de:Benutzer:sjr","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["bed","bett"],"title":"2008-04-12 Freilichtmuseum Detmold (11).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/2008-04-12_Freilichtmuseum_Detmold_%2811%29.jpg/250px-2008-04-12_Freilichtmuseum_Detmold_%2811%29.jpg","file":"https://commons.wikimedia.org/wiki/File:2008-04-12_Freilichtmuseum_Detmold_(11).jpg","author":"R-E-AL ( talk | contribs | Gallery ) (German Wikipedia)","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["window","fenster"],"title":"Atua Kosua shrine4.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Atua_Kosua_shrine4.jpg/250px-Atua_Kosua_shrine4.jpg","file":"https://commons.wikimedia.org/wiki/File:Atua_Kosua_shrine4.jpg","author":"Shahadusadik","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["chair","stuhl"],"title":"Set of fourteen side chairs MET DP110780.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Set_of_fourteen_side_chairs_MET_DP110780.jpg/250px-Set_of_fourteen_side_chairs_MET_DP110780.jpg","file":"https://commons.wikimedia.org/wiki/File:Set_of_fourteen_side_chairs_MET_DP110780.jpg","author":"Thomas Chippendale","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["sofa","couch","sofa / couch"],"title":"2009-05-16 Main office lobby at Hampton Forest Apartments.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg/250px-2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg","file":"https://commons.wikimedia.org/wiki/File:2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg","author":"Ildar Sagdejev ( Specious )","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["refrigerator","kühlschrank"],"title":"Open refrigerator with food at night.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Open_refrigerator_with_food_at_night.jpg/250px-Open_refrigerator_with_food_at_night.jpg","file":"https://commons.wikimedia.org/wiki/File:Open_refrigerator_with_food_at_night.jpg","author":"W.carter","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["washing machine","waschmaschine"],"title":"LG 드럼세탁기와 식기세척기, 영국서 물사용 효율 최우수 제품 수상.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0%2C_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg/250px-LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0%2C_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg","file":"https://commons.wikimedia.org/wiki/File:LG_%EB%93%9C%EB%9F%BC%EC%84%B8%ED%83%81%EA%B8%B0%EC%99%80_%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0,_%EC%98%81%EA%B5%AD%EC%84%9C_%EB%AC%BC%EC%82%AC%EC%9A%A9_%ED%9A%A8%EC%9C%A8_%EC%B5%9C%EC%9A%B0%EC%88%98_%EC%A0%9C%ED%92%88_%EC%88%98%EC%83%81.jpg","author":"LG전자","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},{"words":["dishwasher","geschirrspüler"],"title":"Dishwasher with dishes.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Dishwasher_with_dishes.JPG/250px-Dishwasher_with_dishes.JPG","file":"https://commons.wikimedia.org/wiki/File:Dishwasher_with_dishes.JPG","author":"No machine-readable author provided. Piotrus assumed (based on copyright claims).","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["toilet","toilette"],"title":"Toilet photo.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Toilet_photo.jpg/250px-Toilet_photo.jpg","file":"https://commons.wikimedia.org/wiki/File:Toilet_photo.jpg","author":"Amin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},{"words":["kitchen","küche"],"title":"Julie child kitchen.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Julie_child_kitchen.jpg/250px-Julie_child_kitchen.jpg","file":"https://commons.wikimedia.org/wiki/File:Julie_child_kitchen.jpg","author":"RadioFan at English Wikipedia","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["carpet","teppich"],"title":"Wollteppich 1.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Wollteppich_1.jpg/250px-Wollteppich_1.jpg","file":"https://commons.wikimedia.org/wiki/File:Wollteppich_1.jpg","author":"Ryj","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["sunglasses","sonnenbrille"],"title":"Allef Vinicius 2016-10-20 (Unsplash) (cropped).jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Allef_Vinicius_2016-10-20_%28Unsplash%29_%28cropped%29.jpg/250px-Allef_Vinicius_2016-10-20_%28Unsplash%29_%28cropped%29.jpg","file":"https://commons.wikimedia.org/wiki/File:Allef_Vinicius_2016-10-20_(Unsplash)_(cropped).jpg","author":"Allef Vinicius seteales","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["elevator","aufzug"],"title":"Spalding Building, Portland, Oregon (2012) - 15.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Spalding_Building%2C_Portland%2C_Oregon_%282012%29_-_15.JPG/250px-Spalding_Building%2C_Portland%2C_Oregon_%282012%29_-_15.JPG","file":"https://commons.wikimedia.org/wiki/File:Spalding_Building,_Portland,_Oregon_(2012)_-_15.JPG","author":"Another Believer","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},{"words":["box","karton"],"title":"Box.agr.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Box.agr.jpg/250px-Box.agr.jpg","file":"https://commons.wikimedia.org/wiki/File:Box.agr.jpg","author":"ArnoldReinhold","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["ticket","fahrkarte"],"title":"Ticket (unseparated) Kurkino-Berchtesgaden.JPG","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Ticket_%28unseparated%29_Kurkino-Berchtesgaden.JPG/250px-Ticket_%28unseparated%29_Kurkino-Berchtesgaden.JPG","file":"https://commons.wikimedia.org/wiki/File:Ticket_(unseparated)_Kurkino-Berchtesgaden.JPG","author":"Andreas -horn- Hornig","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},{"words":["rain","regen"],"title":"Hard rain on a roof.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hard_rain_on_a_roof.jpg/250px-Hard_rain_on_a_roof.jpg","file":"https://commons.wikimedia.org/wiki/File:Hard_rain_on_a_roof.jpg","author":"W.carter","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},{"words":["school","schule"],"title":"Школа №2 г. Краснотурьинска.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg/250px-%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg","file":"https://commons.wikimedia.org/wiki/File:%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%962_%D0%B3._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%82%D1%83%D1%80%D1%8C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0.jpg","author":"S. Kleinmichel","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0"},{"words":["concert hall","konzerthalle"],"title":"Teatro dal Verme Interior Circa 1875.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Teatro_dal_Verme_Interior_Circa_1875.jpg/250px-Teatro_dal_Verme_Interior_Circa_1875.jpg","file":"https://commons.wikimedia.org/wiki/File:Teatro_dal_Verme_Interior_Circa_1875.jpg","author":"Unknown author Unknown author","license":"Public domain","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"words":["soap","seife"],"title":"Handmade soap cropped and simplified.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Handmade_soap_cropped_and_simplified.jpg/250px-Handmade_soap_cropped_and_simplified.jpg","file":"https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg","author":"I, Malene","license":"CC BY 2.5","licenseUrl":"https://creativecommons.org/licenses/by/2.5"},{"words":["stove","herd"],"title":"Iron stove.jpg","src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Iron_stove.jpg/250px-Iron_stove.jpg","file":"https://commons.wikimedia.org/wiki/File:Iron_stove.jpg","author":"Hardyplants at English Wikipedia","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"}];
  const photoMap = new Map(nounPhotos.flatMap(item=>item.words.map(word=>[plain(word),item])));
  function pictureForNoun(row){
@@ -1056,42 +1160,163 @@
    }
    return null;
  }
- const pictureAt = () => selectedKeys().filter(key=>matchingColumns.includes(key)).length;
- function nounGrid(){
-   const keys=selectedKeys();
-   if(pictureBox.checked&&keys.length)keys.splice(pictureAt(),0,"picture");
-   return keys;
+ function nounGrid(){return selectedKeys();}
+ const nounPreview=document.getElementById("nounPreview");
+ const previewTitle=document.getElementById("nounPreviewTitle");
+ const previewMedia=nounPreview.querySelector(".noun-preview-media");
+ const previewImage=previewMedia.querySelector("img");
+ const previewPlaceholder=previewMedia.querySelector("span");
+ const previewExample=nounPreview.querySelector(".noun-preview-example");
+ const previewCredit=nounPreview.querySelector(".noun-preview-credit");
+ const previewSource=nounPreview.querySelector(".noun-photo-attribution");
+ const previewLicense=nounPreview.querySelector(".noun-photo-license");
+ const previewRowData=new WeakMap();
+ const examples={
+   autobahn:"Die Autobahn ist heute gesperrt.",
+   hund:"Der Hund wartet vor der Tür.",
+   banane:"Die Banane ist noch grün.",
+   apfel:"Der Apfel liegt auf dem Tisch.",
+   buch:"Das Buch liegt neben der Lampe.",
+   flasche:"Die Flasche ist leer.",
+   handtuch:"Das Handtuch hängt im Bad.",
+   koffer:"Der Koffer passt unter das Bett.",
+   wurst:"Die Wurst liegt im Kühlschrank.",
+   tisch:"Der Tisch steht am Fenster.",
+   kino:"Das Kino ist am Sonntag geöffnet.",
+   kartoffel:"Die Kartoffel ist noch nicht gar.",
+   kase:"Der Käse schmeckt mild.",
+   milch:"Die Milch steht im Kühlschrank.",
+   brot:"Das Brot ist frisch.",
+   kaffee:"Der Kaffee ist noch heiß.",
+   tasse:"Die Tasse steht neben dem Teller.",
+   fahrrad:"Das Fahrrad steht vor dem Haus.",
+   zug:"Der Zug fährt um acht Uhr ab.",
+   fenster:"Das Fenster ist offen.",
+   igel:"Der Igel versteckt sich im Garten.",
+   stuhl:"Der Stuhl steht neben der Tür.",
+   regen:"Der Regen hat aufgehört.",
+   schule:"Die Schule beginnt um acht Uhr.",
+   fahrtkarte:"Die Fahrkarte ist heute gültig.",
+   fahrkarte:"Die Fahrkarte ist heute gültig."
+ };
+ function firstNounForm(value){
+   const form=String(value??"").split(/[\n/;|]/)[0].trim()
+      .replace(/^(?:der|die|das|ein|eine)\s+/i,"")
+      .replace(/\s*\([^)]*\)\s*$/,"").trim();
+   return /\p{L}/u.test(form)?form:"";
  }
- function appendCreditButton(header){
-   const button=document.createElement("button");
-   button.type="button";
-   button.className="credits-trigger";
-   button.textContent="Credits";
-   button.setAttribute("aria-label","Photo credits");
-   button.addEventListener("click",()=>photoCredits.showModal());
-   header.append(document.createElement("br"),button);
+ function nounExample(row){
+   for(const [key,article] of [["masculine","Der"],["feminine","Die"],["neuter","Das"],["plural","Die"]]){
+      const word=firstNounForm(row[columnMap[key]]);
+      if(!word)continue;
+      const example=examples[plain(word).trim()]||
+        article+" "+word+(key==="plural"?" sind":" ist")+" heute unser Thema.";
+      return {heading:article+" "+word,example};
+   }
+   return {heading:String(row[columnMap.english]||"Noun"),example:"Für dieses Wort ist noch kein Beispielsatz verfügbar."};
  }
- function pictureCell(tr,row){
-   const td=tr.insertCell(pictureAt());
-   td.dataset.col="picture";td.dataset.label="Picture";
-   const item=pictureForNoun(row||[]);
-   if(!item)return;
-   const a=document.createElement("a");
-   a.className="photo-source";a.href=item.file;a.target="_blank";a.rel="noopener noreferrer";
-   a.title=item.author+" · "+item.license+" · View full image and source";
-   const image=document.createElement("img");
-   image.alt="Photo: "+String(row[columnMap.english]||item.words[0]);
-   image.width=56;image.height=38;image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";
-   image.addEventListener("error",()=>a.remove(),{once:true});
-   a.append(image);td.append(a);image.src=item.src;
+ let activePreviewRow=null,previewMode="",previewTimer=0,previewHideTimer=0;
+ function closeNounPreview(restore=false){
+   clearTimeout(previewTimer);clearTimeout(previewHideTimer);
+   const row=activePreviewRow;
+   activePreviewRow=null;
+   nounPreview.hidden=true;
+   previewImage.removeAttribute("src");
+   if(restore&&row?.isConnected)row.focus({preventScroll:true});
  }
- const creditsList=photoCredits.querySelector("ul");
- for(const item of nounPhotos){
-   const li=document.createElement("li"), a=document.createElement("a"), license=document.createElement("a");
-   a.href=item.file;a.textContent=item.title;a.target="_blank";a.rel="noopener noreferrer";
-   license.href=item.licenseUrl;license.textContent=item.license;license.target="_blank";license.rel="noopener noreferrer";
-   li.append(document.createTextNode(item.words[0]+" — "),a,document.createTextNode(" — "+item.author+" · "),license);creditsList.append(li);
+ function positionNounPreview(){
+   if(!activePreviewRow||nounPreview.hidden)return;
+   const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+   const workspace=document.querySelector(".noun-grid-with-audio").getBoundingClientRect();
+   const row=activePreviewRow.getBoundingClientRect();
+   const rightStart=workspace.right+14;
+   const rightSpace=vw-rightStart-12;
+   const useRight=vw>=820&&rightSpace>=288;
+   const width=useRight?Math.min(380,rightSpace):Math.min(360,vw-24);
+   nounPreview.style.width=width+"px";
+   const h=nounPreview.offsetHeight;
+   const x=useRight?rightStart:(vw-width)/2;
+   const roomBelow=vh-row.bottom-12;
+   const roomAbove=row.top-12;
+   const y=useRight?Math.max(12,Math.min(row.top,vh-h-12))
+      :previewMode==="click"&&vw<820?Math.max(12,vh-h-12)
+      :roomBelow>=h+8?row.bottom+8:roomAbove>=h+8?row.top-h-8:Math.max(12,vh-h-12);
+   nounPreview.style.left=x+"px";
+   nounPreview.style.top=y+"px";
  }
+ function showNounPreview(row,mode){
+   const content=previewRowData.get(row);
+   if(!content||!row.isConnected)return;
+   if(activePreviewRow===row&&!nounPreview.hidden&&previewMode==="click"&&mode==="hover")return;
+   clearTimeout(previewHideTimer);
+   activePreviewRow=row;previewMode=mode;
+   const item=pictureForNoun(content);
+   const words=nounExample(content);
+   previewTitle.textContent=words.heading;
+   previewExample.textContent=words.example;
+   previewImage.hidden=true;previewPlaceholder.hidden=false;previewCredit.hidden=true;
+   previewImage.removeAttribute("src");
+   if(item){
+      previewImage.alt=words.heading;
+      previewPlaceholder.textContent="Loading photo…";
+      previewSource.href=item.file;
+      previewSource.textContent=item.author+" / Wikimedia Commons";
+      previewLicense.href=item.licenseUrl;
+      previewLicense.textContent=item.license;
+      previewImage.onload=()=>{
+         if(activePreviewRow!==row)return;
+         previewImage.hidden=false;previewPlaceholder.hidden=true;previewCredit.hidden=false;positionNounPreview();
+      };
+      previewImage.onerror=()=>{
+         if(activePreviewRow!==row)return;
+         previewPlaceholder.textContent="Photo unavailable.";positionNounPreview();
+      };
+      previewImage.src=item.src;
+   }else previewPlaceholder.textContent="No photo for this noun yet.";
+   nounPreview.hidden=false;
+   positionNounPreview();
+   if(mode==="keyboard")nounPreview.querySelector(".noun-preview-close").focus({preventScroll:true});
+ }
+ function hoverLeave(){
+   clearTimeout(previewTimer);clearTimeout(previewHideTimer);
+   if(previewMode==="hover")previewHideTimer=setTimeout(()=>closeNounPreview(),240);
+ }
+ tbody.addEventListener("pointerover",event=>{
+   if(event.pointerType==="touch"||previewMode!=="hover"&&activePreviewRow)return;
+   const row=event.target.closest("tr");
+   if(!row||row.contains(event.relatedTarget))return;
+   clearTimeout(previewTimer);clearTimeout(previewHideTimer);
+   if(row===activePreviewRow)return;
+   previewTimer=setTimeout(()=>showNounPreview(row,"hover"),280);
+ });
+ tbody.addEventListener("pointerout",event=>{
+   const row=event.target.closest("tr");
+   if(row&&!row.contains(event.relatedTarget))hoverLeave();
+ });
+ tbody.addEventListener("click",event=>{
+   const row=event.target.closest("tr");
+   if(!row||event.target.closest("a,button")||getSelection()?.toString())return;
+   if(row===activePreviewRow&&previewMode==="click"){closeNounPreview();return;}
+   showNounPreview(row,"click");
+ });
+ tbody.addEventListener("keydown",event=>{
+   const row=event.target.closest("tr");
+   if(!row)return;
+   if(event.key==="Enter"||event.key===" "){
+     event.preventDefault();showNounPreview(row,"keyboard");
+   }else if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+     const next=event.key==="ArrowDown"?row.nextElementSibling:row.previousElementSibling;
+     if(!next)return;
+     event.preventDefault();row.tabIndex=-1;next.tabIndex=0;next.focus();
+   }
+ });
+ nounPreview.addEventListener("pointerenter",()=>clearTimeout(previewHideTimer));
+ nounPreview.addEventListener("pointerleave",hoverLeave);
+ nounPreview.querySelector(".noun-preview-close").addEventListener("click",()=>closeNounPreview(previewMode==="keyboard"));
+ document.addEventListener("pointerdown",event=>{
+   if(activePreviewRow&&!nounPreview.contains(event.target)&&!activePreviewRow.contains(event.target))closeNounPreview();
+ });
+ window.addEventListener("resize",positionNounPreview);
  const backButton=document.createElement("button");
  backButton.type="button";backButton.className="nested-back";backButton.textContent="‹ Back to columns";
  backButton.addEventListener("click",event=>{
@@ -1099,11 +1324,6 @@
     document.getElementById("moreButton").closest(".more-control").classList.remove("open");
     document.getElementById("moreButton").focus();
  });
- pictureBox.addEventListener("change",()=>{
-   try{localStorage.setItem("DOCSbetaNounPictures",pictureBox.checked?"on":"off");}catch{}
-   renderTable();
- });
-
  const synth = window.speechSynthesis;
  const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
  const germanFields = new Set(["theme","masculine","feminine","neuter","plural"]);
@@ -1201,6 +1421,7 @@
  renderTable = function(){
    if (!validIndex(columnMap.english)) return;
    stopRowSpeech();
+   closeNounPreview();
    speechStatus.hidden=true;
    audioRail.replaceChildren();
    baseRender();
@@ -1212,8 +1433,7 @@
    });
    const extra=document.getElementById("moreColumnOptions");
    if(extra&&!extra.contains(backButton))extra.prepend(backButton);
-   const visibleNouns=pictureBox.checked&&indices.length?getFilteredRows():null;
-   if(visibleNouns){const heading=document.createElement("th");heading.scope="col";heading.dataset.col="picture";heading.rowSpan=2;heading.textContent="Picture";appendCreditButton(heading);table.tHead.rows[0].insertBefore(heading,table.tHead.rows[0].children[pictureAt()]||null);}
+   const visibleNouns=indices.length?getFilteredRows():[];
    tbody.querySelectorAll("tr").forEach((row,rowIndex)=>{
       const cells=Array.from(row.cells);
       cells.forEach((cell,i)=>{
@@ -1223,7 +1443,10 @@
      if (!cell.textContent.trim()) cell.textContent="";
       });
       addRowSpeaker(cells);
-      if(visibleNouns)pictureCell(row,visibleNouns[rowIndex]);
+      if(visibleNouns[rowIndex]){
+         previewRowData.set(row,visibleNouns[rowIndex]);
+         row.tabIndex=rowIndex===0?0:-1;
+      }
    });
    audioRail.hidden=!audioRail.children.length;
    arrangeRowSpeakers();
@@ -1251,6 +1474,18 @@
  };
 
  const sheetScroll=document.getElementById("nounWorkspace");
+ sheetScroll.addEventListener("scroll",()=>{
+   if(activePreviewRow)closeNounPreview();
+   arrangeRowSpeakers();
+   if(!grammarEnabled)return;
+   const next=grammarAutoFolded ? sheetScroll.scrollTop>6 : sheetScroll.scrollTop>34;
+   if(next!==grammarAutoFolded){
+      const before=panel.getBoundingClientRect().height;
+      grammarAutoFolded=next;
+      fitGrammarRows();
+      animateGrammarFold(before);
+   }
+ },{passive:true});
  const degrees = ["masculine","feminine","neuter","plural"];
  const limits = {number:[38,60],level:[58,86],chapter:[67,94],theme:[86,158],importance:[99,138],english:[124,250],masculine:[95,169],feminine:[91,164],neuter:[86,159],plural:[97,178],why:[132,248]};
  const textMeasure=document.createElement("canvas").getContext("2d");
@@ -1277,7 +1512,6 @@
       const refValues = index>1 ? Math.max(0,...grammarRows.map(v=>need(v[index]))) : 0;
       widths[key]=Math.max(min,widest,refLabel,refValues,need(cardLabels[key]),key==="english"?need("noun (in English)"):0);
    }
-   widths.picture=87;
    return widths;
  }
  function selectedKeys(){
@@ -1319,6 +1553,7 @@
    const body=document.createElement("tbody");
    referencePinButtons.clear();
    grammarReferenceRail.replaceChildren();
+   grammarViewRows=[];
    for(const key of keys){
       const cell=document.createElement("th");cell.scope="col";cell.dataset.col=key;
       if(degrees.includes(key)){cell.textContent=values[indices[key]]||cardLabels[key];}
@@ -1340,19 +1575,31 @@
    collapse.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4-4 4 4"/></svg>');
    titleCell.replaceChildren(collapse);
    headRow.addEventListener("click",()=>{
-      setGrammarVisibility(false);
-      grammarClosedNote.focus({preventScroll:true});
+      if(!grammarEnabled||grammarAutoFolded){
+         setGrammarVisibility(true);
+         grammarPinTable.querySelector(".grammar-header-toggle")?.focus({preventScroll:true});
+      }else{
+         setGrammarVisibility(false);
+         if(panel.hidden)grammarClosedNote.focus({preventScroll:true});
+      }
    });
    let activeGroup=null;
    let restore;
-   for(const entry of grammarRows){
+   const entries=grammarRows.map(entry=>{
       const group=String(entry[0]??"").trim();
       const first=group!==activeGroup;
       activeGroup=group;
-      if(!first&&group&&!expandedGrammarGroups.has(group))continue;
+      return {entry,group,first,pinned:pins.has(grammarEntryKey(entry)),normal:first||!group||expandedGrammarGroups.has(group)};
+   });
+   const visible=[...entries.filter(item=>item.pinned),...entries.filter(item=>!item.pinned&&item.normal)];
+   for(const item of visible){
+      const {entry,group,first,pinned}=item;
       const row=body.insertRow();
-      grammarReferenceRail.append(makeGrammarPin(entry));
+      const button=makeGrammarPin(entry);
+      grammarReferenceRail.append(button);
+      grammarViewRows.push({...item,row,button});
       if(group)row.classList.add(first?"grammar-group-row":"grammar-group-child");
+      if(pinned)row.classList.add("grammar-pinned-row");
       const label=String(entry[1]??"");
       for(const key of keys){
          const cell=row.insertCell();cell.dataset.col=key;
@@ -1389,38 +1636,8 @@
    }
    ref.replaceChildren(head,body);
    addColumnGrid(ref,keys);
-   refreshGrammarPins=()=>{
-      const pinnedRows=grammarRows.filter(entry=>pins.has(grammarEntryKey(entry)));
-      grammarPins.hidden=!pinnedRows.length;
-      pinnedGrammarRail.replaceChildren();
-      if(!pinnedRows.length){grammarPinsTable.replaceChildren();queueGrammarPinLayout();return;}
-      grammarPins.style.setProperty("--ref-fit",panel.style.getPropertyValue("--ref-fit"));
-      const pinHeaders=document.createElement("thead");
-      const pinHeading=pinHeaders.insertRow();
-      const pinBody=document.createElement("tbody");
-      for(const key of keys){
-         const cell=document.createElement("th");
-         cell.scope="col";
-         cell.textContent=degrees.includes(key) ? (values[indices[key]]||cardLabels[key]) : (values[1]||"Aspect");
-         pinHeading.append(cell);
-      }
-      for(const entry of pinnedRows){
-         const row=pinBody.insertRow();
-         pinnedGrammarRail.append(makeGrammarPin(entry,true));
-         for(const key of keys){
-            const cell=row.insertCell();
-            const value=degrees.includes(key)?String(entry[indices[key]]??""):"";
-            if(key===titleKey){
-               cell.textContent=[String(entry[1]||entry[0]||""),value].filter(Boolean).join(" · ");
-            }else cell.textContent=value;
-         }
-      }
-      grammarPinsTable.replaceChildren(pinHeaders,pinBody);
-      addColumnGrid(grammarPinsTable,keys);
-      queueGrammarPinLayout();
-   };
-   refreshGrammarPins();
    refContainer.classList.remove("hidden");
+   fitGrammarRows();
    if(restore)restore.focus({preventScroll:true});
    queueGrammarPinLayout();
    grammarFocus=null;
@@ -1455,7 +1672,16 @@
  function reportMenus(){
    observed.forEach(el=>{
      const button=el.querySelector(":scope > button");
-     if(button) button.setAttribute("aria-expanded",String(el.classList.contains("open")));
+     const open=el.classList.contains("open");
+     if(button) button.setAttribute("aria-expanded",String(open));
+     const menu=el.querySelector(":scope > .dropdown");
+     if(!menu)return;
+     menu.style.left="";menu.style.right="";
+     if(open&&window.innerWidth>700){
+       const rect=menu.getBoundingClientRect(),anchor=el.getBoundingClientRect();
+       const edge=Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-rect.width-8));
+       if(Math.abs(edge-rect.left)>1){menu.style.left=(edge-anchor.left)+"px";menu.style.right="auto";}
+     }
    });
  }
  const menus = new MutationObserver(reportMenus);
@@ -1470,6 +1696,7 @@
  dialog.querySelector(".print-modal-backdrop").addEventListener("click",closePrintSettings);
  document.addEventListener("keydown",event=>{
    if(event.key==="Escape"){
+      if(activePreviewRow){closeNounPreview(previewMode==="keyboard");return;}
       if(!dialog.classList.contains("hidden")){closePrintSettings();printTrigger.focus();return;}
       const nested=document.querySelector(".more-control.open");
       if(nested){nested.classList.remove("open");document.getElementById("moreButton").focus();event.preventDefault();return;}
