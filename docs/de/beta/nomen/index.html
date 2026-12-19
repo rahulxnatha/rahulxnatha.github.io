@@ -24,12 +24,20 @@
   html,body {height:100%;overflow:hidden}
   .app {height:100vh;height:100dvh;min-height:0;overflow:hidden}
   .main-area {flex:1 1 0;min-height:0;overflow:hidden;gap:12px;padding:14px 20px}
-  .control-bar {flex-wrap:wrap}
+  .control-bar {flex-wrap:wrap;--nomen-header-control-height:38px}
   .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .noun-grid-with-audio {display:none}
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
   .nomen-brand {flex:none;margin-right:3px;font-size:18px;line-height:1}
-  .nomen-brand h1 {margin:0;font-size:inherit;line-height:inherit}
-  .nomen-brand-image {display:block;width:auto;height:16px;height:1.15cap}
+  .nomen-brand .nomen-page-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .nomen-page-control > .control-button {padding-inline:12px;font-size:15px;font-weight:650}
+  .control-bar .nomen-page-control > .nomen-page-dropdown {position:absolute;inset:calc(100% + 6px) auto auto 0!important;width:148px;min-width:0;padding:5px;overflow:visible}
+  .nomen-page-dropdown a {display:block;border-radius:999px;padding:9px 12px;color:var(--text);text-decoration:none;font-size:13px;line-height:1.3}
+  .nomen-page-dropdown a:hover,.nomen-page-dropdown a:focus-visible {background:var(--surface-2)}
+  .nomen-page-dropdown a:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  .nomen-page-dropdown a[aria-current=page] {background:var(--surface-2);font-weight:650}
+  /* Crop only the transparent margins of the original 369 × 146 logo. */
+  .nomen-brand-mark {position:relative;display:block;flex:none;overflow:hidden;height:var(--nomen-header-control-height);aspect-ratio:346/127}
+  .nomen-brand-image {position:absolute;display:block;max-width:none;width:auto;height:114.961%;top:-8.661%;left:-3.757%}
   .nomen-brand-divider {display:block;flex:none;height:1em;border-inline-start:1px solid var(--border)}
   @media(prefers-color-scheme:dark) {.nomen-brand-image{filter:brightness(2.4)}}
   .nomen-tools {flex:0 1 auto;min-width:0;max-width:100%}
@@ -40,11 +48,12 @@
     background:var(--surface-2);color:var(--text-secondary);transition:width .24s ease-out
   }
   .nomen-search svg {width:15px;flex:none}
-  .nomen-search input {width:100%;min-width:0;height:36px;background:none;border:0;color:var(--text);outline:none}
-  .view-switch {flex:none;gap:1px;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2)}
+  .nomen-search input {width:100%;min-width:0;height:calc(var(--nomen-header-control-height) - 2px);background:none;border:0;color:var(--text);outline:none}
+    .view-switch {flex:none;height:var(--nomen-header-control-height);gap:1px;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2)}
   .view-switch button {border:1px solid transparent;border-radius:999px;padding:6px 8px;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px}
   .view-switch button[aria-pressed=true] {border-color:var(--border);background:var(--surface);color:var(--text)}
   .nomen-search:focus-within,.control-bar :is(button,input):focus-visible,.nested-back:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  .control-bar .header-action,.control-bar .control-button {height:var(--nomen-header-control-height)}
   .control-bar .header-action,.control-bar .control-button,.control-bar .dropdown-action,.control-bar .more-button,.control-bar .dropdown-option {border-radius:999px}
   .control:not(.open)>.dropdown,.more-control:not(.open)>.more-dropdown {display:none}
   .dropdown,.more-dropdown {max-width:calc(100vw - 20px)}
@@ -209,7 +218,16 @@
          ================================================= -->
 
     <header class="control-bar" data-locked="true">
-  <div class="nomen-brand"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"><span class="nomen-brand-divider" aria-hidden="true"></span><h1>Nomen</h1></div>
+  <div class="nomen-brand"><span class="nomen-brand-mark"><img class="nomen-brand-image" src="../../../docs.png" alt="DOCS"></span><span class="nomen-brand-divider" aria-hidden="true"></span>
+    <h1 class="nomen-page-heading">Nomen</h1>
+    <nav class="control nomen-page-control" aria-label="German grammar pages">
+      <button type="button" class="control-button" aria-controls="nomenPageSwitcher" aria-expanded="false"><span>Nomen</span><span class="arrow" aria-hidden="true">▼</span></button>
+      <div class="dropdown nomen-page-dropdown" id="nomenPageSwitcher">
+        <a href="/docs/de/beta/nomen/" aria-current="page">Nomen</a>
+        <a href="/docs/de/verben/">Verben</a>
+      </div>
+    </nav>
+  </div>
 <div class="nomen-tools">
   <label class="nomen-search">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
@@ -1672,6 +1690,17 @@
      refStatus.textContent="Grammar reference isn’t available for this session.";
    } else refStatus.classList.add("hidden");
  };
+ // Page navigation is available even before a Nomen licence has loaded.
+ const pageNav=document.querySelector(".nomen-page-control");
+ pageNav.querySelector(".control-button").addEventListener("click",event=>{
+   event.stopImmediatePropagation();
+   const wasOpen=pageNav.classList.contains("open");
+   closeAllMenus();
+   if(!wasOpen)pageNav.classList.add("open");
+ },true);
+ document.addEventListener("click",event=>{
+   if(!pageNav.contains(event.target))pageNav.classList.remove("open");
+ });
  const observed = document.querySelectorAll(".control, .more-control");
  function reportMenus(){
    observed.forEach(el=>{
