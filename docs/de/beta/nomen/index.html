@@ -96,7 +96,7 @@
   .app[data-layout=table] .sheet-plane {width:var(--sheet-fit,35rem)}
   .table-container {width:100%;max-width:100%;overflow:clip}
   #nounTable,#grammarReferenceTable {width:100%;min-width:0;table-layout:fixed;text-align:left}
-  #nounTable thead {position:static}
+  .app[data-layout=table] #nounTable thead {position:sticky;top:0;z-index:10}
   #nounTable :is(th,td),#grammarReferenceTable :is(th,td) {white-space:nowrap;padding-inline:9px;border-right:1px solid var(--border-soft)}
   #nounTable :is(th,td):last-child,#grammarReferenceTable :is(th,td):last-child {border-right:0}
   .app[data-layout=table] #nounTable tbody td {height:37px;line-height:16px}
@@ -1444,12 +1444,15 @@
      if(audioRail.hidden)return;
      const rail=audioRail.getBoundingClientRect();
      const cardView=app.dataset.layout==="cards";
+     const headerBottom=cardView?-Infinity:(table.tHead?.getBoundingClientRect().bottom??-Infinity);
      Array.from(audioRail.children,(button,i)=>{
        const row=tbody.rows[i];
        if(!row)return;
        const rect=row.getBoundingClientRect();
        button.style.left=(cardView?rect.right-rail.left-37:1)+"px";
-       button.style.top=(cardView?rect.top-rail.top+5:rect.top-rail.top+(rect.height-34)/2)+"px";
+       const buttonTop=cardView?rect.top+5:rect.top+(rect.height-34)/2;
+       button.style.top=(buttonTop-rail.top)+"px";
+       button.style.visibility=buttonTop<headerBottom?"hidden":"";
      });
    });
  }
