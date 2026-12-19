@@ -36,7 +36,7 @@
   .nomen-page-dropdown a:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
   .nomen-page-dropdown a[aria-current=page] {background:var(--surface-2);font-weight:650}
   /* Crop only the transparent margins of the original 369 × 146 logo. */
-  .nomen-brand-mark {position:relative;display:block;flex:none;overflow:hidden;height:var(--nomen-header-control-height);aspect-ratio:346/127}
+  .nomen-brand-mark {position:relative;display:block;flex:none;overflow:hidden;height:calc(var(--nomen-header-control-height) - 4px);aspect-ratio:346/127}
   .nomen-brand-image {position:absolute;display:block;max-width:none;width:auto;height:114.961%;top:-8.661%;left:-3.757%}
   .nomen-brand-divider {display:block;flex:none;height:1em;border-inline-start:1px solid var(--border)}
   @media(prefers-color-scheme:dark) {.nomen-brand-image{filter:brightness(2.4)}}
