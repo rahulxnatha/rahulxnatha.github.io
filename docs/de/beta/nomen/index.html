@@ -64,6 +64,29 @@
   .table-hint {display:none;font-size:12px;margin:0;color:var(--text-secondary)}
   .noun-grid-with-audio {display:flex;flex:1 1 0;position:relative;align-self:flex-start;max-width:100%;min-width:0;min-height:0;gap:4px}
   .sheet-scroll {flex:0 1 auto;min-width:0;min-height:0;align-self:stretch;max-width:100%;overflow:auto;border-radius:14px}
+  @media (forced-colors:none) {
+    #nounWorkspace {
+      --noun-scroll-track:#edeef2;--noun-scroll-thumb:#747582;--noun-scroll-hover:#575866;
+      scrollbar-width:thin;scrollbar-color:var(--noun-scroll-thumb) var(--noun-scroll-track)
+    }
+    @media(prefers-color-scheme:dark){
+      #nounWorkspace {--noun-scroll-track:#242529;--noun-scroll-thumb:#8b8c98;--noun-scroll-hover:#b0b1bd}
+    }
+    @supports selector(::-webkit-scrollbar) {
+      #nounWorkspace {scrollbar-width:auto;scrollbar-color:auto}
+      #nounWorkspace::-webkit-scrollbar {width:13px;height:13px}
+      #nounWorkspace::-webkit-scrollbar-corner {background:transparent}
+      #nounWorkspace::-webkit-scrollbar-track,#nounWorkspace::-webkit-scrollbar-thumb {
+        border:1px solid transparent;border-radius:999px;background-clip:padding-box
+      }
+      /* Inset both bars on the side closest to the noun table. */
+      #nounWorkspace::-webkit-scrollbar-track:vertical,#nounWorkspace::-webkit-scrollbar-thumb:vertical {border-left-width:6px}
+      #nounWorkspace::-webkit-scrollbar-track:horizontal,#nounWorkspace::-webkit-scrollbar-thumb:horizontal {border-top-width:6px}
+      #nounWorkspace::-webkit-scrollbar-track {background-color:var(--noun-scroll-track)}
+      #nounWorkspace::-webkit-scrollbar-thumb {background-color:var(--noun-scroll-thumb)}
+      #nounWorkspace::-webkit-scrollbar-thumb:hover,#nounWorkspace::-webkit-scrollbar-thumb:active {background-color:var(--noun-scroll-hover)}
+    }
+  }
   .noun-audio-rail {position:relative;align-self:stretch;flex:0 0 36px;overflow:clip}
   .noun-audio-rail[hidden] {display:none}
   .app[data-layout=cards] .noun-grid-with-audio {width:min(100%,800px)}
