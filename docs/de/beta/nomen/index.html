@@ -944,18 +944,21 @@
      if(grammarReferenceRail.getClientRects().length){
        const origin=grammarReferenceRail.getBoundingClientRect().top;
        let stickyTop=grammarPinTable.tHead?.getBoundingClientRect().height||0;
-       const pinnedHeight=grammarViewRows.filter(item=>item.pinned&&!item.row.hidden).reduce((total,item)=>total+item.row.getBoundingClientRect().height,0);
+       const visiblePins=grammarViewRows.filter(item=>item.pinned&&!item.row.hidden);
+       for(const item of visiblePins){
+          item.row.style.setProperty("--pinned-row-top",stickyTop+"px");
+          stickyTop+=item.row.getBoundingClientRect().height;
+       }
+       const pinBounds=phoneGrammar.matches?visiblePins.map(item=>item.row.cells[0]?.getBoundingClientRect()).filter(Boolean):[];
+       const headerBottom=grammarPinTable.tHead?.getBoundingClientRect().bottom||grammarPane.getBoundingClientRect().top;
        for(const item of grammarViewRows){
           if(item.row.hidden)continue;
-          if(item.pinned){
-             item.row.style.setProperty("--pinned-row-top",stickyTop+"px");
-             stickyTop+=item.row.getBoundingClientRect().height;
-          }
           const cell=item.row.cells[0];
           if(!cell)continue;
           const pos=cell.getBoundingClientRect();
-          const clipTop=grammarPane.getBoundingClientRect().top+(grammarPinTable.tHead?.getBoundingClientRect().height||0)+pinnedHeight;
-          item.button.style.visibility=phoneGrammar.matches&&!item.pinned&&pos.top+(pos.height/2)<clipTop?"hidden":"";
+          const center=pos.top+pos.height/2;
+          const covered=center<headerBottom||pinBounds.some(p=>center>=p.top&&center<p.bottom);
+          item.button.style.visibility=phoneGrammar.matches&&!item.pinned&&covered?"hidden":"";
           item.button.style.top=pos.top-origin+(pos.height-item.button.offsetHeight)/2+"px";
        }
      }
@@ -1591,7 +1594,8 @@
       activeGroup=group;
       return {entry,group,first,pinned:pins.has(grammarEntryKey(entry)),normal:first||!group||expandedGrammarGroups.has(group)};
    });
-   const visible=[...entries.filter(item=>item.pinned),...entries.filter(item=>!item.pinned&&item.normal)];
+   // Pinning affects visibility and stickiness, never the table's reading order.
+   const visible=entries.filter(item=>item.pinned||item.normal);
    for(const item of visible){
       const {entry,group,first,pinned}=item;
       const row=body.insertRow();
