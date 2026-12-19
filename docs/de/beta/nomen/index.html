@@ -88,13 +88,12 @@
   .grammar-pager button:disabled {opacity:.55}
   @media(max-width:600px){
     .grammar-pin-band {max-height:clamp(88px,27vh,195px);max-height:clamp(88px,27dvh,195px);overflow-x:hidden;overflow-y:auto}
-    #grammarReferenceContainer {overflow:visible}
     #grammarReferenceTable {border-collapse:separate;border-spacing:0}
     #grammarReferenceTable thead th {position:sticky;top:0;z-index:4;background:var(--surface-2)}
     #grammarReferenceTable .grammar-pinned-row td {position:sticky;top:var(--pinned-row-top,0px);z-index:2;background:var(--surface-2)}
   }
   .grammar-pin-band {display:flex;align-items:stretch;gap:4px;width:100%;min-width:0}
-  #grammarReferenceContainer {flex:0 1 var(--ref-fit,35rem);min-width:0;margin:0;overflow:visible}
+  #grammarReferenceContainer {flex:0 1 var(--ref-fit,35rem);min-width:0;margin:0;border-radius:14px;overflow:clip}
   .grammar-pin-rail {position:relative;flex:0 0 36px;margin-inline-start:auto}
   #grammarReferenceTable {width:100%}
   #grammarReferenceTable :is(th,td) {white-space:normal;overflow-wrap:anywhere}
@@ -118,7 +117,10 @@
   .grammar-header-toggle span {min-width:0;overflow-wrap:anywhere}
   .grammar-header-toggle svg {width:.8em;height:.8em;flex:none}
   .grammar-header-toggle:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
-  .grammar-closed-note {margin:0;font-size:13px;color:var(--text-secondary)}
+  .grammar-closed-note {margin:0;padding:0 13px;font-size:12px;line-height:1.15;color:var(--text-secondary)}
+  #grammarPanel.is-hint #grammarReferenceContainer {display:flex;align-items:center;flex:0 1 auto;width:max-content;height:var(--grammar-closed-height,37px);border-radius:999px;overflow:hidden;background:var(--surface-2)}
+  #grammarPanel.is-hint :is(#grammarReferenceTable,.grammar-pin-rail,.grammar-unavailable,.grammar-pager) {display:none}
+  #grammarPanel.is-hint .grammar-pin-band {overflow:hidden}
   .grammar-pin {
     position:absolute;inset-inline-start:1px;top:0;display:grid;place-items:center;width:34px;height:34px;padding:0;
     border:1px solid transparent;border-radius:999px;cursor:pointer;color:var(--text-secondary);background:transparent
@@ -665,7 +667,6 @@
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
 <p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
-<p id="grammarClosedNote" class="grammar-closed-note" tabindex="-1" hidden>Find the setting to enable this in 'Options'</p>
 <section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div id="grammarPane" class="grammar-pin-band" tabindex="0" role="region" aria-label="Grammar reference table">
@@ -673,6 +674,7 @@
     id="grammarReferenceContainer"
     class="grammar-reference-container hidden"
 >
+<p id="grammarClosedNote" class="grammar-closed-note" role="status" hidden>Find the setting to enable this in 'Options'</p>
     <table
         id="grammarReferenceTable"
         class="grammar-reference-table"
@@ -945,7 +947,7 @@
  const phoneGrammar=matchMedia("(max-width:600px)");
  const reducedMotion=matchMedia("(prefers-reduced-motion:reduce)");
  let grammarEnabled=false,grammarAutoFolded=false,grammarPage=0,grammarPages=1,grammarAnimation=null;
- let grammarViewRows=[];
+ let grammarViewRows=[],grammarHintTimer=0;
  const grammarPinTable=document.getElementById("grammarReferenceTable");
  const grammarReferenceRail=document.getElementById("grammarReferenceRail");
  const mainArea=document.querySelector(".main-area");
@@ -1064,6 +1066,17 @@
  }
  function setGrammarVisibility(show){
    const oldHeight=panel.getBoundingClientRect().height;
+   const wasEnabled=grammarEnabled;
+   const headerHeight=grammarPinTable.tHead?.getBoundingClientRect().height||0;
+   clearTimeout(grammarHintTimer);
+   grammarHintTimer=0;
+   if(!show&&wasEnabled&&headerHeight){
+      panel.style.setProperty("--grammar-closed-height",headerHeight+"px");
+      grammarHintTimer=setTimeout(()=>{
+         grammarHintTimer=0;
+         fitGrammarRows();
+      },5000);
+   }
    const profile=grammarProfile();
    grammarOverrides[profile]=show;
    if(show)grammarAutoFolded=false;
@@ -1091,11 +1104,11 @@
  function fitGrammarRows(){
    const pinned=grammarViewRows.filter(item=>item.pinned);
    const showAll=grammarEnabled&&!grammarAutoFolded;
-   panel.hidden=!grammarEnabled&&!pinned.length;
-   grammarClosedNote.hidden=grammarEnabled||grammarOverrides[grammarProfile()]!==false;
-   if(!grammarEnabled){
-      try{if(localStorage.getItem("DOCSbetaNounGrammar"+grammarProfile())==="hide")grammarClosedNote.hidden=false;}catch{}
-   }
+   const showHint=!grammarEnabled&&Boolean(grammarHintTimer);
+   panel.hidden=!grammarEnabled&&!showHint;
+   panel.classList.toggle("is-hint",showHint);
+   grammarClosedNote.hidden=!showHint;
+   grammarPane.tabIndex=grammarEnabled?0:-1;
    const headButton=grammarPinTable.querySelector(".grammar-header-toggle");
    if(headButton){
       const action=showAll?"Hide grammar reference":"Expand grammar reference";
@@ -1105,7 +1118,7 @@
    }
    grammarPager.hidden=true;
    for(const item of grammarViewRows){
-      item.row.hidden=!(item.pinned||showAll&&item.normal);
+      item.row.hidden=!(grammarEnabled&&item.pinned||showAll&&item.normal);
       item.button.hidden=item.row.hidden;
    }
    if(showAll&&!phoneGrammar.matches&&!panel.hidden){
@@ -1601,7 +1614,7 @@
          grammarPinTable.querySelector(".grammar-header-toggle")?.focus({preventScroll:true});
       }else{
          setGrammarVisibility(false);
-         if(panel.hidden)grammarClosedNote.focus({preventScroll:true});
+         document.querySelector('[aria-controls="nounSettings"]')?.focus({preventScroll:true});
       }
    });
    let activeGroup=null;
