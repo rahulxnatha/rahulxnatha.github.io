@@ -10,6 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
+    <meta name="robots" content="noindex">
     <title>Nomen</title>
 
     <link
@@ -28,12 +29,24 @@
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
   .nomen-brand {flex:none;margin-right:3px;font-size:18px;line-height:1}
   .nomen-brand .nomen-page-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .nomen-page-control > .control-button {padding-inline:12px;font-size:15px;font-weight:650}
-  .control-bar .nomen-page-control > .nomen-page-dropdown {position:absolute;inset:calc(100% + 6px) auto auto 0!important;width:148px;min-width:0;padding:5px;overflow:visible}
-  .nomen-page-dropdown a {display:block;border-radius:999px;padding:9px 12px;color:var(--text);text-decoration:none;font-size:13px;line-height:1.3}
-  .nomen-page-dropdown a:hover,.nomen-page-dropdown a:focus-visible {background:var(--surface-2)}
+  .nomen-page-control {--switch-accent:#6650af;--switch-wash:#eee8ff}
+  .control-bar .nomen-page-control > .control-button {gap:6px;padding-inline:8px;border-color:transparent;border-radius:9px;background:transparent;font-size:15px;font-weight:700}
+  .control-bar .nomen-page-control > .control-button:is(:hover,[aria-expanded=true]) {background:var(--surface-2);border-color:var(--border)}
+  .nomen-edition {padding:3px 5px;border-radius:5px;background:var(--surface-2);color:var(--text-secondary);font-size:10px;font-weight:650;line-height:1;white-space:nowrap}
+  .nomen-edition.is-beta {background:var(--switch-wash);color:var(--switch-accent)}
+  .nomen-page-control .nomen-caret {width:12px;height:12px;color:var(--text-secondary)}
+  .control-bar .nomen-page-control > .nomen-page-dropdown {position:absolute;inset:calc(100% + 7px) auto auto 0!important;width:min(249px,calc(100vw - 72px));min-width:0;padding:6px;overflow:visible;border-radius:15px;box-shadow:0 14px 34px rgb(0 0 0 / .20)}
+  .nomen-switch-title {margin:0;padding:7px 8px 6px;color:var(--text-secondary);font-size:11px;font-weight:650;line-height:1.2}
+  .nomen-page-dropdown a {display:grid;grid-template-columns:30px minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:49px;padding:5px 8px;border-radius:10px;color:var(--text);text-decoration:none;font-size:13px;line-height:1.25}
+  .nomen-page-dropdown a:is(:hover,:focus-visible) {background:var(--surface-2)}
   .nomen-page-dropdown a:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
-  .nomen-page-dropdown a[aria-current=page] {background:var(--surface-2);font-weight:650}
+  .nomen-destination-icon {display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;font-weight:750}
+  .nomen-destination-icon.is-beta {background:var(--switch-wash);color:var(--switch-accent);border-color:transparent}
+  .nomen-destination-title {display:flex;align-items:center;gap:4px;font-weight:650}
+  .nomen-destination-copy small {display:block;margin-top:2px;color:var(--text-secondary);font-size:11px;line-height:1.3}
+  .nomen-destination-arrow {width:14px;height:14px;color:var(--text-secondary);transition:transform .16s ease}
+  .nomen-page-dropdown a:is(:hover,:focus-visible) .nomen-destination-arrow {transform:translateX(2px)}
+  @media(prefers-color-scheme:dark){.nomen-page-control{--switch-accent:#ddd1ff;--switch-wash:#382e51}}
   /* Crop only the transparent margins of the original 369 × 146 logo. */
   .nomen-brand-mark {position:relative;display:block;flex:none;overflow:hidden;height:calc(var(--nomen-header-control-height) - 4px);aspect-ratio:346/127}
   .nomen-brand-image {position:absolute;display:block;max-width:none;width:auto;height:114.961%;top:-8.661%;left:-3.757%}
@@ -244,8 +257,10 @@
  .control-bar{flex-wrap:nowrap;gap:7px;padding:7px 10px;--nomen-header-control-height:44px}
  .control-bar .nomen-brand{gap:5px;margin:0}
  .control-bar .nomen-brand-mark{height:21px}
- .control-bar .nomen-page-control>.control-button{padding-inline:7px;font-size:14px}
- .control-bar .nomen-page-control .arrow{font-size:9px}
+ .control-bar .nomen-brand{position:relative}
+ .control-bar .nomen-page-control{position:static}
+ .control-bar .nomen-page-control>.control-button{padding-inline:4px;gap:4px;font-size:13px}
+ .control-bar .nomen-page-control .nomen-caret{width:10px;height:10px}
  .control-bar>.nomen-tools{flex:1 1 0;min-width:0}
  .control-bar .nomen-search{width:100%;flex:1 1 0;padding:0 8px;gap:4px}
  .control-bar .nomen-search input{font-size:16px;padding-inline:0}
@@ -293,6 +308,27 @@
 }
 @media print{#grammarReferenceTrack{width:100%!important}}
 </style>
+<style id="nomenSwipePillStyles">
+#nounStatusPill{width:fit-content;max-width:100%;align-self:flex-start}
+#nounStatusPill:has(#filterStatus.hidden){display:none!important}
+#nomenSwipeHint{display:none}
+@media screen and (max-width:700px){
+  #nounStatusPill{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+  #nounStatusPill > *{grid-area:1/1}
+  #nounStatusPill[data-can-swipe] #nomenSwipeHint{display:block;opacity:0;transition:opacity .2s ease}
+  #nounStatusPill[data-can-swipe] #filterStatus{transition:opacity .2s ease}
+  #nounStatusPill[data-show-tip] #filterStatus{opacity:0}
+  #nounStatusPill[data-show-tip] #nomenSwipeHint{opacity:1;color:var(--text)}
+  #nounStatusPill[data-show-tip]{animation:nomen-swipe-glow .85s ease-out}
+  @keyframes nomen-swipe-glow{45%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#6255df) 30%,transparent),0 0 12px color-mix(in srgb,var(--accent,#6255df) 28%,transparent)}}
+  @media(prefers-reduced-motion:reduce){
+    #nounStatusPill,#nounStatusPill > *{animation:none!important;transition:none!important}
+    #nounStatusPill[data-can-swipe]{display:flex;flex-wrap:wrap;column-gap:8px;row-gap:3px}
+    #nounStatusPill[data-can-swipe] #nomenSwipeHint{opacity:1}
+    #nounStatusPill[data-show-tip] #filterStatus{opacity:1}
+  }
+}
+</style>
 </head>
 
 
@@ -310,11 +346,20 @@
   <button type="button" class="phone-menu-trigger" aria-label="Open Nomen menu" aria-controls="nomenPhoneDrawer" aria-expanded="false" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="nomen-brand"><span class="nomen-brand-mark"><img class="nomen-brand-image" src="../../docs.png" alt="DOCS"></span><span class="nomen-brand-divider" aria-hidden="true"></span>
     <h1 class="nomen-page-heading">Nomen</h1>
-    <nav class="control nomen-page-control" aria-label="German grammar pages">
-      <button type="button" class="control-button" aria-controls="nomenPageSwitcher" aria-expanded="false"><span>Nomen</span><span class="arrow" aria-hidden="true">▼</span></button>
+    <nav class="control nomen-page-control" aria-label="German grammar products">
+      <button type="button" class="control-button" aria-label="Nomen (Stable), switch product" aria-controls="nomenPageSwitcher" aria-expanded="false"><span>Nomen</span><span class="nomen-edition">Stable</span><svg class="arrow nomen-caret" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
       <div class="dropdown nomen-page-dropdown" id="nomenPageSwitcher">
-        <a href="/docs/de/nomen/" aria-current="page">Nomen</a>
-        <a href="/docs/de/verben/">Verben</a>
+        <p class="nomen-switch-title">Switch product</p>
+        <a href="/docs/de/beta/nomen/" aria-label="Nomen (Beta)">
+          <span class="nomen-destination-icon is-beta" aria-hidden="true">N</span>
+          <span class="nomen-destination-copy" aria-hidden="true"><span class="nomen-destination-title">Nomen <span class="nomen-edition is-beta">Beta</span></span><small>Try new features</small></span>
+          <svg class="nomen-destination-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"/></svg>
+        </a>
+        <a href="/docs/de/verben/" aria-label="Verben">
+          <span class="nomen-destination-icon" aria-hidden="true">V</span>
+          <span class="nomen-destination-copy" aria-hidden="true"><span class="nomen-destination-title">Verben</span><small>German verbs</small></span>
+          <svg class="nomen-destination-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"/></svg>
+        </a>
       </div>
     </nav>
   </div>
@@ -726,10 +771,10 @@
              STATUS
              ================================================= -->
 
-        <div
-            id="filterStatus" role="status" aria-live="polite"
-            class="filter-status hidden"
-        ></div>
+        <div id="nounStatusPill" class="filter-status">
+            <span id="filterStatus" class="hidden" role="status" aria-live="polite"></span>
+            <span id="nomenSwipeHint" aria-hidden="true">Swipe sideways to see more columns</span>
+        </div>
 
 
         <!-- =================================================
@@ -760,7 +805,6 @@
      ===================================================== -->
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
-<p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
 <section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div id="grammarPane" class="grammar-pin-band" tabindex="0" role="region" aria-label="Grammar reference table">
@@ -1675,7 +1719,6 @@
    arrangeRowSpeakers();
    const nounCount=tbody.rows.length;
    bar.dataset.locked="false";
-   document.getElementById("tableHint").classList.toggle("hidden",!nounCount||!indices.length);
    if (!indices.length || !nounCount) {
       empty.textContent=!indices.length?"No columns selected. Open Columns to show some, or choose Default.":"No nouns match. Try another word or broaden your filters.";
       empty.classList.remove("hidden");
@@ -2013,6 +2056,56 @@
 
 </script>
 
+<script id="nomenSwipePillScript">
+(() => {
+  const pill=document.getElementById("nounStatusPill");
+  const summary=document.getElementById("filterStatus");
+  const hint=document.getElementById("nomenSwipeHint");
+  const workspace=document.getElementById("nounWorkspace");
+  const table=document.getElementById("tableContainer");
+  const app=document.querySelector(".app");
+  const phone=matchMedia("(max-width:700px)");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  let timer=0,eligible=false,learned=false;
+  function setTip(show){pill.toggleAttribute("data-show-tip",show);}
+  function duration(text,min,max){
+    return Math.max(min,Math.min(max,1400+420*text.trim().split(/\s+/).length));
+  }
+  function schedule(show){
+    clearTimeout(timer);
+    setTip(show);
+    if(!eligible||reduce.matches||document.hidden)return;
+    const ms=show?duration(hint.textContent,4800,6200):duration(summary.textContent,6000,9500);
+    timer=setTimeout(()=>schedule(!show),ms);
+  }
+  function refresh(restart=false){
+    const next=phone.matches&&app.dataset.layout==="table"&&!learned&&
+      !summary.classList.contains("hidden")&&!table.classList.contains("hidden")&&
+      workspace.clientWidth>0&&workspace.scrollWidth-workspace.clientWidth>8;
+    if(next===eligible&&!restart)return;
+    eligible=next;
+    pill.toggleAttribute("data-can-swipe",next);
+    if(next)workspace.setAttribute("aria-describedby",hint.id);
+    else workspace.removeAttribute("aria-describedby");
+    schedule(false);
+  }
+  const observer=new MutationObserver(()=>refresh(true));
+  observer.observe(summary,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  observer.observe(table,{attributes:true,attributeFilter:["class"]});
+  observer.observe(app,{attributes:true,attributeFilter:["data-layout"]});
+  if("ResizeObserver" in window){
+    const ro=new ResizeObserver(()=>refresh());
+    for(const el of [workspace,workspace.querySelector(".sheet-plane")])if(el)ro.observe(el);
+  }
+  for(const mq of [phone,reduce])mq.addEventListener("change",()=>refresh(true));
+  window.addEventListener("resize",()=>refresh());
+  document.addEventListener("visibilitychange",()=>refresh(true));
+  workspace.addEventListener("scroll",()=>{
+    if(eligible&&Math.abs(workspace.scrollLeft)>14){learned=true;refresh(true);}
+  },{passive:true});
+  refresh();
+})();
+</script>
 </body>
 
 </html>
