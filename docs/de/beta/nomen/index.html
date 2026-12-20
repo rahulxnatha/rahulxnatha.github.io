@@ -1660,6 +1660,7 @@
  }
  window.addEventListener("resize",arrangeRowSpeakers);
  let activeSpeaker = null, speechRun = 0;
+ let touchUtterances=[], touchSpeechTimer=0;
  function setSpeakerState(button, playing){
    button.setAttribute("aria-pressed",String(playing));
    button.setAttribute("aria-label", (playing ? "Stop reading" : "Listen to") + " " + button.dataset.rowName);
@@ -1667,18 +1668,68 @@
  }
  function stopRowSpeech(){
    ++speechRun;
+   clearTimeout(touchSpeechTimer);
+   touchUtterances=[];
    if(!activeSpeaker)return;
    setSpeakerState(activeSpeaker,false);
    activeSpeaker=null;
    synth.cancel();
  }
- function speakRow(parts,button){
+ // Queue the whole row while the phone still has the tap's user activation.
+ // Let its speech engine choose installed voices rather than binding to a listed voice.
+ function speakTouchRow(parts,button,run){
+   const german=parts.filter(part=>part.lang==="de-DE");
+   const rest=parts.filter(part=>part.lang!=="de-DE");
+   const queue=[...german,...rest];
+   const english=navigator.languages?.find(lang=>/^en(?:-|$)/i.test(lang))||"en-GB";
+   let remaining=queue.length,spokeGerman=false,spokeAnything=false;
+   function finish(){
+     if(run!==speechRun)return;
+     const germanMissing=german.length&&!spokeGerman;
+     stopRowSpeech();
+     if(!spokeAnything||germanMissing){
+       speechStatus.textContent=germanMissing
+         ?"German pronunciation couldn’t play. Check your phone’s text-to-speech settings for a German voice."
+         :"Pronunciation couldn’t play. Check that text-to-speech works in your phone settings.";
+       speechStatus.hidden=false;
+     }
+   }
+   function watch(ms){
+     clearTimeout(touchSpeechTimer);
+     touchSpeechTimer=setTimeout(finish,ms);
+   }
+   touchUtterances=queue.map(part=>{
+     const phrase=new SpeechSynthesisUtterance(part.text);
+     phrase.lang=part.lang==="en-GB"?english:part.lang;
+     phrase.rate=.9;
+     let settled=false;
+     function advance(ok){
+       if(run!==speechRun||settled)return;
+       settled=true;
+       if(ok){spokeAnything=true;if(part.lang==="de-DE")spokeGerman=true;}
+       if(--remaining===0)finish();
+       else watch(8000);
+     }
+     phrase.onstart=()=>{if(run===speechRun)watch(35000);};
+     phrase.onend=()=>advance(true);
+     phrase.onerror=()=>advance(false);
+     return phrase;
+   });
+   watch(8000);
+   if(synth.paused)synth.resume();
+   for(const phrase of touchUtterances){
+     if(run!==speechRun)break;
+     try{synth.speak(phrase);}catch{phrase.onerror();}
+   }
+ }
+ function speakRow(parts,button,eventWasTouch=false){
    speechStatus.hidden=true;
    if(activeSpeaker===button){ stopRowSpeech(); return; }
    stopRowSpeech();
    const run=++speechRun;
    activeSpeaker=button;
    setSpeakerState(button,true);
+   if(matchMedia("(pointer: coarse)").matches || eventWasTouch){speakTouchRow(parts,button,run);return;}
    const voices=synth.getVoices();
    function next(i){
      if(run!==speechRun)return;
@@ -1719,7 +1770,7 @@
    button.dataset.rowName=cells.find(c=>c.dataset.col==="english")?.textContent.trim()||"this noun row";
    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="noun-play"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></g><rect class="noun-stop" x="6" y="6" width="12" height="12" rx="2"/></svg>';
    setSpeakerState(button,false);
-   button.addEventListener("click",()=>speakRow(parts,button));
+   button.addEventListener("click",event=>speakRow(parts,button,event.pointerType==="touch"));
    audioRail.append(button);
  }
  window.addEventListener("pagehide",stopRowSpeech);
