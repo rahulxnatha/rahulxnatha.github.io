@@ -273,11 +273,12 @@
 </style>
 <style id="nomenFeedbackStyles">
 #nomenFeedbackLaunch,#nomenFeedbackDialog{font-family:inherit}
-#nomenFeedbackLaunch{position:fixed;z-index:60;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid #4033b1;border-radius:999px;background:#5143c5;color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 5px 22px #241a7740}
-#nomenFeedbackLaunch:hover{background:#4033aa}
+#nomenFeedbackLaunch{position:fixed;z-index:60;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;--feedback-purple:#9380d2;border:1px solid var(--feedback-purple);border-radius:999px;background:var(--surface-2);color:var(--text);font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 0 7px rgb(114 91 200 / .22)}
+#nomenFeedbackLaunch:hover{background:var(--surface-hover,var(--surface))}
+@media(prefers-color-scheme:dark){#nomenFeedbackLaunch{--feedback-purple:#ad98ef}}
 #nomenFeedbackLaunch svg{width:18px;height:18px}
-#nomenFeedbackLaunch.nomen-feedback-nudge{animation:nomenFeedbackFloat .65s ease-in-out}
-@keyframes nomenFeedbackFloat{45%{transform:translateY(-5px)}}
+#nomenFeedbackLaunch.nomen-feedback-nudge{animation:nomenFeedbackGlow 1.4s ease-in-out}
+@keyframes nomenFeedbackGlow{45%{box-shadow:0 0 0 2px rgb(136 111 221 / .26),0 0 12px rgb(136 111 221 / .46)}}
 #nomenFeedbackDialog{box-sizing:border-box;width:min(450px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:22px;border:1px solid var(--border,#deddea);border-radius:24px;background:var(--surface,#fff);color:var(--text,#252336);box-shadow:0 20px 70px #160e404d;overflow:auto;overscroll-behavior:contain}
 #nomenFeedbackDialog::backdrop{background:#16112a88}
 #nomenFeedbackDialog[open]{animation:nomenFeedbackEnter .22s cubic-bezier(.2,.7,.3,1) both}
@@ -300,7 +301,7 @@
 .nomen-feedback-dock{display:contents}
 @media screen and (max-width:700px){
   .nomen-feedback-dock{display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;padding:0 max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-  #nomenFeedbackLaunch{position:relative;inset:auto;z-index:auto;min-height:44px;padding-inline:12px;gap:6px;box-shadow:0 2px 6px #241a7730}
+  #nomenFeedbackLaunch{position:relative;inset:auto;z-index:auto;min-height:44px;padding-inline:12px;gap:6px}
   #nomenFeedbackDialog{inset:auto 0 max(8px,env(safe-area-inset-bottom));margin:0 auto;padding:16px;max-height:calc(100dvh - 18px)}
 }
 @media print{.nomen-feedback-dock{display:none!important}}
