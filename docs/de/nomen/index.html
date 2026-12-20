@@ -354,6 +354,15 @@
 @media(prefers-reduced-motion:reduce){.nomen-startup-bar{animation:none;background-image:none}}
 @media print{.app .nomen-startup{display:none!important}}
 </style>
+<style id="nomenViewportSizing">
+@media screen {
+  .sheet-scroll,.grammar-pin-band{overflow-anchor:none}
+  .app[data-layout=table] #nounTable :is(th,td),#grammarReferenceTable :is(th,td){overflow:hidden}
+  .grammar-pin-band{box-sizing:border-box}
+  .nomen-fold-inner{overflow:hidden}
+  .nomen-folding-row,.nomen-folding-pin{pointer-events:none}
+}
+</style>
 </head>
 
 
@@ -1312,9 +1321,10 @@
       note.hidden=true;
    };
    stopGrammarMorph=cleanup;
-   animations[0].onfinish=()=>{cleanup();reveal();};
+   animations[0].onfinish=()=>{cleanup();reveal();queueViewportWidths();};
  }
  function setGrammarVisibility(show){
+   stopPinnedFold?.();
    stopGrammarMorph?.();
    const oldHeight=panel.getBoundingClientRect().height;
    const wasEnabled=grammarEnabled;
@@ -1355,7 +1365,7 @@
    };
  }
  function fitGrammarRows(){
-   if(stopGrammarMorph)return;
+   if(stopGrammarMorph||stopPinnedFold)return;
    const pinned=grammarViewRows.filter(item=>item.pinned);
    const showAll=grammarEnabled&&!grammarAutoFolded;
    const showHint=!grammarEnabled&&Boolean(grammarHintTimer);
@@ -1406,6 +1416,7 @@
       }
    }
    queueGrammarPinLayout();
+   queueViewportWidths();
  }
  grammarPrevious.addEventListener("click",()=>{if(grammarPage>0){grammarPage--;fitGrammarRows();}});
  grammarNext.addEventListener("click",()=>{if(grammarPage<grammarPages-1){grammarPage++;fitGrammarRows();}});
@@ -1839,30 +1850,183 @@
    }
    if(!panel.hidden&&refContainer.scrollLeft!==sheetScroll.scrollLeft)refContainer.scrollLeft=sheetScroll.scrollLeft;
  }
+  let stopPinnedFold=null;
+ function animateScrollGrammar(){
+   if(!grammarEnabled||stopPinnedFold)return;
+   const next=grammarAutoFolded?sheetScroll.scrollTop>6:sheetScroll.scrollTop>34;
+   if(next===grammarAutoFolded)return;
+   stopGrammarMorph?.();
+   const before=panel.getBoundingClientRect().height;
+   const beforePane=grammarPane.getBoundingClientRect().height;
+   const oldScroll=grammarPane.scrollTop;
+   const oldRows=new Set(grammarViewRows.filter(item=>!item.row.hidden));
+   const oldPager=!grammarPager.hidden;
+   const headerHeight=grammarPinTable.tHead?.getBoundingClientRect().height||0;
+   grammarAutoFolded=next;
+   if(next&&headerHeight&&!grammarViewRows.some(item=>item.pinned)&&!reducedMotion.matches&&typeof panel.animate==="function"){
+     panel.style.setProperty("--grammar-closed-height",headerHeight+"px");
+     morphGrammarIntoHint(before,true);
+     return;
+   }
+   grammarAnimation?.cancel();
+   fitGrammarRows();
+   const afterPane=grammarPane.getBoundingClientRect().height;
+   const hasPager=!grammarPager.hidden;
+   if(reducedMotion.matches||typeof grammarPane.animate!=="function"||!beforePane||!afterPane){
+     queueViewportWidths();
+     return;
+   }
+   const newRows=new Set(grammarViewRows.filter(item=>!item.row.hidden));
+   const changing=[...(next?oldRows:newRows)].filter(item=>!(next?newRows:oldRows).has(item));
+   if(!changing.length&&oldPager===hasPager){animateGrammarFold(before);queueViewportWidths();return;}
+   if(next){
+     for(const item of changing){item.row.hidden=false;item.button.hidden=false;}
+     grammarPager.hidden=!oldPager;
+     grammarPane.scrollTop=oldScroll;
+   }
+   const timing={duration:grammarFoldDuration,easing:grammarFoldEasing,fill:"both"};
+   const states=(shown,empty)=>next?[shown,empty]:[empty,shown];
+   const metrics=changing.flatMap(({row})=>Array.from(row.cells,cell=>{
+      const style=getComputedStyle(cell);
+      return {cell,paddingTop:style.paddingTop,paddingBottom:style.paddingBottom,borderBottomWidth:style.borderBottomWidth};
+   }));
+   const animations=[],wrappers=[];
+   for(const {cell,paddingTop,paddingBottom,borderBottomWidth} of metrics){
+     const inner=document.createElement("div");
+     inner.className="nomen-fold-inner";
+     inner.append(...cell.childNodes);
+     cell.append(inner);
+     wrappers.push({cell,inner,paddingTop,paddingBottom,borderBottomWidth});
+   }
+   const heights=wrappers.map(({inner})=>inner.getBoundingClientRect().height);
+   panel.classList.add("is-folding");
+   const driver=grammarPane.animate([{height:beforePane+"px",maxHeight:beforePane+"px"},{height:afterPane+"px",maxHeight:afterPane+"px"}],timing);
+   animations.push(driver);
+   for(const [index,{cell,inner,paddingTop,paddingBottom,borderBottomWidth}] of wrappers.entries()){
+     animations.push(inner.animate(states({height:heights[index]+"px",opacity:1},{height:"0px",opacity:0}),timing));
+     animations.push(cell.animate(states({paddingTop,paddingBottom,borderBottomWidth},{paddingTop:"0px",paddingBottom:"0px",borderBottomWidth:"0px"}),timing));
+   }
+   for(const {row,button} of changing){
+     row.classList.add("nomen-folding-row");
+     button.classList.add("nomen-folding-pin");
+     animations.push(button.animate(states({opacity:1},{opacity:0}),timing));
+   }
+   if(oldPager!==hasPager){
+     const rect=grammarPager.getBoundingClientRect(),style=getComputedStyle(grammarPager);
+     animations.push(grammarPager.animate(states({height:rect.height+"px",paddingTop:style.paddingTop,paddingBottom:style.paddingBottom,overflow:"hidden",opacity:1},{height:"0px",paddingTop:"0px",paddingBottom:"0px",overflow:"hidden",opacity:0}),timing));
+   }
+   let layoutFrame=0;
+   function track(){
+     if(!stopPinnedFold)return;
+     queueGrammarPinLayout();
+     layoutFrame=requestAnimationFrame(track);
+   }
+   function cleanup(){
+     stopPinnedFold=null;
+     driver.onfinish=null;
+     cancelAnimationFrame(layoutFrame);
+     for(const animation of animations)animation.cancel();
+     for(const {cell,inner} of wrappers){if(inner.parentNode===cell){cell.append(...inner.childNodes);inner.remove();}}
+     for(const {row,button} of changing){row.classList.remove("nomen-folding-row");button.classList.remove("nomen-folding-pin");}
+     panel.classList.remove("is-folding");
+     fitGrammarRows();
+     queueViewportWidths();
+   }
+   stopPinnedFold=cleanup;
+   driver.onfinish=()=>{cleanup();requestAnimationFrame(animateScrollGrammar);};
+   track();
+ }
+ let lastWidthScrollTop=-1;
  sheetScroll.addEventListener("scroll",()=>{
    syncGrammarHorizontal();
    if(activePreviewRow)closeNounPreview();
    arrangeRowSpeakers();
-   if(!grammarEnabled)return;
-   const next=grammarAutoFolded ? sheetScroll.scrollTop>6 : sheetScroll.scrollTop>34;
-   if(next!==grammarAutoFolded){
-      stopGrammarMorph?.();
-      const before=panel.getBoundingClientRect().height;
-      const headerHeight=grammarPinTable.tHead?.getBoundingClientRect().height||0;
-      grammarAutoFolded=next;
-      if(next&&headerHeight&&!grammarViewRows.some(item=>item.pinned)&&!reducedMotion.matches&&typeof panel.animate==="function"){
-         panel.style.setProperty("--grammar-closed-height",headerHeight+"px");
-         morphGrammarIntoHint(before,true);
-      }else{
-         fitGrammarRows();
-         animateGrammarFold(before);
-      }
+   const top=sheetScroll.scrollTop;
+   if(top!==lastWidthScrollTop){
+     lastWidthScrollTop=top;
+     animateScrollGrammar();
+     queueViewportWidths();
    }
  },{passive:true});
+ grammarPane.addEventListener("scroll",queueViewportWidths,{passive:true});
+ window.addEventListener("resize",queueViewportWidths,{passive:true});
+ if("ResizeObserver" in window)new ResizeObserver(queueViewportWidths).observe(sheetScroll);
  const degrees = ["masculine","feminine","neuter","plural"];
  const columnMinimum = {number:32,level:42,chapter:54,theme:54,importance:78,english:98,masculine:65,feminine:62,neuter:57,plural:52,why:48};
  const textMeasure=document.createElement("canvas").getContext("2d");
- let renderedNouns, widthInputs, widths={};
+ let renderedNouns,printingNomen=false;
+ window.addEventListener("beforeprint",()=>{printingNomen=true;refreshViewportWidths(false);});
+ window.addEventListener("afterprint",()=>{printingNomen=false;refreshViewportWidths(false);});
+ let widthInputs, widths={},appliedWidths=null,widthFrame=0,widthTween=0,plannedWidths="";
+ // Rows are kept in order and never wrap, so use binary search at both viewport edges.
+ function visibleRowRange(list,top,bottom){
+   function firstWhen(predicate){
+     let a=0,b=list.length;
+     while(a<b){const mid=(a+b)>>1;if(predicate(list[mid].getBoundingClientRect()))b=mid;else a=mid+1;}
+     return a;
+   }
+   return bottom>top?[firstWhen(rect=>rect.bottom>top),firstWhen(rect=>rect.top>=bottom)]:[0,0];
+ }
+ function visibleNounRange(){
+   if(!renderedNouns?.length||!sheetScroll.clientHeight)return [0,0];
+   const rect=sheetScroll.getBoundingClientRect();
+   const top=Math.max(rect.top+sheetScroll.clientTop,table.tHead?.getBoundingClientRect().bottom??rect.top);
+   return visibleRowRange(tbody.rows,top,rect.top+sheetScroll.clientTop+sheetScroll.clientHeight);
+ }
+ function visibleGrammarRows(){
+   if(!grammarEnabled||panel.hidden||panel.classList.contains("is-pin-hint")||!grammarPane.clientHeight)return [];
+   const rect=grammarPane.getBoundingClientRect();
+   const top=Math.max(rect.top,grammarPinTable.tHead?.getBoundingClientRect().bottom??rect.top);
+   const bottom=rect.top+grammarPane.clientTop+grammarPane.clientHeight;
+   return grammarViewRows.map((item,index)=>({item,index})).filter(({item})=>{
+     if(item.row.hidden)return false;
+     const cell=item.row.cells[0];
+     if(!cell)return false;
+     const rect=cell.getBoundingClientRect();
+     return rect.bottom>top+.5&&rect.top<bottom-.5;
+   });
+ }
+ function queueViewportWidths(){
+   if(widthFrame||app.dataset.layout!=="table")return;
+   widthFrame=requestAnimationFrame(()=>{
+     widthFrame=0;
+     if(app.dataset.nomenLoad==="ready"&&!stopPinnedFold&&!stopGrammarMorph&&!printingNomen)refreshViewportWidths(true);
+   });
+ }
+ function refreshViewportWidths(animate){
+   const keys=nounGrid(),refKeys=grammarGrid(),layout=app.dataset.layout||"table";
+   if(!keys.length)return;
+   const target={...measureColumns()}, previous=appliedWidths;
+   const plan=layout+":"+keys.join(",")+":"+refKeys.join(",")+":"+Object.values(target).join(",");
+   if(animate&&plan===plannedWidths)return;
+   plannedWidths=plan;
+   cancelAnimationFrame(widthTween);
+   widthTween=0;
+   function apply(values){
+     for(const [key,value] of Object.entries(values))app.style.setProperty("--nomen-col-"+key,value+"px");
+     const total=keys.reduce((sum,key)=>sum+values[key],0);
+     const refTotal=refKeys.reduce((sum,key)=>sum+values[key],0);
+     sheetScroll.style.setProperty("--sheet-fit",(layout==="table"?total:560)+"px");
+     panel.style.setProperty("--ref-fit",refTotal+"px");
+     panel.style.setProperty("--joined-sheet-fit",total+"px");
+     appliedWidths=values;
+     syncGrammarHorizontal(true);
+     queueGrammarPinLayout();
+     arrangeRowSpeakers();
+   }
+   if(!animate||!previous||reducedMotion.matches||layout!=="table"||app.dataset.nomenLoad!=="ready"){apply(target);return;}
+   const start=performance.now();
+   function step(now){
+     const progress=Math.min(1,(now-start)/210);
+     const eased=1-(1-progress)**3;
+     if(progress===1){widthTween=0;apply(target);return;}
+     const values=Object.fromEntries(Object.keys(target).map(key=>[key,previous[key]+(target[key]-previous[key])*eased]));
+     apply(values);
+     widthTween=requestAnimationFrame(step);
+   }
+   widthTween=requestAnimationFrame(step);
+ }
+
  function grammarColumnIndices(){
    const labels=grammarHeaders[0]||[];
    const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
@@ -1876,10 +2040,14 @@
    return app.dataset.layout==="cards"||!core.length?matchingColumns:core;
  }
  function measureColumns(){
-   const current=renderedNouns??rows;
+   const source=renderedNouns??[];
+   const layout=app.dataset.layout||"table";
+   const [first,last]=printingNomen?[0,source.length]:layout==="table"?visibleNounRange():[0,0];
+   const current=first===last?[]:source.slice(first,last);
    const grammarKeys=grammarGrid();
    const includeGrammar=grammarEnabled&&Boolean(grammarRows.length&&grammarHeaders[0]?.length);
-   const next=[current,grammarRows,grammarHeaders,includeGrammar,grammarKeys.join(",")];
+   const reference=includeGrammar?(printingNomen?grammarRows.map((entry,index)=>({item:{entry},index})):visibleGrammarRows()):[];
+   const next=[source,first,last,grammarRows,grammarHeaders,includeGrammar,grammarKeys.join(","),reference.map(({index})=>index).join(",")];
    if(widthInputs&&next.every((value,index)=>value===widthInputs[index]))return widths;
    widthInputs=next;
    const bodyFont=getComputedStyle(document.body).fontFamily||'"Segoe UI", system-ui, sans-serif';
@@ -1898,13 +2066,13 @@
        measured=Math.max(measured,textWidth(label)+(key===refTitle?17:0));
      }
      textMeasure.font=(key==="english"?"600":"400")+" 14px "+bodyFont;
-     if(key==="number")measured=Math.max(measured,textWidth(current.length));
+     if(key==="number")measured=Math.max(measured,textWidth(last));
      else if(validIndex(col)){
        for(const value of new Set(current.map(row=>row[col])))measured=Math.max(measured,textWidth(value));
      }
      if(includeGrammar&&grammarKeys.includes(key)){
        textMeasure.font="400 14px "+refFont;
-       for(const row of grammarRows){
+       for(const {item:{entry:row}} of reference){
          if(refIndices[key]!=null)measured=Math.max(measured,textWidth(row[refIndices[key]]));
          if(key===refTitle)measured=Math.max(measured,textWidth(row[1]||row[0])+19);
        }
@@ -1919,24 +2087,23 @@
  function addColumnGrid(target,keys){
    target.querySelector(":scope > colgroup")?.remove();
    if(!keys.length)return;
-   const weights=measureColumns();
    const group=document.createElement("colgroup");
    for(const key of keys){
      const col=document.createElement("col");
-     col.style.width=weights[key]+"px";
+     col.style.width="var(--nomen-col-"+key+", 100px)";
      group.append(col);
    }
    target.prepend(group);
  }
  let lastGrid="",lastRef="",refSource,refHeaderSource;
  function drawReference(force=false){
+   if(force)stopPinnedFold?.();
    if(!grammarRows.length||!grammarHeaders[0]?.length) return;
    const keys=grammarGrid();
    if(!keys.length) return;
-   const signature=keys.map(key=>key+":"+measureColumns()[key]).join(",");
+   const signature=keys.join(",");
    if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
    lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
-   panel.style.setProperty("--ref-fit",keys.reduce((sum,key)=>sum+measureColumns()[key],0)+"px");
    const values=grammarHeaders[0];
    const indices=grammarColumnIndices();
    const titleKey=keys.includes("english")?"english":(keys.find(key=>!degrees.includes(key))||keys[0]);
@@ -2040,16 +2207,11 @@
  alignGrammarColumns = function(){
     const keys=nounGrid();
     const layout=app.dataset.layout||"table";
-    const widths=measureColumns();
-    const signature=layout+":"+keys.map(key=>key+":"+widths[key]).join(",");
-    if(signature!==lastGrid){
-      lastGrid=signature;
-      const total=keys.reduce((sum,key)=>sum+widths[key],0);
-      sheetScroll.style.setProperty("--sheet-fit",(layout==="table"&&total?total:560)+"px");
-      panel.style.setProperty("--joined-sheet-fit",total+"px");
-      addColumnGrid(table,keys);
-    }
+    const signature=layout+":"+keys.join(",");
+    const structureChanged=signature!==lastGrid;
+    if(structureChanged){lastGrid=signature;addColumnGrid(table,keys);}
     drawReference();
+    if(!stopPinnedFold&&!stopGrammarMorph)refreshViewportWidths(!structureChanged);
     queueGrammarPinLayout();
  };
  renderGrammarReference=function(){
@@ -2064,6 +2226,7 @@
    app.dataset.nomenLoad=bar.dataset.locked==="false"?"ready":"error";
    mainArea.setAttribute("aria-busy","false");
    if(app.dataset.nomenLoad==="ready"){
+     refreshViewportWidths(false);
      arrangeRowSpeakers();
      queueGrammarPinLayout();
    }
