@@ -301,6 +301,29 @@
 @media(prefers-reduced-motion:reduce){#nomenFeedbackDialog[open],#nomenFeedbackLaunch.nomen-feedback-nudge{animation:none}}
 @media print{#nomenFeedbackLaunch,#nomenFeedbackDialog{display:none!important}}
 </style>
+<style id="nomenLinkedTables">
+@media screen {
+  #grammarPane {overflow:clip}
+  #grammarReferenceContainer {overflow:hidden;border:0;outline:1px solid var(--border);outline-offset:-1px;scroll-behavior:auto;overflow-anchor:none;scrollbar-width:none}
+  #grammarReferenceContainer::-webkit-scrollbar {display:none}
+  .grammar-pin-rail {overflow:clip}
+  #grammarReferenceTrack {width:var(--ref-fit,35rem)}
+  #grammarReferenceTable {width:var(--ref-fit,35rem);border-collapse:separate;border-spacing:0}
+  #grammarReferenceTable :is(th,td),#grammarReferenceTable :is(.grammar-header-toggle span,.grammar-group-toggle) {white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  #grammarReferenceTable :is(th,td) {padding-inline:9px}
+  .app[data-layout=table] #tableContainer {border:0}
+  .app[data-layout=table] #grammarReferenceTrack {width:max(var(--ref-fit,0px),var(--joined-sheet-fit,35rem))}
+  .app[data-layout=table] #grammarReferenceContainer {flex:0 1 var(--linked-grammar-width,var(--ref-fit,35rem))}
+  .app[data-layout=cards] #grammarReferenceContainer {overflow-x:auto}
+  #grammarPanel:is(.is-hint,.is-pin-hint) #grammarReferenceTrack {display:none}
+  .app #grammarPanel.is-morphing #grammarReferenceContainer {flex:none}
+  @media(max-width:600px){
+    #grammarPane {max-height:none}
+    #grammarReferenceContainer {max-height:clamp(88px,27vh,195px);max-height:clamp(88px,27dvh,195px);overflow-y:auto}
+  }
+}
+@media print{#grammarReferenceTrack{width:100%!important}}
+</style>
 </head>
 
 
@@ -778,10 +801,7 @@
 >
 <p id="grammarClosedNote" class="grammar-closed-note" role="status" hidden>Find the setting to enable this in 'Options'</p>
 <button id="grammarPinHint" type="button" class="grammar-closed-note grammar-pin-hint" title="Reopen the grammar table to pin rows" hidden>Pin rows to show them when scrolling</button>
-    <table
-        id="grammarReferenceTable"
-        class="grammar-reference-table"
-    ></table>
+    <div id="grammarReferenceTrack"><table id="grammarReferenceTable" class="grammar-reference-table"></table></div>
 </div>
 <div id="grammarReferenceRail" class="grammar-pin-rail" role="group" aria-label="Grammar row pins"></div>
 </div>
@@ -1068,6 +1088,7 @@
    if(grammarPinFrame)return;
    grammarPinFrame=requestAnimationFrame(()=>{
      grammarPinFrame=0;
+     syncGrammarHorizontal(true);
      const nounAudio=document.getElementById("nounAudioRail");
      if(app.dataset.layout==="table"&&!nounAudio.hidden&&nounAudio.getClientRects().length){
        const span=nounAudio.getBoundingClientRect().right-mainArea.getBoundingClientRect().left-parseFloat(getComputedStyle(mainArea).paddingLeft||0);
@@ -1101,7 +1122,7 @@
    for(const el of [grammarPinTable,document.getElementById("nounWorkspace"),document.getElementById("nounAudioRail")])grammarPinObserver.observe(el);
  }
  window.addEventListener("resize",()=>{fitGrammarRows();queueGrammarPinLayout();});
- grammarPane.addEventListener("scroll",queueGrammarPinLayout,{passive:true});
+ refContainer.addEventListener("scroll",queueGrammarPinLayout,{passive:true});
  phoneGrammar.addEventListener("change",()=>{fitGrammarRows();queueGrammarPinLayout();});
  const pinKey="DOCSbetaNounGrammarPins";
  const pins=new Set();
@@ -1186,7 +1207,7 @@
  }
  function morphGrammarIntoHint(oldHeight,pinHint=false){
    grammarAnimation?.cancel();
-   const box=grammarPinTable.parentElement;
+   const box=refContainer;
    const note=pinHint?grammarPinHint:grammarClosedNote;
    const hintClass=pinHint?"is-pin-hint":"is-hint";
    const reveal=pinHint?fitGrammarRows:showGrammarHint;
@@ -1231,7 +1252,7 @@
    const wasEnabled=grammarEnabled;
    const wasPinHint=panel.classList.contains("is-pin-hint");
    const headerHeight=grammarPinTable.tHead?.getBoundingClientRect().height||
-      (wasPinHint?grammarPinTable.parentElement.getBoundingClientRect().height:0);
+      (wasPinHint?refContainer.getBoundingClientRect().height:0);
    clearTimeout(grammarHintTimer);
    grammarHintTimer=0;
    const profile=grammarProfile();
@@ -1688,7 +1709,19 @@
  };
 
  const sheetScroll=document.getElementById("nounWorkspace");
+ function syncGrammarHorizontal(measure=false){
+   if(app.dataset.layout!=="table"){
+     if(measure)panel.style.removeProperty("--linked-grammar-width");
+     return;
+   }
+   if(measure&&sheetScroll.clientWidth>0){
+     const width=sheetScroll.clientWidth+"px";
+     if(panel.style.getPropertyValue("--linked-grammar-width")!==width)panel.style.setProperty("--linked-grammar-width",width);
+   }
+   if(!panel.hidden&&refContainer.scrollLeft!==sheetScroll.scrollLeft)refContainer.scrollLeft=sheetScroll.scrollLeft;
+ }
  sheetScroll.addEventListener("scroll",()=>{
+   syncGrammarHorizontal();
    if(activePreviewRow)closeNounPreview();
    arrangeRowSpeakers();
    if(!grammarEnabled)return;
@@ -1742,11 +1775,10 @@
    target.querySelector(":scope > colgroup")?.remove();
    if(!keys.length)return;
    const weights=measureColumns();
-   const total=keys.reduce((sum,key)=>sum+weights[key],0);
    const group=document.createElement("colgroup");
    for(const key of keys){
      const col=document.createElement("col");
-     col.style.width=(100*weights[key]/total)+"%";
+     col.style.width=weights[key]+"px";
      group.append(col);
    }
    target.prepend(group);
@@ -1873,9 +1905,11 @@
       lastGrid=signature;
       const total=keys.reduce((sum,key)=>sum+widths[key],0);
       sheetScroll.style.setProperty("--sheet-fit",(layout==="table"&&total?total:560)+"px");
+      panel.style.setProperty("--joined-sheet-fit",total+"px");
       addColumnGrid(table,keys);
     }
     drawReference();
+    queueGrammarPinLayout();
  };
  renderGrammarReference=function(){
    if(!grammarRows.length)return;
