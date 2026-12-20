@@ -1160,6 +1160,25 @@
    if(Array.isArray(saved))for(const key of saved)if(typeof key==="string")pins.add(key);
  }catch{}
  const grammarEntryKey=entry=>JSON.stringify([String(entry[0]??"").trim(),String(entry[1]??"").trim()]);
+ let defaultArticlePinReady=false;
+ const defaultArticlePinKey=pinKey+":defaultDefiniteArticle.v1";
+ function seedDefaultArticlePin(entries){
+   if(defaultArticlePinReady)return;
+   try{
+     if(localStorage.getItem(defaultArticlePinKey)==="yes"){
+       defaultArticlePinReady=true;
+       return;
+     }
+   }catch{}
+   const row=entries.find(entry=>/^bestimmter(?: artikel)?$/i.test(String(entry[1]??"").trim().replace(/\s+/g," ")));
+   if(!row)return;
+   defaultArticlePinReady=true;
+   pins.add(grammarEntryKey(row));
+   try{
+     localStorage.setItem(pinKey,JSON.stringify([...pins]));
+     localStorage.setItem(defaultArticlePinKey,"yes");
+   }catch{}
+ }
  const referencePinButtons=new Map();
  function makeGrammarPin(entry){
    const key=grammarEntryKey(entry);
@@ -1865,6 +1884,7 @@
          document.querySelector('[aria-controls="nounSettings"]')?.focus({preventScroll:true});
       }
    });
+   seedDefaultArticlePin(grammarRows);
    let activeGroup=null;
    let restore;
    const entries=grammarRows.map(entry=>{
