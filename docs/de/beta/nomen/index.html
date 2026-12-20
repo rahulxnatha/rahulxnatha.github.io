@@ -1991,9 +1991,8 @@
 </script>
 
 <button type="button" id="nomenFeedbackLaunch" aria-haspopup="dialog" aria-controls="nomenFeedbackDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7m-7 3h4"/></svg>Feedback</button>
-<dialog id="nomenFeedbackDialog" aria-labelledby="nomenFeedbackTitle" aria-describedby="nomenFeedbackNotice">
+<dialog id="nomenFeedbackDialog" aria-labelledby="nomenFeedbackTitle">
   <div class="nf-head"><div><span class="nf-preview">Nomen beta · Preview</span><h2 id="nomenFeedbackTitle">Help improve Nomen</h2></div><button class="nf-close" type="button" aria-label="Close feedback" autofocus>×</button></div>
-  <p id="nomenFeedbackNotice">Sending isn’t available yet. You can save a draft in this browser. Nothing is sent.</p>
   <form id="nomenFeedbackForm" method="dialog">
     <label for="nomenFeedbackCategory">What is it about?</label>
     <select id="nomenFeedbackCategory" name="category"><option value="idea">An idea</option><option value="bug">Something isn’t working</option><option value="vocabulary">Vocabulary or grammar</option><option value="other">Something else</option></select>
@@ -2045,7 +2044,7 @@
     try {
       localStorage.setItem(key, JSON.stringify({category:category.value,message:value}));
       clear.hidden = false;
-      status.textContent = "Draft saved in this browser. Nothing was sent.";
+      status.textContent = "Draft saved in this browser.";
     } catch {
       status.textContent = "This browser couldn’t save your draft. Copy it before leaving.";
     }
