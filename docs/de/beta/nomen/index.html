@@ -271,6 +271,36 @@
  @media(prefers-reduced-motion:reduce){.nomen-phone-drawer[open],.nomen-phone-drawer::backdrop{animation:none}}
 }
 </style>
+<style id="nomenFeedbackStyles">
+#nomenFeedbackLaunch,#nomenFeedbackDialog{font-family:inherit}
+#nomenFeedbackLaunch{position:fixed;z-index:60;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid #4033b1;border-radius:999px;background:#5143c5;color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 5px 22px #241a7740}
+#nomenFeedbackLaunch:hover{background:#4033aa}
+#nomenFeedbackLaunch svg{width:18px;height:18px}
+#nomenFeedbackLaunch.nomen-feedback-nudge{animation:nomenFeedbackFloat .65s ease-in-out}
+@keyframes nomenFeedbackFloat{45%{transform:translateY(-5px)}}
+#nomenFeedbackDialog{box-sizing:border-box;width:min(450px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:22px;border:1px solid var(--border,#deddea);border-radius:24px;background:var(--surface,#fff);color:var(--text,#252336);box-shadow:0 20px 70px #160e404d;overflow:auto;overscroll-behavior:contain}
+#nomenFeedbackDialog::backdrop{background:#16112a88}
+#nomenFeedbackDialog[open]{animation:nomenFeedbackEnter .22s cubic-bezier(.2,.7,.3,1) both}
+@keyframes nomenFeedbackEnter{from{opacity:0;transform:translateY(8px) scale(.985)}}
+#nomenFeedbackDialog *{box-sizing:border-box}
+#nomenFeedbackDialog .nf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#nomenFeedbackDialog h2{font-size:22px;line-height:1.25;margin:5px 0 8px}
+#nomenFeedbackDialog .nf-preview{font-size:12px;font-weight:650;color:var(--text-secondary,#57546c)}
+#nomenFeedbackDialog p{font-size:14px;line-height:1.45;margin:0 0 14px}
+#nomenFeedbackDialog label{display:block;margin:11px 0 5px;font-size:14px;font-weight:650}
+#nomenFeedbackDialog :is(select,textarea){display:block;width:100%;padding:9px 12px;border:1px solid var(--border,#cbc8d7);background:var(--surface-2,#f5f4fc);color:inherit;font:inherit;font-size:16px}
+#nomenFeedbackDialog select{min-height:44px;border-radius:999px}
+#nomenFeedbackDialog textarea{min-height:95px;resize:vertical;border-radius:16px}
+#nomenFeedbackDialog button{min-height:44px;border:1px solid var(--border,#deddea);border-radius:999px;background:var(--surface-2,#f5f4fc);color:inherit;font:inherit;font-size:14px;cursor:pointer;padding:0 13px}
+#nomenFeedbackDialog .nf-close{flex:none;min-width:44px;font-size:22px}
+#nomenFeedbackDialog button[type=submit]{background:#5143c5;color:#fff;border-color:#4033b1;font-weight:650}
+#nomenFeedbackDialog .nf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#nomenFeedbackDialog .nf-status{min-height:1.45em;margin:8px 0 0;color:var(--text-secondary,#57546c)}
+:is(#nomenFeedbackLaunch,#nomenFeedbackDialog :is(button,select,textarea)):focus-visible{outline:2px solid var(--accent,#795bf0);outline-offset:2px}
+@media(max-width:700px){#nomenFeedbackDialog{inset:auto 0 max(8px,env(safe-area-inset-bottom));margin:0 auto;padding:16px;max-height:calc(100dvh - 18px)}#nomenFeedbackLaunch{inset-inline-end:max(8px,env(safe-area-inset-right));inset-block-end:max(8px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#nomenFeedbackDialog[open],#nomenFeedbackLaunch.nomen-feedback-nudge{animation:none}}
+@media print{#nomenFeedbackLaunch,#nomenFeedbackDialog{display:none!important}}
+</style>
 </head>
 
 
@@ -1960,6 +1990,87 @@
 
 </script>
 
+<button type="button" id="nomenFeedbackLaunch" aria-haspopup="dialog" aria-controls="nomenFeedbackDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7m-7 3h4"/></svg>Feedback</button>
+<dialog id="nomenFeedbackDialog" aria-labelledby="nomenFeedbackTitle" aria-describedby="nomenFeedbackNotice">
+  <div class="nf-head"><div><span class="nf-preview">Nomen beta · Preview</span><h2 id="nomenFeedbackTitle">Help improve Nomen</h2></div><button class="nf-close" type="button" aria-label="Close feedback" autofocus>×</button></div>
+  <p id="nomenFeedbackNotice">Sending isn’t available yet. You can save a draft in this browser. Nothing is sent.</p>
+  <form id="nomenFeedbackForm" method="dialog">
+    <label for="nomenFeedbackCategory">What is it about?</label>
+    <select id="nomenFeedbackCategory" name="category"><option value="idea">An idea</option><option value="bug">Something isn’t working</option><option value="vocabulary">Vocabulary or grammar</option><option value="other">Something else</option></select>
+    <label for="nomenFeedbackMessage">Your feedback</label>
+    <textarea id="nomenFeedbackMessage" name="message" rows="3" maxlength="1500" placeholder="What would make Nomen better for you?" required></textarea>
+    <div class="nf-actions"><button type="submit">Save draft</button><button type="button" class="nf-clear" hidden>Clear draft</button></div>
+    <p class="nf-status" role="status"></p>
+  </form>
+</dialog>
+<script id="nomenFeedbackScript">
+(() => {
+  const launch = document.getElementById("nomenFeedbackLaunch");
+  const dialog = document.getElementById("nomenFeedbackDialog");
+  const form = document.getElementById("nomenFeedbackForm");
+  const message = form.elements.namedItem("message");
+  const category = form.elements.namedItem("category");
+  const status = form.querySelector(".nf-status");
+  const clear = form.querySelector(".nf-clear");
+  const key = "docs.nomen.beta.feedbackDraft.v1";
+  try {
+    const draft = JSON.parse(localStorage.getItem(key) || "null");
+    if (draft && typeof draft.message === "string" && draft.message.trim()) {
+      message.value = draft.message.slice(0, message.maxLength);
+      if ([...category.options].some(option => option.value === draft.category)) category.value = draft.category;
+      clear.hidden = false;
+    }
+  } catch {}
+  launch.addEventListener("click", () => {
+    launch.classList.remove("nomen-feedback-nudge");
+    status.textContent = "";
+    dialog.showModal();
+  });
+  dialog.querySelector(".nf-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  dialog.addEventListener("close", () => launch.focus({preventScroll:true}));
+  message.addEventListener("input", () => message.setCustomValidity(""));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const value = message.value.trim();
+    if (!value) {
+      message.setCustomValidity("Enter feedback before saving.");
+      message.reportValidity();
+      return;
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify({category:category.value,message:value}));
+      clear.hidden = false;
+      status.textContent = "Draft saved in this browser. Nothing was sent.";
+    } catch {
+      status.textContent = "This browser couldn’t save your draft. Copy it before leaving.";
+    }
+  });
+  clear.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(key);
+      form.reset();
+      message.setCustomValidity("");
+      clear.hidden = true;
+      message.focus();
+      status.textContent = "Draft cleared.";
+    } catch {
+      status.textContent = "This browser couldn’t clear the saved draft.";
+    }
+  });
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function nudge() {
+    if (!motion.matches && !document.hidden && !dialog.open && !document.querySelector("dialog[open]") && !launch.matches(":hover,:focus-visible")) launch.classList.add("nomen-feedback-nudge");
+  }
+  launch.addEventListener("animationend", () => launch.classList.remove("nomen-feedback-nudge"));
+  setTimeout(nudge, 12000);
+  setInterval(nudge, 55000);
+})();
+</script>
 </body>
 
 </html>
