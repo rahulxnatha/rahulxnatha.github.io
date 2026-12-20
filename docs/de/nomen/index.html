@@ -329,12 +329,37 @@
   }
 }
 </style>
+<style id="nomenStartupStyles">
+.nomen-startup{display:none}
+.app[data-nomen-load=loading] .main-area{position:relative}
+.app[data-nomen-load=loading] .main-area>:not(.nomen-startup),
+.app[data-nomen-load=loading] .control-bar>:not(.nomen-brand){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.app[data-nomen-load=loading] .nomen-feedback-dock,
+.app[data-nomen-load=error] #grammarPanel{display:none!important}
+.app[data-nomen-load=loading] .nomen-startup{display:flex;flex-direction:column;gap:12px;position:absolute;inset:14px 20px;max-width:800px;overflow:hidden;pointer-events:none}
+.nomen-startup-tools,.nomen-startup-row{display:flex;align-items:center;gap:12px}
+.nomen-startup-tools{min-height:32px}
+.nomen-startup-block{border:1px solid var(--border);border-radius:15px;overflow:hidden;flex:none}
+.nomen-startup-reference{width:min(100%,560px)}
+.nomen-startup-row{min-height:37px;padding:8px 12px;border-bottom:1px solid var(--border-soft,var(--border))}
+.nomen-startup-row:last-child{border-bottom:0}
+.nomen-startup-row:first-child{background:var(--surface-2)}
+.nomen-startup-bar{block-size:12px;inline-size:var(--w,32%);max-inline-size:100%;border-radius:999px;background:var(--surface-2);background-image:linear-gradient(100deg,transparent 32%,var(--surface-hover,var(--border)) 50%,transparent 68%);background-size:250% 100%;animation:nomen-startup-shimmer 1.55s ease-in-out infinite}
+.nomen-startup-row:first-child .nomen-startup-bar{background-color:var(--border-soft,var(--border))}
+.nomen-startup-tools .nomen-startup-bar{block-size:23px}
+@keyframes nomen-startup-shimmer{from{background-position:115% 0}to{background-position:-45% 0}}
+.nomen-startup-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app:not([data-nomen-load=loading]) .nomen-startup-announcement{display:none}
+@media(max-width:700px){.app[data-nomen-load=loading] .nomen-startup{inset:8px 10px;gap:9px}.nomen-startup-row{min-height:37px}.nomen-startup-reference .nomen-startup-row:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){.nomen-startup-bar{animation:none;background-image:none}}
+@media print{.app .nomen-startup{display:none!important}}
+</style>
 </head>
 
 
 <body>
 
-<div class="app" data-mobile-default="table">
+<div class="app" data-mobile-default="table" data-nomen-load="loading">
 
 
 
@@ -764,7 +789,8 @@
          MAIN
          ===================================================== -->
 
-    <main class="main-area">
+    <span class="nomen-startup-announcement" role="status">Loading Nomen</span>
+    <main class="main-area" aria-busy="true">
 
 
         <!-- =================================================
@@ -781,12 +807,22 @@
              LOADING
              ================================================= -->
 
-        <div
-            id="loading"
-            class="loading-state"
-        >
-            Loading…
-        </div>
+        <div id="loading" class="loading-state" hidden aria-hidden="true"></div>
+<div class="nomen-startup" aria-hidden="true">
+  <div class="nomen-startup-tools"><span class="nomen-startup-bar" style="--w:26%"></span><span class="nomen-startup-bar" style="--w:14%"></span><span class="nomen-startup-bar" style="--w:11%"></span></div>
+  <div class="nomen-startup-block nomen-startup-reference"><div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:27%"></span><span class="nomen-startup-bar" style="--w:21%"></span><span class="nomen-startup-bar" style="--w:21%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:39%"></span><span class="nomen-startup-bar" style="--w:12%"></span><span class="nomen-startup-bar" style="--w:16%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:32%"></span><span class="nomen-startup-bar" style="--w:17%"></span><span class="nomen-startup-bar" style="--w:14%"></span></div></div>
+  <div class="nomen-startup-block"><div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:22%"></span><span class="nomen-startup-bar" style="--w:22%"></span><span class="nomen-startup-bar" style="--w:16%"></span><span class="nomen-startup-bar" style="--w:18%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:30%"></span><span class="nomen-startup-bar" style="--w:12%"></span><span class="nomen-startup-bar" style="--w:19%"></span><span class="nomen-startup-bar" style="--w:17%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:26%"></span><span class="nomen-startup-bar" style="--w:18%"></span><span class="nomen-startup-bar" style="--w:14%"></span><span class="nomen-startup-bar" style="--w:24%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:20%"></span><span class="nomen-startup-bar" style="--w:23%"></span><span class="nomen-startup-bar" style="--w:17%"></span><span class="nomen-startup-bar" style="--w:14%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:31%"></span><span class="nomen-startup-bar" style="--w:17%"></span><span class="nomen-startup-bar" style="--w:24%"></span><span class="nomen-startup-bar" style="--w:12%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:24%"></span><span class="nomen-startup-bar" style="--w:14%"></span><span class="nomen-startup-bar" style="--w:22%"></span><span class="nomen-startup-bar" style="--w:20%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:29%"></span><span class="nomen-startup-bar" style="--w:19%"></span><span class="nomen-startup-bar" style="--w:13%"></span><span class="nomen-startup-bar" style="--w:15%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:17%"></span><span class="nomen-startup-bar" style="--w:22%"></span><span class="nomen-startup-bar" style="--w:16%"></span><span class="nomen-startup-bar" style="--w:21%"></span></div>
+<div class="nomen-startup-row"><span class="nomen-startup-bar" style="--w:30%"></span><span class="nomen-startup-bar" style="--w:12%"></span><span class="nomen-startup-bar" style="--w:19%"></span><span class="nomen-startup-bar" style="--w:17%"></span></div></div>
+</div>
 
 
         <!-- =================================================
@@ -2000,12 +2036,38 @@
  };
  document.getElementById("nounSettings").addEventListener("click",event=>event.stopPropagation());
  grammarToggle.addEventListener("change",()=>setGrammarVisibility(grammarToggle.checked));
+ let nounsSettled=false,grammarSettled=false;
+ function revealNomenWhenReady(){
+   if(!nounsSettled||!grammarSettled)return;
+   app.dataset.nomenLoad=bar.dataset.locked==="false"?"ready":"error";
+   mainArea.setAttribute("aria-busy","false");
+   if(app.dataset.nomenLoad==="ready"){
+     arrangeRowSpeakers();
+     queueGrammarPinLayout();
+   }
+ }
+ const baseLoadNouns=loadData;
+ loadData=async function(){
+   try{await baseLoadNouns();}
+   catch(error){
+     console.error("Nomen startup failed:",error);
+     showError("Could not load the noun data. Refresh to try again.");
+   }finally{
+     nounsSettled=true;
+     revealNomenWhenReady();
+   }
+ };
  const baseLoadGrammar=loadGrammarReference;
  loadGrammarReference=async function(){
-   await baseLoadGrammar();
-   if(refContainer.classList.contains("hidden")){
-     refStatus.textContent="Grammar reference isn’t available for this session.";
-   } else refStatus.classList.add("hidden");
+   try{await baseLoadGrammar();}
+   catch(error){console.error("Grammar reference startup failed:",error);}
+   finally{
+     if(refContainer.classList.contains("hidden")){
+       refStatus.textContent="Grammar reference isn’t available for this session.";
+     }else refStatus.classList.add("hidden");
+     grammarSettled=true;
+     revealNomenWhenReady();
+   }
  };
  // Page navigation is available even before a Nomen licence has loaded.
  const pageNav=document.querySelector(".nomen-page-control");
