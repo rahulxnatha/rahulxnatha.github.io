@@ -759,6 +759,7 @@
   <div class="dropdown" id="nounSettings">
     <div class="dropdown-section">Study options</div>
     <label class="dropdown-option"><input type="checkbox" id="showGrammar" aria-controls="grammarPanel"> <span>Show grammar reference</span></label>
+    <label class="dropdown-option"><input type="checkbox" id="dynamicNomenWidths" checked> <span>Dynamic table resizing</span></label>
   </div>
 </div>
 
@@ -1954,6 +1955,16 @@
  const degrees = ["masculine","feminine","neuter","plural"];
  const columnMinimum = {number:32,level:42,chapter:54,theme:54,importance:78,english:98,masculine:65,feminine:62,neuter:57,plural:52,why:48};
  const textMeasure=document.createElement("canvas").getContext("2d");
+ const widthToggle=document.getElementById("dynamicNomenWidths");
+ const widthPreferenceKey="DOCSNomenDynamicTableResizing";
+ let dynamicWidths=true;
+ try{dynamicWidths=localStorage.getItem(widthPreferenceKey)!=="off";}catch{}
+ widthToggle.checked=dynamicWidths;
+ widthToggle.addEventListener("change",()=>{
+   dynamicWidths=widthToggle.checked;
+   try{localStorage.setItem(widthPreferenceKey,dynamicWidths?"on":"off");}catch{}
+   refreshViewportWidths(dynamicWidths);
+ });
  let renderedNouns,printingNomen=false;
  window.addEventListener("beforeprint",()=>{printingNomen=true;refreshViewportWidths(false);});
  window.addEventListener("afterprint",()=>{printingNomen=false;refreshViewportWidths(false);});
@@ -1987,10 +1998,10 @@
    });
  }
  function queueViewportWidths(){
-   if(widthFrame||app.dataset.layout!=="table")return;
+   if(!dynamicWidths||widthFrame||app.dataset.layout!=="table")return;
    widthFrame=requestAnimationFrame(()=>{
      widthFrame=0;
-     if(app.dataset.nomenLoad==="ready"&&!stopPinnedFold&&!stopGrammarMorph&&!printingNomen)refreshViewportWidths(true);
+     if(dynamicWidths&&app.dataset.nomenLoad==="ready"&&!stopPinnedFold&&!stopGrammarMorph&&!printingNomen)refreshViewportWidths(true);
    });
  }
  function refreshViewportWidths(animate){
@@ -2014,11 +2025,11 @@
      queueGrammarPinLayout();
      arrangeRowSpeakers();
    }
-   if(!animate||!previous||reducedMotion.matches||layout!=="table"||app.dataset.nomenLoad!=="ready"){apply(target);return;}
+   if(!dynamicWidths||!animate||!previous||reducedMotion.matches||layout!=="table"||app.dataset.nomenLoad!=="ready"){apply(target);return;}
    const start=performance.now();
    function step(now){
-     const progress=Math.min(1,(now-start)/210);
-     const eased=1-(1-progress)**3;
+     const progress=Math.max(0,Math.min(1,(now-start)/340));
+     const eased=(1-Math.cos(progress*Math.PI))/2;
      if(progress===1){widthTween=0;apply(target);return;}
      const values=Object.fromEntries(Object.keys(target).map(key=>[key,previous[key]+(target[key]-previous[key])*eased]));
      apply(values);
@@ -2042,11 +2053,12 @@
  function measureColumns(){
    const source=renderedNouns??[];
    const layout=app.dataset.layout||"table";
-   const [first,last]=printingNomen?[0,source.length]:layout==="table"?visibleNounRange():[0,0];
+   const fixedSizing=printingNomen||!dynamicWidths;
+   const [first,last]=fixedSizing?[0,source.length]:layout==="table"?visibleNounRange():[0,0];
    const current=first===last?[]:source.slice(first,last);
    const grammarKeys=grammarGrid();
    const includeGrammar=grammarEnabled&&Boolean(grammarRows.length&&grammarHeaders[0]?.length);
-   const reference=includeGrammar?(printingNomen?grammarRows.map((entry,index)=>({item:{entry},index})):visibleGrammarRows()):[];
+   const reference=includeGrammar?(fixedSizing?grammarRows.map((entry,index)=>({item:{entry},index})):visibleGrammarRows()):[];
    const next=[source,first,last,grammarRows,grammarHeaders,includeGrammar,grammarKeys.join(","),reference.map(({index})=>index).join(",")];
    if(widthInputs&&next.every((value,index)=>value===widthInputs[index]))return widths;
    widthInputs=next;
