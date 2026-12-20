@@ -177,6 +177,28 @@ function unique(
    LOAD DATA
    ========================================================= */
 
+function redirectToActivation() {
+    const page = window.location.pathname.replace(/^\/docs\//, "").replace(/\/index\.html$/, "").replace(/\/$/, "");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "de.siic.shared";
+    if (!["de/nomen", "de/beta/nomen"].includes(page) ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(id)) return false;
+    const url = "/docs/?id=" + encodeURIComponent(id) + "&page=" + encodeURIComponent(page);
+    if (params.get("docsReturn") !== "1") {
+        window.location.replace(url);
+    } else {
+        showError("This browser doesn’t have Nomen access yet.");
+        const error = document.getElementById("error");
+        if (error) {
+            const link = document.createElement("a");
+            link.href = url;
+            link.textContent = "Open DOCS";
+            error.append(" ", link);
+        }
+    }
+    return true;
+}
+
 async function loadData() {
 
     const loading =
@@ -201,6 +223,7 @@ async function loadData() {
 
     if (!docsNode) {
 
+        if (redirectToActivation()) return;
         showError(
             "This browser has no DOCSlicense."
         );
@@ -245,6 +268,9 @@ async function loadData() {
 
         const data =
             await response.json();
+
+        if (data && typeof data === "object" && !Array.isArray(data) &&
+            Object.keys(data).length === 0 && redirectToActivation()) return;
 
 
         if (

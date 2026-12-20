@@ -209,6 +209,30 @@
       const params = new URLSearchParams(window.location.search);
 
       const docsId = params.get("id");
+      const page = params.get("page");
+      const returnPage = ["de/nomen", "de/beta/nomen"].includes(page) ? page : "";
+      function carryPage(url, pathPattern) {
+        if (!returnPage) return url;
+        try {
+          const next = new URL(url, window.location.href);
+          if (next.origin !== window.location.origin || !pathPattern.test(next.pathname) ||
+              next.searchParams.get("id") !== "de.siic.shared") return url;
+          next.searchParams.set("page", returnPage);
+          return next.href;
+        } catch {
+          return url;
+        }
+      }
+
+      function verifiedDestination(data, license) {
+        if (returnPage && docsId === "de.siic.shared" &&
+            (data.alreadyLicensed || (license && !data.invalidLicense && !data.invalidKey &&
+            !data.licenseRequired && !data.protected && !data.chooseMethod)) &&
+            typeof data.url === "string" && data.url.trim())
+          return "/docs/" + returnPage + "/?docsReturn=1";
+        return carryPage(data.url, /^\/docs\/bulk(?:\.html|\/)?$/);
+      }
+
       const initialKey = params.get("key") || "";
 
       const initialLicense = params.get("license") || "";
@@ -323,7 +347,7 @@ Redirecting to the latest official revision...
 
   setTimeout(() => {
 
-    window.location.replace(data.url);
+    window.location.replace(verifiedDestination(data, license));
 
   }, 5000);
 
@@ -564,7 +588,7 @@ DOCSdns is redirecting you to the latest official revision of this document...
 `;
 
             setTimeout(() => {
-              window.location.replace(data.url);
+              window.location.replace(verifiedDestination(data, license));
             }, 700);
           })
 

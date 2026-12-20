@@ -71,6 +71,20 @@
         params.get("id") || "";
 
 
+      const page = params.get("page");
+      const returnPage = ["de/nomen", "de/beta/nomen"].includes(page) ? page : "";
+      function carryPage(url, pathPattern) {
+        if (!returnPage) return url;
+        try {
+          const next = new URL(url, window.location.href);
+          if (next.origin !== window.location.origin || !pathPattern.test(next.pathname) ||
+              next.searchParams.get("id") !== "de.siic.shared") return url;
+          next.searchParams.set("page", returnPage);
+          return next.href;
+        } catch {
+          return url;
+        }
+      }
       const coupon =
         params.get("coupon") || "";
 
@@ -175,7 +189,7 @@
             // ------------------------------------------------
 
             window.location.replace(
-              data.url
+              docsId === "de.siic.shared" ? carryPage(data.url, /^\/docs(?:\/index\.html|\/)?$/) : data.url
             );
 
           })
