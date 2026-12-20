@@ -1091,7 +1091,6 @@
    for(const el of [grammarPinTable,document.getElementById("nounWorkspace"),document.getElementById("nounAudioRail")])grammarPinObserver.observe(el);
  }
  window.addEventListener("resize",()=>{fitGrammarRows();queueGrammarPinLayout();});
- refContainer.addEventListener("scroll",queueGrammarPinLayout,{passive:true});
  phoneGrammar.addEventListener("change",()=>{fitGrammarRows();queueGrammarPinLayout();});
  const pinKey="DOCSnounGrammarPins";
  const pins=new Set();
@@ -1141,6 +1140,7 @@
    return button;
  }
  const refContainer = document.getElementById("grammarReferenceContainer");
+ refContainer.addEventListener("scroll",queueGrammarPinLayout,{passive:true});
  const media = matchMedia("(max-width: 39rem)");
  const roomyDesktop = matchMedia("(min-width: 1024px) and (min-height: 800px) and (pointer: fine)");
  const desktopGrammarDefault = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
