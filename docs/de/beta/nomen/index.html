@@ -324,6 +324,27 @@
 }
 @media print{#grammarReferenceTrack{width:100%!important}}
 </style>
+<style id="nomenSwipePillStyles">
+#nounStatusPill{width:fit-content;max-width:100%;align-self:flex-start}
+#nounStatusPill:has(#filterStatus.hidden){display:none!important}
+#nomenSwipeHint{display:none}
+@media screen and (max-width:700px){
+  #nounStatusPill{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+  #nounStatusPill > *{grid-area:1/1}
+  #nounStatusPill[data-can-swipe] #nomenSwipeHint{display:block;opacity:0;transition:opacity .2s ease}
+  #nounStatusPill[data-can-swipe] #filterStatus{transition:opacity .2s ease}
+  #nounStatusPill[data-show-tip] #filterStatus{opacity:0}
+  #nounStatusPill[data-show-tip] #nomenSwipeHint{opacity:1;color:var(--text)}
+  #nounStatusPill[data-show-tip]{animation:nomen-swipe-glow .85s ease-out}
+  @keyframes nomen-swipe-glow{45%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#6255df) 30%,transparent),0 0 12px color-mix(in srgb,var(--accent,#6255df) 28%,transparent)}}
+  @media(prefers-reduced-motion:reduce){
+    #nounStatusPill,#nounStatusPill > *{animation:none!important;transition:none!important}
+    #nounStatusPill[data-can-swipe]{display:flex;flex-wrap:wrap;column-gap:8px;row-gap:3px}
+    #nounStatusPill[data-can-swipe] #nomenSwipeHint{opacity:1}
+    #nounStatusPill[data-show-tip] #filterStatus{opacity:1}
+  }
+}
+</style>
 </head>
 
 
@@ -757,10 +778,10 @@
              STATUS
              ================================================= -->
 
-        <div
-            id="filterStatus" role="status" aria-live="polite"
-            class="filter-status hidden"
-        ></div>
+        <div id="nounStatusPill" class="filter-status">
+            <span id="filterStatus" class="hidden" role="status" aria-live="polite"></span>
+            <span id="nomenSwipeHint" aria-hidden="true">Swipe sideways to see more columns</span>
+        </div>
 
 
         <!-- =================================================
@@ -791,7 +812,6 @@
      ===================================================== -->
 
 <p id="nounSpeechStatus" class="noun-speech-status" role="status" hidden></p>
-<p id="tableHint" class="table-hint hidden">Swipe the noun table sideways to see more columns.</p>
 <section id="grammarPanel" class="grammar-panel" aria-label="Grammar reference" hidden>
 <p id="grammarStatus" class="grammar-unavailable">Loading reference…</p>
 <div id="grammarPane" class="grammar-pin-band" tabindex="0" role="region" aria-label="Grammar reference table">
@@ -1687,7 +1707,6 @@
    arrangeRowSpeakers();
    const nounCount=tbody.rows.length;
    bar.dataset.locked="false";
-   document.getElementById("tableHint").classList.toggle("hidden",!nounCount||!indices.length);
    if (!indices.length || !nounCount) {
       empty.textContent=!indices.length?"No columns selected. Open Columns to show some, or choose Default.":"No nouns match. Try another word or broaden your filters.";
       empty.classList.remove("hidden");
@@ -2102,6 +2121,56 @@
   launch.addEventListener("animationend", () => launch.classList.remove("nomen-feedback-nudge"));
   setTimeout(nudge, 12000);
   setInterval(nudge, 55000);
+})();
+</script>
+<script id="nomenSwipePillScript">
+(() => {
+  const pill=document.getElementById("nounStatusPill");
+  const summary=document.getElementById("filterStatus");
+  const hint=document.getElementById("nomenSwipeHint");
+  const workspace=document.getElementById("nounWorkspace");
+  const table=document.getElementById("tableContainer");
+  const app=document.querySelector(".app");
+  const phone=matchMedia("(max-width:700px)");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  let timer=0,eligible=false,learned=false;
+  function setTip(show){pill.toggleAttribute("data-show-tip",show);}
+  function duration(text,min,max){
+    return Math.max(min,Math.min(max,1400+420*text.trim().split(/\s+/).length));
+  }
+  function schedule(show){
+    clearTimeout(timer);
+    setTip(show);
+    if(!eligible||reduce.matches||document.hidden)return;
+    const ms=show?duration(hint.textContent,4800,6200):duration(summary.textContent,6000,9500);
+    timer=setTimeout(()=>schedule(!show),ms);
+  }
+  function refresh(restart=false){
+    const next=phone.matches&&app.dataset.layout==="table"&&!learned&&
+      !summary.classList.contains("hidden")&&!table.classList.contains("hidden")&&
+      workspace.clientWidth>0&&workspace.scrollWidth-workspace.clientWidth>8;
+    if(next===eligible&&!restart)return;
+    eligible=next;
+    pill.toggleAttribute("data-can-swipe",next);
+    if(next)workspace.setAttribute("aria-describedby",hint.id);
+    else workspace.removeAttribute("aria-describedby");
+    schedule(false);
+  }
+  const observer=new MutationObserver(()=>refresh(true));
+  observer.observe(summary,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  observer.observe(table,{attributes:true,attributeFilter:["class"]});
+  observer.observe(app,{attributes:true,attributeFilter:["data-layout"]});
+  if("ResizeObserver" in window){
+    const ro=new ResizeObserver(()=>refresh());
+    for(const el of [workspace,workspace.querySelector(".sheet-plane")])if(el)ro.observe(el);
+  }
+  for(const mq of [phone,reduce])mq.addEventListener("change",()=>refresh(true));
+  window.addEventListener("resize",()=>refresh());
+  document.addEventListener("visibilitychange",()=>refresh(true));
+  workspace.addEventListener("scroll",()=>{
+    if(eligible&&Math.abs(workspace.scrollLeft)>14){learned=true;refresh(true);}
+  },{passive:true});
+  refresh();
 })();
 </script>
 </body>
