@@ -109,7 +109,7 @@
   .table-container {width:100%;max-width:100%;overflow:clip}
   #nounTable,#grammarReferenceTable {width:100%;min-width:0;table-layout:fixed;text-align:left}
   .app[data-layout=table] #nounTable thead {position:sticky;top:0;z-index:10}
-  #nounTable :is(th,td),#grammarReferenceTable :is(th,td) {white-space:nowrap;padding-inline:9px;border-right:1px solid var(--border-soft)}
+  #nounTable :is(th,td),#grammarReferenceTable :is(th,td) {white-space:nowrap;padding-inline:7px;border-right:1px solid var(--border-soft)}
   #nounTable :is(th,td):last-child,#grammarReferenceTable :is(th,td):last-child {border-right:0}
   .app[data-layout=table] #nounTable tbody td {height:37px;line-height:16px}
   .grammar-panel {flex:none;width:min(100%,var(--grammar-action-span,calc(var(--ref-fit,35rem) + 40px)));max-width:100%;align-self:flex-start}
@@ -175,7 +175,7 @@
   .grammar-pin[aria-pressed=true] svg path {fill:currentColor;fill-opacity:.28}
   .grammar-pin:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
   @media(max-width:440px){
-    #grammarReferenceTable :is(th,td){padding-inline:3px;font-size:12px}
+    #grammarReferenceTable :is(th,td){padding-inline:7px;font-size:12px}
     .grammar-header-toggle{gap:3px}
     .grammar-group-toggle,.grammar-aspect{padding-left:.8rem}
   }
@@ -331,7 +331,7 @@
   #grammarReferenceTrack {width:var(--ref-fit,35rem)}
   #grammarReferenceTable {width:var(--ref-fit,35rem);border-collapse:separate;border-spacing:0}
   #grammarReferenceTable :is(th,td),#grammarReferenceTable :is(.grammar-header-toggle span,.grammar-group-toggle) {white-space:nowrap;overflow-wrap:normal;word-break:normal}
-  #grammarReferenceTable :is(th,td) {padding-inline:9px}
+  #grammarReferenceTable :is(th,td) {padding-inline:7px}
   .app[data-layout=table] #tableContainer {border:0}
   .app[data-layout=table] #grammarReferenceTrack {width:max(var(--ref-fit,0px),var(--joined-sheet-fit,35rem))}
   .app[data-layout=table] #grammarReferenceContainer {flex:0 1 var(--linked-grammar-width,var(--ref-fit,35rem))}
@@ -1828,6 +1828,7 @@
    const extra=document.getElementById("moreColumnOptions");
    if(extra&&!extra.contains(backButton))extra.prepend(backButton);
    const visibleNouns=indices.length?getFilteredRows():[];
+   renderedNouns=visibleNouns;
    tbody.querySelectorAll("tr").forEach((row,rowIndex)=>{
       const cells=Array.from(row.cells);
       cells.forEach((cell,i)=>{
@@ -1899,30 +1900,56 @@
    }
  },{passive:true});
  const degrees = ["masculine","feminine","neuter","plural"];
- const limits = {number:[38,60],level:[58,86],chapter:[67,94],theme:[86,158],importance:[99,138],english:[124,250],masculine:[95,169],feminine:[91,164],neuter:[86,159],plural:[97,178],why:[132,248]};
+ const columnMinimum = {number:32,level:42,chapter:54,theme:54,importance:78,english:98,masculine:65,feminine:62,neuter:57,plural:52,why:48};
  const textMeasure=document.createElement("canvas").getContext("2d");
- let sizeRows, sizeRef, sizeEnglish, sizeGrammarTitle, widths={};
+ let renderedNouns, widthInputs, widths={};
+ function grammarColumnIndices(){
+   const labels=grammarHeaders[0]||[];
+   const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
+   return Object.fromEntries(degrees.map((key,i)=>{
+     const found=labels.findIndex((value,pos)=>pos>1&&aliases[key].test(plain(value)));
+     return [key,found>=0?found:i+2];
+   }));
+ }
+ function grammarGrid(){
+   const core=selectedKeys().filter(key=>matchingColumns.includes(key));
+   return app.dataset.layout==="cards"||!core.length?matchingColumns:core;
+ }
  function measureColumns(){
-   const indices=getVisibleColumnKeys();
-   const englishVisible=indices.includes(columnMap.english);
-   const grammarTitle=englishVisible?"english":(degrees.find(k=>indices.includes(columnMap[k]))||"english");
-   if(sizeRows===rows && sizeRef===grammarRows && sizeEnglish===englishVisible && sizeGrammarTitle===grammarTitle && Object.keys(widths).length) return widths;
-   sizeRows=rows;sizeRef=grammarRows;sizeEnglish=englishVisible;sizeGrammarTitle=grammarTitle;
-   for(const key of Object.keys(limits)){
-      const [min]=limits[key];
-      if(!textMeasure){widths[key]=min;continue;}
-      textMeasure.font=(key==="english" ? "650 16px" : "400 16px")+' "Segoe UI", system-ui, sans-serif';
-      const need = value => {
-         const valueText=String(value??"");
-         return Math.ceil(textMeasure.measureText(valueText).width+24);
-      };
-      const samples=new Set(rows.map(row=>row[columnMap[key]]).filter(Boolean));
-      const lengths=Array.from(samples,need).sort((a,b)=>a-b);
-      const index=matchingColumns.indexOf(key)+1;
-      const widest = lengths.at(-1)||0;
-      const refLabel = (key === "english" || key===grammarTitle) ? Math.max(0,...grammarRows.map(v=>need(v[1])+23)) : 0;
-      const refValues = index>1 ? Math.max(0,...grammarRows.map(v=>need(v[index]))) : 0;
-      widths[key]=Math.max(min,widest,refLabel,refValues,need(cardLabels[key]),key==="english"?need("noun (in English)"):0);
+   const current=renderedNouns??rows;
+   const grammarKeys=grammarGrid();
+   const includeGrammar=grammarEnabled&&Boolean(grammarRows.length&&grammarHeaders[0]?.length);
+   const next=[current,grammarRows,grammarHeaders,includeGrammar,grammarKeys.join(",")];
+   if(widthInputs&&next.every((value,index)=>value===widthInputs[index]))return widths;
+   widthInputs=next;
+   const bodyFont=getComputedStyle(document.body).fontFamily||'"Segoe UI", system-ui, sans-serif';
+   const refFont='"Roboto Condensed", sans-serif';
+   const refIndices=grammarColumnIndices();
+   const refTitle=grammarKeys.includes("english")?"english":grammarKeys[0];
+   const space=17; // two 7 px insets, one border, and two pixels for rounding
+   const textWidth=(value)=>textMeasure.measureText(String(value??"").trim().replace(/\s+/g," ")).width;
+   for(const [key,min] of Object.entries(columnMinimum)){
+     if(!textMeasure){widths[key]=min+12;continue;}
+     const col=columnMap[key];
+     textMeasure.font="600 13px "+bodyFont;
+     let measured=textWidth(validIndex(col)?getColumnLabel(col):cardLabels[key]);
+     if(includeGrammar&&grammarKeys.includes(key)){
+       const label=refIndices[key]!=null?(grammarHeaders[0][refIndices[key]]||cardLabels[key]):(grammarHeaders[0][1]||"Aspect");
+       measured=Math.max(measured,textWidth(label)+(key===refTitle?17:0));
+     }
+     textMeasure.font=(key==="english"?"600":"400")+" 14px "+bodyFont;
+     if(key==="number")measured=Math.max(measured,textWidth(current.length));
+     else if(validIndex(col)){
+       for(const value of new Set(current.map(row=>row[col])))measured=Math.max(measured,textWidth(value));
+     }
+     if(includeGrammar&&grammarKeys.includes(key)){
+       textMeasure.font="400 14px "+refFont;
+       for(const row of grammarRows){
+         if(refIndices[key]!=null)measured=Math.max(measured,textWidth(row[refIndices[key]]));
+         if(key===refTitle)measured=Math.max(measured,textWidth(row[1]||row[0])+19);
+       }
+     }
+     widths[key]=Math.max(min,Math.ceil(measured)+space);
    }
    return widths;
  }
@@ -1944,19 +1971,14 @@
  let lastGrid="",lastRef="",refSource,refHeaderSource;
  function drawReference(force=false){
    if(!grammarRows.length||!grammarHeaders[0]?.length) return;
-   const core=selectedKeys().filter(key=>matchingColumns.includes(key));
-   const keys=app.dataset.layout==="cards"||!core.length?matchingColumns:core;
+   const keys=grammarGrid();
    if(!keys.length) return;
    const signature=keys.map(key=>key+":"+measureColumns()[key]).join(",");
    if(!force&&lastRef===signature&&refSource===grammarRows&&refHeaderSource===grammarHeaders) return;
    lastRef=signature;refSource=grammarRows;refHeaderSource=grammarHeaders;
    panel.style.setProperty("--ref-fit",keys.reduce((sum,key)=>sum+measureColumns()[key],0)+"px");
    const values=grammarHeaders[0];
-   const aliases={masculine:/maskulin|mascul|^der$/,feminine:/feminin|^die$/,neuter:/neut|^das$/,plural:/plural|mehrzahl/};
-   const indices=Object.fromEntries(degrees.map((key,i)=>{
-      const found=values.findIndex((v,pos)=>pos>1&&aliases[key].test(plain(v)));
-      return [key,found>=0?found:i+2];
-   }));
+   const indices=grammarColumnIndices();
    const titleKey=keys.includes("english")?"english":(keys.find(key=>!degrees.includes(key))||keys[0]);
    const titleCombined=degrees.includes(titleKey);
    const ref=document.getElementById("grammarReferenceTable");
