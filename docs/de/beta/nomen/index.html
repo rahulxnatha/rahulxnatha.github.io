@@ -397,6 +397,8 @@
   .app[data-layout=table] #nounTable :is(th,td),#grammarReferenceTable :is(th,td){overflow:hidden}
   .grammar-pin-band{box-sizing:border-box}
   .nomen-fold-inner{overflow:hidden}
+  .nomen-fold-inner.is-scroll-collapsing,
+  .is-scroll-folding-to-hint #grammarReferenceTable tbody{visibility:hidden}
   .nomen-folding-row,.nomen-folding-pin{pointer-events:none}
 }
 </style>
@@ -1378,6 +1380,7 @@
    panel.style.setProperty("--grammar-note-width",newBox.width+"px");
    panel.style.setProperty("--grammar-note-height",newBox.height+"px");
    panel.classList.add("is-morphing","is-folding");
+   if(pinHint)panel.classList.add("is-scroll-folding-to-hint");
    note.hidden=false;
    const timing={duration:grammarFoldDuration,easing:grammarFoldEasing,fill:"both"};
    const fadeTiming={...timing,easing:"linear"};
@@ -1395,7 +1398,7 @@
       stopGrammarMorph=null;
       animations[0].onfinish=null;
       for(const animation of animations)animation.cancel();
-      panel.classList.remove("is-morphing","is-folding");
+      panel.classList.remove("is-morphing","is-folding","is-scroll-folding-to-hint");
       note.hidden=true;
    };
    stopGrammarMorph=cleanup;
@@ -2007,7 +2010,7 @@
    const animations=[],wrappers=[];
    for(const {cell,paddingTop,paddingBottom,borderBottomWidth} of metrics){
      const inner=document.createElement("div");
-     inner.className="nomen-fold-inner";
+     inner.className=next?"nomen-fold-inner is-scroll-collapsing":"nomen-fold-inner";
      inner.append(...cell.childNodes);
      cell.append(inner);
      wrappers.push({cell,inner,paddingTop,paddingBottom,borderBottomWidth});
