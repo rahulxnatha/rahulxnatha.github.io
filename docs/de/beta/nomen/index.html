@@ -400,6 +400,15 @@
   .nomen-folding-row,.nomen-folding-pin{pointer-events:none}
 }
 </style>
+<style id="nomenScrollEdgeFade">
+@media screen and (max-width:700px){
+  .app[data-nomen-load="ready"] [data-nomen-right-fade]{
+    --nomen-edge-mask:linear-gradient(to right,#000 calc(100% - 24px),rgb(0 0 0 / .82) calc(100% - 12px),transparent 100%);
+    -webkit-mask-image:var(--nomen-edge-mask);
+    mask-image:var(--nomen-edge-mask);
+  }
+}
+</style>
 </head>
 
 
@@ -2533,6 +2542,37 @@
     if(eligible&&Math.abs(workspace.scrollLeft)>14){learned=true;refresh(true);}
   },{passive:true});
   refresh();
+})();
+</script>
+<script id="nomenScrollEdgeFadeScript">
+(() => {
+  const app=document.querySelector(".app");
+  const phone=matchMedia("(max-width:700px)");
+  const pairs=[
+    [document.getElementById("nounWorkspace"),document.getElementById("nounTable")],
+    [document.getElementById("grammarReferenceContainer"),document.getElementById("grammarReferenceTable")]
+  ];
+  let frame=0;
+  function refresh(){
+    frame=0;
+    const enabled=phone.matches&&app.dataset.layout==="table"&&app.dataset.nomenLoad==="ready";
+    const states=pairs.map(([viewport,table])=>{
+      if(!enabled||!viewport.clientWidth||!table.getClientRects().length)return false;
+      const edge=viewport.getBoundingClientRect().left+viewport.clientLeft+viewport.clientWidth;
+      return table.getBoundingClientRect().right-edge>2;
+    });
+    pairs.forEach(([viewport],i)=>viewport.toggleAttribute("data-nomen-right-fade",states[i]));
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(refresh);}
+  const resize="ResizeObserver" in window?new ResizeObserver(queue):null;
+  for(const [viewport,table] of pairs){
+    viewport.addEventListener("scroll",queue,{passive:true});
+    resize?.observe(viewport);resize?.observe(table);
+  }
+  new MutationObserver(queue).observe(app,{attributes:true,attributeFilter:["data-layout","data-nomen-load"]});
+  phone.addEventListener("change",queue);
+  window.addEventListener("resize",queue,{passive:true});
+  queue();
 })();
 </script>
 </body>
