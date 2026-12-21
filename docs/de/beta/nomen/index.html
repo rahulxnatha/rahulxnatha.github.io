@@ -253,7 +253,7 @@
 </style>
 <style>
 .phone-menu-trigger,.nomen-phone-drawer{display:none}
-@media screen and (max-width:700px){
+@media screen and (max-width: 1279px), screen and (max-width: 1366px) and (pointer: coarse){
  .control-bar{flex-wrap:nowrap;gap:7px;padding:7px 10px;--nomen-header-control-height:44px}
  .control-bar .nomen-brand{gap:5px;margin:0}
  .control-bar .nomen-brand-mark{height:21px}
@@ -261,7 +261,7 @@
  .control-bar .nomen-page-control{position:static}
  .control-bar .nomen-page-control>.control-button{padding-inline:4px;gap:4px;font-size:13px}
  .control-bar .nomen-page-control .nomen-caret{width:10px;height:10px}
- .control-bar>.nomen-tools{flex:1 1 0;min-width:0}
+ .control-bar>.nomen-tools{flex:1 1 0;min-width:0;max-width:min(100%,460px)}
  .control-bar .nomen-search{width:100%;flex:1 1 0;padding:0 8px;gap:4px}
  .control-bar .nomen-search input{font-size:16px;padding-inline:0}
  .phone-menu-trigger,.nomen-drawer-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text);cursor:pointer}
@@ -275,7 +275,7 @@
  .nomen-drawer-controls .view-switch{display:flex;width:100%;height:44px}
  .nomen-drawer-controls .view-switch button{flex:1;height:100%;font-size:14px}
  .nomen-drawer-controls .control{display:block;width:100%;min-width:0}
- .nomen-drawer-controls .control-button{display:flex;justify-content:space-between;align-items:center}
+ .nomen-drawer-controls .control-button{display:flex;width:100%;justify-content:space-between;align-items:center}
  .control-bar .nomen-drawer-controls .dropdown,.control-bar .nomen-drawer-controls #nounSettings{position:relative;inset:auto!important;width:100%;min-width:0;max-width:none;max-height:42dvh;margin:5px 0 0;box-shadow:none;overflow:auto;transform:none}
  .control-bar .nomen-drawer-controls .columns-dropdown:has(.more-control.open){overflow:auto;min-height:0}
  .control-bar .nomen-drawer-controls .columns-dropdown .more-dropdown{position:static;width:100%;min-width:0;max-width:none;margin-top:5px;box-shadow:none;transform:none}
@@ -2335,7 +2335,7 @@
      const menu=el.querySelector(":scope > .dropdown");
      if(!menu)return;
      menu.style.left="";menu.style.right="";
-     if(open&&window.innerWidth>700){
+     if(open&&!phoneHeader.matches){
        const rect=menu.getBoundingClientRect(),anchor=el.getBoundingClientRect();
        const edge=Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-rect.width-8));
        if(Math.abs(edge-rect.left)>1){menu.style.left=(edge-anchor.left)+"px";menu.style.right="auto";}
@@ -2367,7 +2367,7 @@
       else if(!event.shiftKey && document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
    }
  });
- const phoneHeader=matchMedia("(max-width:700px)");
+ const phoneHeader=matchMedia("(max-width: 1279px), (max-width: 1366px) and (pointer: coarse)");
  const phoneMenuButton=bar.querySelector(".phone-menu-trigger");
  const phoneDrawer=bar.querySelector(".nomen-phone-drawer");
  const phoneDrawerControls=phoneDrawer.querySelector(".nomen-drawer-controls");
