@@ -76,6 +76,20 @@
   .control:not(.open)>.dropdown,.more-control:not(.open)>.more-dropdown {display:none}
   .dropdown,.more-dropdown {max-width:calc(100vw - 20px)}
   .filter-dropdown,#nounSettings {max-height:min(55vh,480px);overflow:auto}
+  .nomen-chapter-control #chapterDropdown {width:min(430px,calc(100vw - 24px))}
+  .nomen-chapter-scroll {overflow-x:auto}
+  #nounChapterGrid {width:100%;min-width:294px;table-layout:auto;border-collapse:separate;border-spacing:2px;font-size:12px;text-align:center}
+  #nounChapterGrid :is(th,td) {padding:0;text-align:center;min-width:20px;white-space:nowrap}
+  #nounChapterGrid th {font-weight:600;color:var(--text-secondary)}
+  #nounChapterGrid th[scope=row] {padding-inline:2px}
+  .nomen-chapter-level {min-height:32px;padding:0 3px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-weight:600}
+  .nomen-chapter-level[aria-pressed=true] {background:var(--text);color:var(--surface)}
+  .nomen-chapter-pick {display:block;width:100%;min-height:32px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:14px}
+  .nomen-chapter-pick[aria-pressed=true] {background:var(--text);color:var(--surface);border-color:var(--text)}
+  .nomen-chapter-pick:enabled:hover {outline:1px solid var(--text-secondary);outline-offset:-2px}
+  .nomen-chapter-pick:disabled {opacity:.4;cursor:default}
+  .nomen-chapter-selection {margin:0;padding:2px 8px 6px;font-size:12px;color:var(--text-secondary)}
+  .nomen-drawer-controls .nomen-chapter-control #chapterDropdown {width:100%}
   .control-bar #nounSettings,.control-bar .control:has([data-filter=importance])>.dropdown {left:auto;right:0}
   .nested-back {display:none}
   .filter-status {margin:0;padding:5px 10px;max-width:100%;overflow-wrap:anywhere}
@@ -543,121 +557,23 @@
 
 
 
-        <!-- =================================================
-             LEVEL
-             ================================================= -->
-
-        <div class="control">
-
-            <button
-                type="button"
-                class="control-button"
-            >
-                <span>Level</span>
-                <span class="arrow">▼</span>
+        <div class="control nomen-chapter-control">
+            <button type="button" class="control-button" aria-controls="chapterDropdown">
+                <span>Level / Kapitel</span><span class="arrow" aria-hidden="true">▼</span>
             </button>
-
-
-            <div
-                class="dropdown filter-dropdown"
-                id="levelDropdown"
-            >
-
-                <div class="dropdown-section">
-                    level
+            <div class="dropdown filter-dropdown" id="chapterDropdown">
+                <div class="dropdown-section">Select level and chapter</div>
+                <p id="nounChapterSelection" class="nomen-chapter-selection" aria-live="polite"></p>
+                <div class="nomen-chapter-scroll">
+                    <table id="nounChapterGrid" aria-label="Available level and chapter combinations"></table>
                 </div>
-
-
-                <div id="levelOptions"></div>
-
-
                 <div class="dropdown-divider"></div>
-
-
                 <div class="dropdown-actions">
-
-                    <button
-                        type="button"
-                        class="dropdown-action"
-                        data-all-filter="level"
-                    >
-                        all
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="dropdown-action"
-                        data-default-filter="level"
-                    >
-                        default
-                    </button>
-
+                    <button type="button" class="dropdown-action" id="nounChapterAll">All</button>
+                    <button type="button" class="dropdown-action" id="nounChapterDefault">Default</button>
                 </div>
-
             </div>
-
         </div>
-
-
-
-        <!-- =================================================
-             KAPITEL
-             ================================================= -->
-
-        <div class="control">
-
-            <button
-                type="button"
-                class="control-button"
-            >
-                <span>Kapitel</span>
-                <span class="arrow">▼</span>
-            </button>
-
-
-            <div
-                class="dropdown filter-dropdown"
-                id="chapterDropdown"
-            >
-
-                <div class="dropdown-section">
-                    Kapitel
-                </div>
-
-
-                <div id="chapterOptions"></div>
-
-
-                <div class="dropdown-divider"></div>
-
-
-                <div class="dropdown-actions">
-
-                    <button
-                        type="button"
-                        class="dropdown-action"
-                        data-all-filter="chapter"
-                    >
-                        all
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="dropdown-action"
-                        data-default-filter="chapter"
-                    >
-                        default
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
 
         <!-- =================================================
              THEMA
@@ -821,7 +737,7 @@
              RESET / PRINT
              ================================================= -->
 
-        <button type="button" class="nomen-build-version" id="nomenLayoutCheck" aria-haspopup="dialog" title="Check table layout">v26.12.24.3</button>
+        <button type="button" class="nomen-build-version" id="nomenLayoutCheck" aria-haspopup="dialog" title="Check table layout">v26.12.24.4</button>
 
         <button
             type="button"
@@ -1311,6 +1227,99 @@
  const desktopGrammarDefault = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
  const tableTarget = document.getElementById("tableContainer");
  const baseFilter = getFilteredRows;
+ const nounChapterGrid=document.getElementById("nounChapterGrid");
+ const nounChapterSelection=document.getElementById("nounChapterSelection");
+ const nounChapterPairs=new Set();
+ let nounChapterMode="default", nounChapterSource=null;
+ const nounLevel=row=>String(row[columnMap.level]??"").trim().toUpperCase();
+ const nounChapter=row=>String(row[columnMap.chapter]??"").trim();
+ const chapterPair=(level,chapter)=>level+":"+chapter;
+ const compareNounAxis=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+ function setNounChapterMode(mode){
+   nounChapterPairs.clear();
+   nounChapterMode=mode;
+   selectedLevels.clear();
+   selectedChapters.clear();
+   if(mode==="default")selectedLevels.add("A1");
+ }
+ function syncNounChapterGrid(){
+   if(nounChapterSource!==rows){
+     nounChapterSource=rows;
+     const levels=[...new Set(rows.map(nounLevel).filter(Boolean))].sort(compareNounAxis);
+     const chapters=[...new Set(rows.map(nounChapter).filter(Boolean))].sort(compareNounAxis);
+     const pairs=new Set(rows.map(row=>chapterPair(nounLevel(row),nounChapter(row))));
+     const head=document.createElement("thead"),body=document.createElement("tbody");
+     const header=head.insertRow();
+     const addHeading=(row,scope,label)=>{
+       const cell=document.createElement("th");
+       cell.scope=scope;cell.textContent=label;row.append(cell);
+     };
+     addHeading(header,"col","Level");
+     chapters.forEach(chapter=>addHeading(header,"col",chapter));
+     levels.forEach(level=>{
+       const line=body.insertRow();
+       addHeading(line,"row",level);
+       const levelToggle=document.createElement("button");
+       levelToggle.type="button";
+       levelToggle.className="nomen-chapter-level";
+       levelToggle.dataset.nounLevel=level;
+       levelToggle.textContent=level;
+       levelToggle.setAttribute("aria-label","All "+level+" chapters");
+       const levelPairs=chapters.map(chapter=>chapterPair(level,chapter)).filter(key=>pairs.has(key));
+       levelToggle.disabled=!levelPairs.length;
+       levelToggle.addEventListener("click",()=>{
+         if(nounChapterMode!=="pairs")setNounChapterMode("pairs");
+         const remove=levelPairs.every(key=>nounChapterPairs.has(key));
+         levelPairs.forEach(key=>remove?nounChapterPairs.delete(key):nounChapterPairs.add(key));
+         if(!nounChapterPairs.size)setNounChapterMode("default");
+         renderTable();
+         sheetScroll.scrollTop=0;
+       });
+       line.firstElementChild.replaceChildren(levelToggle);
+       chapters.forEach(chapter=>{
+         const cell=line.insertCell();
+         const key=chapterPair(level,chapter);
+         const toggle=document.createElement("button");
+         toggle.type="button";
+         toggle.className="nomen-chapter-pick";
+         toggle.dataset.nounPair=key;
+         toggle.title=level+" · Kapitel "+chapter;
+         toggle.setAttribute("aria-label",level+" Kapitel "+chapter);
+         toggle.disabled=!pairs.has(key);
+         toggle.addEventListener("click",()=>{
+           if(nounChapterMode!=="pairs")setNounChapterMode("pairs");
+           if(nounChapterPairs.has(key))nounChapterPairs.delete(key);
+           else nounChapterPairs.add(key);
+           if(!nounChapterPairs.size)setNounChapterMode("default");
+           renderTable();
+           sheetScroll.scrollTop=0;
+         });
+         cell.append(toggle);
+       });
+     });
+     nounChapterGrid.replaceChildren(head,body);
+   }
+   nounChapterGrid.querySelectorAll("[data-noun-pair]").forEach(toggle=>{
+     const picked=nounChapterMode==="pairs"&&!toggle.disabled&&nounChapterPairs.has(toggle.dataset.nounPair);
+     toggle.setAttribute("aria-pressed",String(picked));
+     toggle.textContent=toggle.disabled?"–":picked?"✓":"";
+   });
+   nounChapterGrid.querySelectorAll("[data-noun-level]").forEach(toggle=>{
+     const active=[...toggle.closest("tr").querySelectorAll("[data-noun-pair]:enabled")];
+     toggle.setAttribute("aria-pressed",String(active.length>0&&active.every(cell=>nounChapterPairs.has(cell.dataset.nounPair))));
+   });
+   nounChapterSelection.textContent=nounChapterMode==="pairs"
+     ? nounChapterPairs.size+" selected"
+     : nounChapterMode==="all"?"Showing all levels and chapters.":"Default: showing all A1 chapters.";
+ }
+ document.getElementById("chapterDropdown").addEventListener("click",event=>event.stopPropagation());
+ for(const [id,mode] of [["nounChapterAll","all"],["nounChapterDefault","default"]]){
+   document.getElementById(id).addEventListener("click",()=>{
+     setNounChapterMode(mode);
+     renderTable();
+     sheetScroll.scrollTop=0;
+   });
+ }
  const plain = s => String(s ?? "").toLocaleLowerCase("de").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const matchingColumns = ["english","masculine","feminine","neuter","plural"];
  const baseVisibleColumns=getVisibleColumnKeys;
@@ -1481,7 +1490,10 @@
  let grammarFocus = null;
  let refStatus = document.getElementById("grammarStatus");
  getFilteredRows = function(){
-   const filtered = baseFilter();
+   const candidates=baseFilter();
+   const filtered=nounChapterMode==="pairs"
+     ? candidates.filter(row=>nounChapterPairs.has(chapterPair(nounLevel(row),nounChapter(row))))
+     : candidates;
    const tokens = plain(search.value).trim().split(/\s+/).filter(Boolean);
    return tokens.length ? filtered.filter(row => {
      const words = matchingColumns.map(key => plain(row[columnMap[key]])).join(" ");
@@ -1510,6 +1522,7 @@
     timer=setTimeout(()=>{renderTable();if(document.activeElement===search) sheetScroll.scrollTop=0;},90);
  });
  document.getElementById("resetButton").addEventListener("click",()=>{
+    setNounChapterMode("default");
     clearTimeout(timer);
     search.value="";
     fitSearchWidth();
@@ -1884,6 +1897,7 @@
    speechStatus.hidden=true;
    audioRail.replaceChildren();
    baseRender();
+   syncNounChapterGrid();
    const indices = getVisibleColumnKeys();
    const labels = indices.map(i => Object.keys(columnMap).find(key => columnMap[key] === i));
    Array.from(table.querySelectorAll("thead th"),(cell,i)=>{
@@ -1922,8 +1936,9 @@
    }
    const statusParts = [
      nounCount + (nounCount===1 ? " noun" : " nouns"),
-     selectedLevels.size ? "Level: " + Array.from(selectedLevels, v=>v.toUpperCase()).join(", ") : "All levels",
-     selectedChapters.size ? "Kapitel: " + Array.from(selectedChapters).join(", ") : "",
+     nounChapterMode==="pairs"
+       ? [...nounChapterPairs].sort(compareNounAxis).map(key=>key.replace(":"," Kap. ")).join(", ")
+       : selectedLevels.size ? "Level: " + Array.from(selectedLevels,v=>v.toUpperCase()).join(", ") : "All levels",
      selectedThemes.size ? "Thema: " + Array.from(selectedThemes).join(", ") : "",
      selectedImportance.size === 3 ? "All priorities" : Array.from(selectedImportance).join(", ") || "No priorities selected",
      search.value.trim() ? "Search: " + search.value.trim() : ""
