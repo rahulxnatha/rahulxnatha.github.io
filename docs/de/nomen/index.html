@@ -355,12 +355,6 @@
 @media print{.app .nomen-startup{display:none!important}}
 </style>
 <style id="nomenViewportSizing">
-@media screen and (min-width:1100px) {
-  .app[data-layout=table] #nounWorkspace{
-    box-sizing:border-box;
-    width:calc(var(--sheet-fit,35rem) + var(--noun-scrollbar-gutter,0px));
-  }
-}
 @media screen {
   .sheet-scroll,.grammar-pin-band{overflow-anchor:none}
   .app[data-layout=table] #nounTable :is(th,td),#grammarReferenceTable :is(th,td){overflow:hidden}
@@ -1928,11 +1922,6 @@
      return;
    }
    if(measure&&sheetScroll.clientWidth>0){
-     // Include the vertical scrollbar in the outer width, not in the word-sized columns.
-     const style=getComputedStyle(sheetScroll);
-     const borders=(parseFloat(style.borderLeftWidth)||0)+(parseFloat(style.borderRightWidth)||0);
-     const gutter=Math.max(0,sheetScroll.offsetWidth-sheetScroll.clientWidth-borders)+"px";
-     if(sheetScroll.style.getPropertyValue("--noun-scrollbar-gutter")!==gutter)sheetScroll.style.setProperty("--noun-scrollbar-gutter",gutter);
      const width=sheetScroll.clientWidth+"px";
      if(panel.style.getPropertyValue("--linked-grammar-width")!==width)panel.style.setProperty("--linked-grammar-width",width);
    }
