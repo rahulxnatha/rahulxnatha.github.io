@@ -25,6 +25,9 @@
   .app {height:100vh;height:100dvh;min-height:0;overflow:hidden}
   .main-area {flex:1 1 0;min-height:0;overflow:hidden;gap:12px;padding:14px 20px}
   .control-bar {flex-wrap:wrap;--nomen-header-control-height:38px}
+  .nomen-build-version {align-self:center;flex:none;color:var(--text-secondary);font-size:12px;white-space:nowrap}
+  .control-bar > .nomen-build-version {margin-inline-start:auto}
+  .nomen-build-version + #resetButton {margin-left:0}
   .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .noun-grid-with-audio {display:none}
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
   .nomen-brand {flex:none;margin-right:3px;font-size:18px;line-height:1}
@@ -811,6 +814,8 @@
         <!-- =================================================
              RESET / PRINT
              ================================================= -->
+
+        <span class="nomen-build-version" aria-label="Nomen version 26.12.24.1">v26.12.24.1</span>
 
         <button
             type="button"
@@ -2415,7 +2420,7 @@
  const phoneMenuButton=bar.querySelector(".phone-menu-trigger");
  const phoneDrawer=bar.querySelector(".nomen-phone-drawer");
  const phoneDrawerControls=phoneDrawer.querySelector(".nomen-drawer-controls");
- const phoneMenuItems=[bar.querySelector(".view-switch"),...bar.querySelectorAll(":scope > .control,:scope > .header-action")].map(el=>{
+ const phoneMenuItems=[bar.querySelector(".view-switch"),...bar.querySelectorAll(":scope > .control,:scope > .header-action,:scope > .nomen-build-version")].map(el=>{
    const marker=document.createComment("desktop control slot");
    el.before(marker);
    return {el,marker};
