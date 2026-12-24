@@ -27,6 +27,9 @@
   .control-bar {flex-wrap:wrap;--nomen-header-control-height:38px}
   .nomen-build-version {align-self:center;flex:none;color:var(--text-secondary);font-size:12px;white-space:nowrap}
   .control-bar > .nomen-build-version {margin-inline-start:auto}
+  .nomen-build-version {background:none;border:0;padding:2px 0;cursor:pointer}
+  #nomenLayoutReport {max-width:calc(100% - 32px);border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+  #nomenLayoutReport pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .nomen-build-version + #resetButton {margin-left:0}
   .control-bar[data-locked=true]>:not(.nomen-brand),.app:has(.control-bar[data-locked=true]) .noun-grid-with-audio {display:none}
   .nomen-brand,.nomen-tools,.nomen-search,.view-switch {display:flex;align-items:center;gap:7px}
@@ -815,7 +818,7 @@
              RESET / PRINT
              ================================================= -->
 
-        <span class="nomen-build-version" aria-label="Nomen version 26.12.24.1">v26.12.24.1</span>
+        <button type="button" class="nomen-build-version" id="nomenLayoutCheck" aria-haspopup="dialog" title="Check table layout">v26.12.24.2</button>
 
         <button
             type="button"
@@ -2543,6 +2546,46 @@
   phone.addEventListener("change",queue);
   window.addEventListener("resize",queue,{passive:true});
   queue();
+})();
+</script>
+
+<dialog id="nomenLayoutReport" aria-label="Nomen layout check">
+  <strong>Nomen layout check</strong>
+  <pre id="nomenLayoutNumbers"></pre>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+<script>
+(() => {
+  const button=document.getElementById("nomenLayoutCheck");
+  const report=document.getElementById("nomenLayoutReport");
+  const metrics=document.getElementById("nomenLayoutNumbers");
+  const sheet=document.getElementById("nounWorkspace");
+  const table=document.getElementById("nounTable");
+  const plane=sheet.querySelector(".sheet-plane");
+  const grammar=document.getElementById("grammarReferenceContainer");
+  const round=(value)=>Math.round(value*100)/100;
+  const width=(element)=>round(element.getBoundingClientRect().width);
+  const dimensions=(name,element)=>name+" box/client/scroll: "+[width(element),element.clientWidth,element.scrollWidth].join(" / ");
+  button.addEventListener("click",()=>{
+    const top=table.tHead?.rows[table.tHead.rows.length-1];
+    const cols=top?Array.from(top.cells,cell=>width(cell)):[];
+    const lines=[
+      button.textContent+" | "+document.querySelector(".app").dataset.layout,
+      "Viewport: "+window.innerWidth+" × "+window.innerHeight+" | CSS scale: "+window.devicePixelRatio,
+      "Wide mode: "+(matchMedia("screen and (min-width:1100px)").matches?"yes":"no"),
+      "Available / row: "+document.querySelector(".main-area").clientWidth+" / "+width(sheet.parentElement),
+      dimensions("Scroll area",sheet),
+      dimensions("Table plane",plane),
+      dimensions("Nouns",table),
+      dimensions("Grammar",grammar),
+      "Columns: "+cols.join(" + "),
+      "Target sheet / scroll area: "+(sheet.style.getPropertyValue("--sheet-fit")||"none")+" / "+(sheet.style.getPropertyValue("--nomen-scrollport-fit")||"none"),
+      "Scroll position: "+sheet.scrollLeft+" / "+Math.max(0,sheet.scrollWidth-sheet.clientWidth)
+    ].join("\n");
+    metrics.textContent=lines;
+    if(typeof report.showModal==="function")report.showModal();
+    else window.alert(lines);
+  });
 })();
 </script>
 </body>
