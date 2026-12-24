@@ -362,6 +362,9 @@
 </style>
 <style id="nomenViewportSizing">
 @media screen and (min-width:1100px) {
+  .app[data-layout=table] .noun-grid-with-audio{
+    width:var(--nomen-table-row-fit,auto);
+  }
   .app[data-layout=table] #nounWorkspace{
     box-sizing:border-box;
     width:var(--nomen-scrollport-fit,auto);
@@ -818,7 +821,7 @@
              RESET / PRINT
              ================================================= -->
 
-        <button type="button" class="nomen-build-version" id="nomenLayoutCheck" aria-haspopup="dialog" title="Check table layout">v26.12.24.2</button>
+        <button type="button" class="nomen-build-version" id="nomenLayoutCheck" aria-haspopup="dialog" title="Check table layout">v26.12.24.3</button>
 
         <button
             type="button"
@@ -1932,6 +1935,8 @@
  const sheetScroll=document.getElementById("nounWorkspace");
  const wideNomenTable=matchMedia("screen and (min-width:1100px)");
  const nounSheetPlane=sheetScroll.querySelector(".sheet-plane");
+ const nounTableRow=sheetScroll.parentElement;
+ const nounTableAudioRail=document.getElementById("nounAudioRail");
  function syncGrammarHorizontal(measure=false){
    if(app.dataset.layout!=="table"){
      if(measure)panel.style.removeProperty("--linked-grammar-width");
@@ -1943,8 +1948,17 @@
        const contentWidth=Math.max(Math.ceil(nounSheetPlane.getBoundingClientRect().width),nounSheetPlane.scrollWidth);
        const frameWidth=Math.max(0,sheetScroll.offsetWidth-sheetScroll.clientWidth);
        const fit=(contentWidth+frameWidth)+"px";
-       if(contentWidth&&sheetScroll.style.getPropertyValue("--nomen-scrollport-fit")!==fit){
-         sheetScroll.style.setProperty("--nomen-scrollport-fit",fit);
+       const railWidth=(nounTableAudioRail&&!nounTableAudioRail.hidden)?nounTableAudioRail.getBoundingClientRect().width:0;
+       const gap=railWidth?(parseFloat(getComputedStyle(nounTableRow).columnGap)||0):0;
+       const rowFit=Math.ceil(contentWidth+frameWidth+railWidth+gap)+"px";
+       if(contentWidth){
+         // Set the flex row's outer width too: the speaker rail must not shrink the scrollport.
+         if(nounTableRow.style.getPropertyValue("--nomen-table-row-fit")!==rowFit){
+           nounTableRow.style.setProperty("--nomen-table-row-fit",rowFit);
+         }
+         if(sheetScroll.style.getPropertyValue("--nomen-scrollport-fit")!==fit){
+           sheetScroll.style.setProperty("--nomen-scrollport-fit",fit);
+         }
        }
      }
      const width=sheetScroll.clientWidth+"px";
@@ -2580,6 +2594,7 @@
       dimensions("Grammar",grammar),
       "Columns: "+cols.join(" + "),
       "Target sheet / scroll area: "+(sheet.style.getPropertyValue("--sheet-fit")||"none")+" / "+(sheet.style.getPropertyValue("--nomen-scrollport-fit")||"none"),
+      "Target outer row: "+(sheet.parentElement.style.getPropertyValue("--nomen-table-row-fit")||"none"),
       "Scroll position: "+sheet.scrollLeft+" / "+Math.max(0,sheet.scrollWidth-sheet.clientWidth)
     ].join("\n");
     metrics.textContent=lines;
