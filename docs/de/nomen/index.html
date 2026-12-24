@@ -355,6 +355,12 @@
 @media print{.app .nomen-startup{display:none!important}}
 </style>
 <style id="nomenViewportSizing">
+@media screen and (min-width:1100px) {
+  .app[data-layout=table] #nounWorkspace{
+    box-sizing:border-box;
+    width:var(--nomen-scrollport-fit,auto);
+  }
+}
 @media screen {
   .sheet-scroll,.grammar-pin-band{overflow-anchor:none}
   .app[data-layout=table] #nounTable :is(th,td),#grammarReferenceTable :is(th,td){overflow:hidden}
@@ -1916,12 +1922,23 @@
  };
 
  const sheetScroll=document.getElementById("nounWorkspace");
+ const wideNomenTable=matchMedia("screen and (min-width:1100px)");
+ const nounSheetPlane=sheetScroll.querySelector(".sheet-plane");
  function syncGrammarHorizontal(measure=false){
    if(app.dataset.layout!=="table"){
      if(measure)panel.style.removeProperty("--linked-grammar-width");
      return;
    }
    if(measure&&sheetScroll.clientWidth>0){
+     if(wideNomenTable.matches&&nounSheetPlane){
+       // Give the scrollport the whole word-sized sheet, including any scrollbar and border.
+       const contentWidth=Math.max(Math.ceil(nounSheetPlane.getBoundingClientRect().width),nounSheetPlane.scrollWidth);
+       const frameWidth=Math.max(0,sheetScroll.offsetWidth-sheetScroll.clientWidth);
+       const fit=(contentWidth+frameWidth)+"px";
+       if(contentWidth&&sheetScroll.style.getPropertyValue("--nomen-scrollport-fit")!==fit){
+         sheetScroll.style.setProperty("--nomen-scrollport-fit",fit);
+       }
+     }
      const width=sheetScroll.clientWidth+"px";
      if(panel.style.getPropertyValue("--linked-grammar-width")!==width)panel.style.setProperty("--linked-grammar-width",width);
    }
