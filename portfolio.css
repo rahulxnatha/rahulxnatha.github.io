@@ -661,6 +661,7 @@ html.dark { color-scheme: dark; background: #000; }
 
 /* The top bar follows label width, and the sidebar highlight follows the text. */
 #app-container #header-nav-container {
+  box-sizing: border-box;
   flex: 0 1 auto;
   width: fit-content;
   max-width: min(26rem, 48vw);
@@ -681,6 +682,8 @@ html.dark { color-scheme: dark; background: #000; }
   isolation: isolate;
   display: inline-block;
   max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 /* A neutral glass capsule: soft edge, a light-catching rim, and no left stripe. */
 #app-container #left-nav-scroll {
@@ -710,7 +713,7 @@ html.dark { color-scheme: dark; background: #000; }
 }
 #app-container .left-nav-active .portfolio-nav-label::before {
   z-index: -1;
-  inset: calc(-.23em - 1px) calc(-.48em - 3px);
+  inset: -4px -14px;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   #app-container #left-nav-scroll #left-nav-selection::before,
@@ -833,7 +836,7 @@ html.dark { color-scheme: dark; background: #000; }
   z-index: 0; pointer-events: none;
   width: 0; height: 0; opacity: 0;
 }
-#left-nav-selection::before { inset: -1px -3px; }
+#left-nav-selection::before { inset: 0; }
 #left-nav-selection[data-ready="true"] { opacity: 1; }
 #left-nav-selection[data-animate="true"] { transition: transform 350ms ease-in-out, width 350ms ease-in-out, height 350ms ease-in-out; }
 #app-container #left-nav-scroll.has-selection-slider .portfolio-nav-label { z-index: 1; }
