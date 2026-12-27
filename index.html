@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-acrylic16" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-focus17" />
   </head>
 
   <body
@@ -1003,7 +1003,7 @@ ${
                         </div>
                     </div>
                     
-                    <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="submitPortfolioSearch(event)" onfocusout="if(!this.contains(event.relatedTarget))closePortfolioSuggestions()">
+                    <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="submitPortfolioSearch(event)" onclick="if(!event.target.closest('button,#portfolio-search-suggestions'))document.getElementById('portfolio-search-input')?.focus({preventScroll:true})" onfocusout="if(!this.contains(event.relatedTarget))closePortfolioSuggestions()">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
                         <button type="button" id="portfolio-search-clear" hidden aria-label="Clear search" onclick="clearPortfolioSearch(true)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
