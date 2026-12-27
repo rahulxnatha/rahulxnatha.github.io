@@ -65,22 +65,6 @@
         }
       }
 
-      /* Loader specific native dark mode fallback */
-      @media (prefers-color-scheme: dark) {
-        #loader-wrapper {
-          background-color: #0b1120;
-          color: #f8fafc;
-        }
-
-        #loader-main-text {
-          color: #ffffff !important;
-        }
-
-        #loader-status {
-          color: #60a5fa !important;
-        }
-      }
-
       /* Fixed Layout */
       #main-wrapper {
         display: flex;
@@ -411,3 +395,71 @@
 .dark #custom-nav-menu, .dark #search-results { background-color: #171717; border-color: var(--p-line); }
 .dark #layout-slider { background-color: #373737; }
 .dark #pinned-chat-tab, .dark #pinned-add-tab { background-color: transparent; }
+
+/* Neutral black canvas; reflect light only on the controls above it. */
+#app-container {
+  --glass-edge: #ffffffb0;
+  --glass-fill: #ffffff48;
+  --glass-glint: #ffffffc4;
+  --glass-shadow: #0f172a20;
+}
+#left-nav .left-nav-active, .dark #left-nav .left-nav-active,
+#layout-slider {
+  color: inherit;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(160deg, var(--glass-glint), var(--glass-fill) 36%, var(--glass-fill) 72%, var(--glass-glint));
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px #ffffff45, 0 3px 12px var(--glass-shadow);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#left-nav .left-nav-active, .dark #left-nav .left-nav-active {
+  margin-inline: .45rem;
+  padding-inline-start: .65rem;
+  padding-inline-end: .65rem;
+}
+#left-nav .left-nav-active[id^="left-nav-sub-"] { padding-inline-start: 1.65rem; }
+@supports (backdrop-filter: url("#portfolio-glass-refraction")) {
+  #left-nav .left-nav-active, .dark #left-nav .left-nav-active,
+  #layout-slider { backdrop-filter: url("#portfolio-glass-refraction") blur(5px); }
+}
+#layout-view-pill { box-shadow: inset 0 0 0 1px #8883; }
+#layout-view-pill button { min-width: 0; }
+#dynamic-breadcrumbs { min-width: min(6rem, 100%); }
+html.dark { color-scheme: dark; background: #000; }
+.dark #app-container {
+  --p-surface: #101010;
+  --p-accent: #eee;
+  --p-focus: #eee;
+  --p-accent-soft: #202020;
+  --glass-edge: #ffffff3b;
+  --glass-fill: #ffffff12;
+  --glass-glint: #ffffff31;
+  --glass-shadow: #0008;
+}
+.dark #loader-wrapper, .dark #left-nav-scroll,
+.dark #aside-content, .dark #chat-input { background-color: #000; }
+.dark #loader-status { color: #d4d4d4; }
+.dark #app-container :is([class~="dark:bg-slate-900"],[class~="dark:bg-darkBg"]) { background-color: #000; }
+.dark #app-container :is([class~="dark:bg-slate-800"],[class~="dark:bg-darkCard"],[class~="dark:bg-slate-800/80"],[class~="dark:bg-slate-900/50"]) { background-color: #151515; }
+.dark #app-container :is([class~="dark:bg-slate-700"],[class~="dark:bg-slate-700/50"],[class~="dark:bg-slate-600"],[class~="dark:bg-slate-800/50"],[class~="dark:bg-blue-900/30"],[class~="dark:bg-blue-900/20"]) { background-color: #232323; }
+.dark #app-container :is([class~="dark:border-slate-700"],[class~="dark:border-slate-800"],[class~="dark:border-slate-600"]) { border-color: #343434; }
+.dark #app-container :is([class~="dark:hover:bg-slate-700"],[class~="dark:hover:bg-slate-800"],[class~="dark:hover:bg-slate-800/80"],[class~="dark:hover:bg-slate-700/50"]):hover { background-color: #252525; }
+.dark #app-container :is([class~="text-secondary"],[class~="dark:text-blue-400"],[class~="text-blue-300"]) { color: #e5e5e5; }
+.dark #app-container :is([class~="text-slate-400"],[class~="dark:text-slate-400"],[class~="text-slate-500"]) { color: #b5b5b5; }
+.dark #app-container :is([class~="bg-secondary"],[class~="bg-blue-600"]) { background-color: #303030; }
+.dark #app-container :is([class~="hover:bg-blue-600"],[class~="hover:bg-blue-700"]):hover { background-color: #454545; }
+.dark #app-container :is([class~="hover:text-secondary"]):hover { color: #fff; }
+.dark #app-container :is([class~="focus:border-secondary"]):focus { border-color: #acacac; }
+.dark #app-container #left-nav-scroll { background: #000; }
+.dark #app-container #aside-content { background: #000; }
+.dark #app-container #right-aside :is(#pinned-chat-tab,#pinned-add-tab) { background: transparent; }
+.dark #app-container #layout-slider { background: linear-gradient(160deg, var(--glass-glint), var(--glass-fill) 36%, var(--glass-fill) 72%, var(--glass-glint)); }
+.dark #app-container #top img { border-color: #303030; }
+.dark #app-container .nav-sub-container > .absolute.inset-0 { background-color: #0c0c0ceb; }
+.dark ::-webkit-scrollbar-thumb { background-color: #414141; }
+.dark ::-webkit-scrollbar-thumb:hover { background-color: #626262; }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  #left-nav .left-nav-active, .dark #left-nav .left-nav-active,
+  #app-container #layout-slider, .dark #app-container #layout-slider { background: var(--p-surface); outline: 1px solid currentColor; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
