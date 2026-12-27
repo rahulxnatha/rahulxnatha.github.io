@@ -1161,24 +1161,25 @@ html.dark { color-scheme: dark; background: #000; }
   --live-surface: 252 252 253;
 }
 .dark #app-container { --live-ink: 238 238 238; --live-surface: 14 14 14; }
-#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper { isolation: isolate; }
-#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper::before {
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) { isolation: isolate; }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper { background: transparent; }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"])::before {
   content: "";
-  position: absolute;
+  position: fixed;
   z-index: -1;
   inset: -16%;
   pointer-events: none;
   background-repeat: no-repeat;
 }
 /* Two distinct palettes, both with a highlight on the left for the sidebar lens. */
-#app-container[data-portfolio-wallpaper="waves"] #main-wrapper::before {
+#app-container[data-portfolio-wallpaper="waves"]::before {
   background-image:
     radial-gradient(ellipse at 18% 20%, rgb(41 218 203 / .74), transparent 43%),
     radial-gradient(ellipse at 66% 57%, rgb(36 125 240 / .58), transparent 53%),
     repeating-linear-gradient(165deg, transparent 0 42px, rgb(183 245 244 / .13) 45px, transparent 49px 74px),
     linear-gradient(150deg, #159ebe, #16477f 57%, #101e49);
 }
-#app-container[data-portfolio-wallpaper="orbit"] #main-wrapper::before {
+#app-container[data-portfolio-wallpaper="orbit"]::before {
   background-image:
     radial-gradient(circle at 11px 29px, rgb(255 244 223 / .91) 0 1px, transparent 1.9px),
     radial-gradient(circle at 87px 42px, rgb(181 221 255 / .72) 0 1px, transparent 1.8px),
@@ -1197,10 +1198,10 @@ html.dark { color-scheme: dark; background: #000; }
   background-color: rgb(var(--live-surface) / .58);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="waves"] #main-wrapper::before {
+  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="waves"]::before {
     animation: portfolio-wave-drift 22s ease-in-out infinite alternate;
   }
-  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="orbit"] #main-wrapper::before {
+  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="orbit"]::before {
     animation: portfolio-orbit-drift 29s ease-in-out infinite alternate;
   }
 }
@@ -1213,7 +1214,7 @@ html.dark { color-scheme: dark; background: #000; }
   to { transform: translate3d(-4%, 5%, 0) rotate(5deg); }
 }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper::before { display: none; }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"])::before { display: none; }
   #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content :is(#top,#left-content-dynamic > section,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
     background-color: var(--p-surface);
   }
@@ -1300,4 +1301,73 @@ html.dark { color-scheme: dark; background: #000; }
       backdrop-filter: url("#portfolio-glass-refraction") blur(5px) saturate(135%);
     }
   }
+}
+
+/* The viewport, not stacked height calculations, defines the pane bottoms. */
+#app-container > #main-wrapper {
+  position: fixed;
+  inset: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)) 0 0;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  align-items: stretch;
+}
+#app-container :is(#left-nav,#left-content,#right-aside,#aside-body-wrapper,#aside-content) { min-block-size: 0; }
+#app-container #left-nav-scroll { position: relative; top: auto; height: 100%; }
+#app-container :is(#right-aside.aps-max,#settings-menu) {
+  top: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
+}
+@media (max-width: 767.98px) {
+  #app-container #right-aside.aps-dock { top: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)); }
+}
+@media (max-width: 639.98px) {
+  #app-container #custom-nav-menu { top: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)); }
+}
+#app-container :where(#left-nav-scroll,#left-content,#aside-content,#chat-window,#settings-menu,#custom-nav-menu,.pill-dropdown-content,#portfolio-search-suggestions,#portfolio-diagnostics-values) {
+  scrollbar-width: thin;
+}
+@media (not (forced-colors: active)) {
+  #app-container { scrollbar-color: rgb(var(--wall-thumb-rgb) / .48) transparent; }
+  #app-container :where(#left-nav-scroll,#left-content,#aside-content,#chat-window,#settings-menu,#custom-nav-menu,.pill-dropdown-content,#portfolio-search-suggestions)::-webkit-scrollbar { width: 8px; height: 8px; }
+  #app-container ::-webkit-scrollbar-track { background: transparent; }
+  #app-container ::-webkit-scrollbar-thumb { background: rgb(var(--wall-thumb-rgb) / .48); border-radius: 999px; }
+}
+#app-container #portfolio-version-badge {
+  padding: .18rem .36rem;
+  min-width: 0;
+  min-height: 1.85rem;
+  border-radius: .45rem;
+  font: 650 .64rem/1 ui-monospace, monospace;
+  color: var(--menu-ink);
+  cursor: pointer;
+}
+#portfolio-layout-diagnostics {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--menu-edge);
+  background: var(--menu-solid);
+  color: var(--menu-ink);
+  margin: auto;
+}
+#portfolio-layout-diagnostics::backdrop { background: rgb(0 0 0 / .55); }
+#portfolio-layout-diagnostics h2 { font-size: 1.15rem; font-weight: 700; }
+#portfolio-layout-diagnostics p { margin-block: .5rem; font-size: .8rem; }
+#portfolio-diagnostics-values {
+  user-select: text;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 45vh;
+  padding: .65rem;
+  border-radius: .6rem;
+  background: var(--menu-hover);
+  font-size: .72rem;
+}
+.portfolio-diagnostics-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .45rem; }
+.portfolio-diagnostics-actions button {
+  min-height: 2.5rem;
+  padding-inline: .75rem;
+  border: 1px solid var(--menu-edge);
+  border-radius: .55rem;
+  font-size: .8rem;
 }
