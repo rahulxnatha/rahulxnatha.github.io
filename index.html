@@ -3777,9 +3777,9 @@ updateVerifyButtonState();
         // Fit the complete label box (including wrapped lines) and keep the
         // rounded ends outside the text, without clipping at the sidebar edge.
         const leftInset = t.left - r.left - rail.clientLeft + rail.scrollLeft;
-        const x = Math.max(4, leftInset - 14);
-        const right = Math.min(rail.clientWidth - 4, leftInset + t.width + 14);
-        const padY = 4;
+        const x = Math.max(4, leftInset - 18);
+        const right = Math.min(rail.clientWidth - 4, leftInset + t.width + 18);
+        const padY = 7;
         const y = t.top - r.top - rail.clientTop + rail.scrollTop - padY;
         slider.dataset.animate = String(animate && !reduceAnimations && slider.dataset.ready === "true");
         slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
