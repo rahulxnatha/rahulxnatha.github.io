@@ -546,3 +546,115 @@ html.dark { color-scheme: dark; background: #000; }
     width: auto; max-width: none;
   }
 }
+
+/* Shared menu material: translucent enough to show context, dense enough for labels. */
+#app-container {
+  --menu-glass: rgb(250 251 253 / .78);
+  --menu-solid: #fbfcfd;
+  --menu-edge: rgb(70 85 106 / .22);
+  --menu-highlight: rgb(255 255 255 / .9);
+  --menu-hover: rgb(40 56 81 / .09);
+  --menu-selected: rgb(40 56 81 / .14);
+  --menu-ink: #172334;
+  --menu-shadow: rgb(15 23 42 / .21);
+  --rail-fill: #e8edf4;
+  --rail-edge: #c5cfdd;
+  --rail-ink: #172334;
+}
+.dark #app-container {
+  --menu-glass: rgb(24 24 24 / .81);
+  --menu-solid: #191919;
+  --menu-edge: rgb(255 255 255 / .23);
+  --menu-highlight: rgb(255 255 255 / .26);
+  --menu-hover: rgb(255 255 255 / .11);
+  --menu-selected: rgb(255 255 255 / .17);
+  --menu-ink: #f2f2f2;
+  --menu-shadow: rgb(0 0 0 / .55);
+  --rail-fill: #242424;
+  --rail-edge: #545454;
+  --rail-ink: #fff;
+}
+#app-container :is(#header-nav-container, .custom-dropdown-wrapper > button,
+  .pill-dropdown-container > button, #social-platform) {
+  border-color: var(--menu-edge);
+  background-color: var(--menu-solid);
+  color: var(--menu-ink);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 6px var(--menu-shadow);
+}
+#app-container :is(#custom-nav-menu, #settings-menu, .custom-dropdown,
+  .pill-dropdown-content, #search-results) {
+  background-color: var(--menu-solid);
+  color: var(--menu-ink);
+  border: 1px solid var(--menu-edge);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 14px 34px var(--menu-shadow);
+}
+#app-container :is(#custom-nav-menu, .custom-dropdown, .pill-dropdown-content, #search-results) { padding: .3rem; }
+#app-container :is(#custom-nav-menu .nav-menu-item, .custom-dropdown .dropdown-item, .pill-dropdown-content > div) {
+  border-color: transparent;
+  border-radius: .65rem;
+  background-color: transparent;
+  color: inherit;
+}
+#app-container :is(#custom-nav-menu .nav-menu-item, .custom-dropdown .dropdown-item, .pill-dropdown-content > div):is(:hover,:focus-visible) { background-color: var(--menu-hover); }
+#app-container :is(#custom-nav-menu .nav-menu-item.text-secondary, .custom-dropdown .dropdown-item[data-selected="true"]) { background-color: var(--menu-selected); color: var(--menu-ink); font-weight: 650; }
+#app-container #nav-dropdown-btn { border-color: var(--menu-edge); color: var(--menu-ink); border-radius: 0; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #app-container :is(#header-nav-container, #custom-nav-menu, #settings-menu,
+    .custom-dropdown-wrapper > button, .custom-dropdown, .pill-dropdown-container > button,
+    .pill-dropdown-content, #search-results, #social-platform) {
+    background-color: var(--menu-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+  }
+  /* Avoid making the header trigger a containing block for its mobile menu. */
+  #app-container #header-nav-container { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  #app-container #social-platform::picker(select) {
+    background-color: var(--menu-solid); border-color: var(--menu-edge);
+    color: var(--menu-ink);
+    box-shadow: inset 0 1px 0 var(--menu-highlight), 0 14px 34px var(--menu-shadow);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    #app-container #social-platform::picker(select) {
+      background-color: var(--menu-glass); backdrop-filter: blur(16px) saturate(115%);
+    }
+  }
+  #app-container #social-platform option:is(:checked, :hover, :focus-visible) { background-color: var(--menu-selected); }
+}
+
+/* Stable selected-state capsule for the text-heavy sidebar; no edge stripe or distortion. */
+#app-container #left-nav-scroll :is(#left-nav-top,[id^="left-nav-sec-"],[id^="left-nav-sub-"]) {
+  margin-inline: .55rem;
+  border-radius: .8rem;
+  padding-inline: .75rem;
+  opacity: 1;
+}
+#app-container #left-nav-scroll [id^="left-nav-sub-"] { padding-inline-start: 1.6rem; }
+#app-container #left-nav-scroll .left-nav-active {
+  color: var(--rail-ink);
+  border: 0;
+  background: var(--rail-fill);
+  box-shadow: inset 0 0 0 1px var(--rail-edge), inset 0 1px 0 var(--menu-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-weight: 650;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #app-container :is(#header-nav-container, #custom-nav-menu, #settings-menu,
+    .custom-dropdown-wrapper > button, .custom-dropdown, .pill-dropdown-container > button,
+    .pill-dropdown-content, #search-results, #social-platform) {
+    background-color: var(--menu-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    #app-container #social-platform::picker(select) { background-color: var(--menu-solid); backdrop-filter: none; }
+  }
+}
+@media (forced-colors: active) {
+  #app-container #left-nav-scroll .left-nav-active { outline: 2px solid Highlight; outline-offset: -2px; }
+  #app-container #social-platform { appearance: auto; }
+}
