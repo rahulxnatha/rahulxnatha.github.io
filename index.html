@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-rail11" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-search12" />
   </head>
 
   <body
@@ -992,11 +992,12 @@ ${
                         </div>
                     </div>
                     
-                    <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="event.preventDefault();handleSearch(document.getElementById('portfolio-search-input').value)">
+                    <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="submitPortfolioSearch(event)" onfocusout="if(!this.contains(event.relatedTarget))closePortfolioSuggestions()">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" aria-controls="portfolio-search-results" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Escape'){clearPortfolioSearch();}">
+                        <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
                         <button type="button" id="portfolio-search-clear" hidden aria-label="Clear search" onclick="clearPortfolioSearch(true)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         <button type="button" id="portfolio-search-mic" aria-label="Search by voice" aria-pressed="false" title="Search by voice using your browser" onclick="togglePortfolioVoiceSearch()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+                        <div id="portfolio-search-suggestions" role="listbox" aria-label="Suggested portfolio results" hidden></div>
                         <span id="portfolio-voice-status" class="sr-only" role="status"></span>
                     </form>
 
@@ -2996,6 +2997,8 @@ updateVerifyButtonState();
       let portfolioSearchScroll = 0;
       let portfolioSpeech = null;
       let portfolioSearchIndex = null;
+      let portfolioSuggestions = [];
+      let portfolioSuggestionIndex = -1;
       const portfolioStopWords = new Set("a an the of in on for and to is are what where when who how does did do has have can i me you your about show tell".split(" "));
 
       function searchPlainText(value) {
@@ -3061,6 +3064,78 @@ updateVerifyButtonState();
         return (left ? "…" : "") + description.slice(left, right).trim() + (right < description.length ? "…" : "");
       }
 
+      function closePortfolioSuggestions() {
+        const list = document.getElementById("portfolio-search-suggestions");
+        const input = document.getElementById("portfolio-search-input");
+        portfolioSuggestionIndex = -1;
+        list?.querySelector('[aria-selected="true"]')?.setAttribute("aria-selected", "false");
+        if (list) list.hidden = true;
+        input?.setAttribute("aria-expanded", "false");
+        input?.removeAttribute("aria-activedescendant");
+      }
+
+      function openPortfolioSuggestions() {
+        const input = document.getElementById("portfolio-search-input");
+        const list = document.getElementById("portfolio-search-suggestions");
+        if (!input || !list || !input.value.trim() || !portfolioSuggestions.length) return;
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+      }
+
+      function selectPortfolioSuggestion(item) {
+        if (!item) return;
+        closePortfolioSuggestions();
+        if (aps === "closed" || aps === "min") aps = "dock";
+        openTab(item.id);
+      }
+
+      function renderPortfolioSuggestions(items) {
+        const list = document.getElementById("portfolio-search-suggestions");
+        if (!list) return;
+        closePortfolioSuggestions();
+        portfolioSuggestions = items.slice(0, 5);
+        list.replaceChildren(...portfolioSuggestions.map((item, index) => {
+          const option = document.createElement("div");
+          option.id = "portfolio-suggestion-" + index;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", "false");
+          option.className = "portfolio-suggestion";
+          option.textContent = item.title;
+          option.addEventListener("pointerdown", event => event.preventDefault());
+          option.addEventListener("click", () => selectPortfolioSuggestion(item));
+          return option;
+        }));
+        if (document.activeElement?.id === "portfolio-search-input") openPortfolioSuggestions();
+      }
+
+      function handlePortfolioSuggestionKey(event) {
+        if (event.isComposing) return;
+        const list = document.getElementById("portfolio-search-suggestions");
+        if (!list) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (!list.hidden) closePortfolioSuggestions();
+          else clearPortfolioSearch();
+          return;
+        }
+        if (!["ArrowDown", "ArrowUp"].includes(event.key) || !portfolioSuggestions.length) return;
+        event.preventDefault();
+        openPortfolioSuggestions();
+        const count = portfolioSuggestions.length;
+        const next = portfolioSuggestionIndex === -1
+          ? (event.key === "ArrowUp" ? count - 1 : 0)
+          : (portfolioSuggestionIndex + (event.key === "ArrowDown" ? 1 : -1) + count) % count;
+        portfolioSuggestionIndex = next;
+        Array.from(list.children).forEach((option, i) => option.setAttribute("aria-selected", String(i === next)));
+        event.target.setAttribute("aria-activedescendant", list.children[next].id);
+      }
+
+      function submitPortfolioSearch(event) {
+        event.preventDefault();
+        if (portfolioSuggestionIndex >= 0) selectPortfolioSuggestion(portfolioSuggestions[portfolioSuggestionIndex]);
+        else closePortfolioSuggestions();
+      }
+
       function clearPortfolioSearch(focusInput = false, restoreScroll = true) {
         const input = document.getElementById("portfolio-search-input");
         const results = document.getElementById("portfolio-search-results");
@@ -3076,6 +3151,8 @@ updateVerifyButtonState();
         }
         const wasActive = pane.dataset.searchActive === "true";
         input.value = "";
+        portfolioSuggestions = [];
+        closePortfolioSuggestions();
         results.hidden = true;
         if (clear) clear.hidden = true;
         delete pane.dataset.searchActive;
@@ -3107,6 +3184,7 @@ updateVerifyButtonState();
         results.hidden = false;
         pane.dataset.searchActive = "true";
         const found = rankPortfolioResults(query, portfolioSearchIndex || []);
+        renderPortfolioSuggestions(found);
         const shown = found.slice(0, 36);
         summary.textContent = !found.length
           ? "No matches for “" + query + "”. Try a skill, project name, or employer."
