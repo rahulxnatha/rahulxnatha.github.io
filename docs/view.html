@@ -137,6 +137,61 @@ a{color:var(--accent)}
 .tile-art.is-loaded .tile-art-img{animation:tile-art-in .42s var(--ease) both}
 @keyframes tile-art-in{from{opacity:0;scale:.89}to{opacity:1;scale:1}}
 @media(hover:hover) and (pointer:fine){.resource-tile:hover .tile-art-img{transform:translateY(-2px) rotate(-5deg) scale(1.08)}}
+
+/* The German resources outline uses a scoped version of the portfolio’s glass lens. */
+:root{
+  --docs-rail-solid:#f7f7fa;--docs-rail-glass:rgb(249 249 252 / .74);--docs-rail-edge:rgb(39 45 62 / .17);
+  --docs-lens-fill:rgb(215 223 240 / .6);--docs-lens-shine:rgb(255 255 255 / .87);
+}
+html.dark-theme{
+  --docs-rail-solid:#161924;--docs-rail-glass:rgb(19 23 34 / .7);--docs-rail-edge:rgb(220 226 255 / .23);
+  --docs-lens-fill:rgb(171 185 224 / .19);--docs-lens-shine:rgb(233 241 255 / .2);
+}
+#docs-outline[hidden],#docs-jump-menu[hidden]{display:none!important}
+#docs-outline-filter{position:absolute;width:0;height:0;pointer-events:none}
+#docs-outline{display:none;min-width:0}
+#docs-jump-menu{position:relative;flex:0 0 auto}
+#docs-jump-menu summary{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.38rem .76rem;border:1px solid var(--docs-rail-edge);border-radius:999px;background:var(--docs-rail-solid);color:var(--ink);font-size:.85rem;font-weight:650;cursor:pointer;list-style:none}
+#docs-jump-menu summary::-webkit-details-marker{display:none}
+#docs-jump-menu summary::after{content:"";width:.38rem;height:.38rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-.12rem);transition:transform 180ms var(--ease)}
+#docs-jump-menu[open] summary::after{transform:rotate(225deg)}
+#docs-jump-list{position:absolute;inset:calc(100% + .5rem) 0 auto auto;min-width:min(15rem,80vw);max-height:50vh;overflow:auto;padding:.4rem}
+#docs-outline-scroll,#docs-jump-list{
+  border:1px solid var(--docs-rail-edge);border-radius:1.12rem;
+  background:var(--docs-rail-solid);color:var(--ink);
+  box-shadow:inset 0 1px 0 var(--docs-lens-shine),0 12px 30px rgb(5 9 29 / .12);
+}
+#docs-outline-scroll{position:relative;overflow:auto;scrollbar-width:thin;overscroll-behavior-y:contain;
+  max-height:calc(100vh - 6.25rem);max-height:calc(100dvh - 6.25rem);padding:.82rem .48rem .7rem;}
+#docs-outline-heading{margin:.1rem .65rem .5rem;color:var(--muted);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;font-weight:720}
+#docs-outline-links,#docs-jump-list{display:grid;gap:.2rem}
+.docs-outline-link{position:relative;z-index:1;display:flex;align-items:center;min-height:44px;padding:.43rem .66rem;border-radius:.85rem;color:var(--muted);font-size:.93rem;line-height:1.25;text-decoration:none;overflow-wrap:anywhere;transition:color 180ms,background-color 180ms}
+.docs-outline-link:hover{background:var(--accent2);color:var(--ink)}
+.docs-outline-link[aria-current="location"]{color:var(--ink);font-weight:650;background:var(--docs-lens-fill)}
+#docs-outline-scroll[data-lens="true"] .docs-outline-link[aria-current="location"]{background:transparent}
+#docs-outline-lens{position:absolute;top:0;left:0;width:0;height:0;opacity:0;pointer-events:none;border-radius:999px;background:linear-gradient(156deg,var(--docs-lens-shine),var(--docs-lens-fill) 62%);box-shadow:inset 0 0 0 1px var(--docs-rail-edge),inset 0 1px 0 var(--docs-lens-shine),0 3px 9px rgb(10 15 41 / .16)}
+#docs-outline-scroll[data-lens="true"] #docs-outline-lens{opacity:1}
+#docs-outline-lens[data-animate="true"]{transition:transform 350ms var(--ease),width 350ms var(--ease),height 350ms var(--ease)}
+@media(min-width:58rem){
+  #document-shell.has-docs-outline{width:min(100%,calc(var(--shell) + 17rem));display:grid;grid-template-columns:clamp(12.5rem,19vw,15rem) minmax(0,1fr);align-items:start;gap:clamp(1rem,3vw,2.3rem)}
+  #docs-outline{display:block;position:sticky;top:5.25rem}
+  #docs-jump-menu{display:none}
+}
+@media(max-width:34rem){.bar-inner:has(#docs-jump-menu:not([hidden])) .bar-context{display:none}}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  @media(not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
+    #docs-outline-scroll,#docs-jump-list,#docs-jump-menu summary{background:var(--docs-rail-glass);-webkit-backdrop-filter:blur(15px) saturate(120%);backdrop-filter:blur(15px) saturate(120%)}
+    #docs-outline-lens{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  }
+}
+@supports(backdrop-filter:url("#docs-outline-lens-filter")){
+  @media(not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
+    #docs-outline-lens{backdrop-filter:url("#docs-outline-lens-filter") blur(4px)}
+  }
+}
+@media(forced-colors:active){.docs-outline-link[aria-current="location"]{outline:1px solid Highlight}#docs-outline-lens{display:none}}
+@media(prefers-reduced-motion:reduce){#docs-outline-lens[data-animate="true"]{transition:none}}
+
 </style>
 </head>
 <body>
@@ -147,10 +202,24 @@ a{color:var(--accent)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg>
       </span>DOCS</div>
       <div class="bar-context">Document viewer</div>
+      <details id="docs-jump-menu" hidden><summary>On this page</summary><nav id="docs-jump-list" aria-label="Resource sections"></nav></details>
     </div>
     <div class="scroll-track" aria-hidden="true"><div class="scroll-fill"></div></div>
   </header>
   <main class="shell" id="document-shell" tabindex="-1">
+    <aside id="docs-outline" hidden>
+      <svg id="docs-outline-filter" aria-hidden="true" focusable="false">
+        <filter id="docs-outline-lens-filter" x="-12%" y="-24%" width="124%" height="148%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".022 .064" numOctaves="1" seed="12" result="lensMap"/>
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
+      <nav id="docs-outline-scroll" aria-labelledby="docs-outline-heading">
+        <div id="docs-outline-heading">On this page</div>
+        <span id="docs-outline-lens" aria-hidden="true"></span>
+        <div id="docs-outline-links"></div>
+      </nav>
+    </aside>
     <div id="viewer"></div>
     <noscript>JavaScript is required to open documents in DOCS.</noscript>
   </main>
@@ -184,6 +253,7 @@ a{color:var(--accent)}
     </svg>`;
 
     function status(state, label, title, description, action) {
+      hideDocsOutline();
       viewer.dataset.state = state;
       viewer.setAttribute("aria-busy", String(state === "loading"));
       viewer.innerHTML = `<section class="status-panel" data-state="${state}">
@@ -209,8 +279,121 @@ a{color:var(--accent)}
     function queueProgress() {
       if (progressTick) return;
       progressTick = true;
-      requestAnimationFrame(() => { progressTick = false; updateProgress(); });
+      requestAnimationFrame(() => { progressTick = false; updateProgress(); updateDocsOutline(); });
     }
+    const docsOutline = document.getElementById("docs-outline");
+    const docsJumpMenu = document.getElementById("docs-jump-menu");
+    const docsOutlineScroll = document.getElementById("docs-outline-scroll");
+    const docsOutlineLens = document.getElementById("docs-outline-lens");
+    const docsOutlineLinks = document.getElementById("docs-outline-links");
+    const docsJumpList = document.getElementById("docs-jump-list");
+    let docsOutlineItems = [];
+    let docsActiveItem = null;
+
+    function hideDocsOutline() {
+      docsOutline.hidden = true;
+      docsJumpMenu.hidden = true;
+      docsJumpMenu.open = false;
+      document.getElementById("document-shell").classList.remove("has-docs-outline");
+      docsOutlineItems = [];
+      docsActiveItem = null;
+      delete docsOutlineScroll.dataset.lens;
+      docsOutlineLinks.replaceChildren();
+      docsJumpList.replaceChildren();
+    }
+
+    function makeDocsOutlineLink(item, mobile) {
+      const link = document.createElement("a");
+      link.className = "docs-outline-link";
+      link.href = "#" + encodeURIComponent(item.node.id);
+      const label = document.createElement("span");
+      label.textContent = item.title;
+      link.append(label);
+      link.addEventListener("click", event => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (mobile) {
+          docsJumpMenu.open = false;
+          docsJumpMenu.querySelector("summary")?.focus({preventScroll:true});
+        }
+        const barHeight = document.querySelector(".viewer-bar").getBoundingClientRect().bottom;
+        window.scrollTo({
+          top: Math.max(0, scrollY + item.node.getBoundingClientRect().top - barHeight - 16),
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+        });
+      });
+      return link;
+    }
+
+    function buildDocsOutline(sections) {
+      hideDocsOutline();
+      if (docsId !== "de.siic.shared" || viewer.dataset.state !== "ready" || !sections.length) return;
+      const overview = viewer.querySelector(".library-head") || viewer.querySelector("h1") || viewer;
+      if (!overview.id) overview.id = "docs-outline-overview";
+      const items = [{node:overview,title:"Overview"}];
+      sections.forEach((section, index) => {
+        const title = section.querySelector("h2")?.textContent?.trim();
+        if (!title) return;
+        if (!section.id) {
+          let id = "docs-outline-section-" + (index + 1);
+          while (document.getElementById(id)) id += "-link";
+          section.id = id;
+        }
+        items.push({node:section,title});
+      });
+      if (items.length < 2) return;
+      docsOutlineItems = items;
+      for (const item of items) {
+        item.desktop = makeDocsOutlineLink(item,false);
+        item.mobile = makeDocsOutlineLink(item,true);
+        docsOutlineLinks.append(item.desktop);
+        docsJumpList.append(item.mobile);
+      }
+      document.getElementById("document-shell").classList.add("has-docs-outline");
+      docsOutline.hidden = false;
+      docsJumpMenu.hidden = false;
+      queueProgress();
+    }
+
+    function updateDocsOutline() {
+      if (!docsOutlineItems.length) return;
+      const belowHeader = document.querySelector(".viewer-bar").getBoundingClientRect().bottom + 65;
+      const atPageEnd = document.documentElement.scrollHeight - innerHeight > 4 &&
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+      let active = docsOutlineItems[0];
+      for (const item of docsOutlineItems) {
+        if (item.node.getBoundingClientRect().top <= belowHeader || atPageEnd) active = item;
+      }
+      const changed = active !== docsActiveItem;
+      if (changed) {
+        for (const link of [docsActiveItem?.desktop,docsActiveItem?.mobile]) link?.removeAttribute("aria-current");
+        active.desktop.setAttribute("aria-current","location");
+        active.mobile.setAttribute("aria-current","location");
+        docsActiveItem = active;
+      }
+      if (!docsOutlineScroll.clientWidth) return;
+      const rail = docsOutlineScroll.getBoundingClientRect();
+      const row = active.desktop.getBoundingClientRect();
+      const text = active.desktop.firstElementChild.getBoundingClientRect();
+      if (changed && row.top < rail.top) docsOutlineScroll.scrollTop += row.top - rail.top;
+      if (changed && row.bottom > rail.bottom) docsOutlineScroll.scrollTop += row.bottom - rail.bottom;
+      const now = active.desktop.getBoundingClientRect();
+      const x = Math.max(4, text.left - rail.left - docsOutlineScroll.clientLeft - 11);
+      const right = Math.min(docsOutlineScroll.clientWidth - 4, text.right - rail.left - docsOutlineScroll.clientLeft + 17);
+      const y = now.top - rail.top - docsOutlineScroll.clientTop + docsOutlineScroll.scrollTop - 2;
+      docsOutlineLens.dataset.animate = String(changed && docsOutlineScroll.dataset.lens === "true");
+      docsOutlineLens.style.transform = `translate3d(${x}px,${y}px,0)`;
+      docsOutlineLens.style.width = Math.max(0,right - x) + "px";
+      docsOutlineLens.style.height = now.height + 4 + "px";
+      docsOutlineScroll.dataset.lens = "true";
+    }
+
+    docsJumpMenu.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !docsJumpMenu.open) return;
+      event.preventDefault();
+      docsJumpMenu.open = false;
+      docsJumpMenu.querySelector("summary")?.focus();
+    });
     addEventListener("scroll", queueProgress, { passive:true });
     addEventListener("resize", queueProgress, { passive:true });
     if ("ResizeObserver" in window) new ResizeObserver(queueProgress).observe(viewer);
@@ -302,6 +485,7 @@ a{color:var(--accent)}
         }, { threshold:.12 });
         viewer.querySelectorAll(".resource-tile, .dashboard-section h2").forEach(node => reveal.observe(node));
       }
+      buildDocsOutline(sections);
       queueProgress();
     }
 
