@@ -382,3 +382,32 @@
   #hero-title-container .hero-phrase, #right-aside, #settings-menu,
   #left-content .tile-wrapper { transition-duration: 0s; }
 }
+
+/* Neutral black canvas in dark mode; blue remains an interactive accent. */
+.dark #app-container {
+  --p-canvas: #000;
+  --p-surface: #111;
+  --p-line: #343434;
+  --p-muted: #c4c4c4;
+  --p-accent-soft: #1b1b1b;
+}
+.dark body, .dark #loader-wrapper,
+.dark #left-content #top, .dark #aside-content,
+.dark #aside-search-input, .dark #left-content-dynamic > section,
+.dark #left-content footer { background-color: #000; }
+.dark #left-content #top { background-image: none; }
+.dark #left-content #top > .absolute.inset-0,
+.dark #left-content .nav-sec-container > .absolute.inset-0 {
+  background-color: #000;
+  background-image: none !important;
+  backdrop-filter: none;
+}
+.dark #left-content .nav-sec-container { background-image: none !important; }
+.dark #app-container > header, .dark #left-nav,
+.dark #right-aside, .dark #right-aside > div, .dark #right-aside #aside-body-wrapper > div:first-child {
+  background-color: var(--p-surface);
+}
+.dark #header-nav-container, .dark #layout-view-pill, .dark #settings-menu,
+.dark #custom-nav-menu, .dark #search-results { background-color: #171717; border-color: var(--p-line); }
+.dark #layout-slider { background-color: #373737; }
+.dark #pinned-chat-tab, .dark #pinned-add-tab { background-color: transparent; }
