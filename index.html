@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-loops28" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-phone29" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.28";
+      const portfolioBuildVersion = "26.12.27.29";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -756,6 +756,9 @@
       function renderApp(refreshSection = false) {
         const container = document.getElementById("app-container");
         const hash = window.location.hash;
+        container.dataset.phoneNav = "closed";
+        isSettingsOpen = false;
+        isNavMenuOpen = false;
         container.dataset.reducedMotion = String(reduceAnimations);
         container.dataset.portfolioWallpaper = portfolioWallpaper;
 
@@ -886,16 +889,17 @@
         const isMobile = window.innerWidth < 768;
 
         menu.innerHTML = `
-                <h3 class="font-bold text-primary dark:text-white mb-5 border-b border-slate-100 dark:border-slate-800 pb-3 text-left flex items-center"><i class="fa-solid fa-sliders text-secondary mr-2"></i> Quick Settings</h3>
+                <h3 class="font-bold text-primary dark:text-white mb-5 border-b border-slate-100 dark:border-slate-800 pb-3 text-left flex items-center"><i class="fa-solid fa-sliders text-secondary mr-2"></i> Quick Settings<button type="button" id="portfolio-settings-close" aria-label="Close settings" onclick="toggleSettings(false)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></h3>
                 
                 <div class="space-y-5 text-left">
+                    ${portfolioWallpaper !== "off" ? `
                     <fieldset id="portfolio-wallpaper-options">
                         <legend>Live wallpaper</legend>
                         <div class="portfolio-wallpaper-choices">
-                            ${Object.entries(portfolioWallpapers).map(([id, label]) => `<button type="button" data-wallpaper="${id}" aria-pressed="${id === portfolioWallpaper}" onclick="setPortfolioWallpaper('${id}')">${label}</button>`).join("")}
+                            <button type="button" data-wallpaper="off" onclick="setPortfolioWallpaper(\'off\')">Turn off</button>
                         </div>
                         <p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/jellyfish-under-water-12860658/" target="_blank" rel="noopener">Ocean (Atlantic Ambience)</a> · <a href="https://www.pexels.com/video/starry-night-time-lapse-5884322/" target="_blank" rel="noopener">Outer Space (Postcard Pictures)</a></p>
-                    </fieldset>
+                    </fieldset>` : ""}
                     <fieldset id="portfolio-photo-options" ${portfolioWallpaper === "off" ? "hidden" : ""}>
                         <legend>Show background photos</legend>
                         <div class="portfolio-photo-choices">
@@ -924,9 +928,9 @@
         <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
     </button>
     <div id="layout-dropdown" class="custom-dropdown hidden absolute top-full left-0 mt-1 w-full bg-white dark:bg-darkCard rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
-        <button type="button" onclick="setAsideState('dock'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "dock"}">Docked (Split Screen)</button>
-        <button type="button" onclick="setAsideState('max'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "max"}">Maximized (Full Screen)</button>
-        <button type="button" onclick="setAsideState('closed'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "closed"}">Hidden</button>
+        <button type="button" onclick="setPortfolioPanelLayout('dock')" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "dock"}">Docked (Split Screen)</button>
+        <button type="button" onclick="setPortfolioPanelLayout('max')" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "max"}">Maximized (Full Screen)</button>
+        <button type="button" onclick="setPortfolioPanelLayout('closed')" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "closed"}">Hidden</button>
     </div>
 </div>
 `
@@ -1021,7 +1025,7 @@ ${
         return `
                 <video id="portfolio-wallpaper-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
                 <div id="global-dark-curtain"></div>
-                <header class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
+                <header onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
                     <div class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
                         <div class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
                             ${brandHtml}
@@ -1049,6 +1053,14 @@ ${
                         </div>
                     </div>
                     
+                    <div id="phone-header-actions">
+                        <button type="button" id="phone-search-toggle" aria-label="Open search" aria-controls="portfolio-search-form" aria-expanded="false" onclick="togglePhoneSearch()">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+                        </button>
+                        <button type="button" id="phone-menu-toggle" aria-label="Open navigation" aria-controls="left-nav" aria-expanded="false" onclick="togglePhoneNavigation()">
+                            <span class="portfolio-hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                    </div>
                     <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="submitPortfolioSearch(event)" onclick="if(!event.target.closest('button,#portfolio-search-suggestions'))document.getElementById('portfolio-search-input')?.focus({preventScroll:true})" onfocusout="if(!this.contains(event.relatedTarget))closePortfolioSuggestions()">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
@@ -1059,17 +1071,17 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v28</button>
-                        <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
-                            <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v${portfolioBuildVersion.split(".").pop()}</button>
+                        <button type="button" aria-label="Settings" onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn" aria-controls="settings-menu" aria-expanded="false">
+                            <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out" aria-hidden="true"></i>
                         </button>
-                        <button onclick="toggleMobileAside()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors md:hidden">
+                        <button type="button" aria-label="Open right pane" onclick="toggleMobileAside()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors md:hidden">
                             <i class="fa-solid fa-comments"></i>
                         </button>
                     </div>
 
                     <!-- Slide-in Settings Menu -->
-                    <div id="settings-menu" class="fixed top-16 right-4 md:right-6 z-[70] w-72 bg-white dark:bg-darkCard rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 text-left transition-all duration-300 transform translate-x-[150%] opacity-0 invisible">
+                    <div id="settings-menu" inert class="fixed top-16 right-4 md:right-6 z-[70] w-72 bg-white dark:bg-darkCard rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 text-left transition-all duration-300 transform translate-x-[150%] opacity-0 invisible">
                         <!-- Populated by JS -->
                     </div>
                 </header>
@@ -1085,12 +1097,13 @@ ${
                   </div>
                 </dialog>
                 <div id="main-wrapper" class="bg-slate-100 dark:bg-slate-900 text-left relative">
-                    <nav id="left-nav" aria-label="Portfolio sections"></nav>
+                    <button type="button" id="phone-menu-scrim" aria-label="Close navigation" tabindex="-1" onclick="togglePhoneNavigation(false)"></button>
+                    <nav id="left-nav" aria-label="Portfolio sections" onkeydown="handlePhoneHeaderKey(event)"></nav>
                     <div id="left-content" class="relative flex-1 text-left"></div>
 
                     <aside id="right-aside" class="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left aps-${aps}">
                         <div class="md:hidden flex justify-end p-2 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-left">
-                            <button onclick="toggleMobileAside()" class="text-slate-500 text-xl w-8 h-8 flex items-center justify-center bg-white dark:bg-slate-800 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+                            <button type="button" id="phone-right-close" aria-label="Close right pane" onclick="toggleMobileAside()" class="text-slate-500 text-xl w-8 h-8 flex items-center justify-center bg-white dark:bg-slate-800 rounded-full"><i class="fa-solid fa-xmark"></i></button>
                         </div>
 
                         <!-- Sticky Tab Bar with Pinned Elements -->
@@ -1124,6 +1137,16 @@ ${
         let html = `
           <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
             <span id="left-nav-selection" aria-hidden="true"></span>
+            <div id="phone-drawer-heading">
+              <strong>Menu</strong>
+              <button type="button" id="phone-menu-close" aria-label="Close navigation" onclick="togglePhoneNavigation(false)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div id="phone-drawer-actions">
+              <button type="button" onclick="runPhoneDrawerAction(event, 'right')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> <span id="phone-right-action-label">Open right pane</span></button>
+              <button type="button" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
+              <button type="button" onclick="runPhoneDrawerAction(event, 'layout')"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span id="phone-layout-action-label">Chronological view</span></button>
+              <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
+            </div>
             <h2 class="portfolio-nav-heading">On this page</h2>
             <ul class="portfolio-nav-tree" role="list">
               <li><button type="button" class="portfolio-nav-item" id="left-nav-top" onclick="scrollToNavTarget('top')">
@@ -2479,10 +2502,16 @@ updateVerifyButtonState();
       // ==========================================
       // 6. INTERACTIONS & LOGIC
       // ==========================================
-      function toggleSettings() {
-        isSettingsOpen = !isSettingsOpen;
+      function toggleSettings(open) {
         const menu = document.getElementById("settings-menu");
-        const icon = document.querySelector("#settings-toggle-btn i");
+        const trigger = document.getElementById("settings-toggle-btn");
+        if (!menu) { isSettingsOpen = false; return; }
+        const hadFocus = menu.contains(document.activeElement);
+        isSettingsOpen = open ?? !isSettingsOpen;
+        menu.inert = !isSettingsOpen;
+        if (isSettingsOpen) updateSettingsMenuHTML();
+        trigger?.setAttribute("aria-expanded", String(isSettingsOpen));
+        const icon = trigger?.querySelector("i");
 
         if (menu) {
           if (isSettingsOpen) {
@@ -2493,10 +2522,18 @@ updateVerifyButtonState();
             );
             menu.classList.add("translate-x-0", "opacity-100");
             if (icon) icon.style.transform = "rotate(90deg)";
+            if (matchMedia("(max-width: 639.98px)").matches)
+              document.getElementById("portfolio-settings-close")?.focus({preventScroll:true});
           } else {
             menu.classList.add("translate-x-[150%]", "opacity-0");
             menu.classList.remove("translate-x-0", "opacity-100");
             if (icon) icon.style.transform = "rotate(0deg)";
+            closeCustomDropdowns();
+            if (hadFocus) {
+              const origin = matchMedia("(max-width: 639.98px)").matches
+                ? document.getElementById("phone-menu-toggle") : trigger;
+              origin?.focus({ preventScroll: true });
+            }
             setTimeout(() => {
               if (!isSettingsOpen) menu.classList.add("invisible");
             }, 300);
@@ -2505,6 +2542,7 @@ updateVerifyButtonState();
       }
 
       function setThemeMode(val) {
+        toggleSettings(false);
         const isDark = val === "dark";
         setTheme(isDark);
         syncStateToURL();
@@ -2528,6 +2566,67 @@ updateVerifyButtonState();
         dynamic.innerHTML = viewMode === "timeline" ? renderTimelineView() : renderCategorizedView();
         if (pane.scrollTop !== top) pane.scrollTo({ top, behavior: "instant" });
         updateTileHighlights();
+      }
+
+      function togglePhoneNavigation(open, restore = true) {
+        const app = document.getElementById("app-container");
+        const trigger = document.getElementById("phone-menu-toggle");
+        if (!app || !trigger) return;
+        const wasOpen = app.dataset.phoneNav === "open";
+        open = open ?? !wasOpen;
+        if (open && !matchMedia("(max-width: 639.98px)").matches) return;
+        if (open && isSettingsOpen) toggleSettings(false);
+        app.dataset.phoneNav = open ? "open" : "closed";
+        trigger.setAttribute("aria-expanded", String(open));
+        trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+        if (open) {
+          const right = document.getElementById("phone-right-action-label");
+          const layout = document.getElementById("phone-layout-action-label");
+          if (right) right.textContent = isAsideOpenMobile ? "Close right pane" : "Open right pane";
+          if (layout) layout.textContent = viewMode === "timeline" ? "Categorised view" : "Chronological view";
+          document.getElementById("phone-menu-close")?.focus({ preventScroll: true });
+        } else if (wasOpen && restore) {
+          trigger.focus({ preventScroll: true });
+        }
+      }
+
+      function togglePhoneSearch(open) {
+        const header = document.querySelector("#app-container > header");
+        const trigger = document.getElementById("phone-search-toggle");
+        if (!header || !trigger) return;
+        open = open ?? (header.dataset.phoneSearch !== "open");
+        togglePhoneNavigation(false, false);
+        if (open && isSettingsOpen) toggleSettings(false);
+        header.dataset.phoneSearch = open ? "open" : "closed";
+        trigger.setAttribute("aria-expanded", String(open));
+        trigger.setAttribute("aria-label", open ? "Close search" : "Open search");
+        syncPortfolioHeaderHeight();
+        if (open) document.getElementById("portfolio-search-input")?.focus({ preventScroll: true });
+        else {
+          clearPortfolioSearch();
+          trigger.focus({ preventScroll: true });
+        }
+      }
+
+      function handlePhoneHeaderKey(event) {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        const app = document.getElementById("app-container");
+        if (app?.dataset.phoneNav === "open") togglePhoneNavigation(false);
+        else if (isSettingsOpen) toggleSettings(false);
+        else if (matchMedia("(max-width: 639.98px)").matches &&
+            app?.querySelector("header")?.dataset.phoneSearch === "open") togglePhoneSearch(false);
+      }
+
+      function runPhoneDrawerAction(event, action) {
+        event.stopPropagation();
+        togglePhoneNavigation(false);
+        if (action === "right") {
+          if (!isAsideOpenMobile && (aps === "closed" || aps === "min")) aps = "dock";
+          toggleMobileAside();
+          if (isAsideOpenMobile) document.getElementById("phone-right-close")?.focus({preventScroll: true});
+        } else if (action === "settings") toggleSettings(true);
+        else if (action === "layout") setViewMode(viewMode === "timeline" ? "default" : "timeline");
+        else if (action === "diagnostics") openPortfolioDiagnostics();
       }
 
       function syncPortfolioHeaderHeight() {
@@ -2612,10 +2711,19 @@ updateVerifyButtonState();
         syncPortfolioWallpaperVideo();
         const photoOptions = document.getElementById("portfolio-photo-options");
         if (photoOptions) photoOptions.hidden = id === "off";
-        document.querySelectorAll("#portfolio-wallpaper-options [data-wallpaper]").forEach(button => {
-          button.setAttribute("aria-pressed", String(button.dataset.wallpaper === id));
-        });
+        if (id === "off") {
+          const controls = document.getElementById("portfolio-wallpaper-options");
+          const hadFocus = controls?.contains(document.activeElement);
+          controls?.remove();
+          if (hadFocus) document.querySelector('button[aria-controls="theme-dropdown"]')?.focus();
+        }
         if (changedPhotoVisibility) refreshPortfolioPhotoSurfaces();
+      }
+
+      function setPortfolioPanelLayout(state) {
+        setAsideState(state);
+        updateSettingsMenuHTML();
+        document.querySelector('button[aria-controls="layout-dropdown"]')?.focus();
       }
 
       function setReduceAnimations(val) {
@@ -2625,6 +2733,7 @@ updateVerifyButtonState();
         updateLayoutPillUI();
         syncPortfolioWallpaperVideo();
         updateSettingsMenuHTML();
+        document.querySelector('button[aria-controls="anim-dropdown"]')?.focus();
       }
 
       function switchAdminTab(tabId) {
@@ -3828,6 +3937,7 @@ updateVerifyButtonState();
       }
 
       function scrollToNavTarget(targetId) {
+        togglePhoneNavigation(false);
         clearPortfolioSearch(false, false);
         toggleNavMenu(null, false);
         if (window.innerWidth < 768 && isAsideOpenMobile) toggleMobileAside();
