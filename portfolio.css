@@ -799,3 +799,23 @@ html.dark { color-scheme: dark; background: #000; }
   object-position: 70% 25%;
 }
 #loader-wrapper .portfolio-splash-mark::before { z-index: 1; opacity: .19; }
+
+/* One moving selection highlight, measured against the existing sidebar labels. */
+#left-nav-selection {
+  position: absolute; top: 0; left: 0;
+  z-index: 0; pointer-events: none;
+  width: 0; height: 0; opacity: 0;
+  border-radius: .42rem;
+  background: var(--rail-fill);
+  box-shadow: inset 0 0 0 1px var(--rail-edge), inset 0 1px 0 var(--menu-highlight);
+}
+#left-nav-selection[data-ready="true"] { opacity: 1; }
+#left-nav-selection[data-animate="true"] { transition: transform 350ms ease-in-out, width 350ms ease-in-out, height 350ms ease-in-out; }
+#app-container #left-nav-scroll.has-selection-slider .portfolio-nav-label { z-index: 1; }
+#app-container #left-nav-scroll.has-selection-slider .left-nav-active .portfolio-nav-label::before { content: none; }
+@media (prefers-reduced-motion: reduce) {
+  #left-nav-selection[data-animate="true"] { transition: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  #left-nav-selection[data-ready="true"] { outline: 1px solid currentColor; outline-offset: -1px; }
+}
