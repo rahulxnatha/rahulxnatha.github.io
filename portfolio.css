@@ -379,14 +379,10 @@
 .dark #left-content #top, .dark #aside-content,
 .dark #aside-search-input, .dark #left-content-dynamic > section,
 .dark #left-content footer { background-color: #000; }
-.dark #left-content #top { background-image: none; }
-.dark #left-content #top > .absolute.inset-0,
+.dark #left-content #top > .absolute.inset-0 + .absolute.inset-0,
 .dark #left-content .nav-sec-container > .absolute.inset-0 {
-  background-color: #000;
-  background-image: none !important;
-  backdrop-filter: none;
+  background-color: rgb(0 0 0 / 89%);
 }
-.dark #left-content .nav-sec-container { background-image: none !important; }
 .dark #app-container > header, .dark #left-nav,
 .dark #right-aside, .dark #right-aside > div, .dark #right-aside #aside-body-wrapper > div:first-child {
   background-color: var(--p-surface);
@@ -456,7 +452,7 @@ html.dark { color-scheme: dark; background: #000; }
 .dark #app-container #right-aside :is(#pinned-chat-tab,#pinned-add-tab) { background: transparent; }
 .dark #app-container #layout-slider { background: linear-gradient(160deg, var(--glass-glint), var(--glass-fill) 36%, var(--glass-fill) 72%, var(--glass-glint)); }
 .dark #app-container #top img { border-color: #303030; }
-.dark #app-container .nav-sub-container > .absolute.inset-0 { background-color: #0c0c0ceb; }
+.dark #app-container .nav-sub-container > .absolute.inset-0 { background-color: #0c0c0cdb; }
 .dark ::-webkit-scrollbar-thumb { background-color: #414141; }
 .dark ::-webkit-scrollbar-thumb:hover { background-color: #626262; }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
