@@ -1188,22 +1188,6 @@ html.dark { color-scheme: dark; background: #000; }
 #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content :is(#left-content-dynamic > section,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
   background-color: rgb(var(--live-surface) / .58);
 }
-@media (prefers-reduced-motion: no-preference) {
-  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="waves"]::before {
-    animation: portfolio-wave-drift 22s ease-in-out infinite alternate;
-  }
-  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="orbit"]::before {
-    animation: portfolio-orbit-drift 29s ease-in-out infinite alternate;
-  }
-}
-@keyframes portfolio-wave-drift {
-  from { transform: translate3d(-6%, -4%, 0) scale(1.04); }
-  to { transform: translate3d(6%, 4%, 0) scale(1.14); }
-}
-@keyframes portfolio-orbit-drift {
-  from { transform: translate3d(4%, -5%, 0) rotate(-5deg); }
-  to { transform: translate3d(-4%, 5%, 0) rotate(5deg); }
-}
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
   #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"])::before { display: none; }
   #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content :is(#top,#left-content-dynamic > section,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
@@ -1363,29 +1347,6 @@ html.dark { color-scheme: dark; background: #000; }
   font-size: .8rem;
 }
 
-#portfolio-wallpaper-art { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-#portfolio-wallpaper-art [data-wall-art] { display: none; }
-#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #portfolio-wallpaper-art,
-#app-container[data-portfolio-wallpaper="waves"] #portfolio-wallpaper-art [data-wall-art="waves"],
-#app-container[data-portfolio-wallpaper="orbit"] #portfolio-wallpaper-art [data-wall-art="orbit"] { display: block; }
-@media (prefers-reduced-motion: no-preference) {
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-far-drift { animation: scene-far-drift 42s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-rock-drift { animation: scene-rock-drift 38s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-fish-drift { animation: scene-fish-drift 19s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-bubble-drift { animation: scene-bubble-drift 21s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) #portfolio-wallpaper-art .slow { animation-delay: -12s; animation-duration: 31s; animation-direction: alternate-reverse; }
-}
-@keyframes scene-far-drift { to { transform: translate(10px, -18px); } }
-@keyframes scene-rock-drift { to { transform: translate(-44px, 34px) rotate(22deg); } }
-@keyframes scene-fish-drift {
-  0% { transform: translate(-36px, 8px); }
-  55% { transform: translate(35px, -9px) rotate(-4deg); }
-  100% { transform: translate(102px, 0); }
-}
-@keyframes scene-bubble-drift { from { transform: translateY(18px); } to { transform: translateY(-82px); } }
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  #app-container #portfolio-wallpaper-art { display: none !important; }
-}
 @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   html:not(.dark) #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) :is(#left-nav-scroll,#right-aside,#left-content #top,#left-content-dynamic > section,#left-content footer,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
     background-color: rgb(var(--live-surface) / .89);
@@ -1532,36 +1493,6 @@ html.dark { color-scheme: dark; background: #000; }
 .portfolio-chat-source button,.portfolio-chat-category { text-align: start; font-weight: 650; text-decoration: underline; }
 .portfolio-chat-source > div { margin-block-start: .24rem; line-height: 1.45; }
 
-/* Distinct motion at each depth, with no flashing or third-party media. */
-#portfolio-wallpaper-art .wallpaper-meteor { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-shoal {
-    animation: scene-shoal-pass 21s ease-in-out var(--scene-phase, 0s) infinite alternate;
-  }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-jelly { animation: scene-jelly-rise 13s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-starship { animation: scene-starship-pass 26s ease-in-out infinite alternate; }
-  #app-container:not([data-reduced-motion="true"]) .wallpaper-meteor { animation: scene-meteor-pass 17s linear var(--scene-phase, 0s) infinite; }
-  #app-container:not([data-reduced-motion="true"]) #portfolio-wallpaper-art .alternate { animation-delay: -8s; animation-direction: alternate-reverse; }
-}
-@keyframes scene-shoal-pass {
-  0% { transform: translate(-83px, 15px) rotate(4deg); }
-  52% { transform: translate(30px, -26px) rotate(-6deg); }
-  100% { transform: translate(190px, 12px) rotate(3deg); }
-}
-@keyframes scene-jelly-rise {
-  from { transform: translate(-21px, 49px) rotate(5deg) scale(.93, 1.08); }
-  to { transform: translate(20px, -44px) rotate(-5deg) scale(1.08, .96); }
-}
-@keyframes scene-starship-pass {
-  from { transform: translate(-148px, 42px) rotate(-3deg); }
-  to { transform: translate(146px, -42px) rotate(5deg); }
-}
-@keyframes scene-meteor-pass {
-  0%, 53% { transform: translate(-70px, -45px); opacity: 0; }
-  62% { opacity: .65; }
-  78%, 100% { transform: translate(245px, 155px); opacity: 0; }
-}
-
 .portfolio-timeline-year {
   width: fit-content;
   padding: .24rem .75rem;
@@ -1583,3 +1514,21 @@ html.dark { color-scheme: dark; background: #000; }
   }
 }
 @keyframes portfolio-year-settle { 0% { transform: translateY(4px); opacity: .7; } 100% { transform: translateY(0); opacity: 1; } }
+
+#portfolio-wallpaper-video {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: -1; pointer-events: none; object-fit: cover;
+  object-position: center; background: #030508; filter: brightness(.76);
+}
+#portfolio-wallpaper-video[hidden] { display: none !important; }
+#app-container[data-portfolio-wallpaper="waves"]::before {
+  inset: 0; background: #030508 url("./assets/media/wallpapers/ocean.jpg") center / cover no-repeat;
+}
+#app-container[data-portfolio-wallpaper="orbit"]::before {
+  inset: 0; background: #030508 url("./assets/media/wallpapers/outer-space.jpg") center / cover no-repeat;
+}
+.portfolio-video-credits { margin-top: .35rem; font-size: .7rem; }
+.portfolio-video-credits a { text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  #portfolio-wallpaper-video { display: none !important; }
+}

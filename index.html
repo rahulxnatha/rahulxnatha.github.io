@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-year26" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-video27" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.26";
+      const portfolioBuildVersion = "26.12.27.27";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -780,6 +780,7 @@
               renderLeftContent();
             renderLeftNavigation();
             observePortfolioHeader();
+            observePortfolioWallpaperVideo();
 
             const leftNav = document.getElementById("left-nav");
 
@@ -893,6 +894,7 @@
                         <div class="portfolio-wallpaper-choices">
                             ${Object.entries(portfolioWallpapers).map(([id, label]) => `<button type="button" data-wallpaper="${id}" aria-pressed="${id === portfolioWallpaper}" onclick="setPortfolioWallpaper('${id}')">${label}</button>`).join("")}
                         </div>
+                        <p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/group-of-jellyfish-swimming-underwater-4491373/" target="_blank" rel="noopener">Ocean (Phaishonne Danzie)</a> · <a href="https://www.pexels.com/video/stars-in-the-night-sky-8627047/" target="_blank" rel="noopener">Outer Space (Vishva Patel)</a></p>
                     </fieldset>
                     <fieldset id="portfolio-photo-options" ${portfolioWallpaper === "off" ? "hidden" : ""}>
                         <legend>Show background photos</legend>
@@ -959,84 +961,34 @@ ${
             `;
       }
 
-      function renderWallpaperArtwork() {
-        const stars = Array.from({ length: 126 }, (_, i) => {
-          const x = (47 + i * 307 + i * i * 7) % 1600;
-          const y = (26 + i * 199 + i * i * 3) % 900;
-          return `<circle cx="${x}" cy="${y}" r="${i % 9 === 0 ? 2 : i % 3 === 0 ? 1.25 : .7}" opacity="${.24 + (i % 6) * .105}"/>`;
-        }).join("");
-        const shoals = [[78,510,.59],[247,185,.45],[706,235,.53],[887,640,.57],[1287,393,-.62],[475,732,.48]];
-        const schoolingFish = shoals.map(([x,y,s],index) => `
-          <g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})" opacity=".8">
-            <g class="wallpaper-shoal" style="--scene-phase:-${index * 3}s">
-              ${[[0,0],[42,-25],[46,23],[82,0]].map(([dx,dy],i) => `<use href="#portfolio-fish-shape" transform="translate(${dx} ${dy}) scale(${i === 0 ? .8 : .54})"/>`).join("")}
-            </g>
-          </g>`).join("");
-        return `<svg id="portfolio-wallpaper-art" aria-hidden="true" focusable="false" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <g id="portfolio-fish-shape">
-              <path d="M-36 0 Q-12-22 12-9 Q23-5 29 0 Q17 18-9 16 Q-24 12-36 3 L-52 14 L-48 0 L-53-13 Z" fill="#163e49" stroke="#60a3a9" stroke-width="1.2"/>
-              <path d="M-13-12 L-3-24 L7-11 M-1 11 L9 20 L16 9 M2-6 Q-2 1 1 8" fill="none" stroke="#52929a" stroke-width="1.1"/>
-              <circle cx="17" cy="-2" r="1.75" fill="#acd6d2"/>
-            </g>
-            <g id="portfolio-rock-shape">
-              <path d="M-27-9 L-13-29 L12-25 L27-10 L25 12 L6 26 L-16 21 L-32 6Z" fill="#252536" stroke="#72687c" stroke-width="1.25"/>
-              <path d="M-27-9 L-9-8 L-13-29 L12-25 L13-5 L25 12 L6 26 L-4 6 L-16 21 L-32 6Z" fill="#434056"/>
-              <path d="M-9-8 L13-5 L-4 6Z M-2 14 L6 11 L13 18 L6 24Z" fill="#858094" opacity=".42"/>
-            </g>
-            <linearGradient id="portfolio-meteor-tail" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#779de2" stop-opacity="0"/><stop offset="1" stop-color="#d3e5ff" stop-opacity=".75"/>
-            </linearGradient>
-            <linearGradient id="portfolio-starship-hull" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#c2cee1"/><stop offset=".5" stop-color="#687d9a"/><stop offset="1" stop-color="#283245"/>
-            </linearGradient>
-            <g id="portfolio-jelly-shape">
-              <path d="M-27 0C-24-29 22-31 29 0Q3 14-27 0Z" fill="#315b70" fill-opacity=".72" stroke="#80bac9" stroke-width="1.15"/>
-              <path d="M-24 1Q0 9 26 1 M-17 6Q-27 22-15 33T-16 56 M-8 7Q-12 22-4 29T-7 51 M2 8Q10 21 3 34T5 60 M12 7Q20 23 15 32T19 51 M22 5Q31 16 27 29T29 45" fill="none" stroke="#74aec6" stroke-width="1" opacity=".62"/>
-            </g>
-            <g id="portfolio-starship-shape">
-              <path d="M-102-3L-90-12H-32L11-7H56Q80-6 101 0Q80 6 56 7H11L-32 12H-90L-102 3Z" fill="url(#portfolio-starship-hull)" stroke="#b9c9dc" stroke-width="1"/>
-              <ellipse cx="-17" cy="0" rx="21" ry="49" transform="rotate(13 -17 0)" fill="none" stroke="#9fb3cb" stroke-width="5"/>
-              <ellipse cx="-17" cy="0" rx="21" ry="49" transform="rotate(13 -17 0)" fill="none" stroke="#f2d3a8" stroke-width="1.75" stroke-dasharray="2 8"/>
-              <ellipse cx="28" cy="0" rx="12" ry="32" transform="rotate(13 28 0)" fill="none" stroke="#7088ae" stroke-width="3"/>
-              <path d="M-105-5L-131-3L-113 0L-131 4L-105 5Z" fill="#75adff" opacity=".7"/>
-              <path d="M-83-4H-52M46-2H68" stroke="#ffe2b5" stroke-width="2" stroke-dasharray="3 4"/>
-            </g>
-          </defs>
-          <g data-wall-art="orbit">
-            <g class="wallpaper-far-drift" fill="#dce6ff">${stars}</g>
-            ${[[18,98],[650,112],[1215,272]].map(([x,y],i) => `<g transform="translate(${x} ${y})">
-              <g class="wallpaper-meteor" style="--scene-phase:-${i * 6}s">
-                <path d="M0 0 L82 51" stroke="url(#portfolio-meteor-tail)" stroke-width="1.5" stroke-linecap="round"/>
-                <circle cx="82" cy="51" r="1.65" fill="#dce8ff"/>
-              </g></g>`).join("")}
-            <g transform="translate(159 440) rotate(-17) scale(.63)" opacity=".8"><g class="wallpaper-starship"><use href="#portfolio-starship-shape"/></g></g>
-            <g transform="translate(758 573) rotate(8) scale(.95)" opacity=".83"><g class="wallpaper-starship alternate"><use href="#portfolio-starship-shape"/></g></g>
-            <g transform="translate(155 310) scale(.73)"><g class="wallpaper-rock-drift"><use href="#portfolio-rock-shape"/></g></g>
-            <g transform="translate(780 240) scale(.45) rotate(38)"><g class="wallpaper-rock-drift slow"><use href="#portfolio-rock-shape"/></g></g>
-            <g transform="translate(1330 650) scale(.87) rotate(78)"><g class="wallpaper-rock-drift"><use href="#portfolio-rock-shape"/></g></g>
-            <g transform="translate(929 704) scale(.32)"><g class="wallpaper-rock-drift slow"><use href="#portfolio-rock-shape"/></g></g>
-            <g transform="translate(215 678) scale(.51) rotate(-21)" opacity=".63"><g class="wallpaper-rock-drift slow"><use href="#portfolio-rock-shape"/></g></g>
-            <g transform="translate(1089 335) scale(.38) rotate(37)" opacity=".58"><g class="wallpaper-rock-drift"><use href="#portfolio-rock-shape"/></g></g>
-          </g>
-          <g data-wall-art="waves">
-            ${schoolingFish}
-            <g transform="translate(113 222) scale(.64)"><g class="wallpaper-jelly"><use href="#portfolio-jelly-shape"/></g></g>
-            <g transform="translate(819 148) scale(.77)"><g class="wallpaper-jelly alternate"><use href="#portfolio-jelly-shape"/></g></g>
-            <g transform="translate(1370 660) scale(.81)"><g class="wallpaper-jelly"><use href="#portfolio-jelly-shape"/></g></g>
-            <g transform="translate(141 307) scale(.66)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
-            <g transform="translate(192 348) scale(.44)"><g class="wallpaper-fish-drift slow"><use href="#portfolio-fish-shape"/></g></g>
-            <g transform="translate(759 375) scale(.82)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
-            <g transform="translate(856 400) scale(.54)"><g class="wallpaper-fish-drift slow"><use href="#portfolio-fish-shape"/></g></g>
-            <g transform="translate(1285 579) scale(-.76 .76)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
-            <g class="wallpaper-bubble-drift" fill="none" stroke="#82b7b8" opacity=".42">
-              <circle cx="106" cy="546" r="5"/><circle cx="115" cy="524" r="1.8"/>
-              <circle cx="247" cy="738" r="4"/><circle cx="744" cy="654" r="5"/>
-              <circle cx="761" cy="617" r="2.2"/><circle cx="816" cy="574" r="3"/>
-              <circle cx="1286" cy="762" r="3"/><circle cx="1340" cy="703" r="5"/>
-            </g>
-          </g>
-        </svg>`;
+      function syncPortfolioWallpaperVideo() {
+        const video = document.getElementById("portfolio-wallpaper-video");
+        if (!video) return;
+        if (portfolioWallpaper === "off" || shouldReduceLayoutMotion() || document.hidden ||
+            ["(prefers-reduced-transparency: reduce)", "(prefers-contrast: more)", "(forced-colors: active)"].some(query => window.matchMedia(query).matches)) {
+          video.pause();
+          video.hidden = true;
+          return;
+        }
+        const name = portfolioWallpaper === "waves" ? "ocean" : "outer-space";
+        if (video.dataset.clip !== name) {
+          video.dataset.clip = name;
+          video.src = "./assets/media/wallpapers/" + name + ".mp4";
+        }
+        video.muted = true;
+        video.hidden = false;
+        video.play().catch(() => { if (video.dataset.clip === name && video.paused) video.hidden = true; });
+      }
+
+      function observePortfolioWallpaperVideo() {
+        document.addEventListener("visibilitychange", syncPortfolioWallpaperVideo);
+        ["(prefers-reduced-motion: reduce)", "(prefers-reduced-transparency: reduce)",
+          "(prefers-contrast: more)", "(forced-colors: active)"].forEach(query => {
+          const media = window.matchMedia(query);
+          if (media.addEventListener) media.addEventListener("change", syncPortfolioWallpaperVideo);
+          else media.addListener?.(syncPortfolioWallpaperVideo);
+        });
+        syncPortfolioWallpaperVideo();
       }
 
       function renderPublicShell() {
@@ -1067,7 +1019,7 @@ ${
         dropdownMenuHtml += `</div>`;
 
         return `
-                ${renderWallpaperArtwork()}
+                <video id="portfolio-wallpaper-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
                 <div id="global-dark-curtain"></div>
                 <header class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
                     <div class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
@@ -1107,7 +1059,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v26</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v27</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -2657,6 +2609,7 @@ updateVerifyButtonState();
         portfolioWallpaper = id;
         localStorage.setItem("portfolioWallpaper", id);
         document.getElementById("app-container").dataset.portfolioWallpaper = id;
+        syncPortfolioWallpaperVideo();
         const photoOptions = document.getElementById("portfolio-photo-options");
         if (photoOptions) photoOptions.hidden = id === "off";
         document.querySelectorAll("#portfolio-wallpaper-options [data-wallpaper]").forEach(button => {
@@ -2670,6 +2623,7 @@ updateVerifyButtonState();
         document.getElementById("app-container").dataset.reducedMotion = String(val);
         localStorage.setItem("reduceAnimations", JSON.stringify(val));
         updateLayoutPillUI();
+        syncPortfolioWallpaperVideo();
         updateSettingsMenuHTML();
       }
 
