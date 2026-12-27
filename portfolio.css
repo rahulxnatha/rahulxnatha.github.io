@@ -658,3 +658,43 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container #left-nav-scroll .left-nav-active { outline: 2px solid Highlight; outline-offset: -2px; }
   #app-container #social-platform { appearance: auto; }
 }
+
+/* The top bar follows label width, and the sidebar highlight follows the text. */
+#app-container #header-nav-container {
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: min(26rem, 48vw);
+  column-gap: .18rem;
+  padding: .16rem .42rem .16rem .72rem;
+}
+#app-container #dynamic-breadcrumbs { min-width: 0; width: max-content; margin-inline-end: 0; }
+#app-container #nav-dropdown-btn { margin-inline-start: 0; }
+#app-container > header > div:first-child > div:first-child { flex-shrink: 0; }
+#app-container #left-nav-scroll :is(#left-nav-top,[id^="left-nav-sec-"],[id^="left-nav-sub-"]) { border-radius: 0; }
+#app-container #left-nav-scroll .left-nav-active {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+#app-container .portfolio-nav-label {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  max-width: 100%;
+}
+#app-container .left-nav-active .portfolio-nav-label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.23em -.48em;
+  border-radius: .42rem;
+  background: var(--rail-fill);
+  box-shadow: inset 0 0 0 1px var(--rail-edge), inset 0 1px 0 var(--menu-highlight);
+  pointer-events: none;
+}
+@media (max-width: 639.98px) {
+  #app-container #header-nav-container { max-width: 46vw; padding-inline: .45rem .28rem; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  #app-container .left-nav-active .portfolio-nav-label::before { outline: 1px solid currentColor; }
+}
