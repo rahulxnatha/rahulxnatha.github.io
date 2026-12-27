@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-sidebar7" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-search8" />
   </head>
 
   <body
@@ -781,6 +781,7 @@
 
             setupAnimatedTitles();
             setupScrollSpy();
+            setupPortfolioVoiceSearch();
 
             const tabsContainer = document.getElementById("scrollable-tabs");
             if (tabsContainer) {
@@ -987,7 +988,15 @@ ${
                         </div>
                     </div>
                     
-                    <div class="flex gap-4 items-center flex-shrink-0 text-left">
+                    <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="event.preventDefault();handleSearch(document.getElementById('portfolio-search-input').value)">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" aria-controls="portfolio-search-results" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Escape'){clearPortfolioSearch();}">
+                        <button type="button" id="portfolio-search-clear" hidden aria-label="Clear search" onclick="clearPortfolioSearch(true)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        <button type="button" id="portfolio-search-mic" aria-label="Search by voice" aria-pressed="false" title="Search by voice using your browser" onclick="togglePortfolioVoiceSearch()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+                        <span id="portfolio-voice-status" class="sr-only" role="status"></span>
+                    </form>
+
+                    <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1019,16 +1028,6 @@ ${
                         </div>
 
                         <div id="aside-body-wrapper" class="flex-col flex-1 overflow-hidden ${aps === "min" ? "hidden" : "flex"} text-left">
-                            <div class="p-3 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex-shrink-0 relative text-left">
-                                <div class="relative text-left">
-                                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
-                                    <input type="text" spellcheck="false"
-autocomplete="off"
-autocorrect="off"
-autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2 pl-9 pr-4 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-secondary transition-colors text-left" placeholder="Search portfolio headings...">
-                                </div>
-                                <div id="search-results" class="absolute left-3 right-3 top-full mt-1 bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-700 shadow-xl rounded-lg overflow-hidden z-50 hidden max-h-64 overflow-y-auto text-left"></div>
-                            </div>
                             <div class="flex-1 overflow-y-auto relative bg-slate-50 dark:bg-slate-900 text-left" id="aside-content"></div>
                         </div>
 
@@ -1271,7 +1270,8 @@ autocapitalize="off"
         return (
           heroHTML +
           `<div id="left-content-dynamic" class="text-left w-full"></div>` +
-          footerHTML
+          footerHTML +
+          `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-tiles"></div></section>`
         );
       }
 
@@ -2874,8 +2874,6 @@ updateVerifyButtonState();
         if (!openTabs.includes(tabId)) openTabs.push(tabId);
         activeAsideTab = tabId;
         isAsideOpenMobile = true;
-        document.getElementById("search-results").classList.add("hidden");
-        document.getElementById("aside-search-input").value = "";
 
         const path = findTilePath(tabId);
         let needsReRender = false;
@@ -2998,58 +2996,214 @@ updateVerifyButtonState();
         return false;
       }
 
-      function handleSearch(val) {
-        const resultsDiv = document.getElementById("search-results");
-        if (!val.trim()) {
-          resultsDiv.classList.add("hidden");
+      let portfolioSearchScroll = 0;
+      let portfolioSpeech = null;
+      let portfolioSearchIndex = null;
+      const portfolioStopWords = new Set("a an the of in on for and to is are what where when who how does did do has have can i me you your about show tell".split(" "));
+
+      function searchPlainText(value) {
+        const el = document.createElement("template");
+        el.innerHTML = String(value ?? "").replace(/<[^>]*>/g, " ");
+        // Decode entities without executing or attaching any markup.
+        return (el.content.textContent || "").replace(/\s+/g, " ").trim();
+      }
+
+      function normalizePortfolioSearch(value) {
+        return String(value ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      }
+
+      function buildPortfolioSearchIndex(sections) {
+        return sections.flatMap(sec => sec.subsections.flatMap(sub => sub.tiles.map(tile => {
+          const title = searchPlainText(getEffectiveHeading(tile));
+          const description = searchPlainText(tile.description);
+          const context = [searchPlainText(sec.name), searchPlainText(sub.name)].filter(Boolean).join(" / ");
+          const primary = normalizePortfolioSearch([
+            title, tile.employer, tile.role, tile.baseSubject, tile.specialisation
+          ].map(searchPlainText).join(" "));
+          const label = normalizePortfolioSearch(title);
+          const secondary = normalizePortfolioSearch([context, tile.subtitle, tile.location, tile.date].map(searchPlainText).join(" "));
+          const body = normalizePortfolioSearch(description);
+          return { id: tile.id, title, description, context, primary, label, secondary, body };
+        })));
+      }
+
+      function rankPortfolioResults(query, index) {
+        const norm = normalizePortfolioSearch(query);
+        if (!norm) return [];
+        const all = [...new Set(norm.split(" "))];
+        const meaningful = all.filter(word => !portfolioStopWords.has(word));
+        const words = (meaningful.length ? meaningful : all).slice(0, 12);
+        const exact = (text, word) => (" " + text + " ").includes(" " + word + " ");
+        return index.map(item => {
+          let score = item.label === norm ? 42 : item.label.includes(norm) ? 17 : 0;
+          for (const word of words) {
+            if (exact(item.primary, word)) score += 13;
+            else if (word.length > 2 && item.primary.includes(word)) score += 9;
+            else if (exact(item.secondary, word)) score += 7;
+            else if (exact(item.body, word)) score += 5;
+            else if (word.length > 3 && item.body.includes(word)) score += 3;
+            else if (word.length >= 5 && fuzzyMatch(word, item.primary)) score += 2;
+            else return null;
+          }
+          return { ...item, score };
+        }).filter(Boolean).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+      }
+
+      function portfolioSearchExcerpt(description, query) {
+        if (!description || description.length <= 238) return description;
+        const words = normalizePortfolioSearch(query).split(" ").filter(word => word.length > 2 && !portfolioStopWords.has(word));
+        let pos = -1;
+        const lower = description.toLowerCase();
+        for (const word of words) {
+          const hit = lower.indexOf(word);
+          if (hit >= 0 && (pos < 0 || hit < pos)) pos = hit;
+        }
+        const left = Math.max(0, pos - 75);
+        const right = Math.min(description.length, left + 238);
+        return (left ? "…" : "") + description.slice(left, right).trim() + (right < description.length ? "…" : "");
+      }
+
+      function clearPortfolioSearch(focusInput = false, restoreScroll = true) {
+        const input = document.getElementById("portfolio-search-input");
+        const results = document.getElementById("portfolio-search-results");
+        const pane = document.getElementById("left-content");
+        const clear = document.getElementById("portfolio-search-clear");
+        if (!input || !results || !pane) return;
+        if (portfolioSpeech) {
+          const speech = portfolioSpeech;
+          portfolioSpeech = null;
+          speech.abort();
+          document.getElementById("portfolio-search-mic")?.setAttribute("aria-pressed", "false");
+          setPortfolioVoiceStatus("");
+        }
+        const wasActive = pane.dataset.searchActive === "true";
+        input.value = "";
+        results.hidden = true;
+        if (clear) clear.hidden = true;
+        delete pane.dataset.searchActive;
+        portfolioSearchIndex = null;
+        if (wasActive && restoreScroll) pane.scrollTo({ top: portfolioSearchScroll, behavior: "instant" });
+        if (focusInput) input.focus();
+      }
+
+      function handleSearch(value) {
+        const input = document.getElementById("portfolio-search-input");
+        const pane = document.getElementById("left-content");
+        const results = document.getElementById("portfolio-search-results");
+        const summary = document.getElementById("portfolio-search-summary");
+        const tiles = document.getElementById("portfolio-search-tiles");
+        const clear = document.getElementById("portfolio-search-clear");
+        if (!input || !pane || !results || !summary || !tiles) return;
+        const query = value.trim();
+        if (!query) {
+          clearPortfolioSearch();
           return;
         }
-
-        let results = [];
-        const queryWords = val
-          .toLowerCase()
-          .split(/\s+/)
-          .filter((w) => w.length > 0);
-
-        appData.sections.forEach((s) => {
-          if ((s.visibility || "visible") === "hidden") return;
-          s.subsections.forEach((ss) => {
-            if ((ss.visibility || "visible") === "hidden") return;
-            ss.tiles.forEach((t) => {
-              if ((t.visibility || "visible") === "hidden") return;
-              const searchable = [
-                getEffectiveHeading(t),
-                t.description,
-                t.employer,
-              ]
-                .filter(Boolean)
-                .join(" ")
-                .toLowerCase();
-              const isMatch = queryWords.some((qw) =>
-                fuzzyMatch(qw, searchable),
-              );
-              if (isMatch) results.push(t);
-            });
+        if (pane.dataset.searchActive !== "true") {
+          portfolioSearchScroll = pane.scrollTop;
+          portfolioSearchIndex = buildPortfolioSearchIndex(getVisibleSections());
+          if (aps === "max") setAsideState("dock");
+          if (window.innerWidth < 768 && isAsideOpenMobile) toggleMobileAside();
+        }
+        if (clear) clear.hidden = false;
+        results.hidden = false;
+        pane.dataset.searchActive = "true";
+        const found = rankPortfolioResults(query, portfolioSearchIndex || []);
+        const shown = found.slice(0, 36);
+        summary.textContent = !found.length
+          ? "No matches for “" + query + "”. Try a skill, project name, or employer."
+          : (found.length > shown.length ? "Showing " + shown.length + " of " : "") + found.length
+            + (found.length === 1 ? " match" : " matches") + " for “" + query + "”.";
+        const cards = shown.map(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "portfolio-search-tile";
+          for (const [style, name] of [
+            ["portfolio-search-path", item.context],
+            ["portfolio-search-title", item.title],
+            ["portfolio-search-excerpt", portfolioSearchExcerpt(item.description, query)]
+          ]) {
+            if (!name) continue;
+            const span = document.createElement("span");
+            span.className = style;
+            span.textContent = name;
+            button.append(span);
+          }
+          button.addEventListener("click", () => {
+            if (aps === "closed" || aps === "min") aps = "dock";
+            openTab(item.id);
           });
+          return button;
         });
+        tiles.replaceChildren(...cards);
+        pane.scrollTo({ top: 0, behavior: "instant" });
+      }
 
-        if (results.length > 0) {
-          resultsDiv.innerHTML = results
-            .map(
-              (t) => `
-                    <div onclick="openTab('${t.id}')" class="p-3 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer flex items-center gap-3 text-left">
-                        <i class="fa-solid ${t.icon} text-secondary"></i>
-                        <div class="overflow-hidden text-left w-full">
-                            <div class="text-sm font-normal text-slate-800 dark:text-slate-200 truncate text-left w-full">${getEffectiveHeading(t)}</div>
-                        </div>
-                    </div>
-                `,
-            )
-            .join("");
-          resultsDiv.classList.remove("hidden");
-        } else {
-          resultsDiv.innerHTML = `<div class="p-4 text-sm text-slate-500 text-left">No matches found.</div>`;
-          resultsDiv.classList.remove("hidden");
+      function setupPortfolioVoiceSearch() {
+        const button = document.getElementById("portfolio-search-mic");
+        if (button && !(window.SpeechRecognition || window.webkitSpeechRecognition)) {
+          button.disabled = true;
+          button.title = "Voice search is unavailable in this browser. You can still type.";
+          button.setAttribute("aria-label", button.title);
+        }
+      }
+
+      function setPortfolioVoiceStatus(message) {
+        const status = document.getElementById("portfolio-voice-status");
+        if (status) status.textContent = message;
+      }
+
+      function togglePortfolioVoiceSearch() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const button = document.getElementById("portfolio-search-mic");
+        const input = document.getElementById("portfolio-search-input");
+        if (!SpeechRecognition || !button || !input) return;
+        if (portfolioSpeech) {
+          portfolioSpeech.stop();
+          return;
+        }
+        const speech = new SpeechRecognition();
+        portfolioSpeech = speech;
+        speech.lang = navigator.language?.startsWith("en") ? navigator.language : "en-IN";
+        speech.continuous = false;
+        speech.interimResults = false;
+        const finish = () => {
+          if (portfolioSpeech !== speech) return;
+          portfolioSpeech = null;
+          button.setAttribute("aria-pressed", "false");
+          button.setAttribute("aria-label", "Search by voice");
+        };
+        speech.onstart = () => {
+          if (portfolioSpeech !== speech) return;
+          button.setAttribute("aria-pressed", "true");
+          button.setAttribute("aria-label", "Stop listening");
+          setPortfolioVoiceStatus("Listening for a search phrase.");
+        };
+        speech.onresult = event => {
+          if (portfolioSpeech !== speech || !input.isConnected) return;
+          const transcript = event.results[event.resultIndex]?.[0]?.transcript?.trim();
+          if (transcript) {
+            input.value = transcript.slice(0, input.maxLength);
+            handleSearch(input.value);
+            setPortfolioVoiceStatus("Search results updated.");
+          }
+        };
+        speech.onerror = event => {
+          if (portfolioSpeech !== speech) return;
+          const message = event.error === "not-allowed"
+            ? "Microphone permission was not granted. You can still type."
+            : "Voice search could not hear a phrase. Try typing instead.";
+          setPortfolioVoiceStatus(message);
+          showToast(message);
+          finish();
+        };
+        speech.onend = finish;
+        try { speech.start(); }
+        catch {
+          setPortfolioVoiceStatus("Voice search could not start. You can still type.");
+          showToast("Voice search could not start. You can still type.");
+          finish();
         }
       }
 
@@ -3356,6 +3510,7 @@ updateVerifyButtonState();
       }
 
       function scrollToNavTarget(targetId) {
+        clearPortfolioSearch(false, false);
         toggleNavMenu(null, false);
         if (window.innerWidth < 768 && isAsideOpenMobile) toggleMobileAside();
 
@@ -3479,6 +3634,7 @@ updateVerifyButtonState();
         if (!container) return;
 
         container.addEventListener("scroll", () => {
+          if (container.dataset.searchActive === "true") return;
           if (viewMode === "timeline") {
             updateBreadcrumbs(null, null);
             return;
