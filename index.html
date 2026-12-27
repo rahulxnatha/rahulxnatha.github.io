@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-rail10" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-rail11" />
   </head>
 
   <body
@@ -1016,7 +1016,7 @@ ${
                 </header>
 
                 <div id="main-wrapper" class="bg-slate-100 dark:bg-slate-900 text-left relative">
-                    <nav id="left-nav"></nav>
+                    <nav id="left-nav" aria-label="Portfolio sections"></nav>
                     <div id="left-content" class="pb-12 relative flex-1 text-left"></div>
 
                     <aside id="right-aside" class="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left aps-${aps}">
@@ -1053,39 +1053,31 @@ ${
         if (!nav) return;
 
         let html = `
-        <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-        <span id="left-nav-selection" aria-hidden="true"></span>
-    `;
-
-        html += `<div
-            id="left-nav-top"
-            onclick="scrollToNavTarget('top')" class=" p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 font-normal opacity-75 transition-all duration-300 ease-out">
-        <span class="portfolio-nav-label">Overview</span>
-    </div>`;
-
-        getVisibleSections().forEach((sec) => {
-          html += `
-            <div 
-            id="left-nav-sec-${sec.id}"
-            onclick="scrollToNavTarget('nav-sec-${sec.id}')"
-                 class="p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 font-normal border-t border-slate-100 dark:border-slate-800 opacity-75 transition-all duration-300 ease-out">
-                <span class="portfolio-nav-label">${sec.name}</span>
-            </div>
+          <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
+            <span id="left-nav-selection" aria-hidden="true"></span>
+            <h2 class="portfolio-nav-heading">On this page</h2>
+            <ul class="portfolio-nav-tree" role="list">
+              <li><button type="button" class="portfolio-nav-item" id="left-nav-top" onclick="scrollToNavTarget('top')">
+                <span class="portfolio-nav-label">Overview</span>
+              </button></li>
         `;
-
-          sec.subsections.forEach((sub) => {
-            html += `
-                <div 
-                id="left-nav-sub-${sub.id}"
-                onclick="scrollToNavTarget('nav-sub-${sub.id}')"
-                     class="pl-8 pr-4 py-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-sm text-slate-600 dark:text-slate-400 opacity-75 transition-all duration-300 ease-out">
-                    <span class="portfolio-nav-label">${sub.name}</span>
-                </div>
-            `;
-          });
+        getVisibleSections().forEach((sec) => {
+          html += `<li class="portfolio-nav-group">
+            <button type="button" class="portfolio-nav-item" id="left-nav-sec-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')">
+              <span class="portfolio-nav-label">${sec.name}</span>
+            </button>`;
+          if (sec.subsections.length) {
+            html += '<ul class="portfolio-nav-children" role="list">';
+            sec.subsections.forEach((sub) => {
+              html += `<li><button type="button" class="portfolio-nav-item" id="left-nav-sub-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')">
+                <span class="portfolio-nav-label">${sub.name}</span>
+              </button></li>`;
+            });
+            html += '</ul>';
+          }
+          html += '</li>';
         });
-
-        html += `</div>`;
+        html += '</ul></div>';
 
         nav.innerHTML = html;
         leftNavResizeObserver?.disconnect();
@@ -3737,8 +3729,8 @@ updateVerifyButtonState();
         previousLeftNavItem = element;
         moveLeftNavSelection(element);
 
-        if (!isLeftNavHovered) {
-          const container = document.getElementById("left-nav-scroll");
+        const container = document.getElementById("left-nav-scroll");
+        if (container && !isLeftNavHovered && !container.contains(document.activeElement)) {
 
           container.scrollTo({
             top:
