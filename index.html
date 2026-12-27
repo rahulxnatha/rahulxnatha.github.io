@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-focus17" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-wallpaper18" />
   </head>
 
   <body
@@ -213,6 +213,10 @@
       const portfolioWallpapers = Object.freeze({ off: "Off", waves: "Soft Waves", orbit: "Orbit" });
       let portfolioWallpaper = localStorage.getItem("portfolioWallpaper");
       if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, portfolioWallpaper)) portfolioWallpaper = "off";
+      const portfolioPhotoLayers = Object.freeze({ sections: "Sections", subsections: "Subsections", tiles: "Tiles" });
+      const portfolioPhotoPrefs = Object.fromEntries(
+        Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
+      );
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
 
@@ -887,6 +891,12 @@
                             ${Object.entries(portfolioWallpapers).map(([id, label]) => `<button type="button" data-wallpaper="${id}" aria-pressed="${id === portfolioWallpaper}" onclick="setPortfolioWallpaper('${id}')">${label}</button>`).join("")}
                         </div>
                     </fieldset>
+                    <fieldset id="portfolio-photo-options" ${portfolioWallpaper === "off" ? "hidden" : ""}>
+                        <legend>Show background photos</legend>
+                        <div class="portfolio-photo-choices">
+                            ${Object.entries(portfolioPhotoLayers).map(([id, label]) => `<label><input type="checkbox" ${portfolioPhotoPrefs[id] ? "checked" : ""} onchange="setPortfolioPhotoVisibility('${id}', this.checked)"><span>${label}</span></label>`).join("")}
+                        </div>
+                    </fieldset>
                     <div class="custom-dropdown-wrapper relative">
                         <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">App Theme</label>
                         <button onclick="toggleCustomDropdown(event, 'theme-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
@@ -1289,7 +1299,7 @@ autocapitalize="off"
             let secBg = "";
             let secOverlay = "";
             const sectionImage = sectionImageUrl(sec.bgImage);
-            if (sectionImage) {
+            if (sectionImage && showPortfolioBackgroundPhoto("sections")) {
               secBg = `background-image: url('${sectionImage}'); background-size: cover; background-position: center; background-attachment: fixed;`;
               secOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur-sm"></div>`;
             }
@@ -1309,7 +1319,7 @@ autocapitalize="off"
                                     let subBg = "";
                                     let subOverlay = "";
                                     const subsectionImage = sectionImageUrl(sub.bgImage);
-                                    if (subsectionImage) {
+                                    if (subsectionImage && showPortfolioBackgroundPhoto("subsections")) {
                                       subBg = `background-image: url('${subsectionImage}'); background-size: cover; background-position: center;`;
                                       subOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur rounded-2xl"></div>`;
                                     }
@@ -1402,7 +1412,7 @@ autocapitalize="off"
 
       function generateTileCardHTML(tile) {
         let tBg = "";
-        const tDriveData = parseDriveLink(tile.bgImage);
+        const tDriveData = showPortfolioBackgroundPhoto("tiles") ? parseDriveLink(tile.bgImage) : null;
         if (tDriveData && tDriveData.id) {
           tBg = `background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('${tDriveData.imageViewUrl}'); background-size: cover; color: white;`;
         }
@@ -2416,14 +2426,40 @@ updateVerifyButtonState();
         renderApp();
       }
 
+      function showPortfolioBackgroundPhoto(layer) {
+        return portfolioWallpaper === "off" || portfolioPhotoPrefs[layer];
+      }
+
+      function refreshPortfolioPhotoSurfaces() {
+        const pane = document.getElementById("left-content");
+        const dynamic = document.getElementById("left-content-dynamic");
+        if (!pane || !dynamic) return;
+        const top = pane.scrollTop;
+        dynamic.innerHTML = viewMode === "timeline" ? renderTimelineView() : renderCategorizedView();
+        if (pane.scrollTop !== top) pane.scrollTo({ top, behavior: "instant" });
+        updateTileHighlights();
+      }
+
+      function setPortfolioPhotoVisibility(id, show) {
+        if (!Object.prototype.hasOwnProperty.call(portfolioPhotoLayers, id)) return;
+        portfolioPhotoPrefs[id] = Boolean(show);
+        localStorage.setItem("portfolioPhotos:" + id, show ? "on" : "off");
+        if (portfolioWallpaper !== "off") refreshPortfolioPhotoSurfaces();
+      }
+
       function setPortfolioWallpaper(id) {
         if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, id)) return;
+        const changedPhotoVisibility = (id === "off") !== (portfolioWallpaper === "off") &&
+          Object.values(portfolioPhotoPrefs).some(visible => !visible);
         portfolioWallpaper = id;
         localStorage.setItem("portfolioWallpaper", id);
         document.getElementById("app-container").dataset.portfolioWallpaper = id;
+        const photoOptions = document.getElementById("portfolio-photo-options");
+        if (photoOptions) photoOptions.hidden = id === "off";
         document.querySelectorAll("#portfolio-wallpaper-options [data-wallpaper]").forEach(button => {
           button.setAttribute("aria-pressed", String(button.dataset.wallpaper === id));
         });
+        if (changedPhotoVisibility) refreshPortfolioPhotoSurfaces();
       }
 
       function setReduceAnimations(val) {
