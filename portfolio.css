@@ -1736,3 +1736,26 @@ html.dark { color-scheme: dark; background: #000; }
     -webkit-backdrop-filter: blur(5px) saturate(135%); backdrop-filter: blur(5px) saturate(135%);
   }
 }
+
+
+/* One corner system for nested portfolio surfaces. Clip the paint, not menus. */
+#app-container #left-content {
+  --portfolio-section-radius: 22px;
+  --portfolio-subsection-radius: 18px;
+  --portfolio-tile-radius: 14px;
+}
+#app-container #left-content :is(.nav-sec-container,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
+  background-clip: padding-box;
+}
+#app-container #left-content .nav-sec-container { border-radius: var(--portfolio-section-radius); }
+#app-container #left-content .nav-sub-container { border-radius: var(--portfolio-subsection-radius); }
+#app-container #left-content :is(.portfolio-tile,.portfolio-search-tile) { border-radius: var(--portfolio-tile-radius); }
+#app-container #left-content .nav-sec-container > .absolute.inset-0 { border-radius: inherit; pointer-events: none; }
+#app-container #left-content .nav-sub-container > .absolute.inset-0 {
+  border-radius: calc(var(--portfolio-subsection-radius) - 1px); pointer-events: none;
+}
+@media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  .dark #app-container #left-content :is(.nav-sec-container,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
+    border-color: rgb(255 255 255 / .15);
+  }
+}
