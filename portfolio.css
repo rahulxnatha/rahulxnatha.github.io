@@ -1680,3 +1680,53 @@ html.dark { color-scheme: dark; background: #000; }
 @media (min-width: 768px) and (width < calc(36rem + 2 * clamp(1rem, 3vw, 3rem) + 2 * clamp(.75rem, 2.5vw, 1.5rem) + clamp(10.75rem, 17vw, 16.25rem) + clamp(17rem, 29vw, 26.25rem))) {
   #app-container > #main-wrapper:has(> #right-aside.aps-dock) > #left-nav { display: none; }
 }
+
+
+/* Tile link menus are clamped to the visible content pane, not a fixed offset. */
+#app-container .pill-dropdown-content {
+  margin: 0;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: top center;
+}
+#app-container .pill-dropdown-content[data-placement="above"] { transform-origin: bottom center; }
+#app-container .pill-dropdown-content > button {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* Footer verification uses the same rounded material as search and chat. */
+#app-container .portfolio-footer-field {
+  --footer-field-fill: var(--menu-solid); --footer-field-active: var(--menu-selected);
+  display: flex; align-items: center; gap: .5rem;
+  flex: 1 1 13rem; min-inline-size: min(100%, 13rem);
+  min-block-size: 44px; padding-inline: .78rem;
+  border: 1px solid var(--menu-edge); border-radius: 999px;
+  background: var(--footer-field-fill); color: var(--menu-ink);
+  box-shadow: inset 0 1px 0 var(--menu-highlight);
+}
+#app-container .portfolio-footer-at { color: var(--p-muted); font-weight: 650; }
+#app-container #social-username {
+  display: block; flex: 1 1 0; min-inline-size: 0; min-width: 0; inline-size: 100%;
+  border: 0; background: transparent; color: inherit; caret-color: currentColor;
+  padding: .55rem 0; font-size: 1rem; border-radius: 0;
+}
+#app-container #social-username::placeholder { opacity: 1; color: var(--p-muted); }
+#app-container .portfolio-footer-field:focus-within { background: var(--footer-field-active); }
+#app-container #social-username:focus { outline: none; }
+#app-container .portfolio-footer-field:has(#social-username:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) .portfolio-footer-field { transition: background-color 150ms ease; }
+}
+@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) .portfolio-footer-field {
+    --footer-field-fill: rgb(var(--wall-control-rgb) / .49);
+    --footer-field-active: rgb(var(--wall-control-rgb) / .66);
+    -webkit-backdrop-filter: blur(5px) saturate(135%); backdrop-filter: blur(5px) saturate(135%);
+  }
+}
