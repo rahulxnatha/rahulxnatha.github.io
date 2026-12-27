@@ -1408,3 +1408,85 @@ html.dark { color-scheme: dark; background: #000; }
     }
   }
 }
+
+/* The same glass surface, selection, and chevron treatment across public dropdowns. */
+#app-container #social-platform[hidden] { display: none !important; }
+#app-container :is(.custom-dropdown-wrapper,.portfolio-footer-dropdown) > button[aria-controls] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  color: var(--menu-ink);
+  border: 1px solid var(--menu-edge);
+  border-radius: 999px;
+  background-color: var(--menu-solid);
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 6px var(--menu-shadow);
+}
+#app-container .custom-dropdown-wrapper > button[aria-controls] { width: 100%; }
+#app-container :is(.custom-dropdown-wrapper,.portfolio-footer-dropdown,.pill-dropdown-container) > button[aria-controls] .fa-chevron-down {
+  font-size: .68rem;
+  opacity: .82;
+  transition: transform 180ms cubic-bezier(.22,.75,.25,1);
+}
+#app-container :is(.custom-dropdown-wrapper,.portfolio-footer-dropdown,.pill-dropdown-container) > button[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+#app-container :is(.custom-dropdown,.pill-dropdown-content) {
+  padding: .3rem;
+  border-radius: 1rem;
+  border: 1px solid var(--menu-edge);
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 14px 34px var(--menu-shadow);
+  color: var(--menu-ink);
+}
+#app-container :is(.custom-dropdown,.pill-dropdown-content):not(.hidden) { display: grid; gap: .14rem; }
+#app-container .portfolio-footer-menu {
+  position: absolute;
+  inset: auto auto calc(100% + .45rem) 0;
+  min-width: max(100%, 10.5rem);
+  max-width: calc(100vw - 2rem);
+  max-height: min(16rem, 45vh);
+  overflow: auto;
+  z-index: 46;
+  transform-origin: bottom left;
+}
+#app-container :is(.custom-dropdown,.pill-dropdown-content) > button {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .55rem .7rem;
+  border: 0;
+  border-radius: .65rem;
+  background: transparent;
+  color: inherit;
+  font-size: .875rem;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#app-container :is(.custom-dropdown,.pill-dropdown-content) > button:is(:hover,:focus-visible) { background-color: var(--menu-hover); outline-offset: -2px; }
+#app-container :is(.custom-dropdown,.pill-dropdown-content) > button[data-selected="true"] { background-color: var(--menu-selected); font-weight: 650; }
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) :is(.custom-dropdown,.pill-dropdown-content):not(.hidden) { animation: portfolio-shared-menu-in 180ms cubic-bezier(.22,.75,.25,1) both; }
+}
+@keyframes portfolio-shared-menu-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #app-container :is(.custom-dropdown-wrapper,.portfolio-footer-dropdown,.pill-dropdown-container) .fa-chevron-down { transition: none; }
+}
+#app-container[data-reduced-motion="true"] :is(.custom-dropdown,.pill-dropdown-content):not(.hidden) { animation: none; }
+#app-container[data-reduced-motion="true"] :is(.custom-dropdown-wrapper,.portfolio-footer-dropdown,.pill-dropdown-container) .fa-chevron-down { transition: none; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+    #app-container :is(.custom-dropdown,.pill-dropdown-content,.portfolio-footer-dropdown > button,.custom-dropdown-wrapper > button[aria-controls]) {
+      background-color: var(--menu-glass);
+      -webkit-backdrop-filter: blur(16px) saturate(115%);
+      backdrop-filter: blur(16px) saturate(115%);
+    }
+    #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) .portfolio-footer-dropdown > button {
+      background-color: rgb(var(--wall-control-rgb) / .49);
+    }
+  }
+}
+@media (any-pointer: coarse) {
+  #app-container :is(.custom-dropdown,.pill-dropdown-content) > button { min-height: 44px; }
+}
