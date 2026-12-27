@@ -698,3 +698,24 @@ html.dark { color-scheme: dark; background: #000; }
 @media (forced-colors: active), (prefers-contrast: more) {
   #app-container .left-nav-active .portfolio-nav-label::before { outline: 1px solid currentColor; }
 }
+
+/* Allow popovers to sample the page behind the header, not just the header itself. */
+#app-container > header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+#app-container #header-nav-container { box-shadow: inset 0 1px 0 var(--menu-highlight); }
+#app-container #custom-nav-menu .nav-menu-item { min-height: 2.5rem; padding-block: .55rem; line-height: 1.35; }
+#app-container #custom-nav-menu [id^="menu-item-"] { overflow-wrap: anywhere; }
+#app-container #settings-menu { border-radius: 1.05rem; padding: clamp(.85rem, 2vw, 1.15rem); }
+#app-container #settings-menu .custom-dropdown-wrapper > button {
+  border-radius: .7rem;
+  min-height: 2.65rem;
+  box-shadow: inset 0 1px 0 var(--menu-highlight);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) {
+    #app-container #settings-menu {
+      background-color: var(--menu-glass);
+      -webkit-backdrop-filter: blur(24px) saturate(110%);
+      backdrop-filter: blur(24px) saturate(110%);
+    }
+  }
+}
