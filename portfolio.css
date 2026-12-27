@@ -1206,3 +1206,24 @@ html.dark { color-scheme: dark; background: #000; }
     background-color: var(--p-surface);
   }
 }
+
+/* The three background photo controls leave foreground pictures and the hero alone. */
+#portfolio-photo-options[hidden] { display: none; }
+#portfolio-photo-options legend { margin-block-end: .35rem; font-size: .875rem; color: var(--menu-ink); }
+.portfolio-photo-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
+.portfolio-photo-choices > label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding-inline: .4rem;
+  color: var(--menu-ink);
+  font-size: .75rem;
+  cursor: pointer;
+}
+.portfolio-photo-choices input { width: 1rem; height: 1rem; accent-color: var(--menu-ink); }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #settings-menu {
+  max-height: calc(100vh - var(--portfolio-search-header-height, 4rem) - .75rem);
+  max-height: calc(100dvh - var(--portfolio-search-header-height, 4rem) - .75rem);
+  overflow-y: auto;
+}
