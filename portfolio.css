@@ -497,3 +497,42 @@ html.dark { color-scheme: dark; background: #000; }
   #loader-wrapper { transition: none; }
   .portfolio-splash-track::after { animation: none; transform: translateX(60%); }
 }
+
+/* The footer platform picker mirrors the header control but stays a native select. */
+#app-container #social-platform {
+  appearance: none;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .6rem 2.75rem .6rem 1rem;
+  border: 1px solid var(--p-line);
+  border-radius: 999px;
+  background-color: var(--p-surface);
+  background-image: linear-gradient(45deg, transparent 48%, currentColor 49%, currentColor 58%, transparent 59%),
+                    linear-gradient(135deg, transparent 41%, currentColor 42%, currentColor 51%, transparent 52%);
+  background-position: right 1.28rem center, right .94rem center;
+  background-size: .35rem .35rem;
+  background-repeat: no-repeat;
+  color: inherit;
+  cursor: pointer;
+}
+#app-container #social-platform:hover { border-color: var(--p-muted); }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  #app-container #social-platform,
+  #app-container #social-platform::picker(select) { appearance: base-select; }
+  #app-container #social-platform { padding-inline-end: .95rem; background-image: none; }
+  #social-platform::picker-icon {
+    box-sizing: content-box; content: ""; width: .42rem; height: .42rem;
+    margin-inline-start: .5rem; padding: 0; align-self: center;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: translateY(-.12rem) rotate(45deg);
+  }
+  #social-platform:open::picker-icon { transform: translateY(.08rem) rotate(225deg); }
+  #app-container #social-platform::picker(select) {
+    margin-top: .45rem; overflow: auto;
+    border: 1px solid var(--p-line); border-radius: .85rem;
+    background: var(--p-surface); color: inherit;
+    box-shadow: 0 12px 30px #0003;
+  }
+  #app-container #social-platform option { padding: .65rem .9rem; }
+  #app-container #social-platform option:is(:checked, :hover, :focus-visible) { background: var(--p-accent-soft); }
+}
