@@ -3825,22 +3825,18 @@ updateVerifyButtonState();
       function moveLeftNavSelection(element, animate = true) {
         const rail = document.getElementById("left-nav-scroll");
         const slider = document.getElementById("left-nav-selection");
-        const label = element?.querySelector(".portfolio-nav-label");
-        if (!rail || !slider || !label || !rail.contains(element) || !rail.clientWidth) return;
+        if (!rail || !slider || !element || !rail.contains(element) || !rail.clientWidth) return;
 
         const r = rail.getBoundingClientRect();
-        const t = label.getBoundingClientRect();
-        // Fit the complete label box (including wrapped lines) and keep the
-        // rounded ends outside the text, without clipping at the sidebar edge.
-        const leftInset = t.left - r.left - rail.clientLeft + rail.scrollLeft;
-        const x = Math.max(4, leftInset - 18);
-        const right = Math.min(rail.clientWidth - 4, leftInset + t.width + 18);
-        const padY = 7;
-        const y = t.top - r.top - rail.clientTop + rail.scrollTop - padY;
+        const row = element.getBoundingClientRect();
+        const offsetX = -r.left - rail.clientLeft + rail.scrollLeft;
+        const x = Math.max(4, row.left + offsetX + 2);
+        const right = Math.min(rail.clientWidth - 4, row.right + offsetX - 2);
+        const y = row.top - r.top - rail.clientTop + rail.scrollTop + 2;
         slider.dataset.animate = String(animate && !reduceAnimations && slider.dataset.ready === "true");
         slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         slider.style.width = `${Math.max(0, right - x)}px`;
-        slider.style.height = `${t.height + padY * 2}px`;
+        slider.style.height = `${Math.max(0, row.height - 4)}px`;
         slider.dataset.ready = "true";
         rail.classList.add("has-selection-slider");
       }
