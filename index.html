@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-nav3" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-nav3-photos" />
   </head>
 
   <body
@@ -379,6 +379,13 @@
           imageViewUrl: `https://drive.google.com/thumbnail?id=${match[1]}&sz=w2000`,
           iframePreviewUrl: `https://drive.google.com/file/d/${match[1]}/preview`,
         };
+      }
+
+      function sectionImageUrl(value) {
+        if (typeof value !== "string") return "";
+        const url = value.trim();
+        if (/^https:\/\/images\.unsplash\.com\/photo-[a-zA-Z0-9-]+(?:\?[a-zA-Z0-9&=_%.,-]+)?$/.test(url)) return url;
+        return parseDriveLink(url)?.imageViewUrl || "";
       }
 
       function getVisibleSections() {
@@ -1266,10 +1273,10 @@ autocapitalize="off"
           .map((sec) => {
             let secBg = "";
             let secOverlay = "";
-            const sDriveData = parseDriveLink(sec.bgImage);
-            if (sDriveData && sDriveData.id) {
-              secBg = `background-image: url('${sDriveData.imageViewUrl}'); background-size: cover; background-position: center; background-attachment: fixed;`;
-              secOverlay = `<div class="absolute inset-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm"></div>`;
+            const sectionImage = sectionImageUrl(sec.bgImage);
+            if (sectionImage) {
+              secBg = `background-image: url('${sectionImage}'); background-size: cover; background-position: center; background-attachment: fixed;`;
+              secOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur-sm"></div>`;
             }
 
             return `
@@ -1286,12 +1293,10 @@ autocapitalize="off"
                                   .map((sub) => {
                                     let subBg = "";
                                     let subOverlay = "";
-                                    const subDriveData = parseDriveLink(
-                                      sub.bgImage,
-                                    );
-                                    if (subDriveData && subDriveData.id) {
-                                      subBg = `background-image: url('${subDriveData.imageViewUrl}'); background-size: cover; background-position: center;`;
-                                      subOverlay = `<div class="absolute inset-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl"></div>`;
+                                    const subsectionImage = sectionImageUrl(sub.bgImage);
+                                    if (subsectionImage) {
+                                      subBg = `background-image: url('${subsectionImage}'); background-size: cover; background-position: center;`;
+                                      subOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur rounded-2xl"></div>`;
                                     }
                                     return `
                                     <div id="nav-sub-${sub.id}" data-sec-id="nav-sec-${sec.id}" data-name="${sub.name.replace(/"/g, "&quot;")}" class="text-left w-full scroll-target nav-sub-container relative p-6 md:p-8 bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm ml-0 md:ml-12"  style="${subBg};">
