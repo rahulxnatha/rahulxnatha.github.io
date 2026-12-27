@@ -1522,13 +1522,38 @@ html.dark { color-scheme: dark; background: #000; }
 }
 #portfolio-wallpaper-video[hidden] { display: none !important; }
 #app-container[data-portfolio-wallpaper="waves"]::before {
-  inset: 0; background: #030508 url("./assets/media/wallpapers/ocean.jpg") center / cover no-repeat;
+  inset: 0; background: #030508 url("./assets/media/wallpapers/ocean-long.jpg") center / cover no-repeat;
 }
 #app-container[data-portfolio-wallpaper="orbit"]::before {
-  inset: 0; background: #030508 url("./assets/media/wallpapers/outer-space.jpg") center / cover no-repeat;
+  inset: 0; background: #030508 url("./assets/media/wallpapers/outer-space-long.jpg") center / cover no-repeat;
 }
 .portfolio-video-credits { margin-top: .35rem; font-size: .7rem; }
 .portfolio-video-credits a { text-decoration: underline; text-underline-offset: 2px; }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   #portfolio-wallpaper-video { display: none !important; }
+}
+
+/* Keep the chat composer visibly translucent, rather than stacking dark fills. */
+@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #right-aside:has(#portfolio-chat-composer) {
+    background-color: rgb(var(--live-surface) / .48);
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #right-aside #portfolio-chat-composer {
+    background-color: rgb(var(--live-surface) / .15);
+    border-color: var(--menu-edge);
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #right-aside #portfolio-chat-field {
+    --chat-field-fill: rgb(var(--wall-control-rgb) / .27);
+    --chat-field-active: rgb(var(--wall-control-rgb) / .46);
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #portfolio-chat-composer > :last-child > button {
+    background-color: rgb(var(--wall-control-rgb) / .3);
+    color: var(--menu-ink);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #right-aside #portfolio-chat-composer {
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+  }
 }

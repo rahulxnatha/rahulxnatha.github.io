@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-video27" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-loops28" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.27";
+      const portfolioBuildVersion = "26.12.27.28";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -894,7 +894,7 @@
                         <div class="portfolio-wallpaper-choices">
                             ${Object.entries(portfolioWallpapers).map(([id, label]) => `<button type="button" data-wallpaper="${id}" aria-pressed="${id === portfolioWallpaper}" onclick="setPortfolioWallpaper('${id}')">${label}</button>`).join("")}
                         </div>
-                        <p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/group-of-jellyfish-swimming-underwater-4491373/" target="_blank" rel="noopener">Ocean (Phaishonne Danzie)</a> · <a href="https://www.pexels.com/video/stars-in-the-night-sky-8627047/" target="_blank" rel="noopener">Outer Space (Vishva Patel)</a></p>
+                        <p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/jellyfish-under-water-12860658/" target="_blank" rel="noopener">Ocean (Atlantic Ambience)</a> · <a href="https://www.pexels.com/video/starry-night-time-lapse-5884322/" target="_blank" rel="noopener">Outer Space (Postcard Pictures)</a></p>
                     </fieldset>
                     <fieldset id="portfolio-photo-options" ${portfolioWallpaper === "off" ? "hidden" : ""}>
                         <legend>Show background photos</legend>
@@ -970,7 +970,7 @@ ${
           video.hidden = true;
           return;
         }
-        const name = portfolioWallpaper === "waves" ? "ocean" : "outer-space";
+        const name = portfolioWallpaper === "waves" ? "ocean-long" : "outer-space-long";
         if (video.dataset.clip !== name) {
           video.dataset.clip = name;
           video.src = "./assets/media/wallpapers/" + name + ".mp4";
@@ -1059,7 +1059,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v27</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v28</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
