@@ -1046,18 +1046,18 @@ html.dark { color-scheme: dark; background: #000; }
     scale: .98;
   }
 }
-#app-container #portfolio-search-mic {
+#app-container :is(#portfolio-search-mic,#portfolio-chat-mic) {
   position: relative;
   isolation: isolate;
 }
-#app-container #portfolio-search-mic[data-mic-pending="true"] {
+#app-container :is(#portfolio-search-mic,#portfolio-chat-mic)[data-mic-pending="true"] {
   box-shadow: inset 0 0 0 1px var(--menu-edge);
 }
-#app-container #portfolio-search-mic[aria-pressed="true"] {
+#app-container :is(#portfolio-search-mic,#portfolio-chat-mic)[aria-pressed="true"] {
   color: var(--menu-solid);
   background-color: var(--menu-ink);
 }
-#app-container #portfolio-search-mic[aria-pressed="true"]::after {
+#app-container :is(#portfolio-search-mic,#portfolio-chat-mic)[aria-pressed="true"]::after {
   content: "";
   position: absolute;
   inset: 1px;
@@ -1078,7 +1078,7 @@ html.dark { color-scheme: dark; background: #000; }
 @media (forced-colors: active) {
   #portfolio-search-form:focus-within { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
   #portfolio-search-form:focus-within #portfolio-search-input::placeholder { color: HighlightText; }
-  #app-container #portfolio-search-mic[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
+  #app-container :is(#portfolio-search-mic,#portfolio-chat-mic)[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 
 /* On touch devices (including hybrid laptops), the complete navigation row is the target. */
@@ -1490,3 +1490,44 @@ html.dark { color-scheme: dark; background: #000; }
 @media (any-pointer: coarse) {
   #app-container :is(.custom-dropdown,.pill-dropdown-content) > button { min-height: 44px; }
 }
+
+/* Same focus fill and micro-motion as the header search, without an extra input ring. */
+#app-container #portfolio-chat-field {
+  --chat-field-fill: #f9f9fb;
+  --chat-field-active: #e9e9ec;
+  display: flex; align-items: center; gap: .25rem;
+  flex: 1; min-width: 0; padding: .15rem .28rem .15rem .68rem;
+  border: 1px solid var(--menu-edge); border-radius: 999px;
+  color: var(--menu-ink); background-color: var(--chat-field-fill);
+}
+.dark #app-container #portfolio-chat-field { --chat-field-fill: #191919; --chat-field-active: #2a2a2a; }
+#app-container #portfolio-chat-field:focus-within { background-color: var(--chat-field-active); }
+#app-container #portfolio-chat-field #chat-input {
+  flex: 1; width: 100%; min-width: 0; padding: .3rem .2rem; border: 0;
+  color: inherit; caret-color: currentColor; background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none; font-size: .875rem;
+}
+#app-container #portfolio-chat-field #chat-input:focus { outline: none; box-shadow: none; }
+#app-container #portfolio-chat-field:has(#portfolio-chat-mic:not(:disabled)) > button {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: 50%;
+}
+#app-container #portfolio-chat-mic:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--menu-hover); }
+#app-container #portfolio-chat-mic:disabled { width: 2rem; padding-block: .25rem; opacity: .4; cursor: not-allowed; }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #portfolio-chat-field {
+  --chat-field-fill: rgb(var(--wall-control-rgb) / .49);
+  --chat-field-active: rgb(var(--wall-control-rgb) / .66);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) #portfolio-chat-field:has(#chat-input:focus) {
+    transform: scale(1.012);
+    animation: portfolio-search-focus 190ms cubic-bezier(.2,.75,.3,1) both;
+  }
+}
+@media (forced-colors: active) {
+  #app-container #portfolio-chat-field:focus-within { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+}
+.portfolio-chat-evidence { display: grid; gap: .5rem; margin-block-start: .6rem; }
+.portfolio-chat-source { padding: .5rem .55rem; border-radius: .6rem; background: var(--menu-hover); }
+.portfolio-chat-source button,.portfolio-chat-category { text-align: start; font-weight: 650; text-decoration: underline; }
+.portfolio-chat-source > div { margin-block-start: .24rem; line-height: 1.45; }
