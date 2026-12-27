@@ -881,7 +881,7 @@ html.dark { color-scheme: dark; background: #000; }
 .portfolio-search-excerpt { font-size: .875rem; line-height: 1.48; }
 #app-container > header > #portfolio-header-actions { gap: .35rem; }
 #portfolio-header-actions > button { min-width: 2.5rem; min-height: 2.5rem; }
-@media (max-width: 1360px) {
+@media (max-width: 1120px) {
   #app-container { --portfolio-search-header-height: 7rem; }
   #app-container > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 3.15rem 2.8rem; padding-block: .3rem; height: var(--portfolio-search-header-height); column-gap: .5rem; }
   #portfolio-search-form { grid-column: 1 / -1; grid-row: 2; place-self: center; width: min(100%, 32rem); min-width: 0; }
@@ -981,15 +981,15 @@ html.dark { color-scheme: dark; background: #000; }
   .portfolio-suggestion[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
-/* On wide screens, equal side columns keep search at the viewport midpoint. */
-@media (width > 1360px) {
+/* Center the search between the navigation controls and Settings. */
+@media (width > 1120px) {
   #app-container > header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(15rem, 22vw, 23rem) minmax(0, 1fr);
+    grid-template-columns: fit-content(64vw) minmax(0, 1fr) auto;
     column-gap: 1rem;
   }
   #app-container > header > div:first-child { gap: 1rem; }
   #app-container > header > #portfolio-header-actions { justify-self: end; }
-  #portfolio-search-form { width: 100%; min-width: 0; }
+  #portfolio-search-form { width: min(100%, 26rem); min-width: 0; justify-self: center; }
 }
 #portfolio-search-form > button { flex-shrink: 0; }
