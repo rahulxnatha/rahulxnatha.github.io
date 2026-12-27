@@ -1170,13 +1170,25 @@ html.dark { color-scheme: dark; background: #000; }
   pointer-events: none;
   background-repeat: no-repeat;
 }
+/* Two distinct palettes, both with a highlight on the left for the sidebar lens. */
 #app-container[data-portfolio-wallpaper="waves"] #main-wrapper::before {
-  background-image: radial-gradient(ellipse at 32% 32%, rgb(var(--live-ink) / .22), transparent 53%),
-    radial-gradient(ellipse at 72% 67%, rgb(var(--live-ink) / .15), transparent 46%);
+  background-image:
+    radial-gradient(ellipse at 18% 20%, rgb(41 218 203 / .74), transparent 43%),
+    radial-gradient(ellipse at 66% 57%, rgb(36 125 240 / .58), transparent 53%),
+    repeating-linear-gradient(165deg, transparent 0 42px, rgb(183 245 244 / .13) 45px, transparent 49px 74px),
+    linear-gradient(150deg, #159ebe, #16477f 57%, #101e49);
 }
 #app-container[data-portfolio-wallpaper="orbit"] #main-wrapper::before {
-  background-image: radial-gradient(ellipse at 67% 42%, transparent 16%, rgb(var(--live-ink) / .19) 28%, transparent 48%),
-    radial-gradient(ellipse at 28% 62%, rgb(var(--live-ink) / .11), transparent 44%);
+  background-image:
+    radial-gradient(circle at 11px 29px, rgb(255 244 223 / .91) 0 1px, transparent 1.9px),
+    radial-gradient(circle at 87px 42px, rgb(181 221 255 / .72) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 149px 95px, rgb(255 195 210 / .58) 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 17% 32%, rgb(150 58 255 / .68), transparent 39%),
+    radial-gradient(ellipse at 67% 48%, rgb(238 76 145 / .51), transparent 43%),
+    radial-gradient(ellipse at 34% 80%, rgb(59 129 245 / .53), transparent 45%),
+    linear-gradient(143deg, #100d31, #21113b 58%, #070e28);
+  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 137px 101px, 223px 159px, 283px 187px, auto, auto, auto, auto;
 }
 #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content #top {
   background: rgb(var(--live-surface) / .36);
@@ -1226,4 +1238,23 @@ html.dark { color-scheme: dark; background: #000; }
   max-height: calc(100vh - var(--portfolio-search-header-height, 4rem) - .75rem);
   max-height: calc(100dvh - var(--portfolio-search-header-height, 4rem) - .75rem);
   overflow-y: auto;
+}
+
+/* All panes let the same animated canvas through, without moving their content. */
+@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) :is(#left-nav,#right-aside > div,#aside-content) {
+    background-color: transparent;
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #right-aside #aside-content {
+    background-color: transparent;
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-nav-scroll {
+    background-color: rgb(var(--live-surface) / .57);
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) :is(#right-aside,#left-content footer) {
+    background-color: rgb(var(--live-surface) / .71);
+  }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #portfolio-search-results {
+    background-color: rgb(var(--live-surface) / .58);
+  }
 }
