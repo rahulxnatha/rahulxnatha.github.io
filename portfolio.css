@@ -1561,3 +1561,25 @@ html.dark { color-scheme: dark; background: #000; }
   62% { opacity: .65; }
   78%, 100% { transform: translate(245px, 155px); opacity: 0; }
 }
+
+.portfolio-timeline-year {
+  width: fit-content;
+  padding: .24rem .75rem;
+  border: 1px solid var(--menu-edge);
+  border-radius: 999px;
+  background: var(--menu-glass);
+  color: var(--menu-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  scroll-margin-block-start: 1rem;
+}
+.portfolio-timeline-year > span { font-size: .8rem; font-weight: 450; }
+.portfolio-timeline-year.portfolio-year-arrival { outline: 1px solid var(--p-focus); outline-offset: 3px; }
+.portfolio-chat-year-preview { list-style: disc; padding-inline-start: 1.2rem; margin-block: .45rem; }
+.portfolio-chat-year-preview span { color: var(--p-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) .portfolio-year-arrival {
+    animation: portfolio-year-settle 340ms cubic-bezier(.2,.75,.25,1);
+  }
+}
+@keyframes portfolio-year-settle { 0% { transform: translateY(4px); opacity: .7; } 100% { transform: translateY(0); opacity: 1; } }
