@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-polish6" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-sidebar7" />
   </head>
 
   <body
@@ -1051,6 +1051,7 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
 
         let html = `
         <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <span id="left-nav-selection" aria-hidden="true"></span>
     `;
 
         html += `<div
@@ -1084,6 +1085,12 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
         html += `</div>`;
 
         nav.innerHTML = html;
+        leftNavResizeObserver?.disconnect();
+        if ("ResizeObserver" in window) {
+          leftNavResizeObserver = new ResizeObserver(() => moveLeftNavSelection(previousLeftNavItem, false));
+          leftNavResizeObserver.observe(document.getElementById("left-nav-scroll"));
+        }
+        document.fonts?.ready.then(() => moveLeftNavSelection(previousLeftNavItem, false));
       }
 
       function verifySocialAccount() {
@@ -3521,10 +3528,33 @@ updateVerifyButtonState();
       }
 
       let previousLeftNavItem = null;
+      let leftNavResizeObserver = null;
+
+      function moveLeftNavSelection(element, animate = true) {
+        const rail = document.getElementById("left-nav-scroll");
+        const slider = document.getElementById("left-nav-selection");
+        const label = element?.querySelector(".portfolio-nav-label");
+        if (!rail || !slider || !label || !rail.contains(element) || !rail.clientWidth) return;
+
+        const r = rail.getBoundingClientRect();
+        const t = label.getBoundingClientRect();
+        const fontSize = parseFloat(window.getComputedStyle(label).fontSize) || 16;
+        const padX = fontSize * .48;
+        const padY = fontSize * .23;
+        const x = t.left - r.left - rail.clientLeft + rail.scrollLeft - padX;
+        const y = t.top - r.top - rail.clientTop + rail.scrollTop - padY;
+        slider.dataset.animate = String(animate && !reduceAnimations && slider.dataset.ready === "true");
+        slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        slider.style.width = `${t.width + padX * 2}px`;
+        slider.style.height = `${t.height + padY * 2}px`;
+        slider.dataset.ready = "true";
+        rail.classList.add("has-selection-slider");
+      }
 
       function updateLeftNavigation(sec, sub) {
         if (previousLeftNavItem) {
           previousLeftNavItem.classList.remove("left-nav-active");
+          previousLeftNavItem.removeAttribute("aria-current");
         }
 
         let element = null;
@@ -3549,7 +3579,9 @@ updateVerifyButtonState();
 
         element.classList.add("left-nav-active");
 
+        element.setAttribute("aria-current", "location");
         previousLeftNavItem = element;
+        moveLeftNavSelection(element);
 
         if (!isLeftNavHovered) {
           const container = document.getElementById("left-nav-scroll");
@@ -3564,16 +3596,6 @@ updateVerifyButtonState();
           });
         }
 
-        //temporary add
-        if (sub) {
-          const lookupId = "left-nav-sub-" + sub.id.replace("nav-sub-", "");
-
-          console.log("Looking for:", lookupId);
-
-          element = document.getElementById(lookupId);
-
-          console.log("Found:", element);
-        }
       }
 
       function setupAnimatedTitles() {
