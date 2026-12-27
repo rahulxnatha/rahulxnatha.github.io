@@ -971,7 +971,7 @@ ${
                         </div>
                         
                         <div class="flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
-                            <div id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar transition-[width] duration-1000 ease-in-out scroll-smooth pr-1">
+                            <div id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar pr-1">
                                 <span onclick="scrollToNavTarget('top')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
                             </div>
                             <button onclick="toggleNavMenu(event)" id="nav-dropdown-btn" aria-label="Portfolio sections" aria-controls="custom-nav-menu" aria-expanded="false" type="button" class="border-l border-slate-300 dark:border-slate-600 pl-3 ml-1 text-slate-400 hover:text-secondary transition-colors focus:outline-none flex items-center justify-center flex-shrink-0">
@@ -3625,7 +3625,7 @@ updateVerifyButtonState();
         if (Math.abs(from - to) < 1) return;
         const animation = dropdown.animate(
           [{ width: from + "px" }, { width: to + "px" }],
-          { duration: 1000, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
+          { duration: 280, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
         );
         breadcrumbAnimations.set(container, animation);
       }
