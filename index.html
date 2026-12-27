@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-glass2" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-nav3" />
   </head>
 
   <body
@@ -958,11 +958,11 @@ ${
                             ${brandHtml}
                         </div>
                         
-                        <div class="hidden sm:flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
+                        <div class="flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
                             <div id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar transition-[width] duration-1000 ease-in-out scroll-smooth pr-1">
                                 <span onclick="scrollToNavTarget('top')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
                             </div>
-                            <button onclick="toggleNavMenu(event)" id="nav-dropdown-btn" class="border-l border-slate-300 dark:border-slate-600 pl-3 ml-1 text-slate-400 hover:text-secondary transition-colors focus:outline-none flex items-center justify-center flex-shrink-0">
+                            <button onclick="toggleNavMenu(event)" id="nav-dropdown-btn" aria-label="Portfolio sections" aria-controls="custom-nav-menu" aria-expanded="false" type="button" class="border-l border-slate-300 dark:border-slate-600 pl-3 ml-1 text-slate-400 hover:text-secondary transition-colors focus:outline-none flex items-center justify-center flex-shrink-0">
                                 <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="nav-dropdown-icon"></i>
                             </button>
                             
@@ -1188,6 +1188,7 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
 
             <select
                 id="social-platform"
+                aria-label="Social platform"
                 onchange="enableVerifyButton()"
                 class="px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
 
@@ -2542,6 +2543,7 @@ updateVerifyButtonState();
         if (!menu || !icon) return;
 
         isNavMenuOpen = forceState !== undefined ? forceState : !isNavMenuOpen;
+        document.getElementById("nav-dropdown-btn")?.setAttribute("aria-expanded", String(isNavMenuOpen));
 
         if (isNavMenuOpen) {
           menu.classList.remove(
@@ -3388,9 +3390,10 @@ updateVerifyButtonState();
             el.classList.remove("text-secondary", "dark:text-blue-400"),
           );
         if (viewMode === "timeline") {
-          container.style.width = "auto";
-          container.innerHTML = `<span class="text-slate-500 font-normal cursor-default text-left flex-shrink-0 whitespace-nowrap">Timeline View</span>`;
-          currentBreadcrumbId = "timeline";
+          if (currentBreadcrumbId !== "timeline" || !container.innerHTML) {
+            resizeBreadcrumbs(container, `<span class="text-slate-500 font-normal cursor-default text-left flex-shrink-0 whitespace-nowrap">Timeline View</span>`);
+            currentBreadcrumbId = "timeline";
+          }
           return;
         }
 
@@ -3414,9 +3417,6 @@ updateVerifyButtonState();
         if (currentBreadcrumbId === newId && container.innerHTML !== "") return;
         currentBreadcrumbId = newId;
 
-        // Measure old width before replacing content for 1-second physics animation
-        const oldWidth = container.offsetWidth;
-
         let html = "";
         if (!secObj || secObj.id === "top") {
           html = `<span onclick="scrollToNavTarget('top')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>`;
@@ -3428,20 +3428,28 @@ updateVerifyButtonState();
           }
         }
 
+        resizeBreadcrumbs(container, html);
+      }
+
+      function resizeBreadcrumbs(container, html) {
+        const oldWidth = container.offsetWidth;
+        container.style.transition = "none";
         container.innerHTML = html;
-
+        container.scrollLeft = 0;
         container.style.width = "auto";
-        const newWidth = container.scrollWidth;
+        if (!oldWidth) return;
 
-        if (oldWidth > 0 && oldWidth !== newWidth) {
-          container.style.width = oldWidth + "px";
-          container.offsetHeight; // Force reflow
-          container.style.transition = "width 1s cubic-bezier(0.25, 1, 0.5, 1)";
-          container.style.width = newWidth + 6 + "px"; // +6px safety buffer to prevent edge-letter clipping
-        } else {
-          container.style.transition = "none";
-          container.style.width = newWidth + 6 + "px";
+        const targetWidth = container.scrollWidth + 6;
+        if (Math.abs(oldWidth - targetWidth) < 2 || reduceAnimations ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          container.style.width = targetWidth + "px";
+          return;
         }
+
+        container.style.width = oldWidth + "px";
+        void container.offsetWidth;
+        container.style.transition = "width 1s cubic-bezier(0.25, 1, 0.5, 1)";
+        container.style.width = targetWidth + "px";
       }
 
       function setupScrollSpy() {
