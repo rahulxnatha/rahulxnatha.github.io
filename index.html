@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-scenes22" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-menus23" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.22";
+      const portfolioBuildVersion = "26.12.27.23";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -900,31 +900,31 @@
                             ${Object.entries(portfolioPhotoLayers).map(([id, label]) => `<label><input type="checkbox" ${portfolioPhotoPrefs[id] ? "checked" : ""} onchange="setPortfolioPhotoVisibility('${id}', this.checked)"><span>${label}</span></label>`).join("")}
                         </div>
                     </fieldset>
-                    <div class="custom-dropdown-wrapper relative">
+                    <div class="custom-dropdown-wrapper relative" onkeydown="handlePortfolioDropdownKey(event)">
                         <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">App Theme</label>
-                        <button onclick="toggleCustomDropdown(event, 'theme-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
+                        <button type="button" aria-controls="theme-dropdown" aria-expanded="false" onclick="toggleCustomDropdown(event, 'theme-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
                             <span id="theme-label">${themeLabel}</span>
                             <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
                         </button>
                         <div id="theme-dropdown" class="custom-dropdown hidden absolute top-full left-0 mt-1 w-full bg-white dark:bg-darkCard rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
-                            <div onclick="setThemeMode('light'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${!isDark}">Light Mode</div>
-                            <div onclick="setThemeMode('dark'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${isDark}">Dark Mode</div>
+                            <button type="button" onclick="setThemeMode('light'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${!isDark}">Light Mode</button>
+                            <button type="button" onclick="setThemeMode('dark'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${isDark}">Dark Mode</button>
                         </div>
                     </div>
                     
                     ${
                       !isMobile
                         ? `
-<div class="custom-dropdown-wrapper relative">
+<div class="custom-dropdown-wrapper relative" onkeydown="handlePortfolioDropdownKey(event)">
     <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">Panel Layout</label>
-    <button onclick="toggleCustomDropdown(event, 'layout-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
+    <button type="button" aria-controls="layout-dropdown" aria-expanded="false" onclick="toggleCustomDropdown(event, 'layout-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
         <span id="layout-label">${layoutLabel}</span>
         <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
     </button>
     <div id="layout-dropdown" class="custom-dropdown hidden absolute top-full left-0 mt-1 w-full bg-white dark:bg-darkCard rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
-        <div onclick="setAsideState('dock'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "dock"}">Docked (Split Screen)</div>
-        <div onclick="setAsideState('max'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "max"}">Maximized (Full Screen)</div>
-        <div onclick="setAsideState('closed'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "closed"}">Hidden</div>
+        <button type="button" onclick="setAsideState('dock'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "dock"}">Docked (Split Screen)</button>
+        <button type="button" onclick="setAsideState('max'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "max"}">Maximized (Full Screen)</button>
+        <button type="button" onclick="setAsideState('closed'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${aps === "closed"}">Hidden</button>
     </div>
 </div>
 `
@@ -936,15 +936,15 @@
 ${
   !isMobile
     ? `
-<div class="custom-dropdown-wrapper relative">
+<div class="custom-dropdown-wrapper relative" onkeydown="handlePortfolioDropdownKey(event)">
     <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">Animations</label>
-    <button onclick="toggleCustomDropdown(event, 'anim-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
+    <button type="button" aria-controls="anim-dropdown" aria-expanded="false" onclick="toggleCustomDropdown(event, 'anim-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
         <span id="anim-label">${animLabel}</span>
         <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
     </button>
     <div id="anim-dropdown" class="custom-dropdown hidden absolute top-full left-0 mt-1 w-full bg-white dark:bg-darkCard rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
-        <div onclick="setReduceAnimations(false); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${!reduceAnimations}">Enabled (Default)</div>
-        <div onclick="setReduceAnimations(true); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${reduceAnimations}">Disabled</div>
+        <button type="button" onclick="setReduceAnimations(false); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${!reduceAnimations}">Enabled (Default)</button>
+        <button type="button" onclick="setReduceAnimations(true); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${reduceAnimations}">Disabled</button>
     </div>
 </div>
 `
@@ -1069,7 +1069,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v22</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v23</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1259,6 +1259,11 @@ ${
                 </section>
             `;
 
+        const verifiedPlatforms = appData.socialVerification.accounts.filter(acc => acc.verificationEnabled);
+        const firstPlatform = verifiedPlatforms[0]?.platform || "Select platform";
+        const escapePlatform = value => String(value).replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[ch]);
         let verificationHTML = `
 
     <div class="my-10">
@@ -1274,21 +1279,20 @@ ${
 
         <div class="flex flex-wrap gap-3 items-center mb-5">
 
-            <select
-                id="social-platform"
-                aria-label="Social platform"
-                onchange="enableVerifyButton()"
-                class="px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
-
-                ${appData.socialVerification.accounts
-                  .filter((acc) => acc.verificationEnabled)
-                  .map(
-                    (acc) =>
-                      `<option value="${acc.platform}">${acc.platform}</option>`,
-                  )
-                  .join("")}
-
-            </select>
+            <div class="portfolio-footer-dropdown relative" onkeydown="handlePortfolioDropdownKey(event)">
+              <select id="social-platform" hidden onchange="enableVerifyButton()">
+                ${verifiedPlatforms.map(acc => `<option value="${escapePlatform(acc.platform)}">${escapePlatform(acc.platform)}</option>`).join("")}
+              </select>
+              <button type="button" id="portfolio-social-trigger" aria-label="Social platform: ${escapePlatform(firstPlatform)}"
+                aria-controls="portfolio-social-menu" aria-expanded="false"
+                onclick="toggleCustomDropdown(event, 'portfolio-social-menu')" ${verifiedPlatforms.length ? "" : "disabled"}>
+                <span id="portfolio-social-label">${escapePlatform(firstPlatform)}</span>
+                <i class="fa-solid fa-chevron-down portfolio-menu-chevron" aria-hidden="true"></i>
+              </button>
+              <div id="portfolio-social-menu" class="custom-dropdown portfolio-footer-menu hidden" aria-label="Social platforms">
+                ${verifiedPlatforms.map((acc, index) => `<button type="button" class="dropdown-item" data-selected="${index === 0}" onclick="choosePortfolioSocialPlatform(${index})">${escapePlatform(acc.platform)}</button>`).join("")}
+              </div>
+            </div>
 
             <input
                 id="social-username"
@@ -1546,13 +1550,13 @@ autocapitalize="off"
                 .map((id) => {
                   const rt = getTileById(id);
                   if (!rt) return "";
-                  return `<div onclick="event.stopPropagation(); openTab('${id}'); togglePillDropdown(event, 'dropdown-${pillId}')" class="w-full text-left p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer whitespace-normal break-words leading-snug">${getEffectiveHeading(rt)}</div>`;
+                  return `<button type="button" onclick="event.stopPropagation(); openTab('${id}'); setPortfolioDropdownOpen(document.getElementById('dropdown-${pillId}'), false, true)" class="w-full text-left p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer whitespace-normal break-words leading-snug">${getEffectiveHeading(rt)}</button>`;
                 })
                 .join("");
 
               return `
-                    <div class="relative inline-block text-left pill-dropdown-container">
-                        <button onclick="togglePillDropdown(event, 'dropdown-${pillId}')" class="flex items-center gap-1.5 px-3 py-1 border border-slate-200 dark:border-slate-700 hover:border-secondary dark:hover:border-secondary transition-all rounded-full text-xs font-normal shadow-sm bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 capitalize">
+                    <div class="relative inline-block text-left pill-dropdown-container" onkeydown="handlePortfolioDropdownKey(event)">
+                        <button type="button" aria-controls="dropdown-${pillId}" aria-expanded="false" onclick="togglePillDropdown(event, 'dropdown-${pillId}')" class="flex items-center gap-1.5 px-3 py-1 border border-slate-200 dark:border-slate-700 hover:border-secondary dark:hover:border-secondary transition-all rounded-full text-xs font-normal shadow-sm bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 capitalize">
                             <span class="text-secondary dark:text-blue-400">${count}</span> <span>${key}</span> <i class="fa-solid fa-chevron-down text-[10px] ml-1 opacity-50 pointer-events-none"></i>
                         </button>
                         <div id="dropdown-${pillId}" class="pill-dropdown-content hidden absolute top-full left-0 mt-2 w-56 bg-white dark:bg-darkCard rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[60] flex flex-col max-h-[40vh] overflow-y-auto">
@@ -2629,19 +2633,68 @@ updateVerifyButtonState();
         console.log(tab);
       }
 
+      function setPortfolioDropdownOpen(panel, open, restoreFocus = false) {
+        if (!panel || !panel.parentElement) return;
+        panel.classList.toggle("hidden", !open);
+        const trigger = Array.from(panel.parentElement.querySelectorAll("button[aria-controls]"))
+          .find(button => button.getAttribute("aria-controls") === panel.id);
+        trigger?.setAttribute("aria-expanded", String(open));
+        if (!open && restoreFocus) trigger?.focus({ preventScroll: true });
+      }
+
       function toggleCustomDropdown(e, id) {
-        if (e) e.stopPropagation();
-        document.querySelectorAll(".custom-dropdown").forEach((el) => {
-          if (el.id !== id) el.classList.add("hidden");
+        e?.stopPropagation();
+        const panel = document.getElementById(id);
+        if (!panel) return;
+        const opening = panel.classList.contains("hidden");
+        document.querySelectorAll(".custom-dropdown, .pill-dropdown-content").forEach(el => {
+          if (el !== panel) setPortfolioDropdownOpen(el, false);
         });
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden");
+        setPortfolioDropdownOpen(panel, opening);
       }
 
       function closeCustomDropdowns() {
-        document
-          .querySelectorAll(".custom-dropdown")
-          .forEach((el) => el.classList.add("hidden"));
+        document.querySelectorAll(".custom-dropdown").forEach(el => setPortfolioDropdownOpen(el, false));
+      }
+
+      function handlePortfolioDropdownKey(event) {
+        const trigger = event.currentTarget.querySelector("button[aria-controls]");
+        const panel = trigger && document.getElementById(trigger.getAttribute("aria-controls"));
+        if (!panel || !["Escape", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+        if (event.key === "Escape") {
+          if (!panel.classList.contains("hidden")) {
+            event.preventDefault();
+            event.stopPropagation();
+            setPortfolioDropdownOpen(panel, false, true);
+          }
+          return;
+        }
+        const choices = Array.from(panel.querySelectorAll("button:not(:disabled)"));
+        if (!choices.length) return;
+        event.preventDefault();
+        if (panel.classList.contains("hidden")) toggleCustomDropdown(null, panel.id);
+        const current = choices.indexOf(document.activeElement);
+        const last = choices.length - 1;
+        const next = event.key === "Home" ? 0 : event.key === "End" ? last :
+          event.key === "ArrowUp" ? (current <= 0 ? last : current - 1) :
+          (current + 1) % choices.length;
+        choices[next].focus();
+      }
+
+      function choosePortfolioSocialPlatform(index) {
+        const select = document.getElementById("social-platform");
+        const label = document.getElementById("portfolio-social-label");
+        const panel = document.getElementById("portfolio-social-menu");
+        const trigger = document.getElementById("portfolio-social-trigger");
+        if (!select || !select.options[index] || !label || !panel) return;
+        select.selectedIndex = index;
+        label.textContent = select.options[index].textContent;
+        trigger?.setAttribute("aria-label", "Social platform: " + label.textContent);
+        Array.from(panel.querySelectorAll("button")).forEach((option, i) => {
+          option.dataset.selected = String(i === index);
+        });
+        enableVerifyButton();
+        setPortfolioDropdownOpen(panel, false, true);
       }
 
       // Global scroll interceptor for custom dropdowns
@@ -2726,7 +2779,7 @@ updateVerifyButtonState();
               !el.classList.contains("hidden") &&
               !el.parentElement.contains(e.target)
             ) {
-              el.classList.add("hidden");
+              setPortfolioDropdownOpen(el, false);
             }
           });
       });
@@ -2814,17 +2867,7 @@ updateVerifyButtonState();
       }
 
       function togglePillDropdown(event, dropdownId) {
-        if (event) event.stopPropagation();
-
-        // Close all other dropdowns first
-        document.querySelectorAll(".pill-dropdown-content").forEach((el) => {
-          if (el.id !== dropdownId) el.classList.add("hidden");
-        });
-
-        const dropdown = document.getElementById(dropdownId);
-        if (dropdown) {
-          dropdown.classList.toggle("hidden");
-        }
+        toggleCustomDropdown(event, dropdownId);
       }
 
       function flyTile(sourceNode, targetNodeId, text, onComplete) {
