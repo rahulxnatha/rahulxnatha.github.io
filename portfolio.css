@@ -1635,3 +1635,31 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container :is(#left-nav,#phone-menu-scrim,#right-aside) { transition:none; }
 }
 #app-container[data-reduced-motion="true"] :is(#left-nav,#phone-menu-scrim,#right-aside) { transition:none; }
+
+
+/* Keep the full navigation and search together on mid-width screens. */
+@media (min-width: 640px) and (max-width: 1120px) {
+  #app-container { --portfolio-search-header-height: 4rem; }
+  #app-container > header {
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 24%) auto;
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: clamp(.4rem, 1vw, .8rem);
+    height: var(--portfolio-search-header-height);
+    padding: .35rem clamp(.65rem, 1.6vw, 1.1rem);
+  }
+  #app-container > header > div:first-child { gap: clamp(.35rem, .75vw, .7rem); }
+  #app-container > header > div:first-child > div:first-child {
+    min-width: 0; flex: 0 1 auto; max-width: clamp(6rem, 14vw, 9.375rem);
+  }
+  #app-container > header > div:first-child > div:first-child img { max-width: 100%; }
+  #app-container #header-nav-container { min-width: 0; flex-shrink: 1; }
+  #app-container #layout-view-pill { margin-inline-start: 0; }
+  #app-container #portfolio-search-form { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; }
+  #app-container > header > #portfolio-header-actions { grid-column: 3; grid-row: 1; gap: .15rem; }
+}
+
+/* Keep the desktop navigation readable beside 16px body copy. */
+@media (min-width: 1024px) {
+  #app-container #left-nav-scroll .portfolio-nav-item { font-size: 1rem; }
+  #app-container #left-nav-scroll .portfolio-nav-item[id^="left-nav-sub-"] { font-size: .9375rem; }
+}
