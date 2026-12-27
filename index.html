@@ -744,7 +744,7 @@
         if (imgUrl) updateMeta(null, "og:image", imgUrl);
       }
 
-      function renderApp() {
+      function renderApp(refreshSection = false) {
         const container = document.getElementById("app-container");
         const hash = window.location.hash;
 
@@ -819,6 +819,10 @@
           updateSettingsMenuHTML();
           updateAsideUI();
           updateTileHighlights();
+          if (refreshSection === true && viewMode !== "timeline") {
+            // Resolve the rebuilt view before starting the header resize.
+            syncVisibleSection(leftContentEl);
+          }
           updateBreadcrumbs(activeScrollSec, activeScrollSub);
           syncStateToURL();
 
@@ -2594,8 +2598,9 @@ updateVerifyButtonState();
       }
 
       function setViewMode(mode) {
+        if (mode === viewMode) return;
         viewMode = mode;
-        renderApp();
+        renderApp(true);
       }
 
       function updateLayoutPillUI() {
@@ -3611,12 +3616,8 @@ updateVerifyButtonState();
         container.style.width = "max-content";
         if (!oldWidth) return;
 
-        const style = window.getComputedStyle(container);
-        const px = value => parseFloat(value) || 0;
-        const crumbs = Array.from(container.children);
-        const textWidth = crumbs.reduce((total, crumb) => total + crumb.getBoundingClientRect().width, 0);
-        const targetWidth = Math.ceil(textWidth + Math.max(0, crumbs.length - 1) *
-          px(style.columnGap) + px(style.paddingLeft) + px(style.paddingRight)) + 2;
+        // Use the real width after the responsive header has applied its cap.
+        const targetWidth = container.getBoundingClientRect().width;
         if (Math.abs(oldWidth - targetWidth) < 2 || reduceAnimations ||
             window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           container.style.width = targetWidth + "px";
@@ -3629,54 +3630,49 @@ updateVerifyButtonState();
         container.style.width = targetWidth + "px";
       }
 
+      function syncVisibleSection(container) {
+        if (!container || container.dataset.searchActive === "true") return false;
+        const targets = Array.from(
+          document.querySelectorAll(".scroll-target"),
+        );
+        let foundSec = null;
+        let foundSub = null;
+
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const target = targets[i];
+          const rect = target.getBoundingClientRect();
+
+          if (rect.top <= window.innerHeight / 2) {
+            if (target.id === "top") {
+              foundSec = { id: "top", name: "Overview" };
+            } else if (target.classList.contains("nav-sec-container")) {
+              foundSec = { id: target.id, name: target.dataset.name };
+            } else if (target.classList.contains("nav-sub-container")) {
+              foundSub = { id: target.id, name: target.dataset.name };
+              const parentSec = document.getElementById(target.dataset.secId);
+              if (parentSec)
+                foundSec = { id: parentSec.id, name: parentSec.dataset.name };
+            }
+            break;
+          }
+        }
+
+        if (!foundSec) foundSec = { id: "top", name: "Overview" };
+        if (activeScrollSec?.id === foundSec.id && activeScrollSub?.id === foundSub?.id) return false;
+        activeScrollSec = foundSec;
+        activeScrollSub = foundSub;
+        updateLeftNavigation(activeScrollSec, activeScrollSub);
+        return true;
+      }
+
       function setupScrollSpy() {
         const container = document.getElementById("left-content");
         if (!container) return;
 
         container.addEventListener("scroll", () => {
           if (container.dataset.searchActive === "true") return;
-          if (viewMode === "timeline") {
-            updateBreadcrumbs(null, null);
-            return;
-          }
-
-          const targets = Array.from(
-            document.querySelectorAll(".scroll-target"),
-          );
-          let foundSec = null;
-          let foundSub = null;
-
-          for (let i = targets.length - 1; i >= 0; i--) {
-            const target = targets[i];
-            const rect = target.getBoundingClientRect();
-
-            if (rect.top <= window.innerHeight / 2) {
-              if (target.id === "top") {
-                foundSec = { id: "top", name: "Overview" };
-              } else if (target.classList.contains("nav-sec-container")) {
-                foundSec = { id: target.id, name: target.dataset.name };
-              } else if (target.classList.contains("nav-sub-container")) {
-                foundSub = { id: target.id, name: target.dataset.name };
-                const parentSec = document.getElementById(target.dataset.secId);
-                if (parentSec)
-                  foundSec = { id: parentSec.id, name: parentSec.dataset.name };
-              }
-              break;
-            }
-          }
-
-          if (!foundSec) foundSec = { id: "top", name: "Overview" };
-
-          if (
-            activeScrollSec?.id !== foundSec?.id ||
-            activeScrollSub?.id !== foundSub?.id
-          ) {
-            activeScrollSec = foundSec;
-            activeScrollSub = foundSub;
+          if (viewMode === "timeline" || syncVisibleSection(container)) {
             updateBreadcrumbs(activeScrollSec, activeScrollSub);
-            console.log(activeScrollSec);
-            console.log(activeScrollSub);
-            updateLeftNavigation(activeScrollSec, activeScrollSub);
           }
         });
 
