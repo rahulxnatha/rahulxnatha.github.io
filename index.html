@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-compact5" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-polish6" />
   </head>
 
   <body
@@ -153,7 +153,7 @@
     </svg>
     <div id="loader-wrapper">
       <div class="portfolio-splash" role="status" aria-label="Loading Rahul Natha’s portfolio">
-        <span class="portfolio-splash-mark" aria-hidden="true">RN</span>
+        <span class="portfolio-splash-mark" aria-hidden="true">RN<img src="/assets/media/social-preview.jpg" alt="" width="112" height="112" decoding="async" fetchpriority="high" onerror="this.remove()" /></span>
         <span id="loader-main-text" aria-hidden="true">Rahul Natha</span>
         <span class="portfolio-splash-track" aria-hidden="true"></span>
       </div>
@@ -945,14 +945,14 @@ ${
         }
 
         let dropdownMenuHtml = `<div class="flex flex-col text-left">`;
-        dropdownMenuHtml += `<div id="menu-item-top" onclick="scrollToNavTarget('top')" class="nav-menu-item p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left">Overview (Top)</div>`;
+        dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="scrollToNavTarget('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left">Overview (Top)</button>`;
 
         getVisibleSections().forEach((sec) => {
-          dropdownMenuHtml += `<div id="menu-item-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')" class="nav-menu-item p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left">${sec.name}</div>`;
+          dropdownMenuHtml += `<button type="button" id="menu-item-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')" class="nav-menu-item w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left">${sec.name}</button>`;
           sec.subsections.forEach((sub) => {
-            dropdownMenuHtml += `<div id="menu-item-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')" class="nav-menu-item p-3 pl-8 hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
+            dropdownMenuHtml += `<button type="button" id="menu-item-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')" class="nav-menu-item w-full p-3 pl-8 hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
                                             <div class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></div><span>${sub.name}</span>
-                                         </div>`;
+                                         </button>`;
           });
         });
         dropdownMenuHtml += `</div>`;
@@ -973,7 +973,7 @@ ${
                                 <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="nav-dropdown-icon"></i>
                             </button>
                             
-                            <div id="custom-nav-menu" class="absolute top-[calc(100%+0.75rem)] left-0 w-72 bg-white dark:bg-darkCard rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 flex-col max-h-[70vh] overflow-y-auto text-left transform opacity-0 scale-95 transition-all duration-200 origin-top-left invisible scroll-smooth">
+                            <div id="custom-nav-menu" inert onkeydown="if(event.key==='Escape'){event.stopPropagation();toggleNavMenu(event,false);}" class="absolute top-[calc(100%+0.75rem)] left-0 w-72 bg-white dark:bg-darkCard rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 flex-col max-h-[70vh] overflow-y-auto text-left transform opacity-0 scale-95 transition-all duration-200 origin-top-left invisible scroll-smooth">
                                 ${dropdownMenuHtml}
                             </div>
                         </div>
@@ -2549,6 +2549,11 @@ updateVerifyButtonState();
 
         isNavMenuOpen = forceState !== undefined ? forceState : !isNavMenuOpen;
         document.getElementById("nav-dropdown-btn")?.setAttribute("aria-expanded", String(isNavMenuOpen));
+
+        if (!isNavMenuOpen && menu.contains(document.activeElement)) {
+          document.getElementById("nav-dropdown-btn")?.focus({ preventScroll: true });
+        }
+        menu.inert = !isNavMenuOpen;
 
         if (isNavMenuOpen) {
           menu.classList.remove(
