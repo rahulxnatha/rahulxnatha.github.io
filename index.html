@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-rail9" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-rail10" />
   </head>
 
   <body
@@ -3608,26 +3608,26 @@ updateVerifyButtonState();
         resizeBreadcrumbs(container, html);
       }
 
+      const breadcrumbAnimations = new WeakMap();
+
       function resizeBreadcrumbs(container, html) {
-        const oldWidth = container.offsetWidth;
-        container.style.transition = "none";
+        const dropdown = container.closest("#header-nav-container");
+        const from = dropdown?.getBoundingClientRect().width || 0;
+        breadcrumbAnimations.get(container)?.cancel();
         container.innerHTML = html;
         container.scrollLeft = 0;
-        container.style.width = "max-content";
-        if (!oldWidth) return;
 
-        // Use the real width after the responsive header has applied its cap.
-        const targetWidth = container.getBoundingClientRect().width;
-        if (Math.abs(oldWidth - targetWidth) < 2 || reduceAnimations ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          container.style.width = targetWidth + "px";
-          return;
-        }
+        if (!dropdown?.animate || !from || reduceAnimations ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        container.style.width = oldWidth + "px";
-        void container.offsetWidth;
-        container.style.transition = "width 1s cubic-bezier(0.25, 1, 0.5, 1)";
-        container.style.width = targetWidth + "px";
+        // Animate the visible control, not the clipped text nested inside it.
+        const to = dropdown.getBoundingClientRect().width;
+        if (Math.abs(from - to) < 1) return;
+        const animation = dropdown.animate(
+          [{ width: from + "px" }, { width: to + "px" }],
+          { duration: 1000, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
+        );
+        breadcrumbAnimations.set(container, animation);
       }
 
       function syncVisibleSection(container) {
@@ -3690,14 +3690,16 @@ updateVerifyButtonState();
 
         const r = rail.getBoundingClientRect();
         const t = label.getBoundingClientRect();
-        const fontSize = parseFloat(window.getComputedStyle(label).fontSize) || 16;
-        const padX = fontSize * .48;
-        const padY = fontSize * .23;
-        const x = t.left - r.left - rail.clientLeft + rail.scrollLeft - padX;
+        // Fit the complete label box (including wrapped lines) and keep the
+        // rounded ends outside the text, without clipping at the sidebar edge.
+        const leftInset = t.left - r.left - rail.clientLeft + rail.scrollLeft;
+        const x = Math.max(4, leftInset - 14);
+        const right = Math.min(rail.clientWidth - 4, leftInset + t.width + 14);
+        const padY = 4;
         const y = t.top - r.top - rail.clientTop + rail.scrollTop - padY;
         slider.dataset.animate = String(animate && !reduceAnimations && slider.dataset.ready === "true");
         slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        slider.style.width = `${t.width + padX * 2}px`;
+        slider.style.width = `${Math.max(0, right - x)}px`;
         slider.style.height = `${t.height + padY * 2}px`;
         slider.dataset.ready = "true";
         rail.classList.add("has-selection-slider");
