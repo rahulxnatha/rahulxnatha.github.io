@@ -993,3 +993,28 @@ html.dark { color-scheme: dark; background: #000; }
   #portfolio-search-form { width: min(100%, 26rem); min-width: 0; justify-self: center; }
 }
 #portfolio-search-form > button { flex-shrink: 0; }
+
+/* Match the space on either side of the short, centered chevron divider. */
+#app-container #header-nav-container { --nav-divider-gap: .56rem; column-gap: var(--nav-divider-gap); }
+#app-container #dynamic-breadcrumbs { padding-inline-end: 0; }
+#app-container #nav-dropdown-btn {
+  position: relative;
+  border: 0;
+  padding-inline-start: calc(var(--nav-divider-gap) + 1px);
+  justify-content: flex-start;
+}
+#app-container #nav-dropdown-btn::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  inline-size: 1px;
+  block-size: .82rem;
+  transform: translateY(-50%);
+  background: var(--menu-edge);
+  border-radius: 1px;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  #app-container #nav-dropdown-btn::before { background: ButtonText; }
+}
