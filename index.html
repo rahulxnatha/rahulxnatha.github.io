@@ -2408,6 +2408,7 @@ updateVerifyButtonState();
       function setReduceAnimations(val) {
         reduceAnimations = val;
         localStorage.setItem("reduceAnimations", JSON.stringify(val));
+        updateLayoutPillUI();
         updateSettingsMenuHTML();
       }
 
@@ -2590,6 +2591,10 @@ updateVerifyButtonState();
         }
       }
 
+      function shouldReduceLayoutMotion() {
+        return reduceAnimations || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
       let layoutMotionSequence = 0;
       let waitForLayoutPill = false;
 
@@ -2597,8 +2602,7 @@ updateVerifyButtonState();
         if (mode === viewMode) return;
         const sequence = ++layoutMotionSequence;
         const slider = document.getElementById("layout-slider");
-        const animate = slider?.getClientRects().length && !reduceAnimations &&
-          !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const animate = slider?.getClientRects().length && !shouldReduceLayoutMotion();
         waitForLayoutPill = Boolean(animate);
 
         // If a previous dropdown resize was interrupted, keep its current width
@@ -2634,6 +2638,7 @@ updateVerifyButtonState();
         const btnDef = document.getElementById("btn-view-default");
         const btnTime = document.getElementById("btn-view-timeline");
         if (slider && btnDef && btnTime) {
+          slider.style.transitionProperty = shouldReduceLayoutMotion() ? "none" : "";
           if (viewMode === "default") {
             slider.style.left = "4px";
             btnDef.className =
@@ -3721,8 +3726,7 @@ updateVerifyButtonState();
         container.innerHTML = html;
         container.scrollLeft = 0;
 
-        if (!dropdown?.animate || !from || reduceAnimations ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!dropdown?.animate || !from || shouldReduceLayoutMotion()) return;
 
         // Animate the visible control, not the clipped text nested inside it.
         const to = dropdown.getBoundingClientRect().width;
