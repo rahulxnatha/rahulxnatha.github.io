@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-menus4" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-compact5" />
   </head>
 
   <body
@@ -1056,7 +1056,7 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
         html += `<div
             id="left-nav-top"
             onclick="scrollToNavTarget('top')" class=" p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 font-normal opacity-75 transition-all duration-300 ease-out">
-        Overview
+        <span class="portfolio-nav-label">Overview</span>
     </div>`;
 
         getVisibleSections().forEach((sec) => {
@@ -1065,7 +1065,7 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
             id="left-nav-sec-${sec.id}"
             onclick="scrollToNavTarget('nav-sec-${sec.id}')"
                  class="p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 font-normal border-t border-slate-100 dark:border-slate-800 opacity-75 transition-all duration-300 ease-out">
-                ${sec.name}
+                <span class="portfolio-nav-label">${sec.name}</span>
             </div>
         `;
 
@@ -1075,7 +1075,7 @@ autocapitalize="off" id="aside-search-input" oninput="handleSearch(this.value)" 
                 id="left-nav-sub-${sub.id}"
                 onclick="scrollToNavTarget('nav-sub-${sub.id}')"
                      class="pl-8 pr-4 py-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-sm text-slate-600 dark:text-slate-400 opacity-75 transition-all duration-300 ease-out">
-                    ${sub.name}
+                    <span class="portfolio-nav-label">${sub.name}</span>
                 </div>
             `;
           });
@@ -3441,10 +3441,15 @@ updateVerifyButtonState();
         container.style.transition = "none";
         container.innerHTML = html;
         container.scrollLeft = 0;
-        container.style.width = "auto";
+        container.style.width = "max-content";
         if (!oldWidth) return;
 
-        const targetWidth = container.scrollWidth + 6;
+        const style = window.getComputedStyle(container);
+        const px = value => parseFloat(value) || 0;
+        const crumbs = Array.from(container.children);
+        const textWidth = crumbs.reduce((total, crumb) => total + crumb.getBoundingClientRect().width, 0);
+        const targetWidth = Math.ceil(textWidth + Math.max(0, crumbs.length - 1) *
+          px(style.columnGap) + px(style.paddingLeft) + px(style.paddingRight)) + 2;
         if (Math.abs(oldWidth - targetWidth) < 2 || reduceAnimations ||
             window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           container.style.width = targetWidth + "px";
