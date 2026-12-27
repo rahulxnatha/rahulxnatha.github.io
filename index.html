@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-layout21" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-scenes22" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.21";
+      const portfolioBuildVersion = "26.12.27.22";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -959,6 +959,48 @@ ${
             `;
       }
 
+      function renderWallpaperArtwork() {
+        const stars = Array.from({ length: 72 }, (_, i) => {
+          const x = (47 + i * 307 + i * i * 7) % 1600;
+          const y = (26 + i * 199 + i * i * 3) % 900;
+          return `<circle cx="${x}" cy="${y}" r="${i % 9 === 0 ? 2 : i % 3 === 0 ? 1.25 : .7}" opacity="${.24 + (i % 6) * .105}"/>`;
+        }).join("");
+        return `<svg id="portfolio-wallpaper-art" aria-hidden="true" focusable="false" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <g id="portfolio-fish-shape">
+              <path d="M-36 0 Q-12-22 12-9 Q23-5 29 0 Q17 18-9 16 Q-24 12-36 3 L-52 14 L-48 0 L-53-13 Z" fill="#163e49" stroke="#60a3a9" stroke-width="1.2"/>
+              <path d="M-13-12 L-3-24 L7-11 M-1 11 L9 20 L16 9 M2-6 Q-2 1 1 8" fill="none" stroke="#52929a" stroke-width="1.1"/>
+              <circle cx="17" cy="-2" r="1.75" fill="#acd6d2"/>
+            </g>
+            <g id="portfolio-rock-shape">
+              <path d="M-27-9 L-13-29 L12-25 L27-10 L25 12 L6 26 L-16 21 L-32 6Z" fill="#252536" stroke="#72687c" stroke-width="1.25"/>
+              <path d="M-27-9 L-9-8 L-13-29 L12-25 L13-5 L25 12 L6 26 L-4 6 L-16 21 L-32 6Z" fill="#434056"/>
+              <path d="M-9-8 L13-5 L-4 6Z M-2 14 L6 11 L13 18 L6 24Z" fill="#858094" opacity=".42"/>
+            </g>
+          </defs>
+          <g data-wall-art="orbit">
+            <g class="wallpaper-far-drift" fill="#dce6ff">${stars}</g>
+            <g transform="translate(155 310) scale(.73)"><g class="wallpaper-rock-drift"><use href="#portfolio-rock-shape"/></g></g>
+            <g transform="translate(780 240) scale(.45) rotate(38)"><g class="wallpaper-rock-drift slow"><use href="#portfolio-rock-shape"/></g></g>
+            <g transform="translate(1330 650) scale(.87) rotate(78)"><g class="wallpaper-rock-drift"><use href="#portfolio-rock-shape"/></g></g>
+            <g transform="translate(929 704) scale(.32)"><g class="wallpaper-rock-drift slow"><use href="#portfolio-rock-shape"/></g></g>
+          </g>
+          <g data-wall-art="waves">
+            <g transform="translate(141 307) scale(.66)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
+            <g transform="translate(192 348) scale(.44)"><g class="wallpaper-fish-drift slow"><use href="#portfolio-fish-shape"/></g></g>
+            <g transform="translate(759 375) scale(.82)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
+            <g transform="translate(856 400) scale(.54)"><g class="wallpaper-fish-drift slow"><use href="#portfolio-fish-shape"/></g></g>
+            <g transform="translate(1285 579) scale(-.76 .76)"><g class="wallpaper-fish-drift"><use href="#portfolio-fish-shape"/></g></g>
+            <g class="wallpaper-bubble-drift" fill="none" stroke="#82b7b8" opacity=".42">
+              <circle cx="106" cy="546" r="5"/><circle cx="115" cy="524" r="1.8"/>
+              <circle cx="247" cy="738" r="4"/><circle cx="744" cy="654" r="5"/>
+              <circle cx="761" cy="617" r="2.2"/><circle cx="816" cy="574" r="3"/>
+              <circle cx="1286" cy="762" r="3"/><circle cx="1340" cy="703" r="5"/>
+            </g>
+          </g>
+        </svg>`;
+      }
+
       function renderPublicShell() {
         let brandHtml = `<span class="font-bold text-primary dark:text-white text-lg truncate text-left">${appData.uiText.siteTitle}</span>`;
         if (
@@ -987,6 +1029,7 @@ ${
         dropdownMenuHtml += `</div>`;
 
         return `
+                ${renderWallpaperArtwork()}
                 <div id="global-dark-curtain"></div>
                 <header class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
                     <div class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
@@ -1026,7 +1069,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v21</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v22</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1053,7 +1096,7 @@ ${
                 </dialog>
                 <div id="main-wrapper" class="bg-slate-100 dark:bg-slate-900 text-left relative">
                     <nav id="left-nav" aria-label="Portfolio sections"></nav>
-                    <div id="left-content" class="pb-12 relative flex-1 text-left"></div>
+                    <div id="left-content" class="relative flex-1 text-left"></div>
 
                     <aside id="right-aside" class="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left aps-${aps}">
                         <div class="md:hidden flex justify-end p-2 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-left">
@@ -1281,7 +1324,7 @@ autocapitalize="off"
 
 `;
         const footerHTML = `
-                <footer class="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left px-6 md:px-12 mt-12">
+                <footer class="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left px-6 md:px-12">
                     <div class="max-w-4xl mx-auto text-left">
                         <div class="flex gap-6 mb-4 justify-start text-left">
                             <a href="mailto:${appData.uiText.contactEmail}" class="text-slate-400 hover:text-secondary text-xl"><i class="fa-solid fa-envelope"></i></a>
@@ -1649,7 +1692,7 @@ autocapitalize="off"
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
-                    <div class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
+                    <div id="portfolio-chat-composer" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
                         <form onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full text-left">
                             <input type="text" spellcheck="false"
 autocomplete="off"
