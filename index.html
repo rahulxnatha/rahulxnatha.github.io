@@ -2590,10 +2590,43 @@ updateVerifyButtonState();
         }
       }
 
+      let layoutMotionSequence = 0;
+      let waitForLayoutPill = false;
+
       function setViewMode(mode) {
         if (mode === viewMode) return;
+        const sequence = ++layoutMotionSequence;
+        const slider = document.getElementById("layout-slider");
+        const animate = slider?.getClientRects().length && !reduceAnimations &&
+          !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        waitForLayoutPill = Boolean(animate);
+
+        // If a previous dropdown resize was interrupted, keep its current width
+        // fixed while the layout pill changes direction.
+        const crumbs = document.getElementById("dynamic-breadcrumbs");
+        const paused = animate && crumbs ? breadcrumbAnimations.get(crumbs) : null;
+        if (paused?.playState === "running") paused.pause();
+        if (animate) void window.getComputedStyle(slider).left;
+
         viewMode = mode;
         renderApp(true);
+        if (!animate) return;
+
+        const finish = () => {
+          if (sequence !== layoutMotionSequence) return;
+          waitForLayoutPill = false;
+          updateBreadcrumbs(activeScrollSec, activeScrollSub);
+          if (paused?.playState === "paused" && breadcrumbAnimations.get(crumbs) === paused) paused.play();
+        };
+
+        if (typeof slider.getAnimations !== "function") {
+          setTimeout(finish, 350);
+          return;
+        }
+        void window.getComputedStyle(slider).left;
+        const motion = slider.getAnimations().find(animation => animation.transitionProperty === "left");
+        if (motion) motion.finished.then(finish, finish);
+        else finish();
       }
 
       function updateLayoutPillUI() {
@@ -3627,6 +3660,7 @@ updateVerifyButtonState();
       }
 
       function updateBreadcrumbs(secObj, subObj) {
+        if (waitForLayoutPill) return;
         const container = document.getElementById("dynamic-breadcrumbs");
         if (!container) return;
 
@@ -3695,7 +3729,7 @@ updateVerifyButtonState();
         if (Math.abs(from - to) < 1) return;
         const animation = dropdown.animate(
           [{ width: from + "px" }, { width: to + "px" }],
-          { duration: 280, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
+          { duration: 360, easing: "cubic-bezier(0.25, 0.75, 0.3, 1)" },
         );
         breadcrumbAnimations.set(container, animation);
       }
