@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-tablet30" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-compact31" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.30";
+      const portfolioBuildVersion = "26.12.27.31";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -918,6 +918,18 @@
                         </div>
                     </div>
                     
+                    <div class="custom-dropdown-wrapper relative portfolio-compact-view-setting" onkeydown="handlePortfolioDropdownKey(event)">
+                        <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">Content view</label>
+                        <button type="button" aria-controls="content-view-dropdown" aria-expanded="false" onclick="toggleCustomDropdown(event, 'content-view-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
+                            <span id="content-view-label">${viewMode === "timeline" ? "Chronological" : "Categorised"}</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
+                        </button>
+                        <div id="content-view-dropdown" class="custom-dropdown hidden absolute top-full left-0 mt-1 w-full bg-white dark:bg-darkCard rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
+                            <button type="button" onclick="setViewMode('default'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${viewMode === "default"}">Categorised</button>
+                            <button type="button" onclick="setViewMode('timeline'); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${viewMode === "timeline"}">Chronological</button>
+                        </div>
+                    </div>
+
                     ${
                       !isMobile
                         ? `
@@ -1144,7 +1156,6 @@ ${
             <div id="phone-drawer-actions">
               <button type="button" onclick="runPhoneDrawerAction(event, 'right')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> <span id="phone-right-action-label">Open right pane</span></button>
               <button type="button" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
-              <button type="button" onclick="runPhoneDrawerAction(event, 'layout')"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span id="phone-layout-action-label">Chronological view</span></button>
               <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
             </div>
             <h2 class="portfolio-nav-heading">On this page</h2>
@@ -2581,9 +2592,7 @@ updateVerifyButtonState();
         trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
         if (open) {
           const right = document.getElementById("phone-right-action-label");
-          const layout = document.getElementById("phone-layout-action-label");
           if (right) right.textContent = isAsideOpenMobile ? "Close right pane" : "Open right pane";
-          if (layout) layout.textContent = viewMode === "timeline" ? "Categorised view" : "Chronological view";
           document.getElementById("phone-menu-close")?.focus({ preventScroll: true });
         } else if (wasOpen && restore) {
           trigger.focus({ preventScroll: true });
@@ -2625,7 +2634,6 @@ updateVerifyButtonState();
           toggleMobileAside();
           if (isAsideOpenMobile) document.getElementById("phone-right-close")?.focus({preventScroll: true});
         } else if (action === "settings") toggleSettings(true);
-        else if (action === "layout") setViewMode(viewMode === "timeline" ? "default" : "timeline");
         else if (action === "diagnostics") openPortfolioDiagnostics();
       }
 

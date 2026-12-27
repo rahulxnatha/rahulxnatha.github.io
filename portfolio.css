@@ -1663,3 +1663,20 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container #left-nav-scroll .portfolio-nav-item { font-size: 1rem; }
   #app-container #left-nav-scroll .portfolio-nav-item[id^="left-nav-sub-"] { font-size: .9375rem; }
 }
+
+
+/* Preserve the full-size view switch only when the toolbar has room. */
+#app-container .portfolio-compact-view-setting { display: none; }
+@media (max-width: 1120px) {
+  #app-container #layout-view-pill { display: none; }
+  #app-container .portfolio-compact-view-setting { display: block; }
+}
+
+/* Budget the sidebar before laying out tiles so showing/hiding it cannot oscillate.
+   Two 17rem cards + 1rem gap, both padding layers, border and scrollbar allowance. */
+@media (min-width: 768px) and (width < calc(36rem + 2 * clamp(1rem, 3vw, 3rem) + 2 * clamp(.75rem, 2.5vw, 1.5rem) + clamp(10.75rem, 17vw, 16.25rem))) {
+  #app-container > #main-wrapper > #left-nav { display: none; }
+}
+@media (min-width: 768px) and (width < calc(36rem + 2 * clamp(1rem, 3vw, 3rem) + 2 * clamp(.75rem, 2.5vw, 1.5rem) + clamp(10.75rem, 17vw, 16.25rem) + clamp(17rem, 29vw, 26.25rem))) {
+  #app-container > #main-wrapper:has(> #right-aside.aps-dock) > #left-nav { display: none; }
+}
