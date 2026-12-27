@@ -1759,3 +1759,21 @@ html.dark { color-scheme: dark; background: #000; }
     border-color: rgb(255 255 255 / .15);
   }
 }
+
+
+/* Two evidence-first case studies directly below the homepage introduction. */
+#left-content #portfolio-selected-work {
+  padding: clamp(1.4rem, 4vw, 3rem) var(--p-gutter);
+  border-bottom: 1px solid var(--p-line);
+}
+#portfolio-selected-work .portfolio-selected-inner { max-width: 62rem; margin-inline: auto; }
+#portfolio-selected-work h2 { font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 700; margin-bottom: 1rem; }
+#portfolio-selected-work .portfolio-selected-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem),1fr)); gap: .85rem;
+}
+#portfolio-selected-work h3 { font-size: 1.1rem; line-height: 1.35; font-weight: 650; }
+#portfolio-selected-work article > p:not(.portfolio-search-path) { color: var(--menu-ink); line-height: 1.55; }
+#portfolio-selected-work .portfolio-selected-links {
+  display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:auto; padding-top:.35rem;
+}
+#portfolio-selected-work a { color: var(--menu-ink); text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }

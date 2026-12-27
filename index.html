@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-corners34" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-content35" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.34";
+      const portfolioBuildVersion = "26.12.27.35";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -249,8 +249,8 @@
         hero: {
           name: "Rahul Natha",
           animatedTitles:
-            "Mechanical Engineer, Mechanical Design Engineer, Electromechanical Systems Specialist",
-          bio: "5 years of experience across precision mechanical systems R&D and transportation industry. Specialised in electromechanical system design, 3D CAD, and structural analysis.",
+            "Mechanical R&D · Workflow Automation",
+          bio: "I’m Rahul Natha. My background is in mechanical R&D and workflow automation. More recently, I built Split to help groups settle shared expenses and improved a German-learning tool so it worked on a classroom smartboard.",
           profileImageLink: "",
           bgImageLink: "",
         },
@@ -1372,10 +1372,37 @@ ${
 
         return (
           heroHTML +
+          renderSelectedPortfolioWork() +
           `<div id="left-content-dynamic" class="text-left w-full"></div>` +
           footerHTML +
           `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-tiles"></div></section>`
         );
+      }
+
+      function renderSelectedPortfolioWork() {
+        return `
+          <section id="portfolio-selected-work" aria-labelledby="portfolio-selected-work-title">
+            <div class="portfolio-selected-inner">
+              <h2 id="portfolio-selected-work-title">Selected work</h2>
+              <div class="portfolio-selected-grid">
+                <article class="portfolio-search-tile">
+                  <p class="portfolio-search-path">Shared expenses</p>
+                  <h3>Split: make group settlements easier to follow</h3>
+                  <p>I built a browser app for groups to log shared expenses and see who needs to pay whom. It puts the amount and the breakdown together, and lets a group share the settlement on WhatsApp.</p>
+                  <div class="portfolio-selected-links"><a href="/split/">Open Split <span aria-hidden="true">↗</span></a></div>
+                </article>
+                <article class="portfolio-search-tile">
+                  <p class="portfolio-search-path">German learning tools</p>
+                  <h3>Nomen: fix a classroom smartboard layout</h3>
+                  <p>The noun table fit on a laptop but overflowed on a classroom smartboard. I added a version and screen diagnostic, then changed how the columns sized instead of adding a device-specific workaround. The table fit on the smartboard after the fix.</p>
+                  <div class="portfolio-selected-links">
+                    <a href="/docs/">German learning site <span aria-hidden="true">↗</span></a>
+                    <a href="/docs/de/nomen/">Open Nomen <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>`;
       }
 
       function renderCategorizedView() {
