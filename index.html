@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-ocean19" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-layout21" />
   </head>
 
   <body
@@ -213,10 +213,12 @@
       const portfolioWallpapers = Object.freeze({ off: "Off", waves: "Ocean", orbit: "Outer Space" });
       let portfolioWallpaper = localStorage.getItem("portfolioWallpaper");
       if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, portfolioWallpaper)) portfolioWallpaper = "off";
-      const portfolioPhotoLayers = Object.freeze({ sections: "Sections", subsections: "Subsections", tiles: "Tiles" });
+      const portfolioPhotoLayers = Object.freeze({ sections: "Sections + Overview", subsections: "Subsections", tiles: "Tiles" });
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
+      const portfolioBuildVersion = "26.12.27.21";
+      let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
 
@@ -777,6 +779,7 @@
             document.getElementById("left-content").innerHTML =
               renderLeftContent();
             renderLeftNavigation();
+            observePortfolioHeader();
 
             const leftNav = document.getElementById("left-nav");
 
@@ -1023,6 +1026,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v21</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1037,6 +1041,16 @@ ${
                     </div>
                 </header>
 
+                <dialog id="portfolio-layout-diagnostics" aria-labelledby="portfolio-diagnostics-title">
+                  <h2 id="portfolio-diagnostics-title">Screen diagnostics</h2>
+                  <p>Local layout measurements. Nothing is sent automatically.</p>
+                  <pre id="portfolio-diagnostics-values" tabindex="0"></pre>
+                  <p id="portfolio-diagnostics-status" role="status"></p>
+                  <div class="portfolio-diagnostics-actions">
+                    <button type="button" onclick="copyPortfolioDiagnostics()">Copy diagnostics</button>
+                    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+                  </div>
+                </dialog>
                 <div id="main-wrapper" class="bg-slate-100 dark:bg-slate-900 text-left relative">
                     <nav id="left-nav" aria-label="Portfolio sections"></nav>
                     <div id="left-content" class="pb-12 relative flex-1 text-left"></div>
@@ -1176,7 +1190,7 @@ ${
         const hDriveData = parseDriveLink(appData.hero.bgImageLink);
         if (hDriveData && hDriveData.id) {
           heroBg = `background-image: url('${hDriveData.imageViewUrl}'); background-size: cover; background-position: center; background-attachment: fixed;`;
-          heroOverlay = `<div class="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-0"></div>`;
+          heroOverlay = `<div id="portfolio-overview-overlay" class="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-0" ${showPortfolioBackgroundPhoto("sections") ? "" : "hidden"}></div>`;
         }
 
         let profileImgHtml = `<div class="w-32 h-32 md:w-40 md:h-40 bg-slate-200 dark:bg-slate-700 border-4 border-white dark:border-slate-800 shadow-xl flex items-center justify-center text-4xl text-slate-400" style="clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);"><i class="fa-solid fa-user"></i></div>`;
@@ -1187,7 +1201,7 @@ ${
 
         const heroHTML = `
                 <section id="top" class="relative min-h-[60vh] flex flex-col justify-center py-20 px-6 border-b border-slate-200 dark:border-slate-800 text-left scroll-target" data-name="Overview">
-                    <div class="absolute inset-0 z-0" style="${heroBg}"></div>
+                    <div id="portfolio-overview-photo" class="absolute inset-0 z-0" style="${heroBg}" ${showPortfolioBackgroundPhoto("sections") ? "" : "hidden"}></div>
                     ${heroOverlay}
                     <div class="relative z-10 max-w-4xl mx-auto w-full flex flex-col items-start text-left">
                         <div class="mb-8 text-left">${profileImgHtml}</div>
@@ -2431,6 +2445,11 @@ updateVerifyButtonState();
       }
 
       function refreshPortfolioPhotoSurfaces() {
+        const hideOverviewPhoto = !showPortfolioBackgroundPhoto("sections");
+        for (const id of ["portfolio-overview-photo", "portfolio-overview-overlay"]) {
+          const layer = document.getElementById(id);
+          if (layer) layer.hidden = hideOverviewPhoto;
+        }
         const pane = document.getElementById("left-content");
         const dynamic = document.getElementById("left-content-dynamic");
         if (!pane || !dynamic) return;
@@ -2438,6 +2457,71 @@ updateVerifyButtonState();
         dynamic.innerHTML = viewMode === "timeline" ? renderTimelineView() : renderCategorizedView();
         if (pane.scrollTop !== top) pane.scrollTo({ top, behavior: "instant" });
         updateTileHighlights();
+      }
+
+      function syncPortfolioHeaderHeight() {
+        const app = document.getElementById("app-container");
+        const height = app?.querySelector(":scope > header")?.getBoundingClientRect().height;
+        if (!height) return;
+        const px = Math.ceil(height) + "px";
+        if (app.style.getPropertyValue("--portfolio-header-actual") !== px) app.style.setProperty("--portfolio-header-actual", px);
+      }
+
+      function observePortfolioHeader() {
+        const header = document.getElementById("app-container")?.querySelector(":scope > header");
+        if (!header) return;
+        syncPortfolioHeaderHeight();
+        window.addEventListener("resize", syncPortfolioHeaderHeight);
+        if ("ResizeObserver" in window) {
+          portfolioHeaderObserver?.disconnect();
+          portfolioHeaderObserver = new ResizeObserver(syncPortfolioHeaderHeight);
+          portfolioHeaderObserver.observe(header);
+        }
+      }
+
+      function portfolioDiagnostics() {
+        const rect = (label, selector) => {
+          const node = document.querySelector(selector);
+          if (!node) return label + ": unavailable";
+          const b = node.getBoundingClientRect();
+          if (!b.width || !b.height) return label + ": hidden";
+          const px = n => Math.round(n);
+          return label + ": " + px(b.width) + " × " + px(b.height) + " at (" + px(b.left) + ", " + px(b.top) + "), bottom " + px(b.bottom);
+        };
+        return [
+          "Portfolio v" + portfolioBuildVersion,
+          "Viewport: " + innerWidth + " × " + innerHeight + " CSS px",
+          "Screen: " + screen.width + " × " + screen.height + " CSS px; DPR " + devicePixelRatio,
+          rect("Header", "#app-container > header"),
+          rect("Layout", "#main-wrapper"),
+          rect("Left nav", "#left-nav-scroll"),
+          rect("Main pane", "#left-content"),
+          rect("Right pane", "#right-aside"),
+          "Wallpaper: " + portfolioWallpaper + "; layout: " + viewMode + "; panel: " + aps,
+        ].join("\n");
+      }
+
+      function openPortfolioDiagnostics() {
+        const dialog = document.getElementById("portfolio-layout-diagnostics");
+        if (!dialog || dialog.open) return;
+        document.getElementById("portfolio-diagnostics-values").textContent = portfolioDiagnostics();
+        document.getElementById("portfolio-diagnostics-status").textContent = "";
+        dialog.showModal();
+      }
+
+      async function copyPortfolioDiagnostics() {
+        const values = document.getElementById("portfolio-diagnostics-values");
+        const status = document.getElementById("portfolio-diagnostics-status");
+        try {
+          await navigator.clipboard.writeText(values.textContent);
+          status.textContent = "Copied.";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(values);
+          getSelection()?.removeAllRanges();
+          getSelection()?.addRange(range);
+          status.textContent = "Selected. Press Ctrl+C or use your device’s Copy command.";
+        }
       }
 
       function setPortfolioPhotoVisibility(id, show) {
@@ -3825,18 +3909,20 @@ updateVerifyButtonState();
       function moveLeftNavSelection(element, animate = true) {
         const rail = document.getElementById("left-nav-scroll");
         const slider = document.getElementById("left-nav-selection");
-        if (!rail || !slider || !element || !rail.contains(element) || !rail.clientWidth) return;
+        const label = element?.querySelector(".portfolio-nav-label");
+        if (!rail || !slider || !label || !rail.contains(element) || !rail.clientWidth) return;
 
         const r = rail.getBoundingClientRect();
         const row = element.getBoundingClientRect();
+        const text = label.getBoundingClientRect();
         const offsetX = -r.left - rail.clientLeft + rail.scrollLeft;
-        const x = Math.max(4, row.left + offsetX + 2);
-        const right = Math.min(rail.clientWidth - 4, row.right + offsetX - 2);
-        const y = row.top - r.top - rail.clientTop + rail.scrollTop + 2;
+        const x = Math.max(4, text.left + offsetX - 23);
+        const right = Math.min(rail.clientWidth - 4, text.right + offsetX + 23);
+        const y = row.top - r.top - rail.clientTop + rail.scrollTop - 4;
         slider.dataset.animate = String(animate && !reduceAnimations && slider.dataset.ready === "true");
         slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         slider.style.width = `${Math.max(0, right - x)}px`;
-        slider.style.height = `${Math.max(0, row.height - 4)}px`;
+        slider.style.height = `${row.height + 8}px`;
         slider.dataset.ready = "true";
         rail.classList.add("has-selection-slider");
       }
