@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-menus23" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-chat24" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.23";
+      const portfolioBuildVersion = "26.12.27.24";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1069,7 +1069,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v23</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v24</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1646,13 +1646,22 @@ autocapitalize="off"
         document.getElementById("pinned-add-tab").innerHTML = addTabHtml;
 
         const contentContainer = document.getElementById("aside-content");
-        if (effectiveActiveTab === "chatbot")
+        const previousInput = contentContainer.querySelector("#chat-input");
+        const keepChatFocus = document.activeElement === previousInput;
+        const cursor = previousInput?.selectionStart;
+        if (effectiveActiveTab === "chatbot") {
           contentContainer.innerHTML = renderChatbotHTML();
-        else if (effectiveActiveTab.startsWith("newtab_"))
-          contentContainer.innerHTML = renderNewTabHTML();
-        else
-          contentContainer.innerHTML =
-            renderTileDetailsHTML(effectiveActiveTab);
+          const field = contentContainer.querySelector("#chat-input");
+          if (keepChatFocus && field) {
+            field.focus({ preventScroll: true });
+            field.setSelectionRange(cursor ?? field.value.length, cursor ?? field.value.length);
+          }
+        } else {
+          if (portfolioChatVoice) stopPortfolioChatVoice();
+          if (effectiveActiveTab.startsWith("newtab_"))
+            contentContainer.innerHTML = renderNewTabHTML();
+          else contentContainer.innerHTML = renderTileDetailsHTML(effectiveActiveTab);
+        }
       }
 
       function updateTileHighlights() {
@@ -1686,7 +1695,7 @@ autocapitalize="off"
             (msg) => `
                 <div class="mb-4 flex ${msg.sender === "user" ? "justify-end" : "justify-start"} chat-bubble w-full">
                     <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm text-left ${msg.sender === "user" ? "bg-secondary text-white rounded-br-none" : "bg-white dark:bg-darkCard text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-bl-none shadow-sm"}">
-                        ${msg.text}
+                        ${msg.sender === "user" ? escapePortfolioChat(msg.text) : msg.text}
                     </div>
                 </div>
             `,
@@ -1697,12 +1706,20 @@ autocapitalize="off"
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
                     <div id="portfolio-chat-composer" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
-                        <form onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full text-left">
-                            <input type="text" spellcheck="false"
-autocomplete="off"
-autocorrect="off"
-autocapitalize="off" id="chat-input" class="flex-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-full px-4 py-2 focus:outline-none focus:border-secondary text-left" placeholder="Ask a question...">
-                            <button type="submit" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+                        <form onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
+                            <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
+                              <input id="chat-input" type="text" spellcheck="false" autocomplete="off" autocorrect="off"
+                                autocapitalize="off" maxlength="1200" aria-label="Ask Virtual Rahul a question"
+                                value="${escapePortfolioChat(portfolioChatDraft)}" oninput="portfolioChatDraft=this.value" placeholder="Ask a question…">
+                              <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
+                                aria-label="${portfolioChatVoiceState === "listening" ? "Stop listening" : "Dictate a chat message"}"
+                                aria-pressed="${portfolioChatVoiceState === "listening"}"
+                                ${portfolioChatVoiceState === "pending" ? 'data-mic-pending="true"' : ""}
+                                ${window.SpeechRecognition || window.webkitSpeechRecognition ? '' : 'disabled title="Voice input unavailable in this browser"'}
+                                onclick="togglePortfolioChatVoice()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+                              <span id="portfolio-chat-voice-status" class="sr-only" role="status">${escapePortfolioChat(portfolioChatVoiceStatus)}</span>
+                            </div>
+                            <button type="submit" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                         </form>
                         <div class="flex flex-wrap gap-2 mt-3 w-full justify-start text-left">
                             <button onclick="sendQuickMessage('Experience')" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-3 py-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-left">Experience</button>
@@ -3230,6 +3247,11 @@ updateVerifyButtonState();
 
       let portfolioSearchScroll = 0;
       let portfolioSpeech = null;
+      let portfolioChatVoice = null;
+      let portfolioChatVoiceState = "";
+      let portfolioChatVoiceStatus = "";
+      let portfolioChatDraft = "";
+      let portfolioChatMatches = [];
       let portfolioSearchIndex = null;
       let portfolioSuggestions = [];
       let portfolioSuggestionIndex = -1;
@@ -3471,6 +3493,7 @@ updateVerifyButtonState();
         const button = document.getElementById("portfolio-search-mic");
         const input = document.getElementById("portfolio-search-input");
         if (!SpeechRecognition || !button || !input) return;
+        if (portfolioChatVoice) { showToast("Stop chat dictation before starting voice search."); return; }
         if (portfolioSpeech) {
           portfolioSpeech.stop();
           return;
@@ -3549,245 +3572,157 @@ updateVerifyButtonState();
         setTimeout(() => scrollToNavTarget(targetId), 100);
       }
 
+      function escapePortfolioChat(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[ch]);
+      }
+
+      function setPortfolioChatVoiceState(state, status) {
+        portfolioChatVoiceState = state;
+        portfolioChatVoiceStatus = status;
+        const button = document.getElementById("portfolio-chat-mic");
+        if (button) {
+          button.setAttribute("aria-pressed", String(state === "listening"));
+          button.setAttribute("aria-label", state === "listening" ? "Stop listening" : "Dictate a chat message");
+          if (state === "pending") button.setAttribute("data-mic-pending", "true");
+          else button.removeAttribute("data-mic-pending");
+        }
+        const message = document.getElementById("portfolio-chat-voice-status");
+        if (message) message.textContent = status;
+      }
+
+      function stopPortfolioChatVoice() {
+        const speech = portfolioChatVoice;
+        portfolioChatVoice = null;
+        if (speech) { try { speech.abort(); } catch {} }
+        setPortfolioChatVoiceState("", "");
+      }
+
+      function togglePortfolioChatVoice() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) return;
+        if (portfolioSpeech) { showToast("Stop voice search before starting chat dictation."); return; }
+        if (portfolioChatVoice) { stopPortfolioChatVoice(); return; }
+        const speech = new SpeechRecognition();
+        portfolioChatVoice = speech;
+        speech.lang = navigator.language?.startsWith("en") ? navigator.language : "en-IN";
+        speech.continuous = false;
+        speech.interimResults = false;
+        let status = "";
+        const finish = () => {
+          if (portfolioChatVoice !== speech) return;
+          portfolioChatVoice = null;
+          setPortfolioChatVoiceState("", status);
+        };
+        speech.onstart = () => {
+          if (portfolioChatVoice === speech) setPortfolioChatVoiceState("listening", "Listening to your chat draft.");
+        };
+        speech.onresult = event => {
+          if (portfolioChatVoice !== speech) return;
+          const input = document.getElementById("chat-input");
+          const words = event.results[event.resultIndex]?.[0]?.transcript?.trim();
+          if (!input || !words) return;
+          portfolioChatDraft = [input.value.trim(), words].filter(Boolean).join(" ").slice(0, input.maxLength);
+          input.value = portfolioChatDraft;
+          input.focus({ preventScroll: true });
+          input.setSelectionRange(input.value.length, input.value.length);
+          status = "Added to the draft. Review it, then press Send.";
+        };
+        speech.onerror = event => {
+          if (portfolioChatVoice !== speech) return;
+          status = event.error === "not-allowed" ? "Microphone permission was not granted." : "Could not hear the draft. You can still type.";
+          showToast(status);
+          finish();
+        };
+        speech.onend = finish;
+        setPortfolioChatVoiceState("pending", "Starting chat dictation.");
+        try { speech.start(); } catch { status = "Voice input could not start."; showToast(status); finish(); }
+      }
+
+      function portfolioChatEvidence(items, lead) {
+        const escape = escapePortfolioChat;
+        return lead + '<div class="portfolio-chat-evidence">' + items.map(item => {
+          const excerpt = portfolioSearchExcerpt(item.description, item.chatQuery || item.title);
+          return '<div class="portfolio-chat-source"><button type="button" data-chat-tile="' + escape(item.id) +
+            '" onclick="openTab(this.dataset.chatTile)">' + escape(item.title) + ' ↗</button>' +
+            (excerpt ? '<div>' + escape(excerpt) + '</div>' : "") + '</div>';
+        }).join("") + '</div>';
+      }
+
       function generateBotResponse(query) {
-        const lowerQuery = query.toLowerCase();
-
-        if (lowerQuery.match(/^(hi|hello|hey|greetings|start)/)) {
-          return (
-            appData.uiText.botGreeting ||
-            `Hello! I'm ${appData.uiText.botName.split(" ")[0]}. You can ask me about specific skills, my work experience, or how to contact me.`
-          );
+        const q = normalizePortfolioSearch(query);
+        const whole = (needle, haystack) => needle && (" " + haystack + " ").includes(" " + needle + " ");
+        const ui = appData.uiText;
+        const stop = new Set([...portfolioStopWords, "rahul", "his", "he", "could", "would", "please", "any", "some", "more", "something", "like", "give", "find"]);
+        const words = [...new Set(q.split(" ").filter(w => w.length > 1 && !stop.has(w)))];
+        if (/^(hi|hello|hey|greetings|start)( rahul| there)?$/.test(q)) {
+          return ui.botGreeting || "Ask me about Rahul’s projects, work, education, or skills. I’ll point you to the relevant portfolio entries.";
         }
-        if (
-          fuzzyMatch("contact", lowerQuery) ||
-          fuzzyMatch("email", lowerQuery) ||
-          fuzzyMatch("phone", lowerQuery) ||
-          fuzzyMatch("hire", lowerQuery)
-        ) {
-          return `You can reach me via email at <a href="mailto:${appData.uiText.contactEmail}" class="text-secondary hover:underline">${appData.uiText.contactEmail}</a> or call ${appData.uiText.contactPhone}. Let's connect!`;
+        if (/^(tell me )?(more|more details|next|what else|any others|another one)$/.test(q)) {
+          if (!portfolioChatMatches.length) return "What would you like more detail on? Try a project, employer, or skill.";
+          const extra = portfolioChatMatches.splice(0, 2);
+          return portfolioChatEvidence(extra, "Here’s more from the portfolio:");
         }
-
-        const stopWords = [
-          "a",
-          "an",
-          "the",
-          "is",
-          "at",
-          "in",
-          "of",
-          "for",
-          "to",
-          "and",
-          "or",
-          "with",
-          "about",
-          "my",
-          "your",
-          "i",
-          "me",
-          "tell",
-          "what",
-          "where",
-          "how",
-          "do",
-          "you",
-          "have",
-          "know",
-          "can",
-          "show",
-          "any",
-          "please",
-        ];
-        const keywords = lowerQuery
-          .replace(/[^\w\s]/g, "")
-          .split(/\s+/)
-          .filter((w) => !stopWords.includes(w) && w.length > 1);
-
-        // 1. Prioritize Chatbot Brain (Recruiter FAQs)
-        if (appData.botKnowledge && appData.botKnowledge.length > 0) {
-          let bestFaq = null;
-          let highestScore = 0;
-
-          appData.botKnowledge.forEach((faq) => {
-            let score = 0;
-            const triggerWords = faq.keywords
-              .toLowerCase()
-              .split(",")
-              .map((k) => k.trim())
-              .filter((k) => k);
-
-            triggerWords.forEach((tw) => {
-              // Exact phrase match gets highest priority
-              if (lowerQuery.includes(tw)) score += 20;
-              else {
-                // Fuzzy match individual words
-                keywords.forEach((kw) => {
-                  if (fuzzyMatch(kw, tw)) score += 5;
-                });
-              }
-            });
-
-            if (score > highestScore && score >= 5) {
-              highestScore = score;
-              bestFaq = faq;
-            }
-          });
-
-          if (bestFaq) return bestFaq.answer;
+        portfolioChatMatches = [];
+        if (/^(contact|hire)$|\b(how (do i|can i|to) (contact|reach)|contact (info|details|rahul)|email address|phone number)\b/.test(q)) {
+          const email = String(ui.contactEmail || "").trim();
+          const phone = String(ui.contactPhone || "").trim();
+          const links = [email ? '<a class="underline" href="mailto:' + escapePortfolioChat(email) + '">' + escapePortfolioChat(email) + '</a>' : "", phone ? escapePortfolioChat(phone) : ""].filter(Boolean);
+          return links.length ? "You can contact Rahul at " + links.join(" or ") + "." : "The portfolio doesn’t list contact details.";
         }
-
-        if (keywords.length === 0) {
-          return (
-            appData.uiText.botEmptyQuery ||
-            "Could you be a bit more specific? I can tell you about my education, experience, or specific skills!"
-          );
-        }
-
-        // 2. Fallback to Content Architecture Search
-        let scoredSections = [];
-        let scoredSubsections = [];
-        let scoredTiles = [];
-
-        appData.sections.forEach((sec) => {
-          if ((sec.visibility || "visible") === "hidden") return;
-
-          let secScore = 0;
-          keywords.forEach((kw) => {
-            if (fuzzyMatch(kw, sec.name.toLowerCase())) secScore += 10;
-          });
-          if (secScore > 0) scoredSections.push({ sec, score: secScore });
-
-          sec.subsections.forEach((sub) => {
-            if ((sub.visibility || "visible") === "hidden") return;
-            let subScore = 0;
-            keywords.forEach((kw) => {
-              if (fuzzyMatch(kw, sub.name.toLowerCase())) subScore += 10;
-            });
-            if (subScore > 0)
-              scoredSubsections.push({ sec, sub, score: subScore });
-
-            sub.tiles.forEach((tile) => {
-              if ((tile.visibility || "visible") === "hidden") return;
-              let score = 0;
-              const searchableText = {
-                high: [
-                  tile.heading,
-                  tile.role,
-                  tile.baseSubject,
-                  tile.specialisation,
-                  tile.employer,
-                  sec.name,
-                  sub.name,
-                ]
-                  .filter(Boolean)
-                  .join(" ")
-                  .toLowerCase(),
-                medium: (tile.description || "").toLowerCase(),
-                low: (tile.tabText || "").toLowerCase(),
-              };
-
-              keywords.forEach((kw) => {
-                if (fuzzyMatch(kw, searchableText.high)) score += 5;
-                if (fuzzyMatch(kw, searchableText.medium)) score += 3;
-                if (fuzzyMatch(kw, searchableText.low)) score += 1;
-              });
-
-              if (score > 0) {
-                scoredTiles.push({ tile, score });
-              }
-            });
-          });
-        });
-
-        scoredSections.sort((a, b) => b.score - a.score);
-        scoredSubsections.sort((a, b) => b.score - a.score);
-        scoredTiles.sort((a, b) => b.score - a.score);
-
-        const topSecScore =
-          scoredSections.length > 0 ? scoredSections[0].score : 0;
-        const topSubScore =
-          scoredSubsections.length > 0 ? scoredSubsections[0].score : 0;
-        const topTileScore = scoredTiles.length > 0 ? scoredTiles[0].score : 0;
-
-        const maxScore = Math.max(topSecScore, topSubScore, topTileScore);
-
-        if (maxScore === 0) {
-          return (
-            appData.uiText.botFallback ||
-            `I couldn't find specific details about that in the portfolio data. Feel free to browse the categories or <a href="mailto:${appData.uiText.contactEmail}" class="text-secondary hover:underline">contact me directly</a>!`
-          );
-        }
-
-        if (topSecScore === maxScore || topSubScore === maxScore) {
-          let bestMatch =
-            topSecScore >= topSubScore
-              ? scoredSections[0].sec
-              : scoredSubsections[0].sub;
-          let isSec = topSecScore >= topSubScore;
-          let targetId = isSec
-            ? `nav-sec-${bestMatch.id}`
-            : `nav-sub-${bestMatch.id}`;
-
-          let response = `I found a category matching your query: <strong>${bestMatch.name}</strong>.`;
-          response += `<div class="mt-3 flex flex-col gap-2 w-full text-left">`;
-
-          response += `<button onclick="revealAndScroll('${bestMatch.id}', '${targetId}')" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 px-3 py-2 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-left flex items-center justify-between shadow-sm"><span class="truncate pr-2 font-medium">Scroll to ${bestMatch.name}</span> <i class="fa-solid fa-arrow-turn-down"></i></button>`;
-
-          let relevantTiles = [];
-          if (isSec) {
-            bestMatch.subsections.forEach((ss) => {
-              if ((ss.visibility || "visible") === "hidden") return;
-              ss.tiles.forEach((t) => {
-                if ((t.visibility || "visible") === "hidden") return;
-                relevantTiles.push(t);
-              });
-            });
-          } else {
-            bestMatch.tiles.forEach((t) => {
-              if ((t.visibility || "visible") === "hidden") return;
-              relevantTiles.push(t);
-            });
+        let faq = null, faqScore = 0;
+        for (const entry of appData.botKnowledge || []) {
+          if (!entry.answer || /Insert G-Drive Link in Admin View|currently serving a 30-day notice period/i.test(entry.answer)) continue;
+          for (const part of String(entry.keywords || "").split(",")) {
+            const key = normalizePortfolioSearch(part);
+            if (!whole(key, q)) continue;
+            const score = key === q ? 40 : key.includes(" ") ? 28 :
+              (key.length > 2 && words.length <= 2 && !["work","projects","skills","experience","move","pdf","download"].includes(key)) ? 15 : 0;
+            if (score > faqScore) { faqScore = score; faq = entry; }
           }
-
-          relevantTiles.forEach((rt) => {
-            const matchedTile = scoredTiles.find((st) => st.tile.id === rt.id);
-            rt._tempScore = matchedTile ? matchedTile.score : 0;
-          });
-          relevantTiles.sort((a, b) => b._tempScore - a._tempScore);
-
-          const maxButtons = Math.min(relevantTiles.length, 3);
-          for (let i = 0; i < maxButtons; i++) {
-            response += `<button onclick="openTab('${relevantTiles[i].id}')" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-secondary border border-blue-200 dark:border-blue-800 px-3 py-2 rounded hover:bg-blue-100 dark:hover:bg-blue-800 transition-colors text-left flex items-center justify-between shadow-sm"><span class="truncate pr-2 font-medium">${getEffectiveHeading(relevantTiles[i])}</span> <i class="fa-solid fa-arrow-right"></i></button>`;
-          }
-
-          response += `</div>`;
-          return response;
-        } else {
-          const topMatch = scoredTiles[0].tile;
-          let response = `I found some relevant information. Check out <strong>${getEffectiveHeading(topMatch)}</strong>.`;
-
-          if (topMatch.description) {
-            response += `<br><br><span class="italic text-slate-500 dark:text-slate-400">"${topMatch.description.substring(0, 120)}..."</span>`;
-          }
-
-          response += `<div class="mt-3 flex flex-col gap-2 w-full text-left">`;
-          const maxButtons = Math.min(scoredTiles.length, 3);
-          for (let i = 0; i < maxButtons; i++) {
-            response += `<button onclick="openTab('${scoredTiles[i].tile.id}')" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-secondary border border-blue-200 dark:border-blue-800 px-3 py-2 rounded hover:bg-blue-100 dark:hover:bg-blue-800 transition-colors text-left flex items-center justify-between shadow-sm"><span class="truncate pr-2 font-medium">${getEffectiveHeading(scoredTiles[i].tile)}</span> <i class="fa-solid fa-arrow-right"></i></button>`;
-          }
-          response += `</div>`;
-          return response;
         }
+        if (faq) return faq.answer;
+        if (!words.length) return ui.botEmptyQuery || "Try asking about a skill, employer, or project by name.";
+
+        const sections = getVisibleSections();
+        const index = buildPortfolioSearchIndex(sections);
+        const aliases = { experience: "work", jobs: "work", education: "education", skills: "skills", projects: "projects" };
+        const topic = words.join(" ");
+        const canonical = Object.prototype.hasOwnProperty.call(aliases, topic) ? aliases[topic] : topic;
+        const category = sections.flatMap(sec => [
+          { id: sec.id, name: sec.name, to: "nav-sec-" + sec.id },
+          ...sec.subsections.map(sub => ({ id: sub.id, name: sub.name, to: "nav-sub-" + sub.id })),
+        ]).find(x => normalizePortfolioSearch(x.name) === canonical);
+        const hits = index.map(item => {
+          let score = item.label === topic ? 30 : 0, matched = 0;
+          for (const w of words.slice(0, 12)) {
+            const weight = whole(w, item.primary) ? 10 : whole(w, item.secondary) ? 6 :
+              whole(w, item.body) ? 4 : w.length >= 5 && fuzzyMatch(w, item.primary) ? 2 : 0;
+            if (weight) { matched++; score += weight; }
+          }
+          return { ...item, score, matched, chatQuery: topic };
+        }).filter(item => item.matched > 0 && item.matched >= Math.ceil(Math.min(words.length, 12) * .5))
+          .sort((x, y) => y.matched - x.matched || y.score - x.score || x.title.localeCompare(y.title));
+        const top = hits.slice(0, 3);
+        portfolioChatMatches = hits.slice(3, 9);
+        const categoryLink = category ? '<button class="portfolio-chat-category" type="button" data-chat-section="' +
+          escapePortfolioChat(category.to) + '" onclick="scrollToNavTarget(this.dataset.chatSection)">Go to ' +
+          escapePortfolioChat(category.name) + ' ↗</button>' : "";
+        if (top.length) return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
+        if (category) return categoryLink;
+        return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or contact Rahul for details not listed here.";
       }
 
       function handleChatSubmit(e) {
         e.preventDefault();
         const input = document.getElementById("chat-input");
-        const text = input.value.trim();
-        if (text) {
-          sendQuickMessage(text, true);
-          input.value = "";
-        }
+        const text = input?.value.trim();
+        if (!text) return;
+        stopPortfolioChatVoice();
+        portfolioChatDraft = "";
+        input.value = "";
+        sendQuickMessage(text, true);
       }
 
       function sendQuickMessage(text, isCustom = false) {
