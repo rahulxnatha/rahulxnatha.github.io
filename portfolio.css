@@ -1531,3 +1531,33 @@ html.dark { color-scheme: dark; background: #000; }
 .portfolio-chat-source { padding: .5rem .55rem; border-radius: .6rem; background: var(--menu-hover); }
 .portfolio-chat-source button,.portfolio-chat-category { text-align: start; font-weight: 650; text-decoration: underline; }
 .portfolio-chat-source > div { margin-block-start: .24rem; line-height: 1.45; }
+
+/* Distinct motion at each depth, with no flashing or third-party media. */
+#portfolio-wallpaper-art .wallpaper-meteor { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) .wallpaper-shoal {
+    animation: scene-shoal-pass 21s ease-in-out var(--scene-phase, 0s) infinite alternate;
+  }
+  #app-container:not([data-reduced-motion="true"]) .wallpaper-jelly { animation: scene-jelly-rise 13s ease-in-out infinite alternate; }
+  #app-container:not([data-reduced-motion="true"]) .wallpaper-starship { animation: scene-starship-pass 26s ease-in-out infinite alternate; }
+  #app-container:not([data-reduced-motion="true"]) .wallpaper-meteor { animation: scene-meteor-pass 17s linear var(--scene-phase, 0s) infinite; }
+  #app-container:not([data-reduced-motion="true"]) #portfolio-wallpaper-art .alternate { animation-delay: -8s; animation-direction: alternate-reverse; }
+}
+@keyframes scene-shoal-pass {
+  0% { transform: translate(-83px, 15px) rotate(4deg); }
+  52% { transform: translate(30px, -26px) rotate(-6deg); }
+  100% { transform: translate(190px, 12px) rotate(3deg); }
+}
+@keyframes scene-jelly-rise {
+  from { transform: translate(-21px, 49px) rotate(5deg) scale(.93, 1.08); }
+  to { transform: translate(20px, -44px) rotate(-5deg) scale(1.08, .96); }
+}
+@keyframes scene-starship-pass {
+  from { transform: translate(-148px, 42px) rotate(-3deg); }
+  to { transform: translate(146px, -42px) rotate(5deg); }
+}
+@keyframes scene-meteor-pass {
+  0%, 53% { transform: translate(-70px, -45px); opacity: 0; }
+  62% { opacity: .65; }
+  78%, 100% { transform: translate(245px, 155px); opacity: 0; }
+}
