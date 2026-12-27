@@ -856,7 +856,22 @@ html.dark { color-scheme: dark; background: #000; }
   padding: .15rem .28rem .15rem .7rem;
   color: var(--menu-ink); background: var(--menu-solid);
 }
-#portfolio-search-form:focus-within { border-color: var(--p-focus); outline: 1px solid var(--p-focus); outline-offset: 1px; }
+#portfolio-search-form { --search-active-fill: #e9e9ec; }
+.dark #portfolio-search-form { --search-active-fill: #2a2a2a; }
+#portfolio-search-form:focus-within { background-color: var(--search-active-fill); }
+#portfolio-search-input { caret-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) #portfolio-search-form:has(#portfolio-search-input:focus) {
+    transform: scale(1.012);
+    animation: portfolio-search-focus 190ms cubic-bezier(.2,.75,.3,1) both;
+  }
+}
+@keyframes portfolio-search-focus {
+  0% { transform: scale(1); }
+  35% { transform: scale(.994); }
+  75% { transform: scale(1.021); }
+  100% { transform: scale(1.012); }
+}
 #portfolio-search-input { flex: 1; min-width: 0; width: 100%; padding: .3rem .2rem; color: inherit; background: none; font-size: .875rem; }
 #app-container #portfolio-search-input:focus { outline: none; box-shadow: none; }
 #portfolio-search-form button { display: grid; place-items: center; width: 2rem; height: 2rem; min-height: 2rem; border-radius: 50%; }
@@ -1020,14 +1035,14 @@ html.dark { color-scheme: dark; background: #000; }
 }
 
 /* Press feedback works for mouse and touch without relying on hover. */
-#app-container :where(header button, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, #left-content footer button):not(:disabled):active {
+#app-container :where(header button, #main-wrapper button, #left-content footer a, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, .portfolio-suggestion, .dropdown-item, .pill-dropdown-content > [onclick], [id^='tab-btn-'], #aside-min-view):not(:disabled):active:not(:has(:active)) {
   filter: brightness(.88);
 }
-.dark #app-container :where(header button, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, #left-content footer button):not(:disabled):active {
+.dark #app-container :where(header button, #main-wrapper button, #left-content footer a, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, .portfolio-suggestion, .dropdown-item, .pill-dropdown-content > [onclick], [id^='tab-btn-'], #aside-min-view):not(:disabled):active:not(:has(:active)) {
   filter: brightness(1.16);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #app-container:not([data-reduced-motion="true"]) :where(header button, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, #left-content footer button):not(:disabled):active {
+  #app-container:not([data-reduced-motion="true"]) :where(header button, #main-wrapper button, #left-content footer a, .portfolio-nav-item, .portfolio-search-tile, .portfolio-tile, .portfolio-suggestion, .dropdown-item, .pill-dropdown-content > [onclick], [id^='tab-btn-'], #aside-min-view):not(:disabled):active:not(:has(:active)) {
     scale: .98;
   }
 }
@@ -1061,7 +1076,8 @@ html.dark { color-scheme: dark; background: #000; }
   75%, 100% { transform: scale(1.32); opacity: 0; }
 }
 @media (forced-colors: active) {
-  #portfolio-search-form:focus-within { outline-color: Highlight; }
+  #portfolio-search-form:focus-within { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+  #portfolio-search-form:focus-within #portfolio-search-input::placeholder { color: HighlightText; }
   #app-container #portfolio-search-mic[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 
