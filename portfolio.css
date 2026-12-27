@@ -1064,3 +1064,129 @@ html.dark { color-scheme: dark; background: #000; }
   #portfolio-search-form:focus-within { outline-color: Highlight; }
   #app-container #portfolio-search-mic[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
 }
+
+/* On touch devices (including hybrid laptops), the complete navigation row is the target. */
+@media (any-pointer: coarse) {
+  #app-container #left-nav-scroll .portfolio-nav-item,
+  #app-container #custom-nav-menu .nav-menu-item {
+    min-block-size: 44px;
+    touch-action: manipulation;
+  }
+  #app-container #nav-dropdown-btn,
+  #app-container #portfolio-header-actions > button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    touch-action: manipulation;
+  }
+  #app-container #left-nav-selection::before { inset-block: -2px; }
+}
+
+/* Acrylic lives on a separate layer so the Settings blur still sees the page. */
+#app-container {
+  --header-acrylic: rgb(249 249 250 / .79);
+  --header-acrylic-fallback: #f9f9fa;
+}
+.dark #app-container {
+  --header-acrylic: rgb(14 14 14 / .72);
+  --header-acrylic-fallback: #0e0e0e;
+}
+#app-container > header, .dark #app-container > header {
+  isolation: isolate;
+  background: transparent;
+}
+#app-container > header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--header-acrylic-fallback);
+  box-shadow: inset 0 1px 0 var(--menu-highlight);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) {
+    #app-container > header::before {
+      background: var(--header-acrylic);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      backdrop-filter: blur(18px) saturate(125%);
+    }
+    #app-container #left-nav-selection::before {
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+  }
+}
+@supports (backdrop-filter: url("#portfolio-glass-refraction")) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) {
+    #app-container #left-nav-selection::before {
+      backdrop-filter: url("#portfolio-glass-refraction") blur(3px);
+    }
+  }
+}
+@media (forced-colors: active) {
+  #app-container > header::before { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #app-container #left-nav-selection::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* One lightweight animated wallpaper behind the portfolio, not one animation per tile. */
+#portfolio-wallpaper-options legend { font-size: .875rem; margin-bottom: .45rem; color: var(--menu-ink); }
+.portfolio-wallpaper-choices { display: grid; grid-template-columns: .7fr 1.2fr 1fr; gap: .25rem; }
+.portfolio-wallpaper-choices > button {
+  min-height: 2.75rem;
+  padding-inline: .25rem;
+  border: 1px solid var(--menu-edge);
+  border-radius: .65rem;
+  color: var(--menu-ink);
+  font-size: .75rem;
+}
+.portfolio-wallpaper-choices > button[aria-pressed="true"] { background-color: var(--menu-selected); font-weight: 650; }
+#app-container {
+  --live-ink: 107 107 114;
+  --live-surface: 252 252 253;
+}
+.dark #app-container { --live-ink: 238 238 238; --live-surface: 14 14 14; }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper { isolation: isolate; }
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -16%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+#app-container[data-portfolio-wallpaper="waves"] #main-wrapper::before {
+  background-image: radial-gradient(ellipse at 32% 32%, rgb(var(--live-ink) / .22), transparent 53%),
+    radial-gradient(ellipse at 72% 67%, rgb(var(--live-ink) / .15), transparent 46%);
+}
+#app-container[data-portfolio-wallpaper="orbit"] #main-wrapper::before {
+  background-image: radial-gradient(ellipse at 67% 42%, transparent 16%, rgb(var(--live-ink) / .19) 28%, transparent 48%),
+    radial-gradient(ellipse at 28% 62%, rgb(var(--live-ink) / .11), transparent 44%);
+}
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content #top {
+  background: rgb(var(--live-surface) / .36);
+}
+#app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content :is(#left-content-dynamic > section,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
+  background-color: rgb(var(--live-surface) / .58);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="waves"] #main-wrapper::before {
+    animation: portfolio-wave-drift 22s ease-in-out infinite alternate;
+  }
+  #app-container:not([data-reduced-motion="true"])[data-portfolio-wallpaper="orbit"] #main-wrapper::before {
+    animation: portfolio-orbit-drift 29s ease-in-out infinite alternate;
+  }
+}
+@keyframes portfolio-wave-drift {
+  from { transform: translate3d(-6%, -4%, 0) scale(1.04); }
+  to { transform: translate3d(6%, 4%, 0) scale(1.14); }
+}
+@keyframes portfolio-orbit-drift {
+  from { transform: translate3d(4%, -5%, 0) rotate(-5deg); }
+  to { transform: translate3d(-4%, 5%, 0) rotate(5deg); }
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #main-wrapper::before { display: none; }
+  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #left-content :is(#top,#left-content-dynamic > section,.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
+    background-color: var(--p-surface);
+  }
+}
