@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261227-motion25" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261227-year26" />
   </head>
 
   <body
@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.25";
+      const portfolioBuildVersion = "26.12.27.26";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1107,7 +1107,7 @@ ${
                     </form>
 
                     <div id="portfolio-header-actions" class="flex gap-4 items-center flex-shrink-0 text-left">
-                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v25</button>
+                        <button type="button" id="portfolio-version-badge" onclick="openPortfolioDiagnostics()" aria-haspopup="dialog" aria-controls="portfolio-layout-diagnostics" aria-label="Screen diagnostics, version ${portfolioBuildVersion}" title="Screen diagnostics · v${portfolioBuildVersion}">v26</button>
                         <button onclick="toggleSettings()" class="text-slate-600 dark:text-slate-300 text-xl hover:text-secondary transition-colors relative flex items-center justify-center" id="settings-toggle-btn">
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out"></i>
                         </button>
@@ -1447,20 +1447,28 @@ autocapitalize="off"
           .join("");
       }
 
+      function getPortfolioTimelineTiles() {
+        return getVisibleSections().flatMap(sec => sec.subsections.flatMap(sub => sub.tiles.map(tile => ({
+          ...tile, secName: sec.name, subName: sub.name, sortDate: parseDateForSort(tile.date),
+        }))));
+      }
+
+      function portfolioEntryCoversYear(date, year) {
+        const value = String(date || "");
+        const years = Array.from(value.matchAll(/\b(?:19|20)\d{2}\b/g), m => Number(m[0]));
+        if (years.includes(year)) return true;
+        if (!years.length) return false;
+        if (/\b(present|ongoing|current)\b/i.test(value)) return year >= Math.min(...years) && year <= new Date().getFullYear();
+        return years.length === 2 && /(?:[-–—]|\bto\b)/i.test(value) &&
+          year >= Math.min(...years) && year <= Math.max(...years);
+      }
+
+      function portfolioTimelineHeading(year, range = false) {
+        return `<h3 class="portfolio-timeline-year" id="portfolio-timeline-year-${year}" tabindex="-1">${year}${range ? ' <span>Entries spanning this year</span>' : ''}</h3>`;
+      }
+
       function renderTimelineView() {
-        let allTiles = [];
-        getVisibleSections().forEach((s) =>
-          s.subsections.forEach((ss) =>
-            ss.tiles.forEach((t) => {
-              allTiles.push({
-                ...t,
-                secName: s.name,
-                subName: ss.name,
-                sortDate: parseDateForSort(t.date),
-              });
-            }),
-          ),
-        );
+        const allTiles = getPortfolioTimelineTiles();
 
         const datedTiles = allTiles
           .filter((t) => t.date && t.date.trim() !== "")
@@ -1476,7 +1484,16 @@ autocapitalize="off"
                         <div class="border-l-2 border-slate-200 dark:border-slate-700 ml-4 md:ml-6 pl-8 md:pl-12 space-y-12 relative text-left">
             `;
 
+        let previousYear = null;
+        const wanted = portfolioTimelineJumpYear;
+        const rangeAnchor = wanted && !datedTiles.some(tile => tile.sortDate === wanted)
+          ? datedTiles.find(tile => portfolioEntryCoversYear(tile.date, wanted)) : null;
         datedTiles.forEach((tile) => {
+          if (tile.sortDate && tile.sortDate !== previousYear) {
+            html += portfolioTimelineHeading(tile.sortDate);
+            previousYear = tile.sortDate;
+          }
+          if (tile === rangeAnchor) html += portfolioTimelineHeading(wanted, true);
           html += `
                     <div class="relative text-left">
                         <div class="absolute -left-[41px] md:-left-[57px] top-6 w-5 h-5 rounded-full bg-secondary border-4 border-slate-50 dark:border-slate-900"></div>
@@ -3290,6 +3307,8 @@ updateVerifyButtonState();
       let portfolioChatVoiceStatus = "";
       let portfolioChatDraft = "";
       let portfolioChatMatches = [];
+      let portfolioTimelineJumpYear = 0;
+      let portfolioTimelineJumpRun = 0;
       let portfolioSearchIndex = null;
       let portfolioSuggestions = [];
       let portfolioSuggestionIndex = -1;
@@ -3688,6 +3707,53 @@ updateVerifyButtonState();
         }).join("") + '</div>';
       }
 
+      function openPortfolioTimelineYear(value) {
+        const year = Number(value);
+        if (!Number.isInteger(year) || year < 1900 || year > 2099) return;
+        if (!getPortfolioTimelineTiles().some(tile => portfolioEntryCoversYear(tile.date, year))) return;
+        const run = ++portfolioTimelineJumpRun;
+        const changingView = viewMode !== "timeline";
+        portfolioTimelineJumpYear = year;
+        clearPortfolioSearch(false, false);
+        if (aps === "max") aps = "dock";
+        if (window.innerWidth < 768) isAsideOpenMobile = false;
+        if (changingView) setViewMode("timeline");
+        else renderApp();
+
+        const go = () => requestAnimationFrame(() => {
+          if (run !== portfolioTimelineJumpRun || viewMode !== "timeline") return;
+          const pane = document.getElementById("left-content");
+          const marker = document.getElementById("portfolio-timeline-year-" + year);
+          if (!pane || !marker) return;
+          const top = pane.scrollTop + marker.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16;
+          pane.scrollTo({ top: Math.max(0, top), behavior: shouldReduceLayoutMotion() ? "instant" : "smooth" });
+          marker.focus({ preventScroll: true });
+          marker.classList.remove("portfolio-year-arrival");
+          void marker.offsetWidth;
+          marker.classList.add("portfolio-year-arrival");
+        });
+
+        const slider = document.getElementById("layout-slider");
+        if (changingView && slider?.getClientRects().length && !shouldReduceLayoutMotion()) {
+          void window.getComputedStyle(slider).left;
+          const slide = slider.getAnimations?.().find(animation => animation.transitionProperty === "left");
+          if (slide) { slide.finished.then(go, go); return; }
+        }
+        go();
+      }
+
+      function portfolioYearAnswer(year) {
+        const entries = getPortfolioTimelineTiles().filter(tile => portfolioEntryCoversYear(tile.date, year))
+          .sort((x, y) => Number(y.sortDate === year) - Number(x.sortDate === year));
+        if (!entries.length) return "I couldn’t find a dated portfolio entry for " + year + ".";
+        const preview = entries.slice(0, 3).map(tile => '<li>' + escapePortfolioChat(searchPlainText(getEffectiveHeading(tile))) +
+          ' <span>(' + escapePortfolioChat(searchPlainText(tile.date)) + ')</span></li>').join("");
+        return "Here’s what the portfolio records for <strong>" + year + '</strong>:' +
+          '<ul class="portfolio-chat-year-preview">' + preview + '</ul>' +
+          '<button type="button" class="portfolio-chat-category" data-timeline-year="' + year +
+          '" onclick="openPortfolioTimelineYear(this.dataset.timelineYear)">Go to ' + year + ' in Chronological view ↗</button>';
+      }
+
       function generateBotResponse(query) {
         const q = normalizePortfolioSearch(query);
         const whole = (needle, haystack) => needle && (" " + haystack + " ").includes(" " + needle + " ");
@@ -3703,6 +3769,15 @@ updateVerifyButtonState();
           return portfolioChatEvidence(extra, "Here’s more from the portfolio:");
         }
         portfolioChatMatches = [];
+        const years = [...new Set(q.match(/\b(?:19|20)\d{2}\b/g) || [])];
+        if (years.length === 1) return portfolioYearAnswer(Number(years[0]));
+        if (/^(who is rahul(?: natha)?|who are you|about rahul(?: natha)?|tell me about rahul(?: natha)?)$/.test(q)) {
+          const summary = searchPlainText(appData.hero?.bio);
+          const name = escapePortfolioChat(appData.hero?.name || "Rahul Natha");
+          return (summary ? '<strong>' + name + '</strong><br>' + escapePortfolioChat(summary) :
+            'I’m Virtual Rahul. I can help you explore ' + name + '’s work, projects, education, and skills.') +
+            ' <button type="button" class="portfolio-chat-category" onclick="scrollToNavTarget(\'top\')">Open Overview ↗</button>';
+        }
         if (/^(contact|hire)$|\b(how (do i|can i|to) (contact|reach)|contact (info|details|rahul)|email address|phone number)\b/.test(q)) {
           const email = String(ui.contactEmail || "").trim();
           const phone = String(ui.contactPhone || "").trim();
