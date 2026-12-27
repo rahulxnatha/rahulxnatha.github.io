@@ -536,3 +536,17 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container #social-platform option { padding: .65rem .9rem; }
   #app-container #social-platform option:is(:checked, :hover, :focus-visible) { background: var(--p-accent-soft); }
 }
+
+/* Keep section navigation reachable when the sidebar is hidden. */
+#nav-dropdown-btn { min-inline-size: 2rem; }
+@media (max-width: 639.98px) {
+  #app-container > header > div:first-child > div:first-child { max-width: min(30vw, 8rem); }
+  #app-container > header > div:first-child > div:first-child img { max-width: 100%; }
+  #header-nav-container { padding-inline: .55rem; }
+  #header-nav-container #dynamic-breadcrumbs { min-width: 0; margin-right: 0; }
+  #nav-dropdown-btn { padding-left: .45rem; }
+  #custom-nav-menu {
+    position: fixed; inset: 4rem .75rem auto;
+    width: auto; max-width: none;
+  }
+}
