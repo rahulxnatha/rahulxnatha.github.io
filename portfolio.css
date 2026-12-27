@@ -893,3 +893,68 @@ html.dark { color-scheme: dark; background: #000; }
 }
 @media (max-width: 767.98px) { #right-aside.aps-dock { top: var(--portfolio-search-header-height); } }
 @media (max-width: 639.98px) { #custom-nav-menu { top: var(--portfolio-search-header-height); } }
+
+/* Sidebar: one landmark, two levels, and a shared low-glare selection lens. */
+#app-container #left-nav-scroll {
+  --nav-primary: #202020;
+  --nav-secondary: #525252;
+  --nav-heading: #626262;
+  --nav-hover: rgb(0 0 0 / .045);
+  --nav-focus: #4d4d4d;
+  --selection-body: rgb(219 219 219 / .72);
+  --selection-foot: rgb(207 207 207 / .64);
+  scrollbar-width: thin;
+  padding-block: 1.15rem 1.5rem;
+  scroll-padding-block: .5rem;
+}
+.dark #app-container #left-nav-scroll {
+  --nav-primary: #eee;
+  --nav-secondary: #b8b8b8;
+  --nav-heading: #adadad;
+  --nav-hover: rgb(255 255 255 / .065);
+  --nav-focus: #ddd;
+  --selection-body: rgb(255 255 255 / .14);
+  --selection-foot: rgb(255 255 255 / .11);
+}
+#app-container .portfolio-nav-heading {
+  margin: 0 1.3rem .5rem;
+  color: var(--nav-heading);
+  font-size: .69rem;
+  font-weight: 650;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+}
+#app-container :is(.portfolio-nav-tree, .portfolio-nav-children) { padding: 0; margin: 0; list-style: none; }
+#app-container .portfolio-nav-group { margin-block-start: .58rem; }
+#app-container #left-nav-scroll .portfolio-nav-item {
+  display: block;
+  width: calc(100% - 1.1rem);
+  min-height: 2.375rem;
+  padding-block: .44rem;
+  border: 0;
+  border-radius: .65rem;
+  font-size: .875rem;
+  line-height: 1.33;
+  font-weight: 650;
+  text-align: start;
+  color: var(--nav-primary);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+#app-container #left-nav-scroll .portfolio-nav-item[id^="left-nav-sub-"] {
+  font-size: .8125rem;
+  font-weight: 450;
+  color: var(--nav-secondary);
+}
+#app-container #left-nav-scroll .portfolio-nav-item:not(.left-nav-active):hover { background-color: var(--nav-hover); }
+#app-container #left-nav-scroll .portfolio-nav-item.left-nav-active { color: var(--nav-primary); }
+#app-container #left-nav-scroll:not(.has-selection-slider) .portfolio-nav-item.left-nav-active { background-color: var(--rail-fill); }
+#app-container #left-nav-scroll:not(.has-selection-slider) .portfolio-nav-item.left-nav-active .portfolio-nav-label::before { content: none; }
+#app-container #left-nav-scroll .portfolio-nav-item:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: -2px; }
+@media (forced-colors: active) {
+  #app-container #left-nav-scroll .portfolio-nav-item.left-nav-active { outline: 1px solid Highlight; outline-offset: -2px; }
+  #app-container #left-nav-scroll .portfolio-nav-item:focus-visible { outline: 2px solid ButtonText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-container #left-nav-scroll .portfolio-nav-item { transition: none; }
+}
