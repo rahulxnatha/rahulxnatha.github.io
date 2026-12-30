@@ -74,7 +74,7 @@ button{cursor:pointer}
 
 :root{--phrase-size:clamp(2rem,8.9vw,8.2rem)}
 .phrase-word{font-size:var(--phrase-size)}
-.phrase-word[aria-expanded=true]{position:relative;z-index:4;width:var(--frozen-word,auto);max-width:none;overflow:visible;white-space:nowrap;background:none;text-shadow:0 2px 12px var(--card)}
+.phrase-word[aria-expanded=true]{position:relative;z-index:4;width:auto;max-width:none;overflow:visible;white-space:nowrap;background:none;text-shadow:0 2px 12px var(--card)}
 .wheel-popover{width:var(--reel-width,min(36rem,100vw - 16px));padding:0;transform:scale(.975);transform-origin:center;border-radius:clamp(.85rem,2vw,1.65rem);--row:80px}
 .wheel-popover[data-open]{transform:none}
 .wheel-popover .dial{position:relative;border:0;padding:0;border-radius:inherit;background:color-mix(in srgb,var(--card) 93%,transparent);box-shadow:0 16px 60px #0005,inset 0 0 0 1px var(--line);backdrop-filter:blur(18px)}
@@ -86,6 +86,8 @@ button{cursor:pointer}
 .wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;left:var(--word-x,50%);transform:translateX(-50%);}
 @media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
 .phrase-slot:has(.phrase-word[aria-expanded=true]) .word-gloss{top:calc(50% + min(var(--phrase-size)*.49,49px));z-index:5;padding:.1em .4em;border-radius:999px;background:var(--selected);margin-top:0}
+.wheel-popover[data-open]{transition:left 230ms cubic-bezier(.2,.75,.25,1),top 230ms cubic-bezier(.2,.75,.25,1),opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms}
+@media(prefers-reduced-motion:reduce){.wheel-popover[data-open]{transition:none}}
 </style></head><body>
 <header class="docs-bar">
   <div class="docs-brand">
@@ -159,7 +161,7 @@ const data={
  adj:adjectives.map(([word])=>word),noun
 };
 const selected={prep:data.prep.findIndex(p=>p.word==='in'),art:0,adj:1,noun:5};
-const dials={},wordAnimations={};
+const dials={},wordAnimations={},positionAnimations=new Map();
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const audioStatus=$('voice-status'),speaker=$('speak');
 let utterance=null;
@@ -198,6 +200,10 @@ function render(){
  $('direction').disabled=g!=='w';
  const result=build(p,g,w,article,adj,item,plural),{phrase}=result;
  const words=[p,result.a,adj&&adj+result.e,result.word];
+ const wordButtons=Object.keys(data).map(id=>$('word-'+id));
+ const moves=words.some((w,i)=>(w||'—')!==wordButtons[i].textContent);
+ const movingElements=moves&&!reduceMotion.matches&&$('phrase').textContent?[...wordButtons,speaker]:[];
+ const from=movingElements.map(el=>el.getBoundingClientRect());
  for(const [i,id] of Object.keys(data).entries()){
   const button=$('word-'+id),value=words[i]||'—';
   if(button.textContent!==value){
@@ -212,6 +218,18 @@ function render(){
   }
   button.setAttribute('aria-label',button.dataset.caption+': '+(words[i]||'nicht gewählt'));
  }
+ if(movingElements.length){
+  movingElements.forEach(el=>positionAnimations.get(el)?.cancel());
+  const to=movingElements.map(el=>el.getBoundingClientRect());
+  movingElements.forEach((el,i)=>{
+   const x=from[i].left-to[i].left,y=from[i].top-to[i].top;
+   if(Math.abs(x)<.75&&Math.abs(y)<.75)return;
+   positionAnimations.set(el,el.animate([{translate:x+'px '+y+'px'},{translate:'0px 0px'}],{
+    duration:230,easing:'cubic-bezier(.2,.75,.25,1)'
+   }));
+  });
+ }
+ if(moves&&active)place(active,true);
  if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
  for(const [id,d] of Object.entries(dials))d.buttons.forEach((b,i)=>{
    const v=data[id][i],on=i===selected[id];
@@ -281,7 +299,7 @@ for(const id of ['prep','art','adj','noun']){
 }
 $('number').addEventListener('change',()=>{render();align('art');});
 $('direction').addEventListener('change',render);
-let active=null,mode='',hideTimer=0,pointerMode=false;
+let active=null,mode='',hideTimer=0,pointerMode=false,scrollingUntil=0;
 const glossTimers={};
 const prepositionGloss={
  'für':'for','gegen':'against','ohne':'without','um':'around','durch':'through',
@@ -316,8 +334,8 @@ function flashGloss(id){
  glossTimers[id]=setTimeout(()=>hideGloss(id),2000);
 }
 const trigger=id=>$('word-'+id),popover=id=>$('panel-'+id);
-function place(id){
- const anchor=trigger(id).getBoundingClientRect(),panel=popover(id);
+function place(id,layout=false){
+ const box=trigger(id),anchor=(layout?box.parentElement:box).getBoundingClientRect(),panel=popover(id);
  const bar=document.querySelector('.docs-bar').getBoundingClientRect().bottom;
  const center=anchor.top+anchor.height/2;
  const room=Math.min(center-bar,innerHeight-center);
@@ -334,7 +352,6 @@ function closeWheel(reveal=true){
  if(!active)return;
  const id=active;active=null;mode='';
  trigger(id).setAttribute('aria-expanded','false');
- trigger(id).style.removeProperty('--frozen-word');
  const d=dials[id];clearTimeout(d.wheelIdle);d.wheelTarget=null;d.wheelEnergy=0;
  popover(id).removeAttribute('data-open');popover(id).inert=true;
  if(reveal)flashGloss(id);
@@ -344,13 +361,12 @@ function openWheel(id,kind){
  if(active===id){mode=kind;return;}
  closeWheel(false);for(const key of Object.keys(dials))hideGloss(key);
  active=id;mode=kind;
- trigger(id).style.setProperty('--frozen-word',Math.ceil(trigger(id).getBoundingClientRect().width)+'px');
  place(id);align(id);
  popover(id).inert=false;popover(id).setAttribute('data-open','');
  trigger(id).setAttribute('aria-expanded','true');flashGloss(id);
 }
 function delayClose(id){
- clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(active===id&&mode==='hover')closeWheel();},155);
+ clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(active===id&&mode==='hover'&&!trigger(id).parentElement.matches(':hover'))closeWheel();},Math.max(155,scrollingUntil-performance.now()));
 }
 for(const id of Object.keys(dials)){
  const button=trigger(id),panel=popover(id),slot=button.parentElement;
@@ -358,7 +374,7 @@ for(const id of Object.keys(dials)){
  panel.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
  button.addEventListener('wheel',e=>{
   if(!e.deltaY||e.ctrlKey)return;
-  e.preventDefault();if(active!==id)openWheel(id,'hover');
+  e.preventDefault();if(active!==id)openWheel(id,'hover');scrollingUntil=performance.now()+400;
   const d=dials[id],delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1),sign=Math.sign(delta);
   if(Math.sign(d.wheelEnergy)!==sign)d.wheelEnergy=0;
   d.wheelEnergy+=delta;
