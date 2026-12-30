@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Präpositionen · DOCS</title>
-<style>
+<link rel="stylesheet" href="/docs/de/product-switcher.css?v=1"><script defer src="/docs/de/product-switcher.js?v=1"></script><style>
 :root{color-scheme:dark;--bg:#101216;--card:#171b21;--ink:#f4f7fa;--muted:#aeb8c8;--line:#3a454f;--accent:#a4eed5;--selected:#294641;--wash:#203836;--row:clamp(58px,10.5svh,103px);font:100%/1.45 "Segoe UI",system-ui,sans-serif}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f7f8;--card:#fff;--ink:#14252d;--muted:#4e626b;--line:#96aab0;--accent:#075d4f;--selected:#d3ebe1;--wash:#ddecE8}}
 *{box-sizing:border-box}
@@ -31,36 +31,90 @@ button{cursor:pointer}
 .docs-brand,.grammar-controls{display:flex;align-items:center;gap:clamp(.25rem,1vw,.7rem);min-width:0}
 .docs-logo{display:grid;place-items:center; flex:none}.docs-logo img{display:block;width:clamp(48px,12vw,82px);height:auto}
 .menu-icon{width:44px;padding:0;display:grid;place-items:center;border:none;background:transparent;flex:none}
-.docs-bar details{position:relative;min-width:0}.docs-bar summary{list-style:none;cursor:pointer;display:flex;gap:.35rem;align-items:center;min-height:44px;white-space:nowrap;padding:0 .65rem;border:1px solid var(--line);border-radius:999px;font-weight:650;font-size:clamp(.75rem,2vw,.91rem)}
-.docs-bar summary::-webkit-details-marker{display:none}
-.docs-bar nav{position:absolute;top:calc(100% + .45rem);left:0;min-width:10rem;background:var(--bg);border:1px solid var(--line);border-radius:.9rem;padding:.25rem;box-shadow:0 10px 24px #0004}
-.docs-bar nav a{color:var(--ink);display:flex;align-items:center;min-height:44px;padding:0 .65rem;text-decoration:none;border-radius:.6rem}
-.docs-bar nav a:hover,.docs-bar nav a[aria-current]{background:var(--card);color:var(--accent)}
 .grammar-controls select{width:auto;border-radius:999px;max-width:100%;font-size:clamp(.72rem,2vw,.9rem)}.grammar-controls select:disabled{opacity:.55}
-@media(max-width:530px){.docs-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}.grammar-controls{justify-content:flex-end}.docs-bar nav{z-index:1}}
+@media(max-width:530px){.docs-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}.grammar-controls{justify-content:flex-end}}
 
 .grammar-controls select{min-height:44px;padding:.38rem .55rem;background:var(--card);border:1px solid var(--line)}
 .menu-icon{min-height:44px}
+
+.builder{width:min(96rem,100% - 2rem)}
+.phrase-line{margin:0;flex-wrap:wrap;gap:clamp(.14rem,1.1vw,1.25rem);align-items:center}
+.phrase-slot{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.phrase-word{border:0;border-radius:.19em;padding:.12em .07em;background:none;color:var(--ink);font-size:clamp(2rem,8.9vw,8.2rem);line-height:1.02;letter-spacing:-.055em;font-weight:745;overflow-wrap:anywhere;min-height:44px;transition:color 170ms ease,background 200ms ease}
+.phrase-word[aria-expanded=true]{color:var(--accent);background:color-mix(in srgb,var(--selected) 64%,transparent)}
+.phrase-word:focus-visible{outline-offset:.04em}
+.wheel-popover{position:fixed;z-index:3;left:var(--panel-x,0px);top:var(--panel-y,0px);width:min(16.5rem,100vw - 16px);padding-top:8px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px) scale(.98);transform-origin:top center;transition:opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms;--row:clamp(44px,8svh,60px)}
+.wheel-popover[data-placement=up]{padding:0 0 8px;transform-origin:bottom center;transform:translateY(5px) scale(.98)}
+.wheel-popover[data-open]{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
+.wheel-popover .dial{background:var(--card);padding:.6rem;box-shadow:0 12px 42px #0004}
+.wheel-popover .dial h2{font-size:.9rem;margin-bottom:.35rem}
+.wheel-popover .wheel button{font-size:clamp(1rem,4vw,1.5rem)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
+
+.phrase-slot{position:relative}
+.word-gloss{position:absolute;z-index:1;top:100%;left:50%;width:max-content;max-width:min(9rem,30vw);transform:translate(-50%,-.15rem);opacity:0;pointer-events:none;margin-top:.22rem;color:var(--accent);font-size:clamp(.64rem,2vw,.92rem);text-align:center;transition:opacity 170ms ease,transform 190ms ease}
+.word-gloss[data-shown]{opacity:1;transform:translate(-50%,0)}
+.phrase-line{row-gap:clamp(1.35rem,3vh,2.2rem)}
+@media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
+
+.docs-bar{z-index:5;gap:.65rem}
+.docs-brand{gap:.5rem}
+.docs-logo{padding-right:.46rem;border-right:1px solid var(--line)}
+.menu-icon{display:none}
+.segments{display:flex;min-width:0;flex:none;align-items:center;gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.segments label{display:block;cursor:pointer}
+.segments label span{display:grid;place-items:center;min-height:38px;padding:0 clamp(.35rem,1.3vw,.8rem);border-radius:999px;white-space:nowrap;font-size:clamp(.72rem,2vw,.86rem);font-weight:660;transition:background 170ms ease,color 170ms ease}
+.segments label input:checked+span{background:var(--selected);color:var(--accent)}
+.segments label input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
+.segments:disabled{opacity:.55}
+.segments:disabled label{cursor:default}
+@media(max-width:530px){.menu-icon{display:grid;margin-left:-.2rem}.docs-bar{gap:.32rem}}
+@media(prefers-reduced-motion:reduce){.segments label span{transition:none}}
 </style></head><body>
 <header class="docs-bar">
   <div class="docs-brand">
     <button type="button" class="menu-icon" id="open-menu" aria-label="Menü" aria-controls="page-menu" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a href="/docs?id=de.siic.shared" class="docs-logo"><img src="/docs/docs.png" alt="DOCS"></a>
-    <details id="page-menu"><summary>Präpositionen <span aria-hidden="true">⌄</span></summary><nav aria-label="Seiten wechseln"><a href="/docs/de/nomen/">Nomen</a><a href="/docs/de/verben/">Verben</a><a href="/docs/de/praepositionen/" aria-current="page">Präpositionen</a></nav></details>
+    <details id="page-menu" class="docs-product-switcher" data-product-switcher="praepositionen"><summary><span>Präpositionen</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary><nav aria-label="Seiten wechseln"><a href="/docs/de/nomen/">Nomen</a><a href="/docs/de/beta/nomen/">Nomen Beta</a><a href="/docs/de/verben/">Verben</a><a href="/docs/de/praepositionen/" aria-current="page">Präpositionen</a></nav></details>
   </div>
   <div class="grammar-controls">
-    <select id="number" aria-label="Singular oder Plural"><option value="s">Singular</option><option value="p">Plural</option></select>
-    <select id="direction" aria-label="Wo oder wohin?"><option value="at">Wo? · Location</option><option value="to">Wohin? · Destination</option></select>
+    <fieldset class="segments" id="number"><legend class="visually-hidden">Singular oder Plural</legend><label><input class="visually-hidden" type="radio" name="number" value="s" checked><span>Singular</span></label><label><input class="visually-hidden" type="radio" name="number" value="p"><span>Plural</span></label></fieldset>
+    <fieldset class="segments" id="direction"><legend class="visually-hidden">Wo oder wohin?</legend><label title="Location"><input class="visually-hidden" type="radio" name="direction" value="at" checked><span>Wo?</span></label><label title="Destination"><input class="visually-hidden" type="radio" name="direction" value="to"><span>Wohin?</span></label></fieldset>
   </div>
 </header>
 <main aria-label="Präpositionen: Baukasten" class="builder">
-  <div class="fields">
-    <div class="dial"><h2 id="label-prep">Präposition</h2><div id="wheel-prep" class="wheel" role="group" aria-labelledby="label-prep"></div></div>
-    <div class="dial"><h2 id="label-art">Artikel</h2><div id="wheel-art" class="wheel" role="group" aria-labelledby="label-art"></div></div>
-    <div class="dial"><h2 id="label-adj">Adjektiv</h2><div id="wheel-adj" class="wheel" role="group" aria-labelledby="label-adj"></div></div>
-    <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
-  </div>
-  <div class="phrase-line"><output id="phrase" aria-live="off"></output><button type="button" id="speak" aria-label="Phrase vorlesen" title="Phrase vorlesen"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button></div>
+  <div class="phrase-line">
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-prep" aria-controls="panel-prep" aria-expanded="false" data-caption="Präposition">—</button>
+      <span class="word-gloss" id="gloss-prep" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-prep" inert>
+        <div class="dial"><h2 id="label-prep">Präposition</h2><div id="wheel-prep" class="wheel" role="group" aria-labelledby="label-prep"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-art" aria-controls="panel-art" aria-expanded="false" data-caption="Artikel">—</button>
+      <span class="word-gloss" id="gloss-art" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-art" inert>
+        <div class="dial"><h2 id="label-art">Artikel</h2><div id="wheel-art" class="wheel" role="group" aria-labelledby="label-art"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-adj" aria-controls="panel-adj" aria-expanded="false" data-caption="Adjektiv">—</button>
+      <span class="word-gloss" id="gloss-adj" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-adj" inert>
+        <div class="dial"><h2 id="label-adj">Adjektiv</h2><div id="wheel-adj" class="wheel" role="group" aria-labelledby="label-adj"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-noun" aria-controls="panel-noun" aria-expanded="false" data-caption="Nomen">—</button>
+      <span class="word-gloss" id="gloss-noun" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-noun" inert>
+        <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
+      </div>
+    </div>
+    <output class="visually-hidden" id="phrase" aria-live="off"></output>
+    <button type="button" id="speak" aria-label="Phrase vorlesen" title="Phrase vorlesen"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button></div>
   <p id="voice-status" role="status" hidden></p>
 </main>
 <script>
@@ -83,6 +137,7 @@ function build(prep,group,direction,article,adj,n,plural){
 }
 
 const $=id=>document.getElementById(id);
+const value=id=>$(id).querySelector('input:checked').value;
 const data={
  prep:Object.entries(groups).flatMap(([group,words])=>words.split(' ').map(word=>({word,group}))),
  art:[{key:'def',name:'Bestimmt'},{key:'ind',name:'Unbestimmt'},{key:'none',name:'Ohne Artikel'}],
@@ -121,12 +176,18 @@ function align(id){
  if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
 }
 function render(){
- const {word:p,group:g}=data.prep[selected.prep],w=$('direction').value;
- const plural=$('number').value==='p',item=noun[selected.noun],adj=data.adj[selected.adj];
+ const {word:p,group:g}=data.prep[selected.prep],w=value('direction');
+ const plural=value('number')==='p',item=noun[selected.noun],adj=data.adj[selected.adj];
  if(plural&&selected.art===1)selected.art=2;
  const article=data.art[selected.art].key;
  $('direction').disabled=g!=='w';
- const {phrase}=build(p,g,w,article,adj,item,plural);
+ const result=build(p,g,w,article,adj,item,plural),{phrase}=result;
+ const words=[p,result.a,adj&&adj+result.e,result.word];
+ for(const [i,id] of Object.keys(data).entries()){
+  const button=$('word-'+id),value=words[i]||'—';
+  if(button.textContent!==value)button.textContent=value;
+  button.setAttribute('aria-label',button.dataset.caption+': '+(words[i]||'nicht gewählt'));
+ }
  if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;}
  for(const [id,d] of Object.entries(dials))d.buttons.forEach((b,i)=>{
    const v=data[id][i],on=i===selected[id];
@@ -186,12 +247,102 @@ for(const id of ['prep','art','adj','noun']){
 }
 $('number').addEventListener('change',()=>{render();align('art');});
 $('direction').addEventListener('change',render);
-addEventListener('resize',()=>{for(const id of Object.keys(dials))align(id);},{passive:true});
+let active=null,mode='',hideTimer=0,pointerMode=false;
+const glossTimers={};
+const prepositionGloss={
+ 'für':'for','gegen':'against','ohne':'without','um':'around','durch':'through',
+ 'mit':'with','nach':'to / after','bei':'at / with','von':'from / of','zu':'to','aus':'out of / from','seit':'since','gegenüber':'opposite',
+ 'wegen':'because of','trotz':'despite','während':'during',
+ 'an':'at / against','auf':'on','hinter':'behind','in':'in','neben':'next to','über':'over','unter':'under','vor':'in front of','zwischen':'between'
+};
+const nounsEN=[['dog','dogs'],['table','tables'],['school','schools'],['apartment','apartments'],['child','children'],['house','houses']];
+function gloss(id){
+ const prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
+ if(id==='prep'){
+  if(prep.group==='w'&&direction==='to')return ({in:'into',auf:'onto'})[prep.word]||prepositionGloss[prep.word];
+  return prepositionGloss[prep.word];
+ }
+ if(id==='art'){
+  const chosen=data.art[selected.art].key;
+  if(chosen==='def')return 'the';
+  if(chosen==='ind'){
+   const next=data.adj[selected.adj]?adjectives[selected.adj][1]:nounsEN[selected.noun][0];
+   return /^[aeiou]/i.test(next)?'an':'a';
+  }
+  return '';
+ }
+ if(id==='adj')return data.adj[selected.adj]?adjectives[selected.adj][1]:'';
+ return nounsEN[selected.noun][Number(plural)];
+}
+function hideGloss(id){clearTimeout(glossTimers[id]);$('gloss-'+id).removeAttribute('data-shown');}
+function flashGloss(id){
+ const label=$('gloss-'+id),value=gloss(id);hideGloss(id);
+ if(!value)return;
+ label.textContent=value;label.setAttribute('data-shown','');
+ glossTimers[id]=setTimeout(()=>hideGloss(id),2000);
+}
+const trigger=id=>$('word-'+id),popover=id=>$('panel-'+id);
+function place(id){
+ const anchor=trigger(id).getBoundingClientRect(),panel=popover(id),width=panel.offsetWidth,height=panel.offsetHeight;
+ const x=Math.max(8,Math.min(innerWidth-width-8,anchor.left+(anchor.width-width)/2));
+ const bar=document.querySelector('.docs-bar').getBoundingClientRect().bottom;
+ const below=innerHeight-anchor.bottom,above=anchor.top-bar;
+ const up=below<height+12&&above>below;
+ const y=Math.min(innerHeight-height-8,Math.max(bar+4,up?anchor.top-height:anchor.bottom));
+ panel.style.setProperty('--panel-x',x+'px');panel.style.setProperty('--panel-y',y+'px');
+ panel.dataset.placement=up?'up':'down';
+}
+function closeWheel(reveal=true){
+ if(!active)return;
+ const id=active;active=null;mode='';
+ trigger(id).setAttribute('aria-expanded','false');
+ popover(id).removeAttribute('data-open');popover(id).inert=true;
+ if(reveal)flashGloss(id);
+}
+function openWheel(id,kind){
+ clearTimeout(hideTimer);
+ if(active===id){mode=kind;return;}
+ closeWheel(false);for(const key of Object.keys(dials))hideGloss(key);
+ active=id;mode=kind;place(id);align(id);
+ popover(id).inert=false;popover(id).setAttribute('data-open','');
+ trigger(id).setAttribute('aria-expanded','true');
+}
+function delayClose(id){
+ clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(active===id&&mode==='hover')closeWheel();},155);
+}
+for(const id of Object.keys(dials)){
+ const button=trigger(id),panel=popover(id),slot=button.parentElement;
+ button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')openWheel(id,'hover');});
+ panel.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
+ slot.addEventListener('pointerleave',()=>{if(mode==='hover')delayClose(id);});
+ slot.addEventListener('focusout',e=>{if(active===id&&mode==='keyboard'&&!slot.contains(e.relatedTarget))closeWheel();});
+ button.addEventListener('focus',()=>{if(!pointerMode)openWheel(id,'keyboard');});
+ button.addEventListener('click',e=>{
+  if(e.detail===0){openWheel(id,'keyboard');dials[id].buttons[selected[id]].focus({preventScroll:true});return;}
+  if(active===id&&mode==='tap')closeWheel();
+  else if(active!==id)openWheel(id,'tap');
+ });
+ button.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();openWheel(id,'keyboard');dials[id].buttons[selected[id]].focus({preventScroll:true});}
+ });
+}
+document.addEventListener('pointerdown',e=>{
+ pointerMode=true;
+ if(active&&!trigger(active).parentElement.contains(e.target))closeWheel();
+},true);
+document.addEventListener('keydown',e=>{
+ pointerMode=false;
+ if(e.key==='Escape'&&active){
+  const id=active;const hadFocus=trigger(id).parentElement.contains(document.activeElement);
+  if(hadFocus)trigger(id).focus({preventScroll:true});
+  closeWheel();
+ }
+},true);
+addEventListener('resize',()=>{for(const id of Object.keys(dials))align(id);if(active)place(active);},{passive:true});
+addEventListener('scroll',()=>{if(active)place(active);},{passive:true});
 const pageMenu=$('page-menu'),menuButton=$('open-menu');
-menuButton.addEventListener('click',()=>{pageMenu.open=!pageMenu.open});
+menuButton.addEventListener('click',e=>{e.stopPropagation();pageMenu.open=!pageMenu.open;if(pageMenu.open)pageMenu.querySelector('summary').focus();});
 pageMenu.addEventListener('toggle',()=>menuButton.setAttribute('aria-expanded',String(pageMenu.open)));
-document.addEventListener('click',e=>{if(!pageMenu.contains(e.target)&&!menuButton.contains(e.target))pageMenu.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pageMenu.open){pageMenu.open=false;pageMenu.querySelector('summary').focus()}});
 render();
 for(const id of Object.keys(dials))align(id);
 </script></body></html>
