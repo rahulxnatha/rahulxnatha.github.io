@@ -74,7 +74,7 @@
     const clear = form.querySelector('.nf-clear');
     const save = form.querySelector('.nf-save');
     message.placeholder = 'What would make ' + page + ' better for you?';
-    form.elements.page.value = location.pathname;
+    form.elements.page.value = page;
     const key = config.feedbackLegacyDraft === 'nomen-beta' ? 'docs.nomen.beta.feedbackDraft.v1' : 'docs.feedback.draft.v1:' + location.pathname.replace(/(?:index\.html)?$/, '');
     if (endpoint) {
       form.method = 'post'; form.action = endpoint;
