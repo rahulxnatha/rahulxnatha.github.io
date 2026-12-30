@@ -19,20 +19,14 @@ nav a:hover,nav [aria-current]{background:#d8efe9}
 .wheel{background:linear-gradient(to bottom,#f1f6f6 33.33%,#d9eee6 33.33%,#d9eee6 66.66%,#f1f6f6 66.66%)}
 .wheel button{background:transparent}
 }
-</style></head><body>
+main.fields{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(.2rem,1.5vw,.8rem);width:min(48rem,100% - 1rem);padding:clamp(2rem,10vh,6rem) 0}.dial{padding:clamp(.2rem,1.6vw,.8rem)}.dial label{display:block;font-size:clamp(.62rem,2.65vw,.92rem);text-align:center;overflow-wrap:anywhere}.dial select{font-size:clamp(.67rem,2.6vw,.92rem);padding-left:.22rem;padding-right:.1rem;text-overflow:ellipsis}.wheel button{font-size:clamp(.72rem,3.2vw,1.15rem);padding:0 .1rem}</style></head><body>
 <header><div class="bar"><a class="brand" href="/docs/"><img src="/docs/docs.png" alt="">DOCS</a><details id="menu"><summary>Präpositionen&nbsp; ▾</summary><nav aria-label="DOCS pages"><a href="/docs/de/nomen/">Nomen</a><a href="/docs/de/verben/">Verben</a><a aria-current="page" href="/docs/de/praepositionen/">Präpositionen</a></nav></details></div></header>
-<main><div class="kicker">Deutsch · A1–B1</div><h1>Präpositionen</h1><p class="intro" lang="en">Build a phrase and see how its case changes the article, the adjective ending and sometimes the noun itself.</p>
-<section class="card"><h2>Baukasten</h2><p class="hint" lang="en" style="margin:0 0 .7rem">Spin each dial, or open its dropdown to jump to an option.</p><div class="fields">
-<div class="dial"><label for="prep">1. Präposition<select id="prep"></select></label><div id="wheel-prep" class="wheel" aria-label="Scroll to select" role="group"></div></div>
-<div class="dial"><label for="art">2. Artikel<select id="art"><option value="def">Bestimmt</option><option value="ind">Unbestimmt</option><option value="none">Ohne Artikel</option></select></label><div id="wheel-art" class="wheel" aria-label="Scroll to select" role="group"></div></div>
-<div class="dial"><label for="adj">3. Adjektiv<select id="adj"></select></label><div id="wheel-adj" class="wheel" aria-label="Scroll to select" role="group"></div></div>
-<div class="dial"><label for="noun">4. Nomen<select id="noun"></select></label><div id="wheel-noun" class="wheel" aria-label="Scroll to select" role="group"></div></div>
-</div><div class="choices"><label for="number">Singular / Plural<select id="number"><option value="sg">Singular</option><option value="pl">Plural</option></select></label>
-<label for="direction" id="motion">Wo oder wohin?<select id="direction"><option value="at">Wo? · Location</option><option value="to">Wohin? · Destination</option></select></label></div>
-<p class="hint" lang="en" id="pluralNote" hidden>German has no plural of <i lang="de">ein</i>. Use the definite article or no article.</p></section>
-<section class="card result"><h2>Deine Präpositionalphrase</h2><div aria-live="polite" aria-atomic="true"><span class="tag" id="case"></span><p class="phrase" id="phrase"></p><p class="hint" lang="en" id="rule"></p></div><ul lang="en" id="breakdown"></ul><p class="hint" lang="en" id="contract" hidden></p></section>
-<section class="card" id="compare" hidden><h2>Wo? ↔ Wohin?</h2><div class="compare-grid"><div><small>Wo? · Dativ</small><p id="at"></p></div><div><small>Wohin? · Akkusativ</small><p id="to"></p></div></div><ul class="compare-notes" id="why" lang="en"></ul></section><section class="card"><h2>Beispiele</h2><div class="actions"><button type="button" data-preset="0">ins kleine Haus</button><button type="button" data-preset="1">im kleinen Haus</button><button type="button" data-preset="2">mit alten Kindern</button><button type="button" data-preset="3">wegen des neuen Hundes</button></div><p class="hint" lang="en">Try the first two examples side by side. <i lang="de">Wo?</i> describes where something is or takes place. <i lang="de">Wohin?</i> asks where it is going. The distinction is about location vs destination, not motion alone.</p></section><footer lang="en">This builder covers common uses of the prepositions shown. It leaves out idioms and verbs that require a fixed preposition and case.</footer>
-<noscript>Bitte aktiviere JavaScript für den Baukasten.</noscript></main>
+<main aria-label="Präpositionen: Baukasten" class="fields">
+<div class="dial"><label for="prep">Präposition</label><div id="wheel-prep" class="wheel" role="group" aria-label="Präposition · scrollbare Auswahl"></div><select id="prep" aria-label="Präposition"></select><select id="direction" aria-label="Wo oder wohin?" hidden><option value="at">Wo?</option><option value="to">Wohin?</option></select></div>
+<div class="dial"><label for="art">Artikel</label><div id="wheel-art" class="wheel" role="group" aria-label="Artikel · scrollbare Auswahl"></div><select id="art" aria-label="Artikel"></select></div>
+<div class="dial"><label for="adj">Adjektiv</label><div id="wheel-adj" class="wheel" role="group" aria-label="Adjektiv · scrollbare Auswahl"></div><select id="adj" aria-label="Adjektiv"></select></div>
+<div class="dial"><label for="noun">Nomen</label><div id="wheel-noun" class="wheel" role="group" aria-label="Nomen · scrollbare Auswahl"></div><select id="noun" aria-label="Nomen"></select></div></main>
+<noscript>Bitte aktiviere JavaScript für den Baukasten.</noscript>
 <script>
 const groups={a:'für gegen ohne um durch',d:'mit nach bei von zu aus seit gegenüber',g:'wegen trotz während',w:'an auf hinter in neben über unter vor zwischen'};
 const noun=[['Hund','m','Hundes','Hunde'],['Tisch','m','Tisches','Tische'],['Schule','f','Schule','Schulen'],['Wohnung','f','Wohnung','Wohnungen'],['Kind','n','Kindes','Kinder'],['Haus','n','Hauses','Häuser']];
@@ -57,67 +51,54 @@ const labels={a:'Akkusativ',d:'Dativ',g:'Genitiv',w:'Wechselpräpositionen'};
 Object.entries(groups).forEach(([key,words])=>{
  const g=document.createElement('optgroup');g.label=labels[key];
  words.split(' ').forEach(p=>{const o=new Option(p,p);o.dataset.group=key;g.append(o)});
- $('prep').append(g)
+ $('prep').append(g);
 });
-adjectives.forEach(([de,en])=>$('adj').add(new Option(de?de+' · '+en:en,de)));
-noun.forEach(([word,g],i)=>$('noun').add(new Option(({m:'der',f:'die',n:'das'})[g]+' '+word,i)));
-const contractions={'in das':'ins','in dem':'im','an das':'ans','an dem':'am','auf das':'aufs','bei dem':'beim','von dem':'vom','zu dem':'zum','zu der':'zur','durch das':'durchs','für das':'fürs','um das':'ums'};
-const presets=[['in','def','klein',5,'sg','to'],['in','def','klein',5,'sg','at'],['mit','none','alt',4,'pl','at'],['wegen','def','neu',0,'sg','at']];
+for(const [v,t] of [['def','Bestimmt'],['ind','Unbestimmt'],['none','Ohne Artikel']])$('art').add(new Option(t,v));
+adjectives.forEach(([de,en])=>$('adj').add(new Option(de||'Ohne Adjektiv',de)));
+for(const plural of [false,true]){
+ const g=document.createElement('optgroup');g.label=plural?'Plural':'Singular';
+ noun.forEach((n,i)=>g.append(new Option(plural?n[3]:n[0],String(i)+(plural?'p':'s'))));
+ $('noun').append(g);
+}
 const dials=[];
-function syncDials(){
- for(const d of dials){
-  d.buttons.forEach((b,i)=>{const on=i===d.select.selectedIndex;b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=d.select.options[i].disabled});
-  const top=d.select.selectedIndex*40;
-  if(top>=0&&Math.abs(d.box.scrollTop-top)>1){clearTimeout(d.timer);d.box.scrollTop=top}
- }
-}
 function render(){
- const p=$('prep').value, g=$('prep').selectedOptions[0].dataset.group, motion=$('direction').value, adj=$('adj').value, n=noun[$('noun').value], plural=$('number').value==='pl';
- const ind=$('art').querySelector('[value=ind]');if(plural&&$('art').value==='ind')$('art').value='none';ind.disabled=plural;
- $('motion').hidden=g!=='w'; $('pluralNote').hidden=!plural;
- const a=$('art').value,r=build(p,g,motion,a,adj,n,plural);
- $('case').textContent=cases[r.c];$('phrase').textContent=r.phrase;
- $('rule').textContent=g==='w'?(motion==='to'?'Destination (Wohin?) → accusative.':'Location (Wo?) → dative.'):p+' takes the '+({a:'accusative',d:'dative',g:'genitive'})[r.c]+' in this use.';
- const list=$('breakdown');list.replaceChildren();
- [['Article',r.a||'None'],['Adjective',adj?adj+' + -'+r.e+' → '+adj+r.e:'None'],['Noun',r.word+(r.word!==(plural?n[3]:n[0])?' (case ending added)':'')]].forEach(([label,value])=>{
- const li=document.createElement('li'), strong=document.createElement('strong');strong.lang='de';strong.textContent=value;li.append(label+': ',strong);list.append(li);
- });
- $('compare').hidden=g!=='w';
- if(g==='w'){
-  const at=build(p,g,'at',a,adj,n,plural),to=build(p,g,'to',a,adj,n,plural);
-  const parts=r=>[p,r.a,adj?adj+r.e:'',r.word];
-  const changed=parts(at).map((x,i)=>x!==parts(to)[i]);
-  for(const [id,r] of [['at',at],['to',to]]){
-   const out=$(id);out.replaceChildren();
-   parts(r).forEach((part,i)=>{if(!part)return;if(out.childNodes.length)out.append(' ');if(changed[i]){const mark=document.createElement('mark');mark.textContent=part;out.append(mark)}else out.append(part)});
-  }
-  const notes=$('why');notes.replaceChildren();
-  const note=text=>{const li=document.createElement('li');li.textContent=text;notes.append(li)};
-  if(changed[1])note('Article: '+at.a+' is the dative form; '+to.a+' is the accusative form for this noun.');
-  if(changed[2])note('Adjective: -'+at.e+' in the dative changes to -'+to.e+' in the accusative with this article choice.');
-  if(changed[3])note('Noun: the dative plural adds -n here; the accusative keeps the regular plural.');
-  if(!changed.some(Boolean))note('The case changes, but none of these words changes form. Try a masculine noun with a definite article, or Kinder in the plural.');
+ const p=$('prep').value,g=$('prep').selectedOptions[0].dataset.group,w=$('direction').value;
+ const n=$('noun').value,plural=n.endsWith('p'),item=noun[parseInt(n,10)],adj=$('adj').value;
+ const ind=$('art').querySelector('[value=ind]');
+ if(plural&&$('art').value==='ind')$('art').value='none';
+ ind.disabled=plural;$('direction').hidden=g!=='w';
+ for(const d of dials){
+  d.buttons.forEach((b,i)=>{
+   const opt=d.select.options[i],v=opt.value,on=i===d.select.selectedIndex;
+   let t=v,meaning='';
+   if(d.id==='art'){
+    meaning={def:'Bestimmt',ind:'Unbestimmt',none:'Ohne Artikel'}[v];
+    t=(v==='ind'&&plural)?'—':build(p,g,w,v,adj,item,plural).a||'—';
+   }
+   if(d.id==='adj'){
+    const r=build(p,g,w,$('art').value,v,item,plural);t=v?v+r.e:'—';meaning=v||'Ohne Adjektiv';
+   }
+   if(d.id==='noun'){
+    const j=parseInt(v,10),pl=v.endsWith('p'),r=build(p,g,w,$('art').value,adj,noun[j],pl);
+    t=r.word;meaning=pl?'Plural':'Singular';
+   }
+   if(d.id!=='prep')opt.textContent=t+(meaning?' · '+meaning:'');
+   b.textContent=t;b.title=opt.textContent;b.setAttribute('aria-label',opt.textContent);
+   b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=opt.disabled;
+  });
+  const top=d.select.selectedIndex*40;
+  if(top>=0&&Math.abs(d.box.scrollTop-top)>1){clearTimeout(d.timer);d.box.scrollTop=top;}
  }
- syncDials();
- const merged=contractions[p+' '+r.a];$('contract').hidden=!merged;
- if(merged)$('contract').textContent='Common contraction: '+p+' + '+r.a+' = '+merged+'.';
 }
-function preset(i){['prep','art','adj','noun','number','direction'].forEach((id,j)=>$(id).value=presets[i][j]);render()}
-document.querySelectorAll('select').forEach(el=>el.addEventListener('change',render));
-document.querySelectorAll('[data-preset]').forEach(el=>el.addEventListener('click',()=>preset(el.dataset.preset)));
-const menu=$('menu');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
 for(const id of ['prep','art','adj','noun']){
  const select=$(id),box=$('wheel-'+id);
- box.setAttribute('aria-label',select.labels[0].textContent.trim()+' · scrollbare Auswahl');
- const buttons=Array.from(select.options,opt=>{
-  const b=document.createElement('button');b.type='button';
-  b.textContent=id==='adj'?(opt.value||'–'):id==='art'?({def:'der / die / das',ind:'ein / eine',none:'–'})[opt.value]:opt.textContent;
-  b.setAttribute('aria-label',opt.textContent);b.tabIndex=-1;box.append(b);return b;
+ const buttons=Array.from(select.options,()=>{
+  const b=document.createElement('button');b.type='button';b.tabIndex=-1;box.append(b);return b;
  });
- const d={select,box,buttons,timer:null};dials.push(d);
+ const d={id,select,box,buttons,timer:null};dials.push(d);
  function go(i,focus=false){
-  if(!buttons[i]||select.options[i].disabled){syncDials();return}
-  select.selectedIndex=i;render();if(focus)buttons[i].focus({preventScroll:true})
+  if(!buttons[i]||select.options[i].disabled){render();return}
+  select.selectedIndex=i;render();if(focus)buttons[i].focus({preventScroll:true});
  }
  buttons.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('keydown',e=>{
   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
@@ -126,7 +107,10 @@ for(const id of ['prep','art','adj','noun']){
   if(select.options[j]?.disabled)j+=step;
   go(j,true);
  })});
- box.addEventListener('scroll',()=>{clearTimeout(d.timer);d.timer=setTimeout(()=>{const i=Math.round(box.scrollTop/40);if(i!==select.selectedIndex)go(i)},105)},{passive:true});
+ box.addEventListener('scroll',()=>{clearTimeout(d.timer);d.timer=setTimeout(()=>{const i=Math.round(box.scrollTop/40);if(i!==select.selectedIndex)go(i)},105);},{passive:true});
 }
-preset(0);
+$('prep').value='in';$('art').value='def';$('adj').value='klein';$('noun').value='5s';$('direction').value='at';
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',render));
+const menu=$('menu');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+render();
 </script></body></html>
