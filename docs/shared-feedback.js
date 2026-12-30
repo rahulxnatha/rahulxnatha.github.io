@@ -4,7 +4,7 @@
   const script = document.currentScript;
   const config = script?.dataset || {};
   const page = config.feedbackPage || 'DOCS';
-  const possibleEndpoint = config.feedbackEndpoint || '';
+  const possibleEndpoint = config.feedbackEndpoint || "https://script.google.com/macros/s/AKfycby7dR0O_fS3tmUy86hMcvxHWIeFP2kgNUwwFoFyzPxZdvcuHBc_eBWi4_Vci7BgSi3U/exec";
   const endpoint = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(possibleEndpoint) ? possibleEndpoint : '';
   const mount = () => {
     if (document.getElementById('nomenFeedbackDialog')) return;

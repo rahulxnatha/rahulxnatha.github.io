@@ -173,7 +173,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
 (async()=>{
 const NOMEN_URL="https://script.google.com/macros/s/AKfycbxeoA9ygqQTIAu6r3PP3Kya0C1KkvQSYdOhp6VD6QJLWwR1pgmj2f3nrxpWq-FACJtUNA/exec";
 const DEMO=false;
-const WHEEL_FEED_URL='';
+const WHEEL_FEED_URL="https://script.google.com/macros/s/AKfycby7dR0O_fS3tmUy86hMcvxHWIeFP2kgNUwwFoFyzPxZdvcuHBc_eBWi4_Vci7BgSi3U/exec";
 const notice=document.getElementById('access-notice'), status=document.getElementById('access-message');
 function deny(message){status.textContent=message;document.getElementById('open-access').hidden=false;}
 let node,payload,wheelData;
@@ -185,15 +185,11 @@ if(!DEMO)try{
  payload=await answer.json();
  if(!Array.isArray(payload?.headers)||!Array.isArray(payload?.data)||!payload.data.length)throw Error('Lizenz nicht bestätigt');
 }catch{deny('DOCS konnte den Zugriff für diesen Browser nicht bestätigen.');return;}
-// Verified snapshot of the vocabulary tabs, used only until the licensed Apps Script feed is connected.
-const sheetSnapshot={"Präpositionen":[["für","a","for","",""],["gegen","a","against","",""],["ohne","a","without","",""],["um","a","around","",""],["durch","a","through","",""],["mit","d","with","",""],["nach","d","after / for (e.g. searching for)","","zeitlich / Ergänzung"],["bei","d","at / with","",""],["von","d","from / of","",""],["zu","d","to","",""],["aus","d","out of / from","",""],["seit","d","since","",""],["gegenüber","d","opposite","",""],["wegen","g","because of","",""],["trotz","g","despite","",""],["während","g","during","",""],["an","w","at / against","",""],["auf","w","on","onto",""],["hinter","w","behind","",""],["in","w","in","into",""],["neben","w","next to","",""],["über","w","over","",""],["unter","w","under","",""],["vor","w","in front of","",""],["zwischen","w","between","",""]],"Artikel":[["def","Bestimmt","a","den","die","das","die","the"],["ind","Unbestimmt","a","einen","eine","ein","","a"],["def","Bestimmt","d","dem","der","dem","den","the"],["ind","Unbestimmt","d","einem","einer","einem","","a"],["def","Bestimmt","g","des","der","des","der","the"],["ind","Unbestimmt","g","eines","einer","eines","","a"],["none","Ohne Artikel","","","","","",""]],"Adjektive":[["klein","small"],["neu","new"],["alt","old"],["ruhig","quiet"],["groß","big"],["schön","beautiful"]],"Nomen-Vorschau":[["Hund","m","Hundes","Hunde","dog","","","Hunden","dogs"],["Tisch","m","Tisches","Tische","table","","","Tischen","tables"],["Schule","f","Schule","Schulen","school","","","Schulen","schools"],["Wohnung","f","Wohnung","Wohnungen","apartment","","","Wohnungen","apartments"],["Kind","n","Kindes","Kinder","child","","","Kindern","children"],["Haus","n","Hauses","Häuser","house","","","Häusern","houses"]],"Regionale Varianten":[["Tram","tram","f","Tram","f","Tram","n","Trams","https://www.duden.de/rechtschreibung/Tram_Straszenbahn"],["Joghurt","","m","Joghurts","n","Joghurts","n","Joghurts","https://www.duden.de/rechtschreibung/Joghurt"],["Jogurt","","m","Jogurts","n","Jogurts","n","Jogurts","https://www.duden.de/sprachwissen/sprachratgeber/Genus-und-Schreibung-von-Joghurt"],["E-Mail","","f","E-Mail","n","E-Mails","n","E-Mails","https://www.duden.de/rechtschreibung/E_Mail"]]};
 try{
- if(WHEEL_FEED_URL){
-  const result=await fetch(WHEEL_FEED_URL+'?view=phrases&node='+encodeURIComponent(node),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const result=await fetch(WHEEL_FEED_URL+'?view=phrases&node='+encodeURIComponent(node),{cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!result.ok)throw Error('Wortdaten nicht verfügbar');
   const data=await result.json();if(data?.ok!==true)throw Error('Lizenz nicht bestätigt');
-  wheelData=data.wheels;
- }else wheelData=sheetSnapshot;
+ wheelData=data.wheels;
  const required=['Präpositionen','Artikel','Adjektive','Nomen-Vorschau','Regionale Varianten'];
  if(!required.every(k=>Array.isArray(wheelData?.[k])))throw Error('Wortdaten fehlen');
 }catch{deny('Die lizenzierten Wortdaten konnten nicht geladen werden.');return;}
@@ -588,7 +584,7 @@ async function loadNomen(){
   nounPool=list.concat(demoNouns.filter(n=>!licensedKeys.has(n[1]+':'+n[0]))).sort((a,b)=>(a[0]||a[3]).localeCompare(b[0]||b[3],'de'));
   setNounMode();input.hidden=false;notice.hidden=true;
   document.documentElement.setAttribute('data-licensed','');
-  render();align('art');
+  render();for(const id of Object.keys(dials))align(id);
  }catch{deny('Die Nomen-Daten konnten nicht geladen werden.');}
 }
 $('noun-jump').addEventListener('focus',()=>{if(active==='noun')mode='keyboard';});

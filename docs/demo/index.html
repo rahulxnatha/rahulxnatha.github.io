@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DOCS · Deutsch-Demos</title><meta name="description" content="Kostenlose, begrenzte Demos der Deutschwerkzeuge von DOCS.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-copy="title">DOCS · German demos</title><meta name="description" content="Free, limited demos of DOCS German learning tools.">
 <style>
 :root{color-scheme:dark;--bg:#101719;--card:#182325;--ink:#eef5f1;--muted:#a3b8b1;--line:#2d423e;--accent:#9ee0c9;--action:#9ee0c9;--on:#102c23;--wash:#17382d}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f7f5;--card:#fff;--ink:#142722;--muted:#4c665d;--line:#cfddd6;--accent:#0e624d;--action:#12684f;--on:#fff;--wash:#def1e7}}
@@ -27,43 +27,61 @@ header .cta{background:var(--card);color:var(--ink);border:1px solid var(--line)
 .interest input:not([type=checkbox]),.interest select{min-height:44px;width:100%;padding:.48rem .64rem;border:1px solid var(--line);border-radius:.65rem;background:var(--bg);color:var(--ink);font:inherit}.interest label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.45rem}.interest input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--accent)}
 .interest button{justify-self:start;border:0;cursor:pointer}.interest button:disabled{cursor:not-allowed}.trap{position:absolute!important;left:-10000px!important;height:1px;width:1px;overflow:hidden}
 @media(max-width:440px){.contact-row{grid-template-columns:1fr}}
+.header-actions{display:flex;align-items:center;gap:.55rem}.language-choice{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--muted)}.language-choice select{min-height:44px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:.35rem .5rem;font:inherit}@media(max-width:490px){.language-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 </style><link rel="stylesheet" href="/docs/shared-feedback.css?v=1">
 <script defer src="/docs/shared-feedback.js?v=1" data-feedback-page="Demo-Dashboard"></script>
 </head><body>
-<header><img src="/docs/docs.png" alt="DOCS"><a class="cta" href="/docs/?id=de.siic.shared">DOCSlicense</a></header>
-<main><section class="hero"><span class="kicker">Kostenlose Demos</span><h1>Deutsch ausprobieren.</h1><p>Teste die Werkzeuge mit ausgewählten Beispielen, ohne Lizenz. Die geschützten Vollversionen öffnest du mit DOCSlicense.</p><a class="cta" href="/docs/?id=de.siic.shared">Zugang zur Vollversion →</a></section>
-<section class="grid" aria-label="Deutsch-Demos">
-<a class="card" href="./nomen/"><span class="tag">Wortschatz</span><h2>Nomen</h2><p>Artikel, Pluralformen und englische Bedeutungen nachschlagen.</p><span>Demo öffnen →</span></a>
-<a class="card" href="./verben/"><span class="tag">Wortschatz</span><h2>Verben</h2><p>Verben suchen und ihre wichtigsten Formen vergleichen.</p><span>Demo öffnen →</span></a>
-<a class="card" href="./praepositionen/"><span class="tag">Grammatik</span><h2>Präpositionen</h2><p>Vier Worträder drehen und sehen, wie sich die Endungen ändern.</p><span>Demo öffnen →</span></a>
-<a class="card" href="./hundehuette/"><span class="tag">Grammatikspiel</span><h2>Hundehütten-Quest</h2><p>Mit einem Hund den Unterschied zwischen Wo? und Wohin? üben.</p><span>Demo öffnen →</span></a>
-<a class="card" href="./minitests/"><span class="tag">Mini-Quiz</span><h2>Deutsch-Minitests</h2><p>Ein paar Aufgaben lösen und direkt Rückmeldung bekommen.</p><span>Demo öffnen →</span></a>
-<a class="card" href="./a2-speaking/"><span class="tag">Sprechen · A2</span><h2>A2 Speaking Studio</h2><p>Eine Sprechaufgabe ausprobieren und die eigene Antwort prüfen.</p><span>Demo öffnen →</span></a>
+<header><img src="/docs/docs.png" alt="DOCS"><div class="header-actions"><label class="language-choice"><span class="language-label">Language</span><select id="demo-language" aria-label="Dashboard language"><option value="en" selected>English</option><option value="de">Deutsch</option></select></label><a class="cta" href="/docs/?id=de.siic.shared">DOCSlicense</a></div></header>
+<main><section class="hero"><span class="kicker" data-copy="kicker">Free demos</span><h1 data-copy="heading">Try the German tools.</h1><p data-copy="intro">Explore the tools with a small set of examples. No license needed for the demos. A DOCSlicense unlocks the full tools.</p><a class="cta" href="/docs/?id=de.siic.shared" data-copy="cta">Get full access →</a></section>
+<section class="grid" aria-label="German learning demos">
+<a class="card" href="./nomen/"><span class="tag" data-copy="vocab">Vocabulary</span><h2 data-copy="nounTitle">Nouns (Nomen)</h2><p data-copy="nounDesc">Look up articles, plurals, and English meanings.</p><span data-copy="open">Try the demo →</span></a>
+<a class="card" href="./verben/"><span class="tag" data-copy="vocab">Vocabulary</span><h2 data-copy="verbTitle">Verbs (Verben)</h2><p data-copy="verbDesc">Search for verbs and compare their main forms.</p><span data-copy="open">Try the demo →</span></a>
+<a class="card" href="./praepositionen/"><span class="tag" data-copy="gram">Grammar</span><h2 data-copy="prepTitle">Prepositional phrases</h2><p data-copy="prepDesc">Spin four word wheels and see how the endings change.</p><span data-copy="open">Try the demo →</span></a>
+<a class="card" href="./hundehuette/"><span class="tag" data-copy="gameTag">Grammar game</span><h2 data-copy="gameTitle">Doghouse Quest</h2><p data-copy="gameDesc">Guide a dog and practice the difference between where and where to.</p><span data-copy="open">Try the demo →</span></a>
+<a class="card" href="./minitests/"><span class="tag" data-copy="miniTag">Mini quiz</span><h2 data-copy="miniTitle">German mini quizzes</h2><p data-copy="miniDesc">Answer a few questions and get instant feedback.</p><span data-copy="open">Try the demo →</span></a>
+<a class="card" href="./a2-speaking/"><span class="tag" data-copy="speakTag">Speaking · A2</span><h2>A2 Speaking Studio</h2><p data-copy="speakDesc">Try a speaking prompt and check your answer.</p><span data-copy="open">Try the demo →</span></a>
 </section>
 <section class="interest" id="zugang-anfragen" aria-labelledby="interest-title">
-<h2 id="interest-title">Interesse an der Vollversion?</h2>
-<p>Hinterlasse eine E-Mail-Adresse oder Telefonnummer. Wir verwenden sie nur, um dich zu deinem DOCS-Zugang zu kontaktieren.</p>
-<p id="interest-status" role="status">Das Anfrageformular ist noch nicht freigeschaltet.</p>
+<h2 id="interest-title" data-copy="ask">Interested in full access?</h2>
+<p data-copy="privacy">Leave an email address or phone number. We’ll only use it to contact you about DOCS access.</p>
+<p id="interest-status" role="status" data-copy="offline">The request form is currently unavailable.</p>
 <form method="post" id="interest-form">
 <fieldset id="interest-fields" disabled>
 <div class="contact-row">
-<label>Kontaktweg<select name="method" id="interest-method"><option value="email">E-Mail</option><option value="phone">Telefon</option></select></label>
-<label><span id="interest-label">E-Mail-Adresse</span><input id="interest-contact" name="contact" type="email" autocomplete="email" maxlength="180" required></label>
+<label><span data-copy="method">How should we contact you?</span><select name="method" id="interest-method"><option value="email" data-copy="email">Email</option><option value="phone" data-copy="phone">Phone</option></select></label>
+<label><span id="interest-label" data-copy="emailLabel">Email address</span><input id="interest-contact" name="contact" type="email" autocomplete="email" maxlength="180" required></label>
 </div>
 <div class="trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-<label><input type="checkbox" name="consent" value="yes" required> Ich möchte zur Vollversion kontaktiert werden.</label>
-<button type="submit" class="cta">Interesse anmelden</button>
+<label><input type="checkbox" name="consent" value="yes" required> <span data-copy="consent">I agree to be contacted about full access.</span></label>
+<button type="submit" class="cta" data-copy="submit">Request access</button>
 </fieldset>
 </form>
 </section></main>
-<script>(()=>{const endpoint='';
+<script>(()=>{const endpoint="https://script.google.com/macros/s/AKfycby7dR0O_fS3tmUy86hMcvxHWIeFP2kgNUwwFoFyzPxZdvcuHBc_eBWi4_Vci7BgSi3U/exec";
 const form=document.getElementById('interest-form'), fields=document.getElementById('interest-fields'), method=document.getElementById('interest-method'), input=document.getElementById('interest-contact');
+const dictionary={"title":["DOCS · German demos","DOCS · Deutsch-Demos"],"kicker":["Free demos","Kostenlose Demos"],"heading":["Try the German tools.","Deutsch ausprobieren."],"intro":["Explore the tools with a small set of examples. No license needed for the demos. A DOCSlicense unlocks the full tools.","Teste die Werkzeuge mit ausgewählten Beispielen, ohne Lizenz. Die geschützten Vollversionen öffnest du mit DOCSlicense."],"cta":["Get full access →","Zugang zur Vollversion →"],"nounTitle":["Nouns (Nomen)","Nomen"],"verbTitle":["Verbs (Verben)","Verben"],"prepTitle":["Prepositional phrases","Präpositionen"],"gameTitle":["Doghouse Quest","Hundehütten-Quest"],"miniTitle":["German mini quizzes","Deutsch-Minitests"],"vocab":["Vocabulary","Wortschatz"],"nounDesc":["Look up articles, plurals, and English meanings.","Artikel, Pluralformen und englische Bedeutungen nachschlagen."],"verbDesc":["Search for verbs and compare their main forms.","Verben suchen und ihre wichtigsten Formen vergleichen."],"gram":["Grammar","Grammatik"],"prepDesc":["Spin four word wheels and see how the endings change.","Vier Worträder drehen und sehen, wie sich die Endungen ändern."],"gameTag":["Grammar game","Grammatikspiel"],"gameDesc":["Guide a dog and practice the difference between where and where to.","Mit einem Hund den Unterschied zwischen Wo? und Wohin? üben."],"miniTag":["Mini quiz","Mini-Quiz"],"miniDesc":["Answer a few questions and get instant feedback.","Ein paar Aufgaben lösen und direkt Rückmeldung bekommen."],"speakTag":["Speaking · A2","Sprechen · A2"],"speakDesc":["Try a speaking prompt and check your answer.","Eine Sprechaufgabe ausprobieren und die eigene Antwort prüfen."],"open":["Try the demo →","Demo öffnen →"],"ask":["Interested in full access?","Interesse an der Vollversion?"],"privacy":["Leave an email address or phone number. We’ll only use it to contact you about DOCS access.","Hinterlasse eine E-Mail-Adresse oder Telefonnummer. Wir verwenden sie nur, um dich zu deinem DOCS-Zugang zu kontaktieren."],"offline":["The request form is currently unavailable.","Das Anfrageformular ist noch nicht freigeschaltet."],"method":["How should we contact you?","Kontaktweg"],"email":["Email","E-Mail"],"phone":["Phone","Telefon"],"emailLabel":["Email address","E-Mail-Adresse"],"phoneLabel":["Phone number with country code","Telefonnummer mit Vorwahl"],"consent":["I agree to be contacted about full access.","Ich möchte zur Vollversion kontaktiert werden."],"submit":["Request access","Interesse anmelden"]};
+const language=document.getElementById('demo-language');
+const contactLabel=document.getElementById('interest-label');
+const labelText=()=>dictionary[method.value==='phone'?'phoneLabel':'emailLabel'][language.value==='de'?1:0];
+function translate(){
+ const isGerman=language.value==='de';
+ document.documentElement.lang=isGerman?'de':'en';
+ language.setAttribute('aria-label',isGerman?'Sprache des Dashboards':'Dashboard language');
+ document.querySelector('.language-label').textContent=isGerman?'Sprache':'Language';
+ document.querySelector('.grid').setAttribute('aria-label',isGerman?'Deutsch-Demos':'German learning demos');
+ for(const el of document.querySelectorAll('[data-copy]')){
+  const phrase=dictionary[el.dataset.copy];if(phrase)el.textContent=phrase[isGerman?1:0];
+ }
+ contactLabel.textContent=labelText();
+}
+language.addEventListener('change',translate);
+translate();
 if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)){form.action=endpoint;fields.disabled=false;document.getElementById('interest-status').hidden=true;}
 method.addEventListener('change',()=>{
  const phone=method.value==='phone';input.value='';input.type=phone?'tel':'email';input.autocomplete=phone?'tel':'email';
  input.placeholder=phone?'+91 …':'';input.maxLength=phone?28:180;
  if(phone)input.pattern='\\+[0-9\\s\\-\\(\\)]{7,27}';else input.removeAttribute('pattern');
- document.getElementById('interest-label').textContent=phone?'Telefonnummer mit Vorwahl':'E-Mail-Adresse';
+ contactLabel.textContent=labelText();
 });
 form.addEventListener('submit',e=>{if(fields.disabled)e.preventDefault();});
 })();</script></body></html>
