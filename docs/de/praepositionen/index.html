@@ -1,26 +1,32 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Präpositionen · DOCS</title>
 <style>
-:root{color-scheme:dark;--bg:#0a0b0d;--card:#15181d;--ink:#f3f5f9;--muted:#aeb8c8;--line:#333b49;--accent:#a3e6d1;font:100%/1.55 "Segoe UI",system-ui,sans-serif}
-*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:grid;align-items:center;margin:0;background:radial-gradient(ellipse at 25% 0%,#132427,transparent 42rem),var(--bg);color:var(--ink)}main{margin:auto}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}[hidden]{display:none!important}label{display:grid;gap:.35rem;font-size:.88rem;font-weight:650}select,button{width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:#202730;border:1px solid #465164;border-radius:.75rem;padding:.55rem .6rem}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.dial{min-width:0;padding:.55rem;border:1px solid var(--line);border-radius:.9rem;background:#101417;display:grid;align-content:start;gap:.5rem}.dial label{color:var(--accent)}.dial select{background:#1e282d;font-weight:650}.wheel{min-width:0;height:120px;overflow:auto;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding-block:40px;background:linear-gradient(to bottom,#101417 33.33%,#243739 33.33%,#243739 66.66%,#101417 66.66%);border-radius:.6rem}.wheel::-webkit-scrollbar{display:none}.wheel::before,.wheel::after{display:block;height:40px;content:""}.wheel button{display:block;width:100%;border:0;background:transparent;color:var(--muted);min-height:40px;height:40px;padding:0 .25rem;scroll-snap-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wheel button[aria-pressed=true]{color:var(--ink);font-weight:750}.wheel button:focus-visible{outline-offset:-2px}@media (prefers-color-scheme:light){
-:root{color-scheme:light;--bg:#f6f8fa;--card:#fff;--ink:#14252d;--muted:#485b65;--line:#a2b2ba;--accent:#075d4f}
-body{background:radial-gradient(ellipse at 25% 0%,#dff3ed,transparent 42rem),var(--bg)}
-
-select,button{background:#f0f5f6;border-color:#738892}
-
-
-
-
-
-
-.dial{background:#f1f6f6}
-.dial select{background:#fff}
-.wheel{background:linear-gradient(to bottom,#f1f6f6 33.33%,#d9eee6 33.33%,#d9eee6 66.66%,#f1f6f6 66.66%)}
-.wheel button{background:transparent}
-}
-main.fields{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(.2rem,1.5vw,.8rem);width:min(48rem,100% - 1rem);padding:0}.dial{padding:clamp(.2rem,1.6vw,.8rem)}.dial label{display:block;font-size:clamp(.62rem,2.65vw,.92rem);text-align:center;overflow-wrap:anywhere}.dial select{font-size:clamp(.67rem,2.6vw,.92rem);padding-left:.22rem;padding-right:.1rem;text-overflow:ellipsis}.wheel button{font-size:clamp(.72rem,3.2vw,1.15rem);padding:0 .1rem}.wheel button .mode{display:block;font-size:.64em;line-height:1.1}
-body{display:flex;flex-direction:column;align-items:stretch}
+:root{color-scheme:dark;--bg:#101216;--card:#171b21;--ink:#f4f7fa;--muted:#aeb8c8;--line:#3a454f;--accent:#a4eed5;--selected:#294641;--wash:#203836;--row:clamp(58px,10.5svh,103px);font:100%/1.45 "Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f7f8;--card:#fff;--ink:#14252d;--muted:#4e626b;--line:#96aab0;--accent:#075d4f;--selected:#d3ebe1;--wash:#ddecE8}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;margin:0;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--wash) 76%,transparent),transparent 65%),var(--bg);color:var(--ink)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.builder{width:min(86rem,100% - 2rem);margin:auto;padding:clamp(1.2rem,4vh,3.5rem) 0}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.45vw,1.35rem)}
+.dial{min-width:0;padding:clamp(.24rem,1.55vw,1.35rem);background:color-mix(in srgb,var(--card) 89%,transparent);border:1px solid var(--line);border-radius:clamp(.7rem,2vw,1.65rem);box-shadow:0 12px 32px #0001}
+.dial h2{margin:0 0 clamp(.3rem,1.35vw,1rem);font-size:clamp(.65rem,2.65vw,1.02rem);font-weight:690;color:var(--accent);text-align:center}
+.wheel{position:relative;min-width:0;height:calc(var(--row) * 3);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding-block:var(--row);border-radius:clamp(.4rem,1.2vw,1.05rem);background:linear-gradient(to bottom,transparent 33.333%,var(--selected) 33.333% 66.667%,transparent 66.667%)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel::before,.wheel::after{display:block;height:var(--row);content:""}
+.wheel button{display:block;width:100%;height:var(--row);border:0;background:transparent;color:var(--muted);padding:0 .15rem;scroll-snap-align:start;font-size:clamp(.72rem,3.15vw,2.2rem);white-space:normal;overflow-wrap:anywhere;line-height:1.12;transition:color 140ms ease,transform 180ms cubic-bezier(.2,.8,.2,1)}
+.wheel button[aria-pressed=true]{color:var(--ink);font-weight:740;transform:scale(1.035)}
+.wheel button:disabled{opacity:.38;cursor:default}
+.wheel button:focus-visible{outline-offset:-3px;border-radius:.65rem}
+.phrase-line{display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,1.5vw,1rem);margin-top:clamp(1rem,3.2vh,2.5rem);min-height:48px}
+.phrase-line output{font-size:clamp(1.15rem,4vw,2.85rem);font-weight:690;overflow-wrap:anywhere}
+#speak{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);transition:background 160ms ease,transform 160ms ease}
+#speak:hover,#speak.is-speaking{background:var(--selected)}#speak:active{transform:scale(.92)}
+#voice-status{color:var(--muted);text-align:center;margin:.55rem 0 0;font-size:.9rem}
+@media(max-width:530px){.builder{width:calc(100% - .65rem);padding:1.5rem 0;}.dial h2{font-size:clamp(.63rem,2.55vw,.82rem)}}
+@media(prefers-reduced-motion:reduce){.wheel button,#speak{transition:none}}
 .docs-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.45rem clamp(.5rem,2vw,1.25rem);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .docs-brand,.grammar-controls{display:flex;align-items:center;gap:clamp(.25rem,1vw,.7rem);min-width:0}
 .docs-logo{display:grid;place-items:center; flex:none}.docs-logo img{display:block;width:clamp(48px,12vw,82px);height:auto}
@@ -32,6 +38,9 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .docs-bar nav a:hover,.docs-bar nav a[aria-current]{background:var(--card);color:var(--accent)}
 .grammar-controls select{width:auto;border-radius:999px;max-width:100%;font-size:clamp(.72rem,2vw,.9rem)}.grammar-controls select:disabled{opacity:.55}
 @media(max-width:530px){.docs-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}.grammar-controls{justify-content:flex-end}.docs-bar nav{z-index:1}}
+
+.grammar-controls select{min-height:44px;padding:.38rem .55rem;background:var(--card);border:1px solid var(--line)}
+.menu-icon{min-height:44px}
 </style></head><body>
 <header class="docs-bar">
   <div class="docs-brand">
@@ -44,11 +53,16 @@ body{display:flex;flex-direction:column;align-items:stretch}
     <select id="direction" aria-label="Wo oder wohin?"><option value="at">Wo? · Location</option><option value="to">Wohin? · Destination</option></select>
   </div>
 </header>
-<main aria-label="Präpositionen: Baukasten" class="fields">
-<div class="dial"><label for="prep">Präposition</label><div id="wheel-prep" class="wheel" role="group" aria-label="Präposition · scrollbare Auswahl"></div><select id="prep" aria-label="Präposition"></select></div>
-<div class="dial"><label for="art">Artikel</label><div id="wheel-art" class="wheel" role="group" aria-label="Artikel · scrollbare Auswahl"></div><select id="art" aria-label="Artikel"></select></div>
-<div class="dial"><label for="adj">Adjektiv</label><div id="wheel-adj" class="wheel" role="group" aria-label="Adjektiv · scrollbare Auswahl"></div><select id="adj" aria-label="Adjektiv"></select></div>
-<div class="dial"><label for="noun">Nomen</label><div id="wheel-noun" class="wheel" role="group" aria-label="Nomen · scrollbare Auswahl"></div><select id="noun" aria-label="Nomen"></select></div></main>
+<main aria-label="Präpositionen: Baukasten" class="builder">
+  <div class="fields">
+    <div class="dial"><h2 id="label-prep">Präposition</h2><div id="wheel-prep" class="wheel" role="group" aria-labelledby="label-prep"></div></div>
+    <div class="dial"><h2 id="label-art">Artikel</h2><div id="wheel-art" class="wheel" role="group" aria-labelledby="label-art"></div></div>
+    <div class="dial"><h2 id="label-adj">Adjektiv</h2><div id="wheel-adj" class="wheel" role="group" aria-labelledby="label-adj"></div></div>
+    <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
+  </div>
+  <div class="phrase-line"><output id="phrase" aria-live="off"></output><button type="button" id="speak" aria-label="Phrase vorlesen" title="Phrase vorlesen"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button></div>
+  <p id="voice-status" role="status" hidden></p>
+</main>
 <script>
 const groups={a:'für gegen ohne um durch',d:'mit nach bei von zu aus seit gegenüber',g:'wegen trotz während',w:'an auf hinter in neben über unter vor zwischen'};
 const noun=[['Hund','m','Hundes','Hunde'],['Tisch','m','Tisches','Tische'],['Schule','f','Schule','Schulen'],['Wohnung','f','Wohnung','Wohnungen'],['Kind','n','Kindes','Kinder'],['Haus','n','Hauses','Häuser']];
@@ -69,70 +83,115 @@ function build(prep,group,direction,article,adj,n,plural){
 }
 
 const $=id=>document.getElementById(id);
-const labels={a:'Akkusativ',d:'Dativ',g:'Genitiv',w:'Wechselpräpositionen'};
-Object.entries(groups).forEach(([key,words])=>{
- const g=document.createElement('optgroup');g.label=labels[key];
- words.split(' ').forEach(p=>{const o=new Option(p,p);o.dataset.group=key;g.append(o)});
- $('prep').append(g);
+const data={
+ prep:Object.entries(groups).flatMap(([group,words])=>words.split(' ').map(word=>({word,group}))),
+ art:[{key:'def',name:'Bestimmt'},{key:'ind',name:'Unbestimmt'},{key:'none',name:'Ohne Artikel'}],
+ adj:adjectives.map(([word])=>word),noun
+};
+const selected={prep:data.prep.findIndex(p=>p.word==='in'),art:0,adj:1,noun:5};
+const dials={};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const audioStatus=$('voice-status'),speaker=$('speak');
+let utterance=null;
+function stopVoice(){
+ if(!utterance)return;
+ utterance=null;
+ window.speechSynthesis.cancel();
+ speaker.classList.remove('is-speaking');
+}
+function voiceMessage(message=''){audioStatus.textContent=message;audioStatus.hidden=!message;}
+speaker.addEventListener('click',()=>{
+ if(utterance){stopVoice();return;}
+ voiceMessage();
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiceMessage('Vorlesen wird von diesem Browser nicht unterstützt.');return;}
+ const synth=window.speechSynthesis,voices=synth.getVoices();
+ const german=voices.filter(v=>/^de(?:-|_|$)/i.test(v.lang));
+ const voice=german.find(v=>v.localService&&/^de[-_]de$/i.test(v.lang))||german.find(v=>v.localService)||german[0];
+ if(voices.length&&!voice){voiceMessage('Keine deutsche Stimme verfügbar.');return;}
+ const say=new SpeechSynthesisUtterance($('phrase').textContent);
+ say.lang=voice?.lang||'de-DE';if(voice)say.voice=voice;
+ say.rate=.88;utterance=say;
+ say.onend=()=>{if(utterance===say){utterance=null;speaker.classList.remove('is-speaking');}};
+ say.onerror=()=>{if(utterance===say){utterance=null;speaker.classList.remove('is-speaking');voiceMessage('Vorlesen ist gerade nicht verfügbar.');}};
+ speaker.classList.add('is-speaking');synth.speak(say);
 });
-for(const [v,t] of [['def','Bestimmt'],['ind','Unbestimmt'],['none','Ohne Artikel']])$('art').add(new Option(t,v));
-adjectives.forEach(([de,en])=>$('adj').add(new Option(de||'Ohne Adjektiv',de)));
-noun.forEach((n,i)=>$('noun').add(new Option(n[0],String(i))));
-const dials=[];
+const rowHeight=d=>d.box.clientHeight/3;
+function align(id){
+ const d=dials[id],top=selected[id]*rowHeight(d);
+ if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
+}
 function render(){
- const p=$('prep').value,g=$('prep').selectedOptions[0].dataset.group,w=$('direction').value;
- const n=$('noun').value,plural=$('number').value==='p',item=noun[parseInt(n,10)],adj=$('adj').value;
- const ind=$('art').querySelector('[value=ind]');
- if(plural&&$('art').value==='ind')$('art').value='none';
- ind.disabled=plural;$('direction').disabled=g!=='w';
- for(const d of dials){
-  d.buttons.forEach((b,i)=>{
-   const opt=d.select.options[i],v=opt.value,on=i===d.select.selectedIndex;
-   let t=v,meaning='';
-   if(d.id==='art'){
-    meaning={def:'Bestimmt',ind:'Unbestimmt',none:'Ohne Artikel'}[v];
-    t=(v==='ind'&&plural)?'—':build(p,g,w,v,adj,item,plural).a||'—';
+ const {word:p,group:g}=data.prep[selected.prep],w=$('direction').value;
+ const plural=$('number').value==='p',item=noun[selected.noun],adj=data.adj[selected.adj];
+ if(plural&&selected.art===1)selected.art=2;
+ const article=data.art[selected.art].key;
+ $('direction').disabled=g!=='w';
+ const {phrase}=build(p,g,w,article,adj,item,plural);
+ if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;}
+ for(const [id,d] of Object.entries(dials))d.buttons.forEach((b,i)=>{
+   const v=data[id][i],on=i===selected[id];
+   let t='',detail='',disabled=false;
+   if(id==='prep')t=v.word;
+   if(id==='art'){
+    disabled=v.key==='ind'&&plural;
+    t=disabled?'—':build(p,g,w,v.key,adj,item,plural).a||'—';detail=v.name;
    }
-   if(d.id==='adj'){
-    const r=build(p,g,w,$('art').value,v,item,plural);t=v?v+r.e:'—';meaning=v||'Ohne Adjektiv';
+   if(id==='adj'){
+    t=v?v+build(p,g,w,article,v,item,plural).e:'—';detail=v?'':'Ohne Adjektiv';
    }
-   if(d.id==='noun'){
-    const j=parseInt(v,10),pl=plural,r=build(p,g,w,$('art').value,adj,noun[j],pl);
-    t=r.word;meaning=pl?'Plural':'Singular';
-   }
-   if(d.id!=='prep')opt.textContent=t+(meaning?' · '+meaning:'');
-   b.textContent=t;b.title=opt.textContent;b.setAttribute('aria-label',opt.textContent);
-   b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=opt.disabled;
-  });
-  const top=d.select.selectedIndex*40;
-  if(top>=0&&Math.abs(d.box.scrollTop-top)>1){clearTimeout(d.timer);d.box.scrollTop=top;}
- }
+   if(id==='noun')t=build(p,g,w,article,adj,v,plural).word;
+   if(b.textContent!==t)b.textContent=t;
+   const name=detail?(t==='—'?detail:t+' · '+detail):t;
+   b.title=name;
+   b.setAttribute('aria-label',name);
+   b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=disabled;
+ });
 }
 for(const id of ['prep','art','adj','noun']){
- const select=$(id),box=$('wheel-'+id);
- const buttons=Array.from(select.options,()=>{
+ const box=$('wheel-'+id);
+ const buttons=data[id].map(()=>{
   const b=document.createElement('button');b.type='button';b.tabIndex=-1;box.append(b);return b;
  });
- const d={id,select,box,buttons,timer:null};dials.push(d);
+ const d=dials[id]={box,buttons,frame:0};
  function go(i,focus=false){
-  if(!buttons[i]||select.options[i].disabled){render();return}
-  select.selectedIndex=i;render();if(focus)buttons[i].focus({preventScroll:true});
+  if(!buttons[i]||buttons[i].disabled)return;
+  const top=i*rowHeight(d);
+  if(reduceMotion.matches||Math.abs(box.scrollTop-top)<=1){selected[id]=i;render();align(id);}
+  else box.scrollTo({top,behavior:'smooth'});
+  if(focus)buttons[i].focus({preventScroll:true});
  }
- buttons.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('keydown',e=>{
-  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-  e.preventDefault();const step=e.key==='ArrowDown'||e.key==='Home'?1:-1;
-  let j=e.key==='Home'?0:e.key==='End'?buttons.length-1:i+step;
-  if(select.options[j]?.disabled)j+=step;
-  go(j,true);
- })});
- box.addEventListener('scroll',()=>{clearTimeout(d.timer);d.timer=setTimeout(()=>{const i=Math.round(box.scrollTop/40);if(i!==select.selectedIndex)go(i)},105);},{passive:true});
+ buttons.forEach((b,i)=>{
+  b.addEventListener('click',()=>go(i,true));
+  b.addEventListener('keydown',e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   e.preventDefault();const step=e.key==='ArrowDown'||e.key==='Home'?1:-1;
+   let j=e.key==='Home'?0:e.key==='End'?buttons.length-1:i+step;
+   if(buttons[j]?.disabled)j+=step;
+   go(j,true);
+  });
+ });
+ box.addEventListener('scroll',()=>{
+  if(d.frame)return;
+  d.frame=requestAnimationFrame(()=>{
+   d.frame=0;
+   const i=Math.max(0,Math.min(buttons.length-1,Math.round(box.scrollTop/rowHeight(d))));
+   if(i!==selected[id]&&!buttons[i].disabled){selected[id]=i;render();}
+  });
+ },{passive:true});
+ let idle;
+ box.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(()=>{
+  const i=Math.round(box.scrollTop/rowHeight(d));
+  if(buttons[i]?.disabled)align(id);
+ },155);},{passive:true});
 }
-$('prep').value='in';$('art').value='def';$('adj').value='klein';$('noun').value='5';$('direction').value='at';
-document.querySelectorAll('select').forEach(el=>el.addEventListener('change',render));
+$('number').addEventListener('change',()=>{render();align('art');});
+$('direction').addEventListener('change',render);
+addEventListener('resize',()=>{for(const id of Object.keys(dials))align(id);},{passive:true});
 const pageMenu=$('page-menu'),menuButton=$('open-menu');
 menuButton.addEventListener('click',()=>{pageMenu.open=!pageMenu.open});
 pageMenu.addEventListener('toggle',()=>menuButton.setAttribute('aria-expanded',String(pageMenu.open)));
 document.addEventListener('click',e=>{if(!pageMenu.contains(e.target)&&!menuButton.contains(e.target))pageMenu.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pageMenu.open){pageMenu.open=false;pageMenu.querySelector('summary').focus()}});
 render();
+for(const id of Object.keys(dials))align(id);
 </script></body></html>
