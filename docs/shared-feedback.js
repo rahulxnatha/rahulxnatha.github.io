@@ -1,3 +1,31 @@
+/* Split-style background submit, with confirmed server receipt. */
+(() => {
+  const capabilities = new Map();
+  function supportsInline(url){
+    if (capabilities.has(url)) return capabilities.get(url);
+    const probe = new URL(url);
+    probe.searchParams.set('view','form-status');
+    const pending = fetch(probe,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)})
+      .then(async r=>{
+        if(!r.ok)throw Error('Form service unavailable');
+        const reply=await r.json();if(reply?.inlineForms===true)return true;
+        if(reply?.ok===false){capabilities.delete(url);return false;}
+        throw Error('Unrecognized form service');
+      }).catch(e=>{capabilities.delete(url);throw e;});
+    capabilities.set(url,pending);return pending;
+  }
+  window.DOCSFormSubmit=async (form,url)=>{
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))throw Error('Unrecognized form service');
+    if(!await supportsInline(url))return null;
+    const data=new URLSearchParams(new FormData(form));
+    data.set('format','json');
+    const response=await fetch(url,{method:'POST',body:data,credentials:'omit',signal:AbortSignal.timeout(25000)});
+    if(!response.ok)throw Error('No confirmed response');
+    const reply=await response.json();
+    if(typeof reply?.ok!=='boolean')throw Error('No confirmed response');
+    return reply;
+  };
+})();
 /* Shared DOCS feedback UI, adapted from the Nomen Beta feedback dialog. */
 (() => {
   "use strict";
@@ -93,10 +121,29 @@
         if (showMessage) status.textContent = 'This browser couldn’t save your draft. Copy it before leaving.';
       }
     }
-    form.addEventListener('submit',event => {
-      if (!valid()) { event.preventDefault(); return; }
-      if (!endpoint) { event.preventDefault(); saveDraft(); }
-      else { saveDraft(false); status.textContent = 'Opening the feedback confirmation…'; }
+    const submit=form.querySelector('[type=submit]');
+    form.addEventListener('submit',async event => {
+      event.preventDefault();
+      if(submit.disabled||!valid())return;
+      if(!endpoint){saveDraft();return;}
+      saveDraft(false);
+      submit.disabled=true;status.textContent='Sending feedback…';
+      try{
+        const reply=await window.DOCSFormSubmit(form,endpoint);
+        if(reply===null){
+          status.textContent='Opening the feedback confirmation…';
+          HTMLFormElement.prototype.submit.call(form);
+          return;
+        }
+        if(!reply.ok){
+          status.textContent=reply.code==='invalid_feedback'?'Check your category and message, then try again.':'Your feedback wasn’t saved. Please try again.';
+          return;
+        }
+        form.reset();clear.hidden=true;
+        try{localStorage.removeItem(key);}catch{}
+        status.textContent='Thanks. Your feedback was saved.';
+      }catch{status.textContent='We couldn’t confirm that your feedback was saved. Your draft is still here.';}
+      finally{submit.disabled=false;}
     });
     save.addEventListener('click',() => saveDraft());
     clear.addEventListener('click',() => {
