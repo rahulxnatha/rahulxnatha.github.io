@@ -451,7 +451,30 @@ html.dark-theme{
       }
     }
 
+    function addPhraseBuilder() {
+      if (docsId !== "de.siic.shared") return;
+      const path = "/docs/de/praepositionen/";
+      if (viewer.querySelector('a[href*="/praepositionen"]')) return;
+      const siblings = Array.from(viewer.querySelectorAll(".resource-tile"));
+      const verbTile = siblings.find(tile => /^(verben|german verbs)\b/i.test(tile.querySelector(".tile-title")?.textContent.trim() || "") || /\/verben\/?(?:[?#]|$)/i.test(tile.getAttribute("href") || ""));
+      let grid = verbTile?.closest(".resource-grid");
+      if (!grid) {
+        const section = document.createElement("section");
+        section.className = "dashboard-section";
+        section.innerHTML = '<h2>Grammar tools</h2><div class="section-content"><div class="resource-grid"></div></div>';
+        viewer.append(section);
+        grid = section.querySelector(".resource-grid");
+      }
+      const tile = document.createElement("a");
+      tile.className = "resource-tile";
+      tile.href = path;
+      tile.innerHTML = '<span class="tile-icon" aria-hidden="true"></span><span class="tile-copy"><strong class="tile-title">Präpositionen</strong><span class="tile-description">Build German prepositional phrases with four scrollable wheels.</span></span><span class="tile-action" aria-hidden="true">↗</span>';
+      if (verbTile && grid.contains(verbTile)) verbTile.after(tile);
+      else grid.append(tile);
+    }
+
     function polishDocument() {
+      addPhraseBuilder();
       addTileArt(viewer);
       const sections = Array.from(viewer.querySelectorAll(".dashboard-section"));
       if (sections.length && !viewer.querySelector("h1")) {
