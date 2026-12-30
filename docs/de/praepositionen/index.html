@@ -235,6 +235,7 @@ const needsGenitiveDeterminer=(group,article,adj)=>group==='g'&&article==='none'
 const phraseCase=(group,direction)=>group==='w'?(direction==='to'?'a':'d'):group;
 const articleAvailable=(c,i,key,adj)=>key==='none'?!needsGenitiveDeterminer(c,key,adj):Boolean(forms[c][key]?.[i]);
 const isEinType=key=>key==='ind'||key==='neg'||key.startsWith('ind-')||key.startsWith('poss-');
+const nominalAdjectiveStems={Kranke:'Krank',Kranker:'Krank',Verwandte:'Verwandt',Verwandter:'Verwandt',Jugendliche:'Jugendlich',Jugendlicher:'Jugendlich'};
 const adjectiveStems={hoch:'hoh',dunkel:'dunkl',teuer:'teur',sauer:'saur',sensibel:'sensibl',flexibel:'flexibl',edel:'edl'};
 function adjectiveForm(lemma,end){
  if(!lemma)return '';
@@ -251,7 +252,9 @@ function build(prep,group,direction,article,adj,n,plural){
  let word=plural?n[3]:c==='g'?(n[2]||n[0]):c==='a'?(n[5]||n[0]):(n[6]||n[0]);
  const unknownPlural=plural&&c==='d'&&!n[7]&&!/[ns]$/iu.test(word);
  if(plural&&c==='d'&&n[7])word=n[7];
- const uncertain=unknownPlural||(!plural&&((c==='g'&&!n[2])||(n[1]==='m'&&!n[9])));
+ const nominalStem=Object.hasOwn(nominalAdjectiveStems,n[0])?nominalAdjectiveStems[n[0]]:'';
+ if(nominalStem)word=nominalStem+e;
+ const uncertain=!nominalStem&&(unknownPlural||(!plural&&((c==='g'&&!n[2])||(n[1]==='m'&&!n[9]))));
  const adjWord=adjectiveForm(adj,e);
  return {c,a,e,word,uncertain,adjWord,phrase:[prep,a,adjWord,word].filter(Boolean).join(' ')};
 }
@@ -349,7 +352,7 @@ function render(){
  for(const [id,d] of Object.entries(dials)){
   let indices;
   if(id==='noun'||id==='adj'){
-   const signature=id==='noun'?result.c+':'+plural+':'+region:result.c+':'+genus+':'+article;
+   const signature=id==='noun'?result.c+':'+plural+':'+region+':'+(article==='none'):result.c+':'+genus+':'+article;
    if(d.signature===signature){indices=[...new Set([d.last,selected[id]])].filter(i=>Number.isInteger(i)&&i>=0&&i<d.buttons.length);}
    else{d.signature=signature;indices=d.buttons.map((_,i)=>i);}
    d.last=selected[id];
@@ -448,6 +451,9 @@ const glossTimers={};
 function gloss(id){
  const prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
  if(id==='prep'){
+  if(prep.word==='zwischen'&&!plural)return 'between · often needs a second reference';
+  if(prep.word==='seit')return 'since / for a period of time';
+  if(prep.word==='während')return 'during a time period or event';
   return (prep.group==='w'&&direction==='to'&&prep.toGloss)||prep.gloss;
  }
  if(id==='art'){
