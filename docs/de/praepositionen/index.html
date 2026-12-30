@@ -164,7 +164,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
     <fieldset class="segments" id="direction"><legend class="visually-hidden">Wo oder wohin?</legend><label title="Location"><input class="visually-hidden" type="radio" name="direction" value="at" checked><span>Wo?</span></label><label title="Destination"><input class="visually-hidden" type="radio" name="direction" value="to"><span>Wohin?</span></label></fieldset>
   </div>
 </header>
-<section id="access-notice" aria-label="DOCSlicense"><p id="access-message" role="status">Checking your DOCSlicense…</p><a id="open-access" href="/docs/?id=de.siic.shared" hidden>Open DOCSlicense</a> <button id="retry-load" type="button" hidden>Try again</button> <a href="/docs/demo/praepositionen/">Open the public demo</a></section>
+<section id="access-notice" aria-label="DOCSlicense"><p id="access-message" role="status">Checking your DOCSlicense…</p><a id="open-access" href="/docs/?id=de.siic.shared" hidden>Open DOCSlicense</a> <button id="retry-load" type="button" hidden>Try again</button> <a id="open-public-demo" href="/docs/demo/praepositionen/" hidden>Open the public demo</a></section>
 <main aria-label="Präpositionen: Baukasten" class="builder">
   <div class="phrase-line">
     <div class="phrase-slot">
@@ -208,9 +208,9 @@ const NOMEN_URL="https://script.google.com/macros/s/AKfycbxeoA9ygqQTIAu6r3PP3Kya
 const DEMO=false;
 const WHEEL_FEED_URL="https://script.google.com/macros/s/AKfycby7dR0O_fS3tmUy86hMcvxHWIeFP2kgNUwwFoFyzPxZdvcuHBc_eBWi4_Vci7BgSi3U/exec";
 const notice=document.getElementById('access-notice'), status=document.getElementById('access-message');
-const accessLink=document.getElementById('open-access'),retryLoad=document.getElementById('retry-load');
+const accessLink=document.getElementById('open-access'),retryLoad=document.getElementById('retry-load'),demoLink=document.getElementById('open-public-demo');
 retryLoad.addEventListener('click',()=>window.location.reload());
-function deny(message,license=false){notice.hidden=false;document.documentElement.removeAttribute('data-licensed');status.textContent=message;accessLink.hidden=!license;retryLoad.hidden=license;}
+function deny(message,license=false){notice.hidden=false;document.documentElement.removeAttribute('data-licensed');status.textContent=message;accessLink.hidden=!license;demoLink.hidden=!license;retryLoad.hidden=license;}
 let node,payload,wheelData;
 try{node=String(localStorage.getItem('DOCSnode')||'').trim();}catch{}
 if(!DEMO&&!node){deny('This browser has no DOCSlicense.',true);return;}
@@ -220,6 +220,7 @@ if(!DEMO)try{
  payload=await answer.json();
  if(!Array.isArray(payload?.headers)||!Array.isArray(payload?.data)||!payload.data.length){deny('DOCS could not verify the license for this browser.',true);return;}
 }catch{deny('The license service could not be reached. Please try again.');return;}
+status.textContent='Loading the phrase builder…';
 try{
  const result=await fetch(WHEEL_FEED_URL+'?view=phrases&node='+encodeURIComponent(node),{cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!result.ok)throw Error('Wortdaten nicht verfügbar');
