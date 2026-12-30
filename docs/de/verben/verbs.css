@@ -3605,3 +3605,185 @@ button {
         max-height: min(56dvh, calc(100dvh - 115px));
     }
 }
+
+/* Nomen-style phone header. Desktop and print keep their original controls. */
+.verb-phone-chrome,
+.verb-phone-drawer,
+.verb-search-icon { display: none; }
+
+@media screen and (max-width: 720px),
+       screen and (max-width: 950px) and (max-height: 520px) and (pointer: coarse) {
+    .control-bar.verb-phone-ready {
+        display: flex;
+        flex-wrap: nowrap;
+        padding: 7px max(10px, env(safe-area-inset-right)) 7px max(10px, env(safe-area-inset-left));
+        gap: 7px;
+    }
+    .verb-phone-ready .verb-phone-brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+    }
+    .verb-docs-mark {
+        display: block;
+        position: relative;
+        flex: none;
+        height: 21px;
+        aspect-ratio: 346 / 127;
+        overflow: hidden;
+    }
+    .verb-docs-mark img {
+        position: absolute;
+        display: block;
+        max-width: none;
+        height: 114.961%;
+        width: auto;
+        top: -8.661%;
+        left: -3.757%;
+    }
+    .verb-brand-divider {
+        flex: none;
+        height: 1em;
+        border-inline-start: 1px solid var(--border);
+    }
+    .verb-page-switcher > summary {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 0 4px;
+        list-style: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 9px;
+        white-space: nowrap;
+    }
+    .verb-page-switcher > summary::-webkit-details-marker { display: none; }
+    .verb-page-switcher[open] > summary,
+    .verb-page-switcher > summary:hover { background: var(--surface-2); }
+    .verb-page-switcher[open] > summary svg { transform: rotate(180deg); }
+    .verb-switch-panel {
+        position: absolute;
+        inset-block-start: calc(100% + 4px);
+        inset-inline-start: max(10px, env(safe-area-inset-left));
+        z-index: 3500;
+        width: min(249px, calc(100% - 20px));
+        max-height: 60dvh;
+        overflow: auto;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: var(--surface);
+        box-shadow: 0 14px 34px rgb(0 0 0 / .20);
+    }
+    .verb-switch-panel p { margin: 6px 8px; color: var(--text-secondary); font-size: 12px; }
+    .verb-switch-panel a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 5px 7px;
+        border-radius: 9px;
+        color: var(--text);
+        text-decoration: none;
+    }
+    .verb-switch-panel a:hover { background: var(--surface-2); }
+    .verb-destination-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 31px;
+        height: 31px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        font-weight: 700;
+    }
+    .verb-destination-icon.is-beta { color: var(--switch-accent, #6650af); }
+    .verb-switch-panel small { display: block; color: var(--text-secondary); }
+    .verb-switch-panel em { padding: 2px 4px; border-radius: 5px; font-size: 10px; font-style: normal; background: var(--surface-2); }
+    .verb-link-arrow { margin-inline-start: auto; color: var(--text-secondary); }
+    .verb-phone-ready .verb-search {
+        flex: 1 1 0;
+        width: auto;
+        max-width: 460px;
+        min-width: 0;
+    }
+    .verb-phone-ready .verb-search-icon {
+        display: block;
+        position: absolute;
+        left: 9px;
+        color: var(--text-secondary);
+        pointer-events: none;
+    }
+    .verb-phone-ready #verbSearchInput { padding-left: 29px; padding-right: 39px; background: var(--surface-2); }
+    .verb-phone-ready #verbSearchClear { right: 0; width: 38px; }
+    .verb-phone-ready .verb-phone-button {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--text);
+    }
+    .verb-phone-ready .verb-phone-drawer[open] {
+        display: block;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(340px, calc(100% - 28px));
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-inline-end: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        overflow: auto;
+        overscroll-behavior: contain;
+        animation: verb-drawer-in .24s cubic-bezier(.2,.7,.3,1) both;
+    }
+    .verb-phone-drawer::backdrop { background: rgb(0 0 0 / .53); }
+    .verb-drawer-panel { min-height: 100%; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+    .verb-drawer-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 10px; }
+    .verb-drawer-heading h2 { margin: 0; font-size: 18px; }
+    .verb-drawer-controls { display: grid; gap: 8px; }
+    .verb-drawer-controls > .control { position: relative; min-width: 0; }
+    .verb-drawer-controls > .control > .control-button,
+    .verb-drawer-controls > .header-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        margin: 0 !important;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+    .verb-drawer-controls > .header-action { justify-content: center; }
+    .verb-drawer-controls .control:not(.open) > .dropdown { display: none; }
+    .control-bar .verb-drawer-controls .control > .dropdown {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-width: 0;
+        max-height: 48dvh;
+        margin-top: 5px;
+        box-shadow: none;
+        transform: none;
+    }
+    .verb-phone-ready :is(button, input, summary, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @keyframes verb-drawer-in { from { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) { .verb-phone-ready .verb-phone-drawer[open] { animation: none; } }
+    @media (prefers-color-scheme: dark) {
+        .verb-docs-mark img { filter: brightness(2.4); }
+        .verb-destination-icon.is-beta { color: #ddd1ff; }
+    }
+}

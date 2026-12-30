@@ -14,7 +14,7 @@
 
     <link
         rel="stylesheet"
-        href="verbs.css"
+        href="verbs.css?v=20261230-phone-header"
     >
 
 </head>
@@ -30,6 +30,18 @@
          ===================================================== -->
 
     <header class="control-bar">
+      <button type="button" class="verb-phone-chrome verb-phone-button" id="verbPhoneOpen" aria-label="Open Verben menu" aria-haspopup="dialog" aria-controls="verbPhoneDrawer" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="verb-phone-chrome verb-phone-brand">
+        <span class="verb-docs-mark"><img src="../../docs.png" alt="DOCS"></span><span class="verb-brand-divider" aria-hidden="true"></span>
+        <details id="verbPageSwitcher" class="verb-page-switcher">
+          <summary aria-label="Verben, switch product"><span>Verben</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <nav aria-label="German grammar products" class="verb-switch-panel">
+            <p>Switch product</p>
+            <a href="/docs/de/nomen/"><span class="verb-destination-icon" aria-hidden="true">N</span><span><strong>Nomen</strong><small>German nouns</small></span><span class="verb-link-arrow" aria-hidden="true">→</span></a>
+            <a href="/docs/de/beta/nomen/"><span class="verb-destination-icon is-beta" aria-hidden="true">N</span><span><strong>Nomen <em>Beta</em></strong><small>Try new features</small></span><span class="verb-link-arrow" aria-hidden="true">→</span></a>
+          </nav>
+        </details>
+      </div>
 
 
         <!-- =================================================
@@ -706,6 +718,7 @@
      ================================================= -->
 
 <div class="verb-search">
+  <svg class="verb-search-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.8 4.8"/></svg>
     <input
         type="text"
         id="verbSearchInput"
@@ -777,6 +790,12 @@
 </button>
 
 
+    <dialog class="verb-phone-drawer" id="verbPhoneDrawer" aria-labelledby="verbPhoneTitle">
+      <div class="verb-drawer-panel">
+        <div class="verb-drawer-heading"><h2 id="verbPhoneTitle">Verben</h2><button type="button" class="verb-phone-button" id="verbPhoneClose" aria-label="Close Verben menu" autofocus><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="verb-drawer-controls" id="verbDrawerControls"></div>
+      </div>
+    </dialog>
     </header>
 
 
@@ -1058,6 +1077,50 @@ from the Infinitiv.
 
 
 <script src="verbs.js"></script>
+<script>
+(() => {
+  const bar=document.querySelector('.control-bar');
+  const drawer=document.getElementById('verbPhoneDrawer');
+  const trigger=document.getElementById('verbPhoneOpen');
+  const dismiss=document.getElementById('verbPhoneClose');
+  const target=document.getElementById('verbDrawerControls');
+  const pages=document.getElementById('verbPageSwitcher');
+  if (!bar || !drawer || typeof drawer.showModal!=='function' || !trigger || !dismiss || !target || !pages) return;
+  const phone=matchMedia('(max-width: 720px), (max-width: 950px) and (max-height: 520px) and (pointer: coarse)');
+  // Reuse the original controls and listeners; never clone IDs or reset selections.
+  const slots=[...bar.children].filter(el=>el.matches('.control, .header-action')).map(el=>{
+    const anchor=document.createComment('Original Verben toolbar position');
+    el.before(anchor);
+    return {el,anchor};
+  });
+  const closeDrawer=()=>{if(drawer.open)drawer.close();};
+  const sync=()=>{
+    closeDrawer();
+    pages.open=false;
+    bar.classList.toggle('verb-phone-ready',phone.matches);
+    for(const {el,anchor} of slots)if(phone.matches)target.append(el);else anchor.after(el);
+  };
+  trigger.addEventListener('click',()=>{
+    if(!phone.matches || drawer.open)return;
+    pages.open=false;
+    drawer.showModal();
+    trigger.setAttribute('aria-expanded','true');
+  });
+  dismiss.addEventListener('click',closeDrawer);
+  drawer.addEventListener('click',event=>{if(event.target===drawer)closeDrawer();});
+  drawer.addEventListener('close',()=>{
+    trigger.setAttribute('aria-expanded','false');
+    for(const el of drawer.querySelectorAll('.control.open,.more-control.open,.mode-option.open'))el.classList.remove('open');
+  });
+  document.getElementById('printButton')?.addEventListener('click',closeDrawer,true);
+  document.addEventListener('click',event=>{if(pages.open&&!pages.contains(event.target))pages.open=false;});
+  pages.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&pages.open){event.preventDefault();pages.open=false;pages.querySelector('summary').focus();}
+  });
+  if(phone.addEventListener)phone.addEventListener('change',sync);else phone.addListener(sync);
+  sync();
+})();
+</script>
 
 </body>
 
