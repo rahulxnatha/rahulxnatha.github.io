@@ -88,6 +88,14 @@ button{cursor:pointer}
 .phrase-slot:has(.phrase-word[aria-expanded=true]) .word-gloss{top:calc(50% + min(var(--phrase-size)*.49,49px));z-index:5;padding:.1em .4em;border-radius:999px;background:var(--selected);margin-top:0}
 .wheel-popover[data-open]{transition:left 230ms cubic-bezier(.2,.75,.25,1),top 230ms cubic-bezier(.2,.75,.25,1),opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms}
 @media(prefers-reduced-motion:reduce){.wheel-popover[data-open]{transition:none}}
+
+#noun-jump{position:absolute;z-index:1;top:5px;right:6px;width:min(9rem,36%);min-height:32px;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;background:var(--card);color:var(--ink);font:inherit;font-size:.74rem}
+#speak:disabled{opacity:.55;cursor:default}
+
+.wheel-popover .dial{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(3px) saturate(145%);-webkit-backdrop-filter:blur(3px) saturate(145%);box-shadow:0 12px 45px #0003,inset 0 0 0 1px var(--line)}
+.wheel-popover .wheel{background:linear-gradient(to bottom,transparent 33.333%,color-mix(in srgb,var(--selected) 27%,transparent) 33.333% 66.667%,transparent 66.667%)}
+.wheel-popover .reel-word,.wheel-popover .reel-category{text-shadow:0 1px .35em var(--card),0 0 .12em var(--card)}
+@media(prefers-reduced-transparency:reduce){.wheel-popover .dial{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style></head><body>
 <header class="docs-bar">
   <div class="docs-brand">
@@ -127,6 +135,7 @@ button{cursor:pointer}
       <button type="button" class="phrase-word" id="word-noun" aria-controls="panel-noun" aria-expanded="false" data-caption="Nomen">—</button>
       <span class="word-gloss" id="gloss-noun" aria-hidden="true"></span>
       <div class="wheel-popover" id="panel-noun" inert>
+        <input id="noun-jump" type="search" placeholder="Nomen suchen" aria-label="Nomen suchen" autocomplete="off" hidden>
         <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
       </div>
     </div>
@@ -136,7 +145,16 @@ button{cursor:pointer}
 </main>
 <script>
 const groups={a:'für gegen ohne um durch',d:'mit nach bei von zu aus seit gegenüber',g:'wegen trotz während',w:'an auf hinter in neben über unter vor zwischen'};
-const noun=[['Hund','m','Hundes','Hunde'],['Tisch','m','Tisches','Tische'],['Schule','f','Schule','Schulen'],['Wohnung','f','Wohnung','Wohnungen'],['Kind','n','Kindes','Kinder'],['Haus','n','Hauses','Häuser']];
+const demoNouns=[
+ ['Hund','m','Hundes','Hunde','dog','','','Hunden','dogs',true],
+ ['Tisch','m','Tisches','Tische','table','','','Tischen','tables',true],
+ ['Schule','f','Schule','Schulen','school','','','Schulen','schools',true],
+ ['Wohnung','f','Wohnung','Wohnungen','apartment','','','Wohnungen','apartments',true],
+ ['Kind','n','Kindes','Kinder','child','','','Kindern','children',true],
+ ['Haus','n','Hauses','Häuser','house','','','Häusern','houses',true]
+];
+let nounPool=demoNouns;
+const originalForms=new Map(demoNouns.map(n=>[n[1]+':'+n[0],n]));
 const adjectives=[['','No adjective'],['klein','small'],['neu','new'],['alt','old'],['ruhig','quiet'],['groß','big'],['schön','beautiful']];
 const cases={a:'Akkusativ',d:'Dativ',g:'Genitiv'};
 const forms={a:{def:['den','die','das','die'],ind:['einen','eine','ein','']},d:{def:['dem','der','dem','den'],ind:['einem','einer','einem','']},g:{def:['des','der','des','der'],ind:['eines','einer','eines','']}};
@@ -148,9 +166,10 @@ function build(prep,group,direction,article,adj,n,plural){
  const mode=plural&&article==='ind'?'none':article;
  const a=mode==='none'?'':forms[c][mode][i];
  const e=mode==='none'?strong[c][i]:mode==='ind'&&c==='a'&&i===2?'es':weak[c][i];
- let word=plural?n[3]:c==='g'?n[2]:n[0];
- if(plural&&c==='d'&&!/[ns]$/i.test(word))word+='n';
- return {c,a,e,word,phrase:[prep,a,adj?adj+e:'',word].filter(Boolean).join(' ')};
+ let word=plural?n[3]:c==='g'?(n[2]||n[0]):c==='a'?(n[5]||n[0]):(n[6]||n[0]);
+ if(plural&&c==='d')word=n[7]||(/[ns]$/i.test(word)||/^(Spaghetti|Sushi|Ski|Praktika)$/u.test(word)?word:word+'n');
+ const uncertain=!plural&&((c==='g'&&!n[2])||(n[1]==='m'&&!n[9]));
+ return {c,a,e,word,uncertain,phrase:[prep,a,adj?adj+e:'',word].filter(Boolean).join(' ')};
 }
 
 const $=id=>document.getElementById(id);
@@ -158,7 +177,7 @@ const value=id=>$(id).querySelector('input:checked').value;
 const data={
  prep:Object.entries(groups).flatMap(([group,words])=>words.split(' ').map(word=>({word,group}))),
  art:[{key:'def',name:'Bestimmt'},{key:'ind',name:'Unbestimmt'},{key:'none',name:'Ohne Artikel'}],
- adj:adjectives.map(([word])=>word),noun
+ adj:adjectives.map(([word])=>word),noun:nounPool
 };
 const selected={prep:data.prep.findIndex(p=>p.word==='in'),art:0,adj:1,noun:5};
 const dials={},wordAnimations={},positionAnimations=new Map();
@@ -194,11 +213,12 @@ function align(id){
 }
 function render(){
  const {word:p,group:g}=data.prep[selected.prep],w=value('direction');
- const plural=value('number')==='p',item=noun[selected.noun],adj=data.adj[selected.adj];
+ const plural=value('number')==='p',item=data.noun[selected.noun],adj=data.adj[selected.adj];
  if(plural&&selected.art===1)selected.art=2;
  const article=data.art[selected.art].key;
  $('direction').disabled=g!=='w';
  const result=build(p,g,w,article,adj,item,plural),{phrase}=result;
+ speaker.disabled=result.uncertain;speaker.title=result.uncertain?'Diese Kasusform ist nicht belegt.':'Phrase vorlesen';
  const words=[p,result.a,adj&&adj+result.e,result.word];
  const wordButtons=Object.keys(data).map(id=>$('word-'+id));
  const moves=words.some((w,i)=>(w||'—')!==wordButtons[i].textContent);
@@ -231,7 +251,16 @@ function render(){
  }
  if(moves&&active)place(active,true);
  if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
- for(const [id,d] of Object.entries(dials))d.buttons.forEach((b,i)=>{
+ for(const [id,d] of Object.entries(dials)){
+  let indices;
+  if(id==='noun'){
+   const signature=result.c+':'+plural;
+   if(d.signature===signature){indices=[...new Set([d.last,selected.noun])].filter(Number.isInteger);}
+   else{d.signature=signature;indices=d.buttons.map((_,i)=>i);}
+   d.last=selected.noun;
+  }else indices=d.buttons.map((_,i)=>i);
+  for(const i of indices){
+   const b=d.buttons[i];
    const v=data[id][i],on=i===selected[id];
    let t='',detail='',disabled=false;
    if(id==='prep'){
@@ -246,8 +275,8 @@ function render(){
     t=v?v+build(p,g,w,article,v,item,plural).e:'—';detail=v?'Adjektiv':'Ohne Adjektiv';
    }
    if(id==='noun'){
-    t=build(p,g,w,article,adj,v,plural).word;
-    detail=({m:'Maskulin',f:'Feminin',n:'Neutrum'})[v[1]]+' · '+(plural?'Plural':'Singular');
+    const form=build(p,g,w,article,adj,v,plural);t=form.word;
+    detail=[({m:'Maskulin',f:'Feminin',n:'Neutrum'})[v[1]],plural?'Plural':'Singular',form.uncertain?'Kasusform nicht belegt':''].filter(Boolean).join(' · ');
    }
    if(b.firstChild.textContent!==t)b.firstChild.textContent=t;
    if(b.lastChild.textContent!==detail)b.lastChild.textContent=detail;
@@ -255,10 +284,12 @@ function render(){
    b.title=name;
    b.setAttribute('aria-label',name);
    b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=disabled;
- });
+  }
+ }
 }
-for(const id of ['prep','art','adj','noun']){
- const box=$('wheel-'+id);
+function mountDial(id,replace=false){
+ let box=$('wheel-'+id);
+ if(replace){const fresh=box.cloneNode(false);box.replaceWith(fresh);box=fresh;}
  const buttons=data[id].map(()=>{
   const b=document.createElement('button');b.type='button';b.tabIndex=-1;
   const word=document.createElement('span');word.className='reel-word';
@@ -273,6 +304,7 @@ for(const id of ['prep','art','adj','noun']){
   else box.scrollTo({top,behavior:'smooth'});
   if(focus)buttons[i].focus({preventScroll:true});
  }
+ d.go=go;
  buttons.forEach((b,i)=>{
   b.addEventListener('click',()=>go(i,true));
   b.addEventListener('keydown',e=>{
@@ -297,7 +329,21 @@ for(const id of ['prep','art','adj','noun']){
   if(buttons[i]?.disabled)align(id);
  },155);},{passive:true});
 }
-$('number').addEventListener('change',()=>{render();align('art');});
+for(const id of Object.keys(data))mountDial(id);
+function setNounMode(){
+ const previous=data.noun[selected.noun],plural=value('number')==='p';
+ const keys=new Set();
+ data.noun=nounPool.filter(n=>{
+  if(plural?!n[3]:!n[0])return false;
+  const k=plural?[n[0],n[1],n[3]].join(':'):[n[1],n[0]].join(':');
+  if(keys.has(k))return false;keys.add(k);return true;
+ });
+ const ri=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]&&(!plural||n[3]===previous[3]));
+ const stem=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]);
+ selected.noun=ri>=0?ri:stem>=0?stem:Math.min(selected.noun,data.noun.length-1);
+ mountDial('noun',true);render();align('noun');align('art');
+}
+$('number').addEventListener('change',setNounMode);
 $('direction').addEventListener('change',render);
 let active=null,mode='',hideTimer=0,pointerMode=false,scrollingUntil=0;
 const glossTimers={};
@@ -307,7 +353,7 @@ const prepositionGloss={
  'wegen':'because of','trotz':'despite','während':'during',
  'an':'at / against','auf':'on','hinter':'behind','in':'in','neben':'next to','über':'over','unter':'under','vor':'in front of','zwischen':'between'
 };
-const nounsEN=[['dog','dogs'],['table','tables'],['school','schools'],['apartment','apartments'],['child','children'],['house','houses']];
+
 function gloss(id){
  const prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
  if(id==='prep'){
@@ -318,13 +364,13 @@ function gloss(id){
   const chosen=data.art[selected.art].key;
   if(chosen==='def')return 'the';
   if(chosen==='ind'){
-   const next=data.adj[selected.adj]?adjectives[selected.adj][1]:nounsEN[selected.noun][0];
+   const next=data.adj[selected.adj]?adjectives[selected.adj][1]:data.noun[selected.noun][4];
    return /^[aeiou]/i.test(next)?'an':'a';
   }
   return '';
  }
  if(id==='adj')return data.adj[selected.adj]?adjectives[selected.adj][1]:'';
- return nounsEN[selected.noun][Number(plural)];
+ const noun=data.noun[selected.noun];return (plural&&noun[8])||noun[4]||'';
 }
 function hideGloss(id){clearTimeout(glossTimers[id]);$('gloss-'+id).removeAttribute('data-shown');}
 function flashGloss(id){
@@ -418,4 +464,79 @@ menuButton.addEventListener('click',e=>{e.stopPropagation();pageMenu.open=!pageM
 pageMenu.addEventListener('toggle',()=>menuButton.setAttribute('aria-expanded',String(pageMenu.open)));
 render();
 for(const id of Object.keys(dials))align(id);
+
+const NOMEN_URL="https://script.google.com/macros/s/AKfycbxeoA9ygqQTIAu6r3PP3Kya0C1KkvQSYdOhp6VD6QJLWwR1pgmj2f3nrxpWq-FACJtUNA/exec";
+const normal=x=>String(x??'').trim().normalize('NFC');
+const valid=x=>!/^(?:[-–—]+)?$/.test(normal(x));
+const searchNorm=x=>normal(x).toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ß','ss');
+const dictionaryExceptions={'n:Herz':['Herzen','Herzens','Herz','Herzen','Herzen']};
+async function loadOpenForms(){
+ if(!('DecompressionStream' in self))return {};
+ try{
+  const response=await fetch('./nomen-open-forms.json.gz?v=1',{signal:AbortSignal.timeout(15000)});
+  if(!response.ok||!response.body)return {};
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).json();
+ }catch{return {};}
+}
+function sheetNouns(payload,dict){
+ const wanted=['maskulin','feminin','neuter','plural'];
+ const headers=payload.headers.find(row=>Array.isArray(row)&&wanted.every(k=>row.some(x=>normal(x).toLowerCase()===k)));
+ if(!headers)throw Error('Nomen columns unavailable');
+ const index=Object.fromEntries(headers.map((x,i)=>[normal(x).toLowerCase(),i]));
+ const rows=[];
+ for(const row of payload.data){
+  if(!Array.isArray(row))continue;
+  const gloss=normal(row[index['noun (in english)']]);
+  const p=normal(row[index.plural]);
+  const parts=wanted.slice(0,3).map((key,i)=>['mfn'[i],normal(row[index[key]])]).filter(([,lemma])=>valid(lemma));
+  if(!parts.length){
+   if(valid(p)&&p!=='Fußball'&&!/plural form/i.test(p)){
+    for(const pl of p.split(/\s*\/\s*/).filter(valid))rows.push(['','', '',pl,gloss,'','','','',true]);
+   }
+   continue;
+  }
+  for(const [g,lemma] of parts){
+   const key=g+':'+lemma,known=originalForms.get(key),forms=dictionaryExceptions[key]||dict[key]||[];
+   let variants=/plural form is the same/i.test(p)?[lemma]:valid(p)?p.split(/\s*\/\s*/).filter(valid):[];
+   if(/^(Reiseführer|Reiseführerin|Partner|Partnerin)$/u.test(lemma)&&variants.length>1)variants=[variants[g==='f'?1:0]];
+   if(!variants.length)variants=[known?.[3]||forms[0]||''];
+   for(const pl of variants){
+    const samePlural=pl===forms[0];
+    const gen=known?.[2]||(g==='f'?lemma:forms[1]||'');
+    rows.push([lemma,g,gen,pl,gloss||known?.[4]||'',known?.[5]||forms[2]||'',known?.[6]||forms[3]||'',
+     known?.[3]===pl?known[7]:samePlural?forms[4]||'':'',known?.[8]||'',Boolean(known||forms.length)]);
+   }
+  }
+ }
+ return rows.sort((a,b)=>(a[0]||a[3]).localeCompare(b[0]||b[3],'de'));
+}
+async function loadNomen(){
+ const input=$('noun-jump');
+ try{
+  const node=String(localStorage.getItem('DOCSnode')||'').trim();
+  if(!node)return;
+  const response=await fetch(NOMEN_URL+'?node='+encodeURIComponent(node),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)return;
+  const payload=await response.json();
+  if(!Array.isArray(payload?.headers)||!Array.isArray(payload?.data))return;
+  const lexicon=await loadOpenForms();
+  const list=sheetNouns(payload,lexicon);
+  if(!list.some(n=>n[0])||!list.some(n=>n[3]))return;
+  const licensedKeys=new Set(list.map(n=>n[1]+':'+n[0]));
+  nounPool=list.concat(demoNouns.filter(n=>!licensedKeys.has(n[1]+':'+n[0]))).sort((a,b)=>(a[0]||a[3]).localeCompare(b[0]||b[3],'de'));
+  setNounMode();input.hidden=false;
+ }catch{/* Keep the six demo entries if the licensed feed is unavailable. */}
+}
+$('noun-jump').addEventListener('focus',()=>{if(active==='noun')mode='keyboard';});
+$('noun-jump').addEventListener('input',e=>{
+ const q=searchNorm(e.target.value);if(!q)return;
+ const fields=n=>[n[0],n[3],n[4],n[8]].map(searchNorm);
+ let index=data.noun.findIndex(n=>fields(n).some(v=>v.startsWith(q)));
+ if(index<0)index=data.noun.findIndex(n=>fields(n).some(v=>v.includes(q)));
+ if(index>=0){
+  const d=dials.noun;selected.noun=index;render();align('noun');d.wheelTarget=null;
+ }
+});
+loadNomen();
 </script></body></html>

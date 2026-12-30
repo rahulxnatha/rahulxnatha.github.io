@@ -1,0 +1,5 @@
+# Open German inflection reference
+
+`nomen-open-forms.json.gz` is a compact adaptation of [gambolputty/german-nouns](https://github.com/gambolputty/german-nouns/tree/da71a2bc519b952b28c9b0b80971cff6efb508f6), compiled there from German Wiktionary contributors' entries. It is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the [source CSV and commit](https://github.com/gambolputty/german-nouns/blob/da71a2bc519b952b28c9b0b80971cff6efb508f6/german_nouns/nouns.csv) and the [project license](https://github.com/gambolputty/german-nouns/blob/da71a2bc519b952b28c9b0b80971cff6efb508f6/LICENSE).
+
+Adaptation: public rows with a single masculine, feminine, or neuter gender were indexed by gender and lemma. The array stores one form each for nominative plural, genitive singular, accusative singular, dative singular, and dative plural, trimming redundant same-as-lemma singular entries. This file does not contain the licensed Nomen Google Sheet, its access data, or its translations. The phrase builder retrieves the licensed vocabulary from its existing DOCS endpoint at runtime.
