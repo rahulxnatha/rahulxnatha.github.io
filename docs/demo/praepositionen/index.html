@@ -126,6 +126,20 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
   #adj-jump,#noun-jump{min-height:36px}
 }
 
+
+@media (max-width:600px){
+ .docs-bar{display:flex;flex-wrap:nowrap;align-items:center}
+ .docs-brand{width:100%}
+ .builder{padding-bottom:max(6.45rem,calc(6rem + env(safe-area-inset-bottom,0px)))}
+ .grammar-controls[data-floating]{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;align-items:center;justify-content:center;flex-wrap:nowrap;gap:.25rem;width:max-content;max-width:calc(100% - 16px);padding:5px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);box-shadow:0 7px 24px #0004}
+ .grammar-controls[data-floating] .region-options{top:auto;bottom:calc(100% + .55rem);left:0;right:auto}
+ .grammar-controls[data-floating] .segments{padding:2px}
+ .grammar-controls[data-floating] .segments label span{min-height:39px;padding-inline:clamp(.25rem,1.4vw,.62rem)}
+ html[data-licensed] #nomenFeedbackLaunch{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ html[data-phrase-keyboard] .grammar-controls[data-floating],html[data-phrase-keyboard] #nomenFeedbackLaunch{visibility:hidden;pointer-events:none}
+}
+@media (max-width:600px) and (prefers-reduced-transparency:reduce){.grammar-controls[data-floating]{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
 </style><link rel="stylesheet" href="/docs/shared-feedback.css?v=1">
 <script defer src="/docs/shared-feedback.js?v=1" data-feedback-page="Präpositionen Demo"></script>
 </head><body>
@@ -135,7 +149,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
     <a href="/docs?id=de.siic.shared" class="docs-logo"><img src="/docs/docs.png" alt="DOCS"></a>
     <details id="page-menu" class="docs-product-switcher"><summary><span>Präpositionen</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary><nav aria-label="Demos wechseln"><a href="/docs/demo/">Alle Demos</a><a href="/docs/demo/nomen/">Nomen</a><a href="/docs/demo/verben/">Verben</a><a href="/docs/demo/praepositionen/" aria-current="page">Präpositionen</a></nav></details>
   </div>
-  <div class="grammar-controls">
+  <div class="grammar-controls" role="group" aria-label="Phrase options">
     <details id="region-picker" class="region-picker" hidden>
       <summary aria-label="Deutschvariante: Deutschland" title="Deutschvariante"><span id="region-label">DE</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
       <div class="region-options" role="group" aria-label="Deutschvariante">
@@ -249,6 +263,21 @@ function build(prep,group,direction,article,adj,n,plural){
 }
 
 const $=id=>document.getElementById(id);
+const controls=document.querySelector('.grammar-controls'),mobileLayout=matchMedia('(max-width:600px)');
+const controlsHome=document.createComment('Desktop phrase controls');
+controls.before(controlsHome);
+function syncControls(){
+ if(mobileLayout.matches){if(controls.parentElement!==document.body)document.body.append(controls);controls.setAttribute('data-floating','');}
+ else{if(controls.parentElement!==controlsHome.parentNode)controlsHome.after(controls);controls.removeAttribute('data-floating');}
+}
+syncControls();
+mobileLayout.addEventListener('change',syncControls);
+window.visualViewport?.addEventListener('resize',()=>{
+ const editable=document.activeElement?.matches('#adj-jump,#noun-jump');
+ document.documentElement.toggleAttribute('data-phrase-keyboard',Boolean(mobileLayout.matches&&editable&&innerHeight-window.visualViewport.height>105));
+},{passive:true});
+document.addEventListener('focusout',e=>{if(e.target.matches?.('#adj-jump,#noun-jump'))document.documentElement.removeAttribute('data-phrase-keyboard');});
+
 const value=id=>$(id).querySelector('input:checked').value;
 const data={
  prep:prepRows.map(([word,group,gloss,toGloss,note])=>({word,group,gloss,toGloss,note})),
@@ -462,7 +491,8 @@ function place(id,layout=false){
  const center=anchor.top+anchor.height/2;
  const phone=matchMedia('(max-width:600px)').matches,viewport=phone?window.visualViewport:null;
  const availableTop=Math.max(bar,viewport?.offsetTop??0)+8;
- const availableBottom=Math.min(innerHeight,viewport?viewport.offsetTop+viewport.height:innerHeight)-8;
+ const toolbarTop=phone&&!document.documentElement.hasAttribute('data-phrase-keyboard')?controls.getBoundingClientRect().top:0;
+ const availableBottom=Math.min(innerHeight,viewport?viewport.offsetTop+viewport.height:innerHeight,toolbarTop>bar+125?toolbarTop:innerHeight)-8;
  const room=Math.min(center-bar,innerHeight-center);
  const width=phone?Math.max(1,innerWidth-24):Math.min(innerWidth-16,Math.max(anchor.width+40,innerWidth*.60),832);
  const row=phone?Math.max(28,Math.min(Math.max(56,anchor.height+16),Math.floor((availableBottom-availableTop)/3),90)):Math.max(48,Math.min(anchor.height+28,(room-4)/1.5,147));
