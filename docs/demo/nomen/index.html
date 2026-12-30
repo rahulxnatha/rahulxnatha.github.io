@@ -18,6 +18,8 @@ fieldset{padding:0;border:0;margin:0;min-width:0}legend{font-size:.8rem;font-wei
 .unlock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem;margin-top:1.05rem;padding:clamp(.85rem,2.7vw,1.35rem);border:1px solid var(--line);border-radius:1.05rem;background:var(--panel)}.unlock p{color:var(--muted);margin:.15rem 0 0;font-size:.89rem}.button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.45rem .95rem;border-radius:.72rem;background:var(--solid);color:var(--on);font-weight:750}.button:hover{opacity:.9;text-decoration:none}#empty{margin:1rem 0 .35rem;color:var(--muted)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0;margin:-1px;border:0}
 @media(max-width:39rem){.top-inner,main{width:min(100% - 1rem,64rem)}.top-inner{padding-inline:.35rem}.panel{border-radius:1rem}thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}tbody{display:grid;gap:.5rem}tbody tr{display:grid;position:relative;grid-template-columns:1fr 1fr;gap:.4rem .6rem;padding:.65rem max(.65rem,2vw);border:1px solid var(--line);border-radius:.76rem}tbody td,tbody tr+tr td{padding:0;border:0;overflow-wrap:anywhere}tbody td[data-label]:before{content:attr(data-label);display:block;font-size:.71rem;font-weight:650;color:var(--muted)}tbody td:first-child{grid-column:1/-1;padding-right:3.15rem;min-height:2.75rem;display:flex;align-items:center;font-size:1.08rem}tbody td:last-child{position:absolute;right:.55rem;top:.52rem}.unlock .button{width:100%}}
 </style>
+<link rel="stylesheet" href="/docs/shared-feedback.css?v=1">
+<script defer src="/docs/shared-feedback.js?v=1" data-feedback-page="Nomen Demo"></script>
 </head>
 <body>
 <a href="#main" class="skip">Zum Inhalt</a>
@@ -42,7 +44,7 @@ fieldset{padding:0;border:0;margin:0;min-width:0}legend{font-size:.8rem;font-wei
  <p id="empty" hidden>Keine passenden Beispiele.</p><p id="speechstatus" role="status" hidden></p>
  </section>
  <section class="unlock" aria-label="Vollversion"><div><strong>Mehr mit der Vollversion</strong><p>Die vollständige Wortliste und weitere Filter benötigen eine DOCSlicense.</p></div><a class="button" href="../../de/nomen/">Vollversion / Freischalten</a></section>
-</main>
+<p style="text-align:center;margin:1.15rem auto"><a href="/docs/demo/#zugang-anfragen">Interesse an der Vollversion anmelden →</a></p></main>
 <script>
 (() => {
  const search=document.getElementById('search'), table=document.getElementById('table');
