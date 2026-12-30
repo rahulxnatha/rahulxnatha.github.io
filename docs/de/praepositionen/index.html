@@ -113,6 +113,21 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
 #access-notice a{color:var(--accent);font-weight:650}#access-notice button{font:inherit;color:var(--accent);font-weight:650;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:.3rem .65rem;cursor:pointer;margin-right:.35rem}
 #case-status{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);margin:0;text-align:center;font:.77rem/1.3 system-ui,sans-serif;color:var(--muted);width:max-content;max-width:min(85vw,26rem);padding:.35rem .55rem;border-radius:.65rem;background:var(--card)}
 #word-noun[data-unverified]{text-decoration:underline dotted var(--muted) .08em;text-underline-offset:.13em}
+
+@media (max-width:600px){
+  :root{--phrase-size:clamp(1.95rem,8.7vw,3.3rem)}
+  .builder{box-sizing:border-box;width:100%;padding:clamp(1.3rem,4dvh,2.4rem) 12px max(3.6rem,calc(2.8rem + env(safe-area-inset-bottom,0px)))}
+  .phrase-line{flex-direction:column;flex-wrap:nowrap;gap:clamp(.28rem,1.4dvh,.75rem);width:100%;min-width:0}
+  .phrase-slot{display:grid;place-items:center;width:100%;min-width:0}
+  .phrase-word,.phrase-word[aria-expanded=true]{width:min(100%,30rem);min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:.1em .24em}
+  #speak{margin-top:.3rem}
+  #case-status{position:static;transform:none;margin:.6rem auto 0}
+  .wheel-popover .reel-word{max-width:96%;overflow-wrap:anywhere;white-space:normal;text-align:center}
+  .phrase-slot:has(.wheel-popover[data-open][data-offset]) .phrase-word[aria-expanded=true]{z-index:2}
+  .wheel-popover[data-offset] .wheel button[aria-pressed=true] .reel-word{visibility:visible}
+  #adj-jump,#noun-jump{min-height:36px}
+}
+
 </style><link rel="stylesheet" href="/docs/shared-feedback.css?v=1">
 <script defer src="/docs/shared-feedback.js?v=3" data-feedback-page="Präpositionen"></script>
 </head><body>
@@ -475,14 +490,20 @@ function place(id,layout=false){
  const box=trigger(id),anchor=(layout?box.parentElement:box).getBoundingClientRect(),panel=popover(id);
  const bar=document.querySelector('.docs-bar').getBoundingClientRect().bottom;
  const center=anchor.top+anchor.height/2;
+ const phone=matchMedia('(max-width:600px)').matches,viewport=phone?window.visualViewport:null;
+ const availableTop=Math.max(bar,viewport?.offsetTop??0)+8;
+ const availableBottom=Math.min(innerHeight,viewport?viewport.offsetTop+viewport.height:innerHeight)-8;
  const room=Math.min(center-bar,innerHeight-center);
- const width=Math.min(innerWidth-16,Math.max(anchor.width+40,innerWidth*.60),832);
- const row=Math.max(48,Math.min(anchor.height+28,(room-4)/1.5,147));
+ const width=phone?Math.max(1,innerWidth-24):Math.min(innerWidth-16,Math.max(anchor.width+40,innerWidth*.60),832);
+ const row=phone?Math.max(28,Math.min(Math.max(56,anchor.height+16),Math.floor((availableBottom-availableTop)/3),90)):Math.max(48,Math.min(anchor.height+28,(room-4)/1.5,147));
  const x=Math.max(8,Math.min(innerWidth-width-8,anchor.left+(anchor.width-width)/2));
  panel.style.setProperty('--reel-width',width+'px');
  panel.style.setProperty('--row',row+'px');
  panel.style.setProperty('--panel-x',x+'px');
- panel.style.setProperty('--panel-y',(center-row*1.5)+'px');
+ const centered=center-row*1.5;
+ const top=phone?Math.max(availableTop,Math.min(centered,availableBottom-row*3)):centered;
+ panel.toggleAttribute('data-offset',phone&&Math.abs(top-centered)>6);
+ panel.style.setProperty('--panel-y',top+'px');
  panel.style.setProperty('--word-x',(anchor.left+anchor.width/2-x)+'px');
 }
 function closeWheel(reveal=true){
@@ -550,6 +571,8 @@ document.addEventListener('keydown',e=>{
 },true);
 addEventListener('resize',()=>{if(active)place(active);for(const id of Object.keys(dials))align(id);},{passive:true});
 addEventListener('scroll',()=>{if(active)place(active);},{passive:true});
+window.visualViewport?.addEventListener('resize',()=>{if(active){place(active);align(active);}},{passive:true});
+window.visualViewport?.addEventListener('scroll',()=>{if(active)place(active);},{passive:true});
 const pageMenu=$('page-menu'),menuButton=$('open-menu');
 menuButton.addEventListener('click',e=>{e.stopPropagation();pageMenu.open=!pageMenu.open;if(pageMenu.open)pageMenu.querySelector('summary').focus();});
 pageMenu.addEventListener('toggle',()=>menuButton.setAttribute('aria-expanded',String(pageMenu.open)));
