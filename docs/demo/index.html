@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOCS · Deutsch-Demos</title><meta name="description" content="Kostenlose, begrenzte Demos der Deutschwerkzeuge von DOCS.">
+<style>
+:root{color-scheme:dark;--bg:#101719;--card:#182325;--ink:#eef5f1;--muted:#a3b8b1;--line:#2d423e;--accent:#9ee0c9;--action:#9ee0c9;--on:#102c23;--wash:#17382d}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f7f5;--card:#fff;--ink:#142722;--muted:#4c665d;--line:#cfddd6;--accent:#0e624d;--action:#12684f;--on:#fff;--wash:#def1e7}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem max(1rem,calc((100vw - 1050px)/2));background:color-mix(in srgb,var(--bg) 87%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header img{display:block;width:76px;filter:grayscale(1)}@media(prefers-color-scheme:dark){header img{filter:grayscale(1) brightness(2)}}
+main{max-width:1050px;margin:auto;padding:clamp(2.4rem,7vw,5rem) 1rem 4rem}
+.kicker,.tag{display:inline-block;color:var(--accent);font-size:.76rem;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.kicker{border:1px solid var(--line);border-radius:99px;background:var(--wash);padding:.26rem .65rem}
+h1{font-size:clamp(2.3rem,7vw,4.25rem);line-height:1.04;letter-spacing:-.055em;margin:.8rem 0}
+.hero p{max-width:39rem;color:var(--muted);margin:0 0 1.1rem}
+a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem 1rem;background:var(--action);color:var(--on);border-radius:99px;font-size:.88rem;text-decoration:none;font-weight:720;white-space:nowrap}
+header .cta{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:2.2rem}
+.card{display:flex;flex-direction:column;padding:1.25rem;min-height:176px;background:var(--card);border:1px solid var(--line);border-radius:1.15rem;text-decoration:none;color:var(--ink);transition:transform .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}.card:active{transform:translateY(0)}
+.card h2{font-size:1.28rem;letter-spacing:-.02em;margin:.25rem 0}.card p{font-size:.88rem;margin:0 0 .9rem;color:var(--muted)}.card span:last-child{color:var(--accent);font-weight:700;font-size:.83rem;margin-top:auto}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.card{min-height:0}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.interest{max-width:40rem;margin-top:2rem;border:1px solid var(--line);background:var(--card);border-radius:1.15rem;padding:1.25rem}.interest h2{margin:0 0 .25rem}.interest p{margin:0 0 .8rem;color:var(--muted);font-size:.92rem}
+.interest fieldset{border:0;padding:0;margin:0;display:grid;gap:.7rem}.interest fieldset:disabled{opacity:.68}.interest label{font-size:.9rem}.contact-row{display:grid;gap:.5rem;grid-template-columns:minmax(7rem,1fr) minmax(0,2fr)}.contact-row label{display:grid;gap:.2rem}
+.interest input:not([type=checkbox]),.interest select{min-height:44px;width:100%;padding:.48rem .64rem;border:1px solid var(--line);border-radius:.65rem;background:var(--bg);color:var(--ink);font:inherit}.interest label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.45rem}.interest input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--accent)}
+.interest button{justify-self:start;border:0;cursor:pointer}.interest button:disabled{cursor:not-allowed}.trap{position:absolute!important;left:-10000px!important;height:1px;width:1px;overflow:hidden}
+@media(max-width:440px){.contact-row{grid-template-columns:1fr}}
+</style></head><body>
+<header><img src="/docs/docs.png" alt="DOCS"><a class="cta" href="/docs/?id=de.siic.shared">DOCSlicense</a></header>
+<main><section class="hero"><span class="kicker">Kostenlose Demos</span><h1>Deutsch ausprobieren.</h1><p>Teste die Werkzeuge mit ausgewählten Beispielen, ohne Lizenz. Die geschützten Vollversionen öffnest du mit DOCSlicense.</p><a class="cta" href="/docs/?id=de.siic.shared">Zugang zur Vollversion →</a></section>
+<section class="grid" aria-label="Deutsch-Demos">
+<a class="card" href="./nomen/"><span class="tag">Wortschatz</span><h2>Nomen</h2><p>Artikel, Pluralformen und englische Bedeutungen nachschlagen.</p><span>Demo öffnen →</span></a>
+<a class="card" href="./verben/"><span class="tag">Wortschatz</span><h2>Verben</h2><p>Verben suchen und ihre wichtigsten Formen vergleichen.</p><span>Demo öffnen →</span></a>
+<a class="card" href="./praepositionen/"><span class="tag">Grammatik</span><h2>Präpositionen</h2><p>Vier Worträder drehen und sehen, wie sich die Endungen ändern.</p><span>Demo öffnen →</span></a>
+<a class="card" href="./hundehuette/"><span class="tag">Grammatikspiel</span><h2>Hundehütten-Quest</h2><p>Mit einem Hund den Unterschied zwischen Wo? und Wohin? üben.</p><span>Demo öffnen →</span></a>
+<a class="card" href="./minitests/"><span class="tag">Mini-Quiz</span><h2>Deutsch-Minitests</h2><p>Ein paar Aufgaben lösen und direkt Rückmeldung bekommen.</p><span>Demo öffnen →</span></a>
+<a class="card" href="./a2-speaking/"><span class="tag">Sprechen · A2</span><h2>A2 Speaking Studio</h2><p>Eine Sprechaufgabe ausprobieren und die eigene Antwort prüfen.</p><span>Demo öffnen →</span></a>
+</section>
+<section class="interest" id="zugang-anfragen" aria-labelledby="interest-title">
+<h2 id="interest-title">Interesse an der Vollversion?</h2>
+<p>Hinterlasse eine E-Mail-Adresse oder Telefonnummer. Wir verwenden sie nur, um dich zu deinem DOCS-Zugang zu kontaktieren.</p>
+<p id="interest-status" role="status">Das Anfrageformular ist noch nicht freigeschaltet.</p>
+<form method="post" id="interest-form">
+<fieldset id="interest-fields" disabled>
+<div class="contact-row">
+<label>Kontaktweg<select name="method" id="interest-method"><option value="email">E-Mail</option><option value="phone">Telefon</option></select></label>
+<label><span id="interest-label">E-Mail-Adresse</span><input id="interest-contact" name="contact" type="email" autocomplete="email" maxlength="180" required></label>
+</div>
+<div class="trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<label><input type="checkbox" name="consent" value="yes" required> Ich möchte zur Vollversion kontaktiert werden.</label>
+<button type="submit" class="cta">Interesse anmelden</button>
+</fieldset>
+</form>
+</section></main>
+<script>(()=>{const endpoint='';
+const form=document.getElementById('interest-form'), fields=document.getElementById('interest-fields'), method=document.getElementById('interest-method'), input=document.getElementById('interest-contact');
+if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)){form.action=endpoint;fields.disabled=false;document.getElementById('interest-status').hidden=true;}
+method.addEventListener('change',()=>{
+ const phone=method.value==='phone';input.value='';input.type=phone?'tel':'email';input.autocomplete=phone?'tel':'email';
+ input.placeholder=phone?'+91 …':'';input.maxLength=phone?28:180;
+ if(phone)input.pattern='\\+[0-9\\s\\-\\(\\)]{7,27}';else input.removeAttribute('pattern');
+ document.getElementById('interest-label').textContent=phone?'Telefonnummer mit Vorwahl':'E-Mail-Adresse';
+});
+form.addEventListener('submit',e=>{if(fields.disabled)e.preventDefault();});
+})();</script></body></html>

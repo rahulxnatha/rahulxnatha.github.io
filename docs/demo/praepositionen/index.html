@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Präpositionen · DOCS</title>
+<link rel="stylesheet" href="/docs/de/product-switcher.css?v=1"><script defer src="/docs/de/product-switcher.js?v=2"></script><style>
+:root{color-scheme:dark;--bg:#101216;--card:#171b21;--ink:#f4f7fa;--muted:#aeb8c8;--line:#3a454f;--accent:#a4eed5;--selected:#294641;--wash:#203836;--row:clamp(58px,10.5svh,103px);font:100%/1.45 "Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f7f8;--card:#fff;--ink:#14252d;--muted:#4e626b;--line:#96aab0;--accent:#075d4f;--selected:#d3ebe1;--wash:#ddecE8}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;margin:0;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--wash) 76%,transparent),transparent 65%),var(--bg);color:var(--ink)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.builder{width:min(86rem,100% - 2rem);margin:auto;padding:clamp(1.2rem,4vh,3.5rem) 0}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.3rem,1.45vw,1.35rem)}
+.dial{min-width:0;padding:clamp(.24rem,1.55vw,1.35rem);background:color-mix(in srgb,var(--card) 89%,transparent);border:1px solid var(--line);border-radius:clamp(.7rem,2vw,1.65rem);box-shadow:0 12px 32px #0001}
+.dial h2{margin:0 0 clamp(.3rem,1.35vw,1rem);font-size:clamp(.65rem,2.65vw,1.02rem);font-weight:690;color:var(--accent);text-align:center}
+.wheel{position:relative;min-width:0;height:calc(var(--row) * 3);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding-block:var(--row);border-radius:clamp(.4rem,1.2vw,1.05rem);background:linear-gradient(to bottom,transparent 33.333%,var(--selected) 33.333% 66.667%,transparent 66.667%)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel::before,.wheel::after{display:block;height:var(--row);content:""}
+.wheel button{display:block;width:100%;height:var(--row);border:0;background:transparent;color:var(--muted);padding:0 .15rem;scroll-snap-align:start;font-size:clamp(.72rem,3.15vw,2.2rem);white-space:normal;overflow-wrap:anywhere;line-height:1.12;transition:color 140ms ease,transform 180ms cubic-bezier(.2,.8,.2,1)}
+.wheel button[aria-pressed=true]{color:var(--ink);font-weight:740;transform:scale(1.035)}
+.wheel button:disabled{opacity:.38;cursor:default}
+.wheel button:focus-visible{outline-offset:-3px;border-radius:.65rem}
+.phrase-line{display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,1.5vw,1rem);margin-top:clamp(1rem,3.2vh,2.5rem);min-height:48px}
+.phrase-line output{font-size:clamp(1.15rem,4vw,2.85rem);font-weight:690;overflow-wrap:anywhere}
+#speak{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);transition:background 160ms ease,transform 160ms ease}
+#speak:hover,#speak.is-speaking{background:var(--selected)}#speak:active{transform:scale(.92)}
+#voice-status{color:var(--muted);text-align:center;margin:.55rem 0 0;font-size:.9rem}
+@media(max-width:530px){.builder{width:calc(100% - .65rem);padding:1.5rem 0;}.dial h2{font-size:clamp(.63rem,2.55vw,.82rem)}}
+@media(prefers-reduced-motion:reduce){.wheel button,#speak{transition:none}}
+.docs-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.45rem clamp(.5rem,2vw,1.25rem);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.docs-brand,.grammar-controls{display:flex;align-items:center;gap:clamp(.25rem,1vw,.7rem);min-width:0}
+.docs-logo{display:grid;place-items:center; flex:none}.docs-logo img{display:block;width:clamp(48px,12vw,82px);height:auto}
+.menu-icon{width:44px;padding:0;display:grid;place-items:center;border:none;background:transparent;flex:none}
+.grammar-controls select{width:auto;border-radius:999px;max-width:100%;font-size:clamp(.72rem,2vw,.9rem)}.grammar-controls select:disabled{opacity:.55}
+@media(max-width:530px){.docs-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}.grammar-controls{justify-content:flex-end}}
+
+.grammar-controls select{min-height:44px;padding:.38rem .55rem;background:var(--card);border:1px solid var(--line)}
+.menu-icon{min-height:44px}
+
+.builder{width:min(96rem,100% - 2rem)}
+.phrase-line{margin:0;flex-wrap:wrap;gap:clamp(.14rem,1.1vw,1.25rem);align-items:center}
+.phrase-slot{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+.phrase-word{border:0;border-radius:.19em;padding:.12em .07em;background:none;color:var(--ink);font-size:clamp(2rem,8.9vw,8.2rem);line-height:1.02;letter-spacing:-.055em;font-weight:745;overflow-wrap:anywhere;min-height:44px;transition:color 170ms ease,background 200ms ease}
+.phrase-word[aria-expanded=true]{color:var(--accent);background:color-mix(in srgb,var(--selected) 64%,transparent)}
+.phrase-word:focus-visible{outline-offset:.04em}
+.wheel-popover{position:fixed;z-index:3;left:var(--panel-x,0px);top:var(--panel-y,0px);width:min(16.5rem,100vw - 16px);padding-top:8px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px) scale(.98);transform-origin:top center;transition:opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms;--row:clamp(44px,8svh,60px)}
+.wheel-popover[data-placement=up]{padding:0 0 8px;transform-origin:bottom center;transform:translateY(5px) scale(.98)}
+.wheel-popover[data-open]{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
+.wheel-popover .dial{background:var(--card);padding:.6rem;box-shadow:0 12px 42px #0004}
+.wheel-popover .dial h2{font-size:.9rem;margin-bottom:.35rem}
+.wheel-popover .wheel button{font-size:clamp(1rem,4vw,1.5rem)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
+
+.phrase-slot{position:relative}
+.word-gloss{position:absolute;z-index:1;top:100%;left:50%;width:max-content;max-width:min(9rem,30vw);transform:translate(-50%,-.15rem);opacity:0;pointer-events:none;margin-top:.22rem;color:var(--accent);font-size:clamp(.64rem,2vw,.92rem);text-align:center;transition:opacity 170ms ease,transform 190ms ease}
+.word-gloss[data-shown]{opacity:1;transform:translate(-50%,0)}
+.phrase-line{row-gap:clamp(1.35rem,3vh,2.2rem)}
+@media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
+
+.docs-bar{z-index:5;gap:.65rem}
+.docs-brand{gap:.5rem}
+.docs-logo{padding-right:.46rem;border-right:1px solid var(--line)}
+.menu-icon{display:none}
+.segments{display:flex;min-width:0;flex:none;align-items:center;gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.segments label{display:block;cursor:pointer}
+.segments label span{display:grid;place-items:center;min-height:38px;padding:0 clamp(.35rem,1.3vw,.8rem);border-radius:999px;white-space:nowrap;font-size:clamp(.72rem,2vw,.86rem);font-weight:660;transition:background 170ms ease,color 170ms ease}
+.segments label input:checked+span{background:var(--selected);color:var(--accent)}
+.segments label input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
+.segments:disabled{opacity:.55}
+.segments:disabled label{cursor:default}
+@media(max-width:530px){.menu-icon{display:grid;margin-left:-.2rem}.docs-bar{gap:.32rem}}
+@media(prefers-reduced-motion:reduce){.segments label span{transition:none}}
+
+:root{--phrase-size:clamp(2rem,8.9vw,8.2rem)}
+.phrase-word{font-size:var(--phrase-size)}
+.phrase-word[aria-expanded=true]{position:relative;z-index:4;width:auto;max-width:none;overflow:visible;white-space:nowrap;background:none;text-shadow:0 2px 12px var(--card)}
+.wheel-popover{width:var(--reel-width,min(36rem,100vw - 16px));padding:0;transform:scale(.975);transform-origin:center;border-radius:clamp(.85rem,2vw,1.65rem);--row:80px}
+.wheel-popover[data-open]{transform:none}
+.wheel-popover .dial{position:relative;border:0;padding:0;border-radius:inherit;background:color-mix(in srgb,var(--card) 93%,transparent);box-shadow:0 16px 60px #0005,inset 0 0 0 1px var(--line);backdrop-filter:blur(18px)}
+.wheel-popover .dial h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wheel-popover .wheel{border-radius:inherit}
+.wheel-popover .wheel button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--phrase-size);letter-spacing:-.055em;font-weight:745;line-height:.94;transform:none;white-space:nowrap;overflow:hidden}
+.reel-category{font-size:clamp(.64rem,1.35vw,.92rem);letter-spacing:0;line-height:1.12;font-weight:670;color:var(--accent)}
+.wheel-popover .wheel button[aria-pressed=true] .reel-word{visibility:hidden}
+.wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;left:var(--word-x,50%);transform:translateX(-50%);}
+@media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
+.phrase-slot:has(.phrase-word[aria-expanded=true]) .word-gloss{top:calc(50% + min(var(--phrase-size)*.49,49px));z-index:5;padding:.1em .4em;border-radius:999px;background:var(--selected);margin-top:0}
+.wheel-popover[data-open]{transition:left 230ms cubic-bezier(.2,.75,.25,1),top 230ms cubic-bezier(.2,.75,.25,1),opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms}
+@media(prefers-reduced-motion:reduce){.wheel-popover[data-open]{transition:none}}
+
+#noun-jump{position:absolute;z-index:1;top:5px;right:6px;width:min(9rem,36%);min-height:32px;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;background:var(--card);color:var(--ink);font:inherit;font-size:.74rem}
+#speak:disabled{opacity:.55;cursor:default}
+
+.wheel-popover .dial{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(3px) saturate(145%);-webkit-backdrop-filter:blur(3px) saturate(145%);box-shadow:0 12px 45px #0003,inset 0 0 0 1px var(--line)}
+.wheel-popover .wheel{background:linear-gradient(to bottom,transparent 33.333%,color-mix(in srgb,var(--selected) 27%,transparent) 33.333% 66.667%,transparent 66.667%)}
+.wheel-popover .reel-word,.wheel-popover .reel-category{text-shadow:0 1px .35em var(--card),0 0 .12em var(--card)}
+@media(prefers-reduced-transparency:reduce){.wheel-popover .dial{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.region-picker{position:relative;flex:none}
+.region-picker summary{min-height:44px;padding:0 .6rem;list-style:none;display:flex;align-items:center;gap:.3rem;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.8rem;font-weight:660;cursor:pointer}
+.region-picker summary::-webkit-details-marker{display:none}
+.region-picker summary svg{transition:transform 160ms ease}
+.region-picker[open] summary svg{transform:rotate(180deg)}
+.region-picker summary:focus-visible,.region-options button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.region-options{position:absolute;right:0;top:calc(100% + .45rem);min-width:10rem;display:grid;gap:2px;padding:.3rem;border:1px solid var(--line);border-radius:1rem;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);box-shadow:0 12px 28px #0003}
+.region-options button{appearance:none;border:0;background:transparent;color:var(--ink);text-align:left;border-radius:.7rem;padding:0 .62rem;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:1rem;font:inherit;font-size:.85rem;cursor:pointer}
+.region-options button small{color:var(--muted)}
+.region-options button:hover,.region-options button[aria-pressed=true]{background:var(--selected);color:var(--accent)}
+@media(max-width:530px){.region-options{left:0;right:auto}.grammar-controls{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.region-picker summary svg{transition:none}}
+html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{display:none}
+#access-notice{text-align:center;padding:3rem 1.25rem;color:var(--muted)}
+#access-notice a{color:var(--accent);font-weight:650}
+.demo-banner{display:flex;align-items:center;justify-content:center;gap:.65rem 1.25rem;flex-wrap:wrap;padding:.68rem 1rem;font-size:.85rem;color:var(--muted);border-bottom:1px solid var(--line)}.demo-banner a{color:var(--accent);font-weight:700}.demo-banner strong{color:var(--ink)}.demo-banner[hidden]{display:none}</style></head><body>
+<header class="docs-bar">
+  <div class="docs-brand">
+    <button type="button" class="menu-icon" id="open-menu" aria-label="Menü" aria-controls="page-menu" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a href="/docs?id=de.siic.shared" class="docs-logo"><img src="/docs/docs.png" alt="DOCS"></a>
+    <details id="page-menu" class="docs-product-switcher"><summary><span>Präpositionen</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary><nav aria-label="Demos wechseln"><a href="/docs/demo/">Alle Demos</a><a href="/docs/demo/nomen/">Nomen</a><a href="/docs/demo/verben/">Verben</a><a href="/docs/demo/praepositionen/" aria-current="page">Präpositionen</a></nav></details>
+  </div>
+  <div class="grammar-controls">
+    <details id="region-picker" class="region-picker" hidden>
+      <summary aria-label="Deutschvariante: Deutschland" title="Deutschvariante"><span id="region-label">DE</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+      <div class="region-options" role="group" aria-label="Deutschvariante">
+        <button type="button" data-region="DE" aria-pressed="true">Deutschland <small>DE</small></button>
+        <button type="button" data-region="AT" aria-pressed="false">Österreich <small>AT</small></button>
+        <button type="button" data-region="CH" aria-pressed="false">Schweiz <small>CH</small></button>
+      </div>
+    </details>
+    <fieldset class="segments" id="number"><legend class="visually-hidden">Singular oder Plural</legend><label><input class="visually-hidden" type="radio" name="number" value="s" checked><span>Singular</span></label><label><input class="visually-hidden" type="radio" name="number" value="p"><span>Plural</span></label></fieldset>
+    <fieldset class="segments" id="direction"><legend class="visually-hidden">Wo oder wohin?</legend><label title="Location"><input class="visually-hidden" type="radio" name="direction" value="at" checked><span>Wo?</span></label><label title="Destination"><input class="visually-hidden" type="radio" name="direction" value="to"><span>Wohin?</span></label></fieldset>
+  </div>
+</header><aside class="demo-banner"><span><strong>Kostenlose Demo</strong> · 4 Präpositionen, 3 Adjektive, 3 Nomen</span><a href="/docs/de/praepositionen/">Zur kostenpflichtigen Vollversion →</a></aside>
+<section id="access-notice" aria-label="DOCSlicense"><p id="access-message" role="status">DOCSlicense wird geprüft…</p><a id="open-access" href="/docs/?id=de.siic.shared" hidden>DOCS-Zugang öffnen</a> <a href="/docs/demo/praepositionen/">Zur öffentlichen Demo</a></section>
+<main aria-label="Präpositionen: Baukasten" class="builder">
+  <div class="phrase-line">
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-prep" aria-controls="panel-prep" aria-expanded="false" data-caption="Präposition">—</button>
+      <span class="word-gloss" id="gloss-prep" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-prep" inert>
+        <div class="dial"><h2 id="label-prep">Präposition</h2><div id="wheel-prep" class="wheel" role="group" aria-labelledby="label-prep"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-art" aria-controls="panel-art" aria-expanded="false" data-caption="Artikel">—</button>
+      <span class="word-gloss" id="gloss-art" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-art" inert>
+        <div class="dial"><h2 id="label-art">Artikel</h2><div id="wheel-art" class="wheel" role="group" aria-labelledby="label-art"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-adj" aria-controls="panel-adj" aria-expanded="false" data-caption="Adjektiv">—</button>
+      <span class="word-gloss" id="gloss-adj" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-adj" inert>
+        <div class="dial"><h2 id="label-adj">Adjektiv</h2><div id="wheel-adj" class="wheel" role="group" aria-labelledby="label-adj"></div></div>
+      </div>
+    </div>
+    <div class="phrase-slot">
+      <button type="button" class="phrase-word" id="word-noun" aria-controls="panel-noun" aria-expanded="false" data-caption="Nomen">—</button>
+      <span class="word-gloss" id="gloss-noun" aria-hidden="true"></span>
+      <div class="wheel-popover" id="panel-noun" inert>
+        <input id="noun-jump" type="search" placeholder="Nomen suchen" aria-label="Nomen suchen" autocomplete="off" hidden>
+        <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
+      </div>
+    </div>
+    <output class="visually-hidden" id="phrase" aria-live="off"></output>
+    <button type="button" id="speak" aria-label="Phrase vorlesen" title="Phrase vorlesen"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button></div>
+  <p id="voice-status" role="status" hidden></p>
+</main>
+<script>
+(async()=>{
+
+const DEMO=true;
+const notice=document.getElementById('access-notice'), status=document.getElementById('access-message');
+function deny(message){status.textContent=message;document.getElementById('open-access').hidden=false;}
+let node,payload,wheelData;
+
+if(!DEMO&&!node){deny('Dieser Browser hat keine DOCSlicense.');return;}
+if(!DEMO)try{
+ const answer=await fetch(NOMEN_URL+'?node='+encodeURIComponent(node)+'&view=phrases',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!answer.ok)throw Error('Zugriff nicht verfügbar');
+ payload=await answer.json();
+ if(!Array.isArray(payload?.headers)||!Array.isArray(payload?.data)||!payload.data.length)throw Error('Lizenz nicht bestätigt');
+}catch{deny('DOCS konnte den Zugriff für diesen Browser nicht bestätigen.');return;}
+// Verified snapshot of the vocabulary tabs, used only until the licensed Apps Script feed is connected.
+const sheetSnapshot={"Präpositionen":[["für","a","for","",""],["mit","d","with","",""],["wegen","g","because of","",""],["in","w","in","into",""]],"Artikel":[["def","Bestimmt","a","den","die","das","die","the"],["ind","Unbestimmt","a","einen","eine","ein","","a"],["def","Bestimmt","d","dem","der","dem","den","the"],["ind","Unbestimmt","d","einem","einer","einem","","a"],["def","Bestimmt","g","des","der","des","der","the"],["ind","Unbestimmt","g","eines","einer","eines","","a"],["none","Ohne Artikel","","","","","",""]],"Adjektive":[["klein","small"],["neu","new"],["ruhig","quiet"]],"Nomen-Vorschau":[["Hund","m","Hundes","Hunde","dog","","","Hunden","dogs"],["Schule","f","Schule","Schulen","school","","","Schulen","schools"],["Haus","n","Hauses","Häuser","house","","","Häusern","houses"]],"Regionale Varianten":[]};
+try{
+ if(!DEMO&&Object.hasOwn(payload,'wheels')){if(!payload.wheels)throw Error('Wortdaten fehlen');wheelData=payload.wheels;}else wheelData=sheetSnapshot;
+ const required=['Präpositionen','Artikel','Adjektive','Nomen-Vorschau','Regionale Varianten'];
+ if(!required.every(k=>Array.isArray(wheelData?.[k])))throw Error('Wortdaten fehlen');
+}catch{deny('Die lizenzierten Wortdaten konnten nicht geladen werden.');return;}
+const prepRows=wheelData['Präpositionen'].filter(r=>r[0]&&['a','d','g','w'].includes(r[1]));
+const articleRows=wheelData.Artikel;
+const forms={a:{},d:{},g:{}};
+for(const [key,,c,m,f,n,p] of articleRows)if(forms[c]&&['def','ind'].includes(key))forms[c][key]=[m,f,n,p];
+if(!prepRows.length||!Object.values(forms).every(f=>f.def&&f.ind)){deny('Die Wortlisten sind unvollständig.');return;}
+const articles=['def','ind','none'].map(key=>{const r=articleRows.find(x=>x[0]===key);return {key,name:r?.[1]||key,gloss:r?.[7]||''};});
+const demoNouns=wheelData['Nomen-Vorschau'].filter(n=>n[0]&&['m','f','n'].includes(n[1])).map(n=>[...n.slice(0,9),true]);
+const adjectives=[['',''],...wheelData.Adjektive.filter(r=>r[0])];
+const variantRows=wheelData['Regionale Varianten'];
+let nounPool=demoNouns;
+const regionNames={DE:'Deutschland',AT:'Österreich',CH:'Schweiz'};
+let region='DE';
+try{const saved=localStorage.getItem('DOCSphraseRegion');if(Object.hasOwn(regionNames,saved))region=saved;}catch{}
+function regionalNoun(n,code=region){
+ const [lemma,,,,gloss]=n;
+ const row=variantRows.find(r=>r[0]===lemma&&(!r[1]||r[1].toLowerCase()===gloss?.toLowerCase()));
+ if(!row)return n;
+ const i=({DE:2,AT:4,CH:6})[code],gender=row[i],gen=row[i+1];
+ if(!['m','f','n'].includes(gender)||!gen)return n;
+ const variant=n.slice();variant[1]=gender;variant[2]=gen;variant[5]=lemma;variant[6]=lemma;variant[9]=true;
+ return variant;
+}
+const originalForms=new Map(demoNouns.map(n=>[n[1]+':'+n[0],n]));
+const cases={a:'Akkusativ',d:'Dativ',g:'Genitiv'};
+const weak={a:['en','e','e','en'],d:['en','en','en','en'],g:['en','en','en','en']};
+const strong={a:['en','e','es','e'],d:['em','er','em','en'],g:['en','er','en','er']};
+const needsGenitiveDeterminer=(group,article,adj)=>group==='g'&&article==='none'&&!adj;
+function build(prep,group,direction,article,adj,n,plural){
+ n=regionalNoun(n);
+ const c=group==='w'?(direction==='to'?'a':'d'):group;
+ const i=plural?3:'mfn'.indexOf(n[1]);
+ const requested=plural&&article==='ind'?'none':article;
+ const mode=needsGenitiveDeterminer(group,requested,adj)?'def':requested;
+ const a=mode==='none'?'':forms[c][mode][i];
+ const e=mode==='none'?strong[c][i]:mode==='ind'&&c==='a'&&i===2?'es':weak[c][i];
+ let word=plural?n[3]:c==='g'?(n[2]||n[0]):c==='a'?(n[5]||n[0]):(n[6]||n[0]);
+ const unknownPlural=plural&&c==='d'&&!n[7]&&!/[ns]$/iu.test(word);
+ if(plural&&c==='d'&&n[7])word=n[7];
+ const uncertain=unknownPlural||(!plural&&((c==='g'&&!n[2])||(n[1]==='m'&&!n[9])));
+ return {c,a,e,word,uncertain,phrase:[prep,a,adj?adj+e:'',word].filter(Boolean).join(' ')};
+}
+
+const $=id=>document.getElementById(id);
+const value=id=>$(id).querySelector('input:checked').value;
+const data={
+ prep:prepRows.map(([word,group,gloss,toGloss,note])=>({word,group,gloss,toGloss,note})),
+ art:articles,
+ adj:adjectives.map(([word])=>word),noun:nounPool
+};
+const selected={prep:Math.max(0,data.prep.findIndex(p=>p.word==='in')),art:0,adj:adjectives.length>1?1:0,noun:Math.max(0,demoNouns.findIndex(n=>n[0]==='Haus'))};
+const dials={},wordAnimations={},positionAnimations=new Map();
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const audioStatus=$('voice-status'),speaker=$('speak');
+let utterance=null;
+function stopVoice(){
+ if(!utterance)return;
+ utterance=null;
+ window.speechSynthesis.cancel();
+ speaker.classList.remove('is-speaking');
+}
+function voiceMessage(message=''){audioStatus.textContent=message;audioStatus.hidden=!message;}
+speaker.addEventListener('click',()=>{
+ if(utterance){stopVoice();return;}
+ voiceMessage();
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiceMessage('Vorlesen wird von diesem Browser nicht unterstützt.');return;}
+ const synth=window.speechSynthesis,voices=synth.getVoices();
+ const german=voices.filter(v=>/^de(?:-|_|$)/i.test(v.lang));
+ const preferred='de-'+region;
+ const matching=v=>v.lang.replace('_','-').toLowerCase()===preferred.toLowerCase();
+ const voice=german.find(v=>v.localService&&matching(v))||german.find(matching)||german.find(v=>v.localService)||german[0];
+ if(voices.length&&!voice){voiceMessage('Keine deutsche Stimme verfügbar.');return;}
+ const say=new SpeechSynthesisUtterance($('phrase').textContent);
+ say.lang=voice?.lang||preferred;if(voice)say.voice=voice;
+ say.rate=.88;utterance=say;
+ say.onend=()=>{if(utterance===say){utterance=null;speaker.classList.remove('is-speaking');}};
+ say.onerror=()=>{if(utterance===say){utterance=null;speaker.classList.remove('is-speaking');voiceMessage('Vorlesen ist gerade nicht verfügbar.');}};
+ speaker.classList.add('is-speaking');synth.speak(say);
+});
+const rowHeight=d=>d.box.clientHeight/3;
+function align(id){
+ const d=dials[id],top=selected[id]*rowHeight(d);
+ if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
+}
+function render(){
+ const priorArticle=selected.art;
+ const {word:p,group:g}=data.prep[selected.prep],w=value('direction');
+ const plural=value('number')==='p',item=data.noun[selected.noun],adj=data.adj[selected.adj];
+ if(plural&&selected.art===1)selected.art=2;
+ if(needsGenitiveDeterminer(g,data.art[selected.art].key,adj))selected.art=0;
+ const article=data.art[selected.art].key;
+ $('direction').disabled=g!=='w';
+ const result=build(p,g,w,article,adj,item,plural),{phrase}=result;
+ speaker.disabled=result.uncertain;speaker.title=result.uncertain?'Diese Kasusform ist nicht belegt.':'Phrase vorlesen';
+ $('word-noun').title=result.uncertain?'Diese Kasusform ist nicht belegt.':'';
+ const words=[p,result.a,adj&&adj+result.e,result.word];
+ const wordButtons=Object.keys(data).map(id=>$('word-'+id));
+ const moves=words.some((w,i)=>(w||'—')!==wordButtons[i].textContent);
+ const movingElements=moves&&!reduceMotion.matches&&$('phrase').textContent?[...wordButtons,speaker]:[];
+ const from=movingElements.map(el=>el.getBoundingClientRect());
+ for(const [i,id] of Object.keys(data).entries()){
+  const button=$('word-'+id),value=words[i]||'—';
+  if(button.textContent!==value){
+   button.textContent=value;
+   if(button.getAttribute('aria-expanded')==='true'&&!reduceMotion.matches){
+    wordAnimations[id]?.cancel();
+    wordAnimations[id]=button.animate([
+     {filter:'blur(7px)',opacity:.6,transform:'translateY(4px)'},
+     {filter:'blur(0)',opacity:1,transform:'translateY(0)'}
+    ],{duration:210,easing:'cubic-bezier(.2,.65,.25,1)'});
+   }
+  }
+  button.setAttribute('aria-label',button.dataset.caption+': '+(words[i]||'nicht gewählt'));
+ }
+ if(movingElements.length){
+  movingElements.forEach(el=>positionAnimations.get(el)?.cancel());
+  const to=movingElements.map(el=>el.getBoundingClientRect());
+  movingElements.forEach((el,i)=>{
+   const x=from[i].left-to[i].left,y=from[i].top-to[i].top;
+   if(Math.abs(x)<.75&&Math.abs(y)<.75)return;
+   positionAnimations.set(el,el.animate([{translate:x+'px '+y+'px'},{translate:'0px 0px'}],{
+    duration:230,easing:'cubic-bezier(.2,.75,.25,1)'
+   }));
+  });
+ }
+ if(priorArticle!==selected.art)requestAnimationFrame(()=>align('art'));
+ if(moves&&active)place(active,true);
+ if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
+ for(const [id,d] of Object.entries(dials)){
+  let indices;
+  if(id==='noun'){
+   const signature=result.c+':'+plural+':'+region;
+   if(d.signature===signature){indices=[...new Set([d.last,selected.noun])].filter(Number.isInteger);}
+   else{d.signature=signature;indices=d.buttons.map((_,i)=>i);}
+   d.last=selected.noun;
+  }else indices=d.buttons.map((_,i)=>i);
+  for(const i of indices){
+   const b=d.buttons[i];
+   const v=data[id][i],on=i===selected[id];
+   let t='',detail='',disabled=false;
+   if(id==='prep'){
+    t=v.word;
+    detail=v.group==='w'?'Wechselpräposition · '+(w==='to'?'Akkusativ':'Dativ'):cases[v.group];
+    if(v.note)detail+=' · '+v.note;
+   }
+   if(id==='art'){
+    const bare=needsGenitiveDeterminer(g,v.key,adj);
+    disabled=(v.key==='ind'&&plural)||bare;
+    t=disabled?'—':build(p,g,w,v.key,adj,item,plural).a||'—';detail=bare?'Ohne Artikel: mit Adjektiv':v.name;
+   }
+   if(id==='adj'){
+    t=v?v+build(p,g,w,article,v,item,plural).e:'—';detail=v?'Adjektiv':'Ohne Adjektiv';
+   }
+   if(id==='noun'){
+    const form=build(p,g,w,article,adj,v,plural);t=form.word;
+    detail=[({m:'Maskulin',f:'Feminin',n:'Neutrum'})[regionalNoun(v)[1]],plural?'Plural':'Singular',form.uncertain?'Kasusform nicht belegt':''].filter(Boolean).join(' · ');
+   }
+   if(b.firstChild.textContent!==t)b.firstChild.textContent=t;
+   if(b.lastChild.textContent!==detail)b.lastChild.textContent=detail;
+   const name=detail?(t==='—'?detail:t+' · '+detail):t;
+   b.title=name;
+   b.setAttribute('aria-label',name);
+   b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=disabled;
+  }
+ }
+}
+function mountDial(id,replace=false){
+ let box=$('wheel-'+id);
+ if(replace){const fresh=box.cloneNode(false);box.replaceWith(fresh);box=fresh;}
+ const buttons=data[id].map(()=>{
+  const b=document.createElement('button');b.type='button';b.tabIndex=-1;
+  const word=document.createElement('span');word.className='reel-word';
+  const category=document.createElement('small');category.className='reel-category';
+  b.append(word,category);box.append(b);return b;
+ });
+ const d=dials[id]={box,buttons,frame:0,wheelTarget:null,wheelEnergy:0,wheelIdle:0};
+ function go(i,focus=false){
+  if(!buttons[i]||buttons[i].disabled)return;
+  const top=i*rowHeight(d);
+  if(reduceMotion.matches||Math.abs(box.scrollTop-top)<=1){selected[id]=i;render();align(id);}
+  else box.scrollTo({top,behavior:'smooth'});
+  if(focus)buttons[i].focus({preventScroll:true});
+ }
+ d.go=go;
+ buttons.forEach((b,i)=>{
+  b.addEventListener('click',()=>go(i,true));
+  b.addEventListener('keydown',e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   e.preventDefault();const step=e.key==='ArrowDown'||e.key==='Home'?1:-1;
+   let j=e.key==='Home'?0:e.key==='End'?buttons.length-1:i+step;
+   if(buttons[j]?.disabled)j+=step;
+   go(j,true);
+  });
+ });
+ box.addEventListener('scroll',()=>{
+  if(d.frame)return;
+  d.frame=requestAnimationFrame(()=>{
+   d.frame=0;
+   const i=Math.max(0,Math.min(buttons.length-1,Math.round(box.scrollTop/rowHeight(d))));
+   if(i!==selected[id]&&!buttons[i].disabled){selected[id]=i;render();}
+  });
+ },{passive:true});
+ let idle;
+ box.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(()=>{
+  const i=Math.round(box.scrollTop/rowHeight(d));
+  if(buttons[i]?.disabled)align(id);
+ },155);},{passive:true});
+}
+for(const id of Object.keys(data))mountDial(id);
+function setNounMode(){
+ const previous=data.noun[selected.noun],plural=value('number')==='p';
+ const keys=new Set();
+ data.noun=nounPool.filter(n=>{
+  if(plural?!n[3]:!n[0])return false;
+  const k=plural?[n[0],n[1],n[3]].join(':'):[n[1],n[0]].join(':');
+  if(keys.has(k))return false;keys.add(k);return true;
+ });
+ const ri=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]&&(!plural||n[3]===previous[3]));
+ const stem=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]);
+ selected.noun=ri>=0?ri:stem>=0?stem:Math.min(selected.noun,data.noun.length-1);
+ mountDial('noun',true);render();align('noun');align('art');
+}
+$('number').addEventListener('change',setNounMode);
+$('direction').addEventListener('change',render);
+let active=null,mode='',hideTimer=0,pointerMode=false,scrollingUntil=0;
+const glossTimers={};
+function gloss(id){
+ const prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
+ if(id==='prep'){
+  return (prep.group==='w'&&direction==='to'&&prep.toGloss)||prep.gloss;
+ }
+ if(id==='art'){
+  const chosen=data.art[selected.art].key;
+  if(chosen==='def')return data.art[selected.art].gloss;
+  if(chosen==='ind'){
+   const next=data.adj[selected.adj]?adjectives[selected.adj][1]:data.noun[selected.noun][4];
+   return /^[aeiou]/i.test(next)?'an':'a';
+  }
+  return '';
+ }
+ if(id==='adj')return data.adj[selected.adj]?adjectives[selected.adj][1]:'';
+ const noun=data.noun[selected.noun];return (plural&&noun[8])||noun[4]||'';
+}
+function hideGloss(id){clearTimeout(glossTimers[id]);$('gloss-'+id).removeAttribute('data-shown');}
+function flashGloss(id){
+ const label=$('gloss-'+id),value=gloss(id);hideGloss(id);
+ if(!value)return;
+ label.textContent=value;label.setAttribute('data-shown','');
+ glossTimers[id]=setTimeout(()=>hideGloss(id),2000);
+}
+const trigger=id=>$('word-'+id),popover=id=>$('panel-'+id);
+function place(id,layout=false){
+ const box=trigger(id),anchor=(layout?box.parentElement:box).getBoundingClientRect(),panel=popover(id);
+ const bar=document.querySelector('.docs-bar').getBoundingClientRect().bottom;
+ const center=anchor.top+anchor.height/2;
+ const room=Math.min(center-bar,innerHeight-center);
+ const width=Math.min(innerWidth-16,Math.max(anchor.width+40,innerWidth*.60),832);
+ const row=Math.max(48,Math.min(anchor.height+28,(room-4)/1.5,147));
+ const x=Math.max(8,Math.min(innerWidth-width-8,anchor.left+(anchor.width-width)/2));
+ panel.style.setProperty('--reel-width',width+'px');
+ panel.style.setProperty('--row',row+'px');
+ panel.style.setProperty('--panel-x',x+'px');
+ panel.style.setProperty('--panel-y',(center-row*1.5)+'px');
+ panel.style.setProperty('--word-x',(anchor.left+anchor.width/2-x)+'px');
+}
+function closeWheel(reveal=true){
+ if(!active)return;
+ const id=active;active=null;mode='';
+ trigger(id).setAttribute('aria-expanded','false');
+ const d=dials[id];clearTimeout(d.wheelIdle);d.wheelTarget=null;d.wheelEnergy=0;
+ popover(id).removeAttribute('data-open');popover(id).inert=true;
+ if(reveal)flashGloss(id);
+}
+function openWheel(id,kind){
+ clearTimeout(hideTimer);
+ if(active===id){mode=kind;return;}
+ closeWheel(false);for(const key of Object.keys(dials))hideGloss(key);
+ active=id;mode=kind;
+ place(id);align(id);
+ popover(id).inert=false;popover(id).setAttribute('data-open','');
+ trigger(id).setAttribute('aria-expanded','true');flashGloss(id);
+}
+function delayClose(id){
+ clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(active===id&&mode==='hover'&&!trigger(id).parentElement.matches(':hover'))closeWheel();},Math.max(155,scrollingUntil-performance.now()));
+}
+for(const id of Object.keys(dials)){
+ const button=trigger(id),panel=popover(id),slot=button.parentElement;
+ button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')openWheel(id,'hover');});
+ panel.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
+ button.addEventListener('wheel',e=>{
+  if(!e.deltaY||e.ctrlKey)return;
+  e.preventDefault();if(active!==id)openWheel(id,'hover');scrollingUntil=performance.now()+400;
+  const d=dials[id],delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1),sign=Math.sign(delta);
+  if(Math.sign(d.wheelEnergy)!==sign)d.wheelEnergy=0;
+  d.wheelEnergy+=delta;
+  if(Math.abs(d.wheelEnergy)<28)return;
+  d.wheelEnergy=0;
+  let i=(d.wheelTarget??selected[id])+sign;
+  while(d.buttons[i]?.disabled)i+=sign;
+  if(!d.buttons[i])return;
+  d.wheelTarget=i;clearTimeout(d.wheelIdle);d.wheelIdle=setTimeout(()=>{d.wheelTarget=null;},380);
+  if(reduceMotion.matches){selected[id]=i;render();align(id);}
+  else d.box.scrollTo({top:i*rowHeight(d),behavior:'smooth'});
+ },{passive:false});
+ slot.addEventListener('pointerleave',()=>{if(mode==='hover')delayClose(id);});
+ slot.addEventListener('focusout',e=>{if(active===id&&mode==='keyboard'&&!slot.contains(e.relatedTarget))closeWheel();});
+ button.addEventListener('focus',()=>{if(!pointerMode)openWheel(id,'keyboard');});
+ button.addEventListener('click',e=>{
+  if(e.detail===0){openWheel(id,'keyboard');dials[id].buttons[selected[id]].focus({preventScroll:true});return;}
+  if(active===id&&mode==='tap')closeWheel();
+  else if(active!==id)openWheel(id,'tap');
+ });
+ button.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();openWheel(id,'keyboard');dials[id].buttons[selected[id]].focus({preventScroll:true});}
+ });
+}
+document.addEventListener('pointerdown',e=>{
+ pointerMode=true;
+ if(active&&!trigger(active).parentElement.contains(e.target))closeWheel();
+},true);
+document.addEventListener('keydown',e=>{
+ pointerMode=false;
+ if(e.key==='Escape'&&active){
+  const id=active;const hadFocus=trigger(id).parentElement.contains(document.activeElement);
+  if(hadFocus)trigger(id).focus({preventScroll:true});
+  closeWheel();
+ }
+},true);
+addEventListener('resize',()=>{if(active)place(active);for(const id of Object.keys(dials))align(id);},{passive:true});
+addEventListener('scroll',()=>{if(active)place(active);},{passive:true});
+const pageMenu=$('page-menu'),menuButton=$('open-menu');
+menuButton.addEventListener('click',e=>{e.stopPropagation();pageMenu.open=!pageMenu.open;if(pageMenu.open)pageMenu.querySelector('summary').focus();});
+pageMenu.addEventListener('toggle',()=>menuButton.setAttribute('aria-expanded',String(pageMenu.open)));
+render();
+for(const id of Object.keys(dials))align(id);
+
+const normal=x=>String(x??'').trim().normalize('NFC');
+const valid=x=>!/^(?:[-–—]+)?$/.test(normal(x));
+const searchNorm=x=>normal(x).toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ß','ss');
+const dictionaryExceptions={'n:Herz':['Herzen','Herzens','Herz','Herzen','Herzen'],'f:Tram':['Trams','Tram','Tram','Tram','Trams']};
+async function loadOpenForms(){
+ if(!('DecompressionStream' in self))return {};
+ try{
+  const response=await fetch('./nomen-open-forms.json.gz?v=1',{signal:AbortSignal.timeout(15000)});
+  if(!response.ok||!response.body)return {};
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).json();
+ }catch{return {};}
+}
+function sheetNouns(payload,dict){
+ const wanted=['maskulin','feminin','neuter','plural'];
+ const headers=payload.headers.find(row=>Array.isArray(row)&&wanted.every(k=>row.some(x=>normal(x).toLowerCase()===k)));
+ if(!headers)throw Error('Nomen columns unavailable');
+ const index=Object.fromEntries(headers.map((x,i)=>[normal(x).toLowerCase(),i]));
+ const rows=[];
+ for(const row of payload.data){
+  if(!Array.isArray(row))continue;
+  const gloss=normal(row[index['noun (in english)']]);
+  const p=normal(row[index.plural]);
+  const parts=wanted.slice(0,3).map((key,i)=>['mfn'[i],normal(row[index[key]])]).filter(([,lemma])=>valid(lemma));
+  if(!parts.length){
+   if(valid(p)&&p!=='Fußball'&&!/plural form/i.test(p)){
+    for(const pl of p.split(/\s*\/\s*/).filter(valid))rows.push(['','', '',pl,gloss,'','',pl==='Leute'?'Leuten':'','',true]);
+   }
+   continue;
+  }
+  for(const [g,lemma] of parts){
+   const gender=lemma==='Tram'&&/^tram$/iu.test(gloss)?'f':g;
+   const key=gender+':'+lemma,known=originalForms.get(key),forms=dictionaryExceptions[key]||dict[key]||[];
+   let variants=/plural form is the same/i.test(p)?[lemma]:valid(p)?p.split(/\s*\/\s*/).filter(valid):[];
+   if(/^(Reiseführer|Reiseführerin|Partner|Partnerin)$/u.test(lemma)&&variants.length>1)variants=[variants[g==='f'?1:0]];
+   if(!variants.length)variants=[known?.[3]||forms[0]||''];
+   for(const pl of variants){
+    const samePlural=pl===forms[0];
+    const gen=known?.[2]||(gender==='f'?lemma:forms[1]||'');
+    rows.push([lemma,gender,gen,pl,gloss||known?.[4]||'',known?.[5]||forms[2]||'',known?.[6]||forms[3]||'',
+     known?.[3]===pl?known[7]:samePlural?forms[4]||'':'',known?.[8]||'',Boolean(known||forms.length)]);
+   }
+  }
+ }
+ return rows.sort((a,b)=>(a[0]||a[3]).localeCompare(b[0]||b[3],'de'));
+}
+async function loadNomen(){
+ const input=$('noun-jump');
+ try{
+  const lexicon=await loadOpenForms();
+  const list=sheetNouns(payload,lexicon);
+  if(!list.some(n=>n[0])||!list.some(n=>n[3]))throw Error('Nomen fehlen');
+  const licensedKeys=new Set(list.map(n=>n[1]+':'+n[0]));
+  nounPool=list.concat(demoNouns.filter(n=>!licensedKeys.has(n[1]+':'+n[0]))).sort((a,b)=>(a[0]||a[3]).localeCompare(b[0]||b[3],'de'));
+  setNounMode();input.hidden=false;notice.hidden=true;
+  document.documentElement.setAttribute('data-licensed','');
+  render();align('art');
+ }catch{deny('Die Nomen-Daten konnten nicht geladen werden.');}
+}
+$('noun-jump').addEventListener('focus',()=>{if(active==='noun')mode='keyboard';});
+$('noun-jump').addEventListener('input',e=>{
+ const q=searchNorm(e.target.value);if(!q)return;
+ const fields=n=>[n[0],n[3],n[4],n[8]].map(searchNorm);
+ let index=data.noun.findIndex(n=>fields(n).some(v=>v.startsWith(q)));
+ if(index<0)index=data.noun.findIndex(n=>fields(n).some(v=>v.includes(q)));
+ if(index>=0){
+  const d=dials.noun;selected.noun=index;render();align('noun');d.wheelTarget=null;
+ }
+});
+const regionPicker=$('region-picker'),regionSummary=regionPicker.querySelector('summary');
+const regionOptions=[...regionPicker.querySelectorAll('button[data-region]')];
+function refreshRegionPicker(){
+ $('region-label').textContent=region;
+ regionSummary.setAttribute('aria-label','Deutschvariante: '+regionNames[region]);
+ for(const button of regionOptions)button.setAttribute('aria-pressed',String(button.dataset.region===region));
+}
+refreshRegionPicker();
+for(const button of regionOptions)button.addEventListener('click',()=>{
+ region=button.dataset.region;
+ try{localStorage.setItem('DOCSphraseRegion',region);}catch{}
+ refreshRegionPicker();regionPicker.open=false;
+ stopVoice();render();align('art');regionSummary.focus();
+});
+document.addEventListener('click',e=>{if(regionPicker.open&&!regionPicker.contains(e.target))regionPicker.open=false;});
+regionPicker.addEventListener('keydown',e=>{if(e.key==='Escape'&&regionPicker.open){regionPicker.open=false;regionSummary.focus();e.preventDefault();e.stopPropagation();}});
+if(DEMO){notice.hidden=true;document.documentElement.setAttribute('data-licensed','');render();align('art');}else await loadNomen();
+})().catch(()=>{const message=document.getElementById('access-message'),link=document.getElementById('open-access');if(message)message.textContent='Die Wortdaten konnten nicht geladen werden.';if(link)link.hidden=false;});
+</script></body></html>

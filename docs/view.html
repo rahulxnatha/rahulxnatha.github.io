@@ -518,13 +518,16 @@ html.dark-theme{
         return;
       }
       const accessLink = "./?id=" + encodeURIComponent(docsId);
+      const isSiic = docsId === "de.siic.shared";
+      const openDemo = () => window.location.replace("/docs/demo/");
       let docsNode;
-      try { docsNode = localStorage.getItem("DOCSnode"); }
+      try { docsNode = (localStorage.getItem("DOCSnode") || "").trim(); }
       catch {
         status("storage", "Browser storage", "Allow browser storage", "DOCS needs browser storage to read your license. Allow it, then try again.", {label:"Try again", click:loadDocument});
         return;
       }
       if (!docsNode) {
+        if (isSiic) { openDemo(); return; }
         status("locked", "DOCSlicense required", "This document is locked", "This browser has no DOCSlicense. Open the access page to get started.", {label:"Open access page",href:accessLink});
         return;
       }
@@ -532,13 +535,15 @@ html.dark-theme{
       let data;
       try {
         const response = await fetch(SCRIPT_URL + "?id=" + encodeURIComponent(docsId) + "&node=" + encodeURIComponent(docsNode));
+        if (isSiic && (response.status === 401 || response.status === 403)) { openDemo(); return; }
         if (!response.ok) throw new Error("Request failed");
         data = await response.json();
       } catch {
         status("error", "Connection issue", "Couldn’t load the document", "DOCSviewer couldn’t be reached. Check your connection and try again.", {label:"Try again",click:loadDocument});
         return;
       }
-      if (!data || !data.html) {
+      if (!data || typeof data.html !== "string" || !data.html.trim()) {
+        if (isSiic) { openDemo(); return; }
         status("denied", "License not verified", "Access denied", "DOCS couldn’t verify access to this document for this browser.", {label:"Check access",href:accessLink});
         return;
       }

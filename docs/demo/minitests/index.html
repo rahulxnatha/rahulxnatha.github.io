@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Deutsch-Minitests · DOCS Demo</title><style>*{box-sizing:border-box}:root{color-scheme:light dark;--bg:#f1f7f3;--ink:#10271f;--card:#fff;--line:#abc7b7;--muted:#43594e;--soft:#dbede4;--accent:#096447;--on:#fff;--bad:#9b2929}body{background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif;margin:0}a{color:var(--accent);text-underline-offset:.17em}header,main{max-width:930px;margin:auto;padding:1.2rem}.nav{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap}.nav a{min-height:44px;display:inline-flex;align-items:center}.brand{color:var(--ink);font-weight:750;text-decoration:none}.tag,.eyebrow{text-transform:uppercase;letter-spacing:.095em;font-size:.75rem;font-weight:750;color:var(--accent)}.tag{background:var(--soft);padding:.35rem .62rem;border-radius:99px}main{padding-top:1.3rem;padding-bottom:3rem}h1{font-size:clamp(2.35rem,7vw,4.45rem);letter-spacing:-.065em;line-height:1.02;margin:.2em 0 .24em}h2{font-size:clamp(1.12rem,4vw,1.5rem);margin:.25rem 0 .7rem}p{margin:.3em 0 .75em}.lede,.footer p{color:var(--muted);max-width:63ch}.panel{background:var(--card);border:1px solid var(--line);border-radius:1.3rem;padding:clamp(.9rem,4vw,1.8rem);margin-top:1.5rem}.stage{display:grid;grid-template-columns:1fr;gap:1rem}.stage.dog{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}.visual{width:100%;display:block;background:var(--soft);border-radius:1rem}.controls{display:grid;grid-template-columns:1fr;gap:.5rem}.choice,.next,.cta{min-height:46px;border:1px solid var(--line);padding:.56rem .9rem;border-radius:.8rem;font:inherit;font-weight:650;color:var(--ink);background:var(--bg);cursor:pointer;text-align:left}.choice:hover,.choice[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}.choice:disabled{cursor:default}.next,.cta{display:inline-flex;align-items:center;justify-content:center;color:var(--on);background:var(--accent);border-color:var(--accent);text-decoration:none}.next[hidden]{display:none}.choice:focus-visible,.next:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.feedback{min-height:2.5rem;font-weight:640;color:var(--accent);margin:1rem 0 .2rem}.feedback.bad{color:var(--bad)}.footer{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:1.35rem}.footer p{margin:0}.footer .cta{flex:none}.plain{display:inline-flex;align-items:center;min-height:44px}details summary{cursor:pointer;color:var(--accent);font-weight:700;min-height:44px;display:list-item;padding:.65rem 0}ol{padding-left:1.4rem}.a2actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-top:1rem}@media(max-width:620px){.stage.dog{grid-template-columns:1fr}header,main{padding-inline:1rem}}@media(prefers-color-scheme:dark){:root{--bg:#10221b;--ink:#e5f5eb;--card:#192f25;--line:#4b7160;--muted:#bad1c3;--soft:#254b39;--accent:#91e8b7;--on:#08281b;--bad:#ffaeae}}</style></head>
+<body><header><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="../">← Alle DOCS-Demos</a><span class="tag">Kostenlose Demo</span></nav></header>
+<main><h1>Deutsch-Minitests</h1><p class="lede">Drei kurze Aufgaben zu Kasus und Satzbau. Nach jeder Antwort bekommst du eine Erklärung.</p>
+<section class="panel"><p class="eyebrow" id="counter"></p><div class="stage"><div><h2 id="question" tabindex="-1"></h2>
+ <div id="controls" class="controls"><button class="choice" type="button"></button><button class="choice" type="button"></button><button class="choice" type="button"></button></div>
+ <p id="feedback" class="feedback" aria-live="polite"></p><button id="next" class="next" type="button" hidden></button></div></div></section>
+<div class="footer"><p>Für die Vollversion brauchst du eine DOCSlicense.</p><a class="cta" href="/docs/?id=de.siic.shared">Vollversion freischalten →</a></div></main><script>"use strict";const tasks=[{"prompt": "Ich fahre mit ___ Bus zur Arbeit.", "options": ["den", "dem", "der"], "answer": 1, "reason": "Mit steht mit dem Dativ: mit dem Bus."}, {"prompt": "Sie stellt das Glas auf ___ Tisch.", "options": ["der", "dem", "den"], "answer": 2, "reason": "Wohin stellt sie es? Auf den Tisch. Auf steht hier mit dem Akkusativ."}, {"prompt": "Morgen ___ ich meine Freundin.", "options": ["treffe", "treffen", "triffst"], "answer": 0, "reason": "Das konjugierte Verb steht im Aussagesatz an zweiter Stelle: Morgen treffe ich …"}];const $ = id => document.getElementById(id);
+let i=0, score=0;
+function show() {
+ const task=tasks[i];
+ $('counter').textContent='Aufgabe '+(i+1)+' von '+tasks.length;
+ $('question').textContent=task.prompt;
+ $('feedback').textContent='';
+ $('feedback').className='feedback';
+ $('next').hidden=true;
+ if($('dog')) {
+  $('dog').setAttribute('transform',task.move?'translate(56 145)':'translate(165 143)');
+  $('arrow').hidden=!task.move; $('arrow').style.display=task.move?'':'none';
+  $('scene-title').textContent=task.scene;
+ }
+ Array.from($('controls').children).forEach((button,j)=>{
+  button.textContent=task.options[j];
+  button.disabled=false;button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   Array.from($('controls').children).forEach(el=>el.disabled=true);
+   button.setAttribute('aria-pressed','true');
+   const correct=j===task.answer;
+   if(correct)score++;
+   $('feedback').className='feedback'+(correct?'':' bad');
+   $('feedback').textContent=(correct?'Richtig! ':'Nicht ganz. ')+task.reason;
+   $('next').textContent=i===tasks.length-1?'Ergebnis anzeigen':'Nächste Aufgabe';
+   $('next').hidden=false;
+   $('next').focus();
+  };
+ });
+}
+$('next').onclick=()=>{
+ if(i===tasks.length-1){
+  if($('controls').hidden) {
+   i=0;score=0;$('controls').hidden=false; $('controls').style.display=''; show(); $('question').focus();return;
+  }
+  $('counter').textContent='Demo beendet';
+  $('question').textContent=score+' von '+tasks.length+' richtig';
+  $('feedback').textContent=''; $('feedback').className='feedback';
+  $('controls').hidden=true;$('controls').style.display='none';$('next').textContent='Noch einmal';
+  $('question').focus();return;
+ }
+ i++;show();$('question').focus();
+};
+show();</script></body></html>

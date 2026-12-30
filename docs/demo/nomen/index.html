@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Eine kostenlose, begrenzte DOCS-Demo: German vocabulary and grammar practice.">
+<title>Nomen · DOCS Demo</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f6;--panel:#fff;--ink:#10282a;--muted:#405b5d;--line:#c5d7d6;--hover:#eaf3f2;--mint:#d3eee7;--accent:#085746;--solid:#0a5b4a;--on:#fff;--focus:#006e64;--shadow:0 14px 35px #24474610}
+@media(prefers-color-scheme:dark){:root{--bg:#111919;--panel:#1a2626;--ink:#eef8f5;--muted:#a8c3bc;--line:#374d49;--hover:#223634;--mint:#244c42;--accent:#a6f2d8;--solid:#acefd8;--on:#0f241e;--focus:#acefd8;--shadow:0 14px 35px #0003}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI",system-ui,sans-serif}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.skip{position:absolute;top:-4rem;left:1rem}.skip:focus{top:.5rem;z-index:5;background:var(--panel);padding:.5rem}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.top{background:var(--panel);border-bottom:1px solid var(--line)}.top-inner,main{width:min(100% - 2rem,64rem);margin:auto}.top-inner{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:3.75rem;padding:.4rem 0}.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font-weight:750}.brand strong{font-size:1.15rem;letter-spacing:.07em;color:var(--ink)}.brand small{color:var(--muted);padding-inline-start:.55rem;border-inline-start:1px solid var(--line)}.top-inner>a:last-child{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;font-weight:650;white-space:nowrap}
+main{padding:clamp(1.5rem,5vw,3.2rem) 0 2.5rem}.intro{margin-bottom:1.35rem}.eyebrow{display:inline-flex;align-items:center;margin:0;padding:.23rem .65rem;border-radius:999px;background:var(--mint);color:var(--accent);font-size:.76rem;font-weight:750;letter-spacing:.03em}.intro h1{font-size:clamp(2.4rem,8vw,4.6rem);letter-spacing:-.055em;line-height:1;margin:.55rem 0 .65rem}.intro p:last-child{color:var(--muted);margin:0;max-width:49ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:1.2rem;padding:clamp(.85rem,2.7vw,1.35rem);box-shadow:var(--shadow)}
+.controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.7rem 1.2rem}label.search{flex:1 1 13rem;min-width:0;font-size:.8rem;font-weight:700}input[type=search]{display:block;width:100%;min-height:44px;margin-top:.24rem;border:1px solid var(--line);border-radius:.7rem;padding:0 .75rem;background:var(--bg);color:var(--ink);font:inherit;font-size:.96rem}input::placeholder{color:var(--muted)}
+fieldset{padding:0;border:0;margin:0;min-width:0}legend{font-size:.8rem;font-weight:700;margin-bottom:.24rem;padding:0}.filters{display:flex;gap:.28rem;flex-wrap:wrap}.filters button,.voice{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;padding:0 .7rem;cursor:pointer}.filters button:hover,.voice:hover{background:var(--hover)}.filters button[aria-pressed=true]{background:var(--mint);color:var(--accent);border-color:var(--mint)}.voice{width:44px;padding:0;display:grid;place-items:center}.voice svg{width:19px;height:19px}.voice[aria-pressed=true]{background:var(--mint);color:var(--accent)}
+#count,#speechstatus{color:var(--muted);font-size:.83rem;margin:.65rem 0}.results{margin-top:.3rem}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:.8rem;color:var(--muted);font-weight:650;background:var(--bg)}td,th{padding:.55rem .7rem}tr+tr td{border-top:1px solid var(--line)}tbody tr:hover{background:var(--hover)}td:first-child{font-weight:700}td:last-child{text-align:right}td .entry{white-space:normal}.tag{display:inline-block;padding:.1em .46em;margin-inline-end:.24em;border-radius:.4em;background:var(--mint);color:var(--accent);font-size:.92em}
+.unlock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem;margin-top:1.05rem;padding:clamp(.85rem,2.7vw,1.35rem);border:1px solid var(--line);border-radius:1.05rem;background:var(--panel)}.unlock p{color:var(--muted);margin:.15rem 0 0;font-size:.89rem}.button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.45rem .95rem;border-radius:.72rem;background:var(--solid);color:var(--on);font-weight:750}.button:hover{opacity:.9;text-decoration:none}#empty{margin:1rem 0 .35rem;color:var(--muted)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0;margin:-1px;border:0}
+@media(max-width:39rem){.top-inner,main{width:min(100% - 1rem,64rem)}.top-inner{padding-inline:.35rem}.panel{border-radius:1rem}thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}tbody{display:grid;gap:.5rem}tbody tr{display:grid;position:relative;grid-template-columns:1fr 1fr;gap:.4rem .6rem;padding:.65rem max(.65rem,2vw);border:1px solid var(--line);border-radius:.76rem}tbody td,tbody tr+tr td{padding:0;border:0;overflow-wrap:anywhere}tbody td[data-label]:before{content:attr(data-label);display:block;font-size:.71rem;font-weight:650;color:var(--muted)}tbody td:first-child{grid-column:1/-1;padding-right:3.15rem;min-height:2.75rem;display:flex;align-items:center;font-size:1.08rem}tbody td:last-child{position:absolute;right:.55rem;top:.52rem}.unlock .button{width:100%}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Zum Inhalt</a>
+<header class="top"><nav class="top-inner" aria-label="Demo-Navigation"><a class="brand" href="../"><strong>DOCS</strong><small>Nomen</small></a><a href="../">Alle Demos</a></nav></header>
+<main id="main">
+ <section class="intro" aria-labelledby="title"><p class="eyebrow">Kostenlose Demo · 8 Beispiele</p><h1 id="title">Nomen</h1><p>Finde ein Nomen und sieh Artikel, Plural und englische Bedeutung auf einen Blick.</p></section>
+ <section class="panel" aria-label="Nomen durchsuchen">
+ <div class="controls"><label class="search" for="search">Deutsch oder Englisch<input type="search" id="search" placeholder="z. B. Bücher oder tram" autocomplete="off"></label>
+ <fieldset><legend>Artikel</legend><div class="filters" id="filters"><button type="button" data-value="all" aria-pressed="true">Alle</button> <button type="button" data-value="der" aria-pressed="false">der</button> <button type="button" data-value="die" aria-pressed="false">die</button> <button type="button" data-value="das" aria-pressed="false">das</button></div></fieldset></div>
+ <p id="count" aria-live="polite">8 von 8 Beispielen</p>
+ <div class="results"><table id="table" role="table">
+ <caption class="sr">Öffentliche Nomen-Beispiele</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Nomen</th> <th scope="col" role="columnheader">Plural</th> <th scope="col" role="columnheader">Englisch</th><th scope="col" role="columnheader"><span class="sr">Audio</span></th></tr></thead>
+ <tbody role="rowgroup"><tr role="row" data-group="der"><td role="cell"><span class="entry"><span class="tag">der</span> Apfel</span></td><td role="cell" data-label="Plural">die Äpfel</td><td role="cell" data-label="Englisch">apple</td><td role="cell"><button type="button" class="voice" data-say="der Apfel" aria-label="der Apfel anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="die"><td role="cell"><span class="entry"><span class="tag">die</span> Uhr</span></td><td role="cell" data-label="Plural">die Uhren</td><td role="cell" data-label="Englisch">clock; watch</td><td role="cell"><button type="button" class="voice" data-say="die Uhr" aria-label="die Uhr anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="das"><td role="cell"><span class="entry"><span class="tag">das</span> Fahrrad</span></td><td role="cell" data-label="Plural">die Fahrräder</td><td role="cell" data-label="Englisch">bicycle</td><td role="cell"><button type="button" class="voice" data-say="das Fahrrad" aria-label="das Fahrrad anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="der"><td role="cell"><span class="entry"><span class="tag">der</span> Schlüssel</span></td><td role="cell" data-label="Plural">die Schlüssel</td><td role="cell" data-label="Englisch">key</td><td role="cell"><button type="button" class="voice" data-say="der Schlüssel" aria-label="der Schlüssel anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="die"><td role="cell"><span class="entry"><span class="tag">die</span> Tasche</span></td><td role="cell" data-label="Plural">die Taschen</td><td role="cell" data-label="Englisch">bag</td><td role="cell"><button type="button" class="voice" data-say="die Tasche" aria-label="die Tasche anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="das"><td role="cell"><span class="entry"><span class="tag">das</span> Buch</span></td><td role="cell" data-label="Plural">die Bücher</td><td role="cell" data-label="Englisch">book</td><td role="cell"><button type="button" class="voice" data-say="das Buch" aria-label="das Buch anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="der"><td role="cell"><span class="entry"><span class="tag">der</span> Stuhl</span></td><td role="cell" data-label="Plural">die Stühle</td><td role="cell" data-label="Englisch">chair</td><td role="cell"><button type="button" class="voice" data-say="der Stuhl" aria-label="der Stuhl anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr>
+<tr role="row" data-group="die"><td role="cell"><span class="entry"><span class="tag">die</span> Straßenbahn</span></td><td role="cell" data-label="Plural">die Straßenbahnen</td><td role="cell" data-label="Englisch">tram</td><td role="cell"><button type="button" class="voice" data-say="die Straßenbahn" aria-label="die Straßenbahn anhören" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 6 9H3v6h3l4 4zM14.5 9a5 5 0 0 1 0 6m3-8a8 8 0 0 1 0 10"/></svg></button></td></tr></tbody>
+ </table></div>
+ <p id="empty" hidden>Keine passenden Beispiele.</p><p id="speechstatus" role="status" hidden></p>
+ </section>
+ <section class="unlock" aria-label="Vollversion"><div><strong>Mehr mit der Vollversion</strong><p>Die vollständige Wortliste und weitere Filter benötigen eine DOCSlicense.</p></div><a class="button" href="../../de/nomen/">Vollversion / Freischalten</a></section>
+</main>
+<script>
+(() => {
+ const search=document.getElementById('search'), table=document.getElementById('table');
+ const rows=[...table.tBodies[0].rows], filters=[...document.querySelectorAll('#filters button')];
+ const note=document.getElementById('speechstatus'), count=document.getElementById('count');
+ const empty=document.getElementById('empty');
+ let group='all', current=null, utterance=null;
+ const norm=s=>String(s).toLocaleLowerCase('de').normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/g,'ss').trim();
+ const alternative=s=>norm(String(s).toLocaleLowerCase('de').replace(/[äöü]/g,ch=>({ä:'ae',ö:'oe',ü:'ue'})[ch]));
+ const corpus=rows.map(row=>[norm(row.textContent),alternative(row.textContent)]);
+ function update(){
+   const q=norm(search.value);let visible=0;
+   for(const [i,row] of rows.entries()){
+     row.hidden=(group!=='all'&&row.dataset.group!==group)||!corpus[i].some(text=>text.includes(q));
+     if(!row.hidden) visible++;
+   }
+   count.textContent=visible+' von '+rows.length+' Beispielen';
+   empty.hidden=visible!==0;table.hidden=visible===0;
+ }
+ function clear(){
+   if(current) current.setAttribute('aria-pressed','false');
+   current=null;utterance=null;
+ }
+ function status(message=''){note.textContent=message;note.hidden=!message;}
+ for(const b of filters)b.addEventListener('click',()=>{
+   group=b.dataset.value;for(const option of filters)option.setAttribute('aria-pressed',String(option===b));update();
+ });
+ search.addEventListener('input',update);
+ for(const b of table.querySelectorAll('button.voice'))b.addEventListener('click',()=>{
+   status();
+   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){status('Die Sprachausgabe wird von diesem Browser nicht unterstützt.');return;}
+   const synth=window.speechSynthesis,playing=current===b;clear();synth.cancel();if(playing)return;
+   const voices=synth.getVoices(), de=voices.filter(v=>/^de(?:[-_]|$)/i.test(v.lang));
+   const voice=de.find(v=>/^de[-_]de$/i.test(v.lang)&&v.localService)||de.find(v=>/^de[-_]de$/i.test(v.lang))||de[0];
+   if(voices.length&&!voice){status('Auf diesem Gerät ist keine deutsche Stimme verfügbar.');return;}
+   const say=new SpeechSynthesisUtterance(b.dataset.say);say.lang=voice?.lang||'de-DE';say.rate=.88;if(voice)say.voice=voice;
+   current=b;utterance=say;b.setAttribute('aria-pressed','true');
+   say.onend=()=>{if(utterance===say)clear();};
+   say.onerror=()=>{if(utterance===say){clear();status('Die Aussprache konnte nicht abgespielt werden.');}};
+   synth.speak(say);
+ });
+})();
+</script>
+</body></html>
