@@ -3,14 +3,14 @@
 <style>
 :root{color-scheme:dark;--bg:#0a0b0d;--card:#15181d;--ink:#f3f5f9;--muted:#aeb8c8;--line:#333b49;--accent:#a3e6d1;font:100%/1.55 "Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 0%,#132427,transparent 42rem),var(--bg);color:var(--ink)}a{color:inherit}header{position:sticky;top:0;z-index:2;background:#11171beb;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.bar,main{width:min(64rem,100% - 2rem);margin:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.75rem}.brand{display:flex;gap:.5rem;align-items:center;text-decoration:none;font-weight:750}.brand img{width:27px;height:27px;object-fit:contain}details{position:relative}summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;padding:0 .8rem;border:1px solid var(--line);border-radius:999px;background:#232931}summary::-webkit-details-marker{display:none}nav{position:absolute;right:0;top:calc(100% + .4rem);min-width:12rem;padding:.35rem;background:#161a21;border:1px solid var(--line);border-radius:1rem;box-shadow:0 10px 30px #0008}nav a{display:flex;min-height:44px;align-items:center;padding:0 .75rem;border-radius:.65rem;text-decoration:none}nav a:hover,nav [aria-current]{background:#263a3b}main{padding:clamp(2rem,6vw,4.5rem) 0 3rem}h1{font-size:clamp(2rem,6vw,3.65rem);line-height:1.06;letter-spacing:-.045em;margin:.35rem 0 .7rem;overflow-wrap:anywhere}h2{font-size:1.14rem;margin:0 0 .8rem}.kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:var(--accent)}.intro,.hint,footer{color:var(--muted)}.intro{max-width:55ch;margin:0 0 1.5rem}.card{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:clamp(1rem,3vw,1.6rem);margin-top:1rem}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}[hidden]{display:none!important}label{display:grid;gap:.35rem;font-size:.88rem;font-weight:650}select,button{width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:#202730;border:1px solid #465164;border-radius:.75rem;padding:.55rem .6rem}button{cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:.55rem}.actions button{width:auto}.choices{display:grid;gap:.65rem;margin-top:.9rem}.choices label{width:min(100%,19rem)}.hint{font-size:.9rem;margin:.7rem 0 0}.phrase{font-size:clamp(1.4rem,5vw,2.55rem);font-weight:720;margin:.25rem 0;overflow-wrap:anywhere}.tag{color:var(--accent);background:#203936;border-radius:999px;padding:.18rem .65rem;font-size:.82rem;font-weight:700;display:inline-block}.result{border-color:#387267;background:linear-gradient(130deg,#18322e,#15181d 75%)}.result ul{margin:.8rem 0 0;padding-inline-start:1.2rem}.result li{margin:.25rem 0}.result li strong{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}footer{margin-top:2rem;font-size:.85rem}@media(max-width:700px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:330px){.fields{grid-template-columns:1fr}}
-.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.compare-grid div{background:#1c2429;padding:.8rem;border:1px solid var(--line);border-radius:.85rem}.compare-grid small{color:var(--muted);display:block;margin-bottom:.35rem}.compare-grid p{margin:0;font-weight:650;overflow-wrap:anywhere}.compare-grid mark{background:#284844;color:var(--accent);padding:.02em .12em;border-radius:.2rem}.compare-notes{padding-inline-start:1.25rem;margin:.75rem 0 0;font-size:.9rem;color:var(--muted)}@media(max-width:360px){.compare-grid{grid-template-columns:1fr}}</style></head><body>
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.compare-grid div{background:#1c2429;padding:.8rem;border:1px solid var(--line);border-radius:.85rem}.compare-grid small{color:var(--muted);display:block;margin-bottom:.35rem}.compare-grid p{margin:0;font-weight:650;overflow-wrap:anywhere}.compare-grid mark{background:#284844;color:var(--accent);padding:.02em .12em;border-radius:.2rem}.compare-notes{padding-inline-start:1.25rem;margin:.75rem 0 0;font-size:.9rem;color:var(--muted)}@media(max-width:360px){.compare-grid{grid-template-columns:1fr}}.dial{min-width:0;padding:.55rem;border:1px solid var(--line);border-radius:.9rem;background:#101417;display:grid;align-content:start;gap:.5rem}.dial label{color:var(--accent)}.dial select{background:#1e282d;font-weight:650}.wheel{min-width:0;height:120px;overflow:auto;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding-block:40px;background:linear-gradient(to bottom,#101417 33.33%,#243739 33.33%,#243739 66.66%,#101417 66.66%);border-radius:.6rem}.wheel::-webkit-scrollbar{display:none}.wheel::before,.wheel::after{display:block;height:40px;content:""}.wheel button{display:block;width:100%;border:0;background:transparent;color:var(--muted);min-height:40px;height:40px;padding:0 .25rem;scroll-snap-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wheel button[aria-pressed=true]{color:var(--ink);font-weight:750}.wheel button:focus-visible{outline-offset:-2px}</style></head><body>
 <header><div class="bar"><a class="brand" href="/docs/"><img src="/docs/docs.png" alt="">DOCS</a><details id="menu"><summary>Präpositionen&nbsp; ▾</summary><nav aria-label="DOCS pages"><a href="/docs/de/nomen/">Nomen</a><a href="/docs/de/verben/">Verben</a><a aria-current="page" href="/docs/de/praepositionen/">Präpositionen</a></nav></details></div></header>
 <main><div class="kicker">Deutsch · A1–B1</div><h1>Präpositionen</h1><p class="intro" lang="en">Build a phrase and see how its case changes the article, the adjective ending and sometimes the noun itself.</p>
-<section class="card"><h2>Baukasten</h2><div class="fields">
-<label for="prep">1. Präposition<select id="prep"></select></label>
-<label for="art">2. Artikel<select id="art"><option value="def">Bestimmt</option><option value="ind">Unbestimmt</option><option value="none">Ohne Artikel</option></select></label>
-<label for="adj">3. Adjektiv<select id="adj"></select></label>
-<label for="noun">4. Nomen<select id="noun"></select></label>
+<section class="card"><h2>Baukasten</h2><p class="hint" lang="en" style="margin:0 0 .7rem">Spin each dial, or open its dropdown to jump to an option.</p><div class="fields">
+<div class="dial"><label for="prep">1. Präposition<select id="prep"></select></label><div id="wheel-prep" class="wheel" aria-label="Scroll to select" role="group"></div></div>
+<div class="dial"><label for="art">2. Artikel<select id="art"><option value="def">Bestimmt</option><option value="ind">Unbestimmt</option><option value="none">Ohne Artikel</option></select></label><div id="wheel-art" class="wheel" aria-label="Scroll to select" role="group"></div></div>
+<div class="dial"><label for="adj">3. Adjektiv<select id="adj"></select></label><div id="wheel-adj" class="wheel" aria-label="Scroll to select" role="group"></div></div>
+<div class="dial"><label for="noun">4. Nomen<select id="noun"></select></label><div id="wheel-noun" class="wheel" aria-label="Scroll to select" role="group"></div></div>
 </div><div class="choices"><label for="number">Singular / Plural<select id="number"><option value="sg">Singular</option><option value="pl">Plural</option></select></label>
 <label for="direction" id="motion">Wo oder wohin?<select id="direction"><option value="at">Wo? · Location</option><option value="to">Wohin? · Destination</option></select></label></div>
 <p class="hint" lang="en" id="pluralNote" hidden>German has no plural of <i lang="de">ein</i>. Use the definite article or no article.</p></section>
@@ -47,6 +47,14 @@ adjectives.forEach(([de,en])=>$('adj').add(new Option(de?de+' · '+en:en,de)));
 noun.forEach(([word,g],i)=>$('noun').add(new Option(({m:'der',f:'die',n:'das'})[g]+' '+word,i)));
 const contractions={'in das':'ins','in dem':'im','an das':'ans','an dem':'am','auf das':'aufs','bei dem':'beim','von dem':'vom','zu dem':'zum','zu der':'zur','durch das':'durchs','für das':'fürs','um das':'ums'};
 const presets=[['in','def','klein',5,'sg','to'],['in','def','klein',5,'sg','at'],['mit','none','alt',4,'pl','at'],['wegen','def','neu',0,'sg','at']];
+const dials=[];
+function syncDials(){
+ for(const d of dials){
+  d.buttons.forEach((b,i)=>{const on=i===d.select.selectedIndex;b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;b.disabled=d.select.options[i].disabled});
+  const top=d.select.selectedIndex*40;
+  if(top>=0&&Math.abs(d.box.scrollTop-top)>1){clearTimeout(d.timer);d.box.scrollTop=top}
+ }
+}
 function render(){
  const p=$('prep').value, g=$('prep').selectedOptions[0].dataset.group, motion=$('direction').value, adj=$('adj').value, n=noun[$('noun').value], plural=$('number').value==='pl';
  const ind=$('art').querySelector('[value=ind]');if(plural&&$('art').value==='ind')$('art').value='none';ind.disabled=plural;
@@ -74,6 +82,7 @@ function render(){
   if(changed[3])note('Noun: the dative plural adds -n here; the accusative keeps the regular plural.');
   if(!changed.some(Boolean))note('The case changes, but none of these words changes form. Try a masculine noun with a definite article, or Kinder in the plural.');
  }
+ syncDials();
  const merged=contractions[p+' '+r.a];$('contract').hidden=!merged;
  if(merged)$('contract').textContent='Common contraction: '+p+' + '+r.a+' = '+merged+'.';
 }
@@ -81,5 +90,27 @@ function preset(i){['prep','art','adj','noun','number','direction'].forEach((id,
 document.querySelectorAll('select').forEach(el=>el.addEventListener('change',render));
 document.querySelectorAll('[data-preset]').forEach(el=>el.addEventListener('click',()=>preset(el.dataset.preset)));
 const menu=$('menu');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+for(const id of ['prep','art','adj','noun']){
+ const select=$(id),box=$('wheel-'+id);
+ box.setAttribute('aria-label',select.labels[0].textContent.trim()+' · scrollbare Auswahl');
+ const buttons=Array.from(select.options,opt=>{
+  const b=document.createElement('button');b.type='button';
+  b.textContent=id==='adj'?(opt.value||'–'):id==='art'?({def:'der / die / das',ind:'ein / eine',none:'–'})[opt.value]:opt.textContent;
+  b.setAttribute('aria-label',opt.textContent);b.tabIndex=-1;box.append(b);return b;
+ });
+ const d={select,box,buttons,timer:null};dials.push(d);
+ function go(i,focus=false){
+  if(!buttons[i]||select.options[i].disabled){syncDials();return}
+  select.selectedIndex=i;render();if(focus)buttons[i].focus({preventScroll:true})
+ }
+ buttons.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();const step=e.key==='ArrowDown'||e.key==='Home'?1:-1;
+  let j=e.key==='Home'?0:e.key==='End'?buttons.length-1:i+step;
+  if(select.options[j]?.disabled)j+=step;
+  go(j,true);
+ })});
+ box.addEventListener('scroll',()=>{clearTimeout(d.timer);d.timer=setTimeout(()=>{const i=Math.round(box.scrollTop/40);if(i!==select.selectedIndex)go(i)},105)},{passive:true});
+}
 preset(0);
 </script></body></html>
