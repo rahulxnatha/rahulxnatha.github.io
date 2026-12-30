@@ -1,5 +1,6 @@
 (() => {
   const products=[
+    ['home','Home','⌂','German Learning Resources','/docs/view?id=de.siic.shared'],
     ['nomen','Nomen','N','German nouns','/docs/de/nomen/'],
     ['nomen-beta','Nomen','N','Try new features','/docs/de/beta/nomen/'],
     ['verben','Verben','V','German verbs','/docs/de/verben/'],
