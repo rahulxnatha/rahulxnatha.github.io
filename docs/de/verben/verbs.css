@@ -3418,3 +3418,190 @@ button {
     border-bottom:
         1px solid var(--border-soft);
 }
+
+/* Phone layout. The existing controls, table and print rules are unchanged. */
+@media screen and (max-width: 720px),
+       screen and (max-width: 950px) and (max-height: 520px) and (pointer: coarse) {
+    .app {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .control-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+        padding: 6px max(8px, env(safe-area-inset-right))
+                 6px max(8px, env(safe-area-inset-left));
+    }
+
+    .control-bar > .control {
+        position: static;
+        min-width: 0;
+    }
+
+    .control-bar .control-button,
+    .control-bar > #setsButton,
+    .control-bar > #luckyButton,
+    .control-bar > #resetButton,
+    .control-bar > #printButton {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        height: auto;
+        margin: 0;
+        padding: 4px 3px;
+        gap: 3px;
+        font-size: clamp(11px, 3.15vw, 13px);
+        line-height: 1.18;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .control-button > span:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .control-bar .arrow {
+        flex: none;
+        font-size: 8px;
+    }
+
+    .verb-search {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+    }
+
+    #verbSearchInput {
+        height: 100%;
+        padding-right: 50px;
+        font-size: 16px;
+    }
+
+    #verbSearchClear {
+        right: 2px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .control-bar .dropdown {
+        top: calc(100% + 4px);
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        width: auto;
+        min-width: 0;
+        max-height: 52vh;
+        max-height: min(52dvh, 450px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        transform-origin: top center;
+    }
+
+    .dropdown-option,
+    .dropdown-action,
+    .more-button,
+    .mode-button,
+    .mode-choice {
+        min-height: 44px;
+    }
+
+    .dropdown-actions {
+        flex-wrap: wrap;
+    }
+
+    /* Keep the existing More, Präsens and Präteritum choices inside the menu. */
+    .more-dropdown,
+    .mode-submenu {
+        display: none;
+        position: static;
+        width: auto;
+        max-height: none;
+        margin: 4px 0 6px;
+        overflow: visible;
+        box-shadow: none;
+    }
+
+    .more-control.open > .more-dropdown,
+    .mode-option.open > .mode-submenu {
+        display: block;
+        transform: none;
+    }
+
+    /* The chapter grid remains intact and scrolls inside its own panel. */
+    .chapter-grid {
+        grid-template-columns: 38px repeat(12, minmax(44px, 1fr));
+        grid-template-rows: 28px repeat(3, 44px);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 4px 4px 8px;
+    }
+
+    .chapter-grid-cell {
+        height: 100%;
+    }
+
+    .chapter-grid > :first-child,
+    .chapter-grid > .chapter-level {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--surface);
+    }
+
+    .chapter-grid .chapter-button {
+        width: 100%;
+        height: 44px;
+    }
+
+    .filter-status {
+        max-width: calc(100% - 16px);
+        margin: 6px 8px 0;
+        padding: 5px 10px;
+        white-space: normal;
+    }
+
+    .table-container,
+    .table-container.wide-table {
+        width: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        margin: 7px 8px max(8px, env(safe-area-inset-bottom));
+        overscroll-behavior-inline: contain;
+    }
+
+    #verbTable td {
+        padding-inline: 10px;
+    }
+
+    .print-dialog {
+        max-width: calc(100% - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+    }
+
+    .print-close,
+    .print-dialog-button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Landscape phones have less vertical space: keep all controls in three rows. */
+@media screen and (max-width: 950px) and (max-height: 520px) and (pointer: coarse) {
+    .control-bar {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .verb-search {
+        grid-column: span 4;
+    }
+
+    .control-bar .dropdown {
+        max-height: min(56vh, calc(100vh - 115px));
+        max-height: min(56dvh, calc(100dvh - 115px));
+    }
+}
