@@ -17,7 +17,14 @@
         href="verbs.css?v=20261230-phone-header"
     >
 
-</head>
+<link rel="stylesheet" href="/docs/de/product-switcher.css?v=1">
+<script defer src="/docs/de/product-switcher.js?v=1"></script>
+<style>
+.docs-verben-brand{display:flex;align-items:center;gap:7px;flex:none;position:relative}
+.docs-verben-brand .verb-docs-mark{display:flex;height:21px;align-items:center;flex:none}
+.docs-verben-brand .verb-docs-mark img{display:block;height:100%;width:auto}
+.docs-verben-brand .verb-brand-divider{height:18px;width:1px;background:var(--border)}
+</style></head>
 
 
 <body>
@@ -31,17 +38,18 @@
 
     <header class="control-bar">
       <button type="button" class="verb-phone-chrome verb-phone-button" id="verbPhoneOpen" aria-label="Open Verben menu" aria-haspopup="dialog" aria-controls="verbPhoneDrawer" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="verb-phone-chrome verb-phone-brand">
+      <div class="docs-verben-brand">
         <span class="verb-docs-mark"><img src="../../docs.png" alt="DOCS"></span><span class="verb-brand-divider" aria-hidden="true"></span>
-        <details id="verbPageSwitcher" class="verb-page-switcher">
-          <summary aria-label="Verben, switch product"><span>Verben</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
-          <nav aria-label="German grammar products" class="verb-switch-panel">
-            <p>Switch product</p>
-            <a href="/docs/de/nomen/"><span class="verb-destination-icon" aria-hidden="true">N</span><span><strong>Nomen</strong><small>German nouns</small></span><span class="verb-link-arrow" aria-hidden="true">→</span></a>
-            <a href="/docs/de/beta/nomen/"><span class="verb-destination-icon is-beta" aria-hidden="true">N</span><span><strong>Nomen <em>Beta</em></strong><small>Try new features</small></span><span class="verb-link-arrow" aria-hidden="true">→</span></a>
-            <a href="/docs/de/praepositionen/"><span class="verb-destination-icon" aria-hidden="true">P</span><span><strong>Präpositionen</strong><small>Build a German phrase</small></span><span class="verb-link-arrow" aria-hidden="true">→</span></a>
-          </nav>
-        </details>
+        <details class="docs-product-switcher" data-product-switcher="verben" id="verbPageSwitcher">
+        <summary aria-label="Verben, switch product"><span>Verben</span><svg aria-hidden="true" class="docs-switch-caret" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <nav aria-label="German grammar products">
+          <p>Switch product</p>
+          <a href="/docs/de/nomen/"><span class="docs-switch-icon" aria-hidden="true">N</span><span><strong>Nomen</strong><small>German nouns</small></span><span class="docs-switch-action" aria-hidden="true">↗</span></a>
+          <a href="/docs/de/beta/nomen/"><span class="docs-switch-icon is-beta" aria-hidden="true">N</span><span><strong>Nomen <span class="docs-switch-beta">Beta</span></strong><small>Try new features</small></span><span class="docs-switch-action" aria-hidden="true">↗</span></a>
+          <a href="/docs/de/verben/" aria-current="page"><span class="docs-switch-icon" aria-hidden="true">V</span><span><strong>Verben</strong><small>German verbs</small></span><span class="docs-switch-action" aria-hidden="true">✓</span></a>
+          <a href="/docs/de/praepositionen/"><span class="docs-switch-icon" aria-hidden="true">P</span><span><strong>Präpositionen</strong><small>Build a German phrase</small></span><span class="docs-switch-action" aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
       </div>
 
 
