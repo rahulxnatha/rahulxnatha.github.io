@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-mobile-under-header" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-header" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.20";
+      const portfolioBuildVersion = "26.12.31.21";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -967,8 +967,13 @@
       }
 
       function updateSettingsMenuHTML() {
-        const menu = document.getElementById("settings-menu");
+        const desktop = document.getElementById("settings-menu");
+        const phone = document.getElementById("phone-drawer-settings");
+        const compact = isPortfolioCompactHeader();
+        const menu = compact && phone ? phone : desktop;
         if (!menu) return;
+        const unusedMenu = menu === desktop ? phone : desktop;
+        if (unusedMenu?.firstChild) unusedMenu.replaceChildren();
 
         const isDark = document.documentElement.classList.contains("dark");
         const themeLabel = isDark ? "Dark Mode" : "Light Mode";
@@ -1045,9 +1050,7 @@
 
 
 
-${
-  !isMobile
-    ? `
+
 <div class="custom-dropdown-wrapper relative" onkeydown="handlePortfolioDropdownKey(event)">
     <label class="block text-sm font-normal text-slate-700 dark:text-slate-300 mb-1 text-left">Animations</label>
     <button type="button" aria-controls="anim-dropdown" aria-expanded="false" onclick="toggleCustomDropdown(event, 'anim-dropdown')" class="w-full flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-secondary shadow-sm transition-colors">
@@ -1059,9 +1062,6 @@ ${
         <button type="button" onclick="setReduceAnimations(true); closeCustomDropdowns()" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-sm font-medium transition-colors" data-selected="${reduceAnimations}">Disabled</button>
     </div>
 </div>
-`
-    : ""
-}
 
 
 
@@ -1131,9 +1131,9 @@ ${
         return `
                 <video id="portfolio-wallpaper-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
                 <div id="global-dark-curtain"></div>
-                <header onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
-                    <div class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
-                        <div class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
+                <header data-phone-brand="logo" onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
+                    <div id="portfolio-header-leading" class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
+                        <div id="portfolio-header-brand" class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
                             ${brandHtml}
                         </div>
                         
@@ -1172,6 +1172,7 @@ ${
                         <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
                         <button type="button" id="portfolio-search-clear" hidden aria-label="Clear search" onclick="clearPortfolioSearch(true)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         <button type="button" id="portfolio-search-mic" aria-label="Search by voice" aria-pressed="false" title="Search by voice using your browser" onclick="togglePortfolioVoiceSearch()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+                        <button type="button" id="portfolio-search-exit" aria-label="Exit search" title="Exit search" onclick="togglePhoneSearch(false)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                         <div id="portfolio-search-suggestions" role="listbox" aria-label="Suggested portfolio results" hidden></div>
                         <span id="portfolio-voice-status" class="sr-only" role="status"></span>
                     </form>
@@ -1261,9 +1262,10 @@ ${
             </div>
             <div id="phone-drawer-actions">
               <button type="button" onclick="runPhoneDrawerAction(event, 'right')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> <span id="phone-right-action-label">Open right pane</span></button>
-              <button type="button" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
+              <button type="button" id="phone-drawer-settings-toggle" aria-controls="phone-drawer-settings" aria-expanded="${isSettingsOpen && isPortfolioCompactHeader()}" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
               <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
             </div>
+            <section id="phone-drawer-settings" aria-label="Settings" ${isSettingsOpen && isPortfolioCompactHeader() ? "" : "hidden"}></section>
             <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
             <span id="left-nav-selection" aria-hidden="true"></span>
             <h2 class="portfolio-nav-heading">On this page</h2>
@@ -2842,7 +2844,45 @@ updateVerifyButtonState();
       // ==========================================
       // 6. INTERACTIONS & LOGIC
       // ==========================================
+      function isPortfolioCompactHeader() {
+        return matchMedia("(max-width: 639.98px)").matches;
+      }
+
+      function revealPortfolioPhonePill(force = false) {
+        const app = document.getElementById("app-container");
+        const head = app?.querySelector(":scope > header");
+        if (!head || !isPortfolioCompactHeader() || head.dataset.phoneBrand === "nav") return;
+        if (!force && (head.dataset.phoneBrandReady !== "true" || app.dataset.phoneNav === "open" ||
+            head.dataset.phoneSearch === "open" || document.activeElement?.id === "portfolio-header-brand")) return;
+        head.dataset.phoneBrand = "nav";
+      }
+
+      function armPortfolioPhonePill(head) {
+        if (!head || head.dataset.phoneBrandArmed === "true") return;
+        head.dataset.phoneBrandArmed = "true";
+        setTimeout(() => {
+          if (!head.isConnected) return;
+          head.dataset.phoneBrandReady = "true";
+          revealPortfolioPhonePill();
+        }, 2000);
+      }
+
       function toggleSettings(open) {
+        if (isPortfolioCompactHeader()) {
+          const panel = document.getElementById("phone-drawer-settings");
+          const trigger = document.getElementById("phone-drawer-settings-toggle");
+          if (!panel || !trigger) return;
+          isSettingsOpen = open ?? !isSettingsOpen;
+          panel.hidden = !isSettingsOpen;
+          trigger.setAttribute("aria-expanded", String(isSettingsOpen));
+          if (isSettingsOpen) updateSettingsMenuHTML();
+          else {
+            closeCustomDropdowns();
+            if (panel.contains(document.activeElement) && document.getElementById("app-container")?.dataset.phoneNav === "open")
+              trigger.focus({preventScroll:true});
+          }
+          return;
+        }
         const menu = document.getElementById("settings-menu");
         const trigger = document.getElementById("settings-toggle-btn");
         if (!menu) { isSettingsOpen = false; return; }
@@ -2882,7 +2922,8 @@ updateVerifyButtonState();
       }
 
       function setThemeMode(val) {
-        toggleSettings(false);
+        if (isPortfolioCompactHeader()) closeCustomDropdowns();
+        else toggleSettings(false);
         const isDark = val === "dark";
         setTheme(isDark);
         syncStateToURL();
@@ -2914,26 +2955,30 @@ updateVerifyButtonState();
         if (!app || !trigger) return;
         const wasOpen = app.dataset.phoneNav === "open";
         open = open ?? !wasOpen;
-        if (open && !matchMedia("(max-width: 639.98px)").matches) return;
-        if (open && isSettingsOpen) toggleSettings(false);
+        if (open && !isPortfolioCompactHeader()) return;
+        if (open) toggleNavMenu(null, false);
         app.dataset.phoneNav = open ? "open" : "closed";
         trigger.setAttribute("aria-expanded", String(open));
         trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
         if (open) {
           document.getElementById("phone-menu-close")?.focus({ preventScroll: true });
-        } else if (wasOpen && restore) {
-          trigger.focus({ preventScroll: true });
+        } else if (wasOpen) {
+          if (isSettingsOpen) toggleSettings(false);
+          revealPortfolioPhonePill();
+          if (restore) trigger.focus({ preventScroll: true });
         }
       }
 
       function togglePhoneSearch(open) {
         const header = document.querySelector("#app-container > header");
         const trigger = document.getElementById("phone-search-toggle");
-        if (!header || !trigger) return;
+        if (!header || !trigger || !isPortfolioCompactHeader()) return;
         open = open ?? (header.dataset.phoneSearch !== "open");
+        toggleNavMenu(null, false);
         togglePhoneNavigation(false, false);
         if (open && isSettingsOpen) toggleSettings(false);
         header.dataset.phoneSearch = open ? "open" : "closed";
+        revealPortfolioPhonePill(true);
         trigger.setAttribute("aria-expanded", String(open));
         trigger.setAttribute("aria-label", open ? "Close search" : "Open search");
         syncPortfolioHeaderHeight();
@@ -2955,10 +3000,9 @@ updateVerifyButtonState();
 
       function runPhoneDrawerAction(event, action) {
         event.stopPropagation();
+        if (action === "settings") return toggleSettings();
         togglePhoneNavigation(false);
-        if (action === "right") {
-          showPortfolioPane();
-        } else if (action === "settings") toggleSettings(true);
+        if (action === "right") showPortfolioPane();
         else if (action === "diagnostics") openPortfolioDiagnostics();
       }
 
@@ -2973,8 +3017,32 @@ updateVerifyButtonState();
       function observePortfolioHeader() {
         const header = document.getElementById("app-container")?.querySelector(":scope > header");
         if (!header) return;
+        armPortfolioPhonePill(header);
         syncPortfolioHeaderHeight();
         window.addEventListener("resize", syncPortfolioHeaderHeight);
+        const compact = matchMedia("(max-width: 639.98px)");
+        compact.addEventListener("change", () => {
+          revealPortfolioPhonePill();
+          if (!compact.matches) header.dataset.phoneSearch = "closed";
+          const app = document.getElementById("app-container");
+          if (app) app.dataset.phoneNav = "closed";
+          isSettingsOpen = false;
+          const desktopSettings = document.getElementById("settings-menu");
+          if (desktopSettings) {
+            desktopSettings.inert = true;
+            desktopSettings.classList.remove("translate-x-0", "opacity-100");
+            desktopSettings.classList.add("translate-x-[150%]", "opacity-0", "invisible");
+          }
+          document.getElementById("settings-toggle-btn")?.setAttribute("aria-expanded", "false");
+          const phonePanel = document.getElementById("phone-drawer-settings");
+          if (phonePanel) phonePanel.hidden = true;
+          document.getElementById("phone-drawer-settings-toggle")?.setAttribute("aria-expanded", "false");
+          document.getElementById("phone-menu-toggle")?.setAttribute("aria-expanded", "false");
+          document.getElementById("phone-menu-toggle")?.setAttribute("aria-label", "Open navigation");
+          document.getElementById("phone-search-toggle")?.setAttribute("aria-expanded", "false");
+          document.getElementById("phone-search-toggle")?.setAttribute("aria-label", "Open search");
+          updateSettingsMenuHTML();
+        });
         if ("ResizeObserver" in window) {
           portfolioHeaderObserver?.disconnect();
           portfolioHeaderObserver = new ResizeObserver(syncPortfolioHeaderHeight);
@@ -3283,7 +3351,7 @@ updateVerifyButtonState();
         const menu = document.getElementById("settings-menu");
         const btn = document.getElementById("settings-toggle-btn");
         if (
-          isSettingsOpen &&
+          isSettingsOpen && !isPortfolioCompactHeader() &&
           menu &&
           !menu.contains(e.target) &&
           (!btn || !btn.contains(e.target))
@@ -3905,6 +3973,7 @@ updateVerifyButtonState();
         if (event.key === "Escape") {
           event.preventDefault();
           if (!list.hidden) closePortfolioSuggestions();
+          else if (isPortfolioCompactHeader() && document.querySelector("#app-container > header")?.dataset.phoneSearch === "open") togglePhoneSearch(false);
           else clearPortfolioSearch();
           return;
         }
