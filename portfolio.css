@@ -320,7 +320,8 @@
   padding: clamp(2.25rem, 5vw, 4.5rem) var(--p-gutter);
   border-color: var(--p-line);
 }
-#left-content-dynamic > section > div { max-width: 62rem; padding-right: 0; }
+/* Keep text/cards readable without capping the full-bleed lighting overlay. */
+#left-content-dynamic > section > div:not(.absolute) { max-width: 62rem; padding-right: 0; }
 #left-content-dynamic h2 {
   font-size: clamp(1.65rem, 3vw, 2.35rem);
   font-weight: 740;
