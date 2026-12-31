@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.10";
+      const portfolioBuildVersion = "27.01.01.11";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -701,7 +701,8 @@
         const missingTile = Boolean(tileParam && !linkedId);
 
         activeAsideTab = missingTile ? "chatbot" : linkedId || tabIds[0] || "chatbot";
-        openTabs = tabIds.includes(activeAsideTab) ? tabIds : [...tabIds, activeAsideTab];
+        // Shared links can omit Chat; it is a permanent tab, not URL-dependent.
+        openTabs = [...new Set(["chatbot", ...tabIds, activeAsideTab])];
         revealLinkedArchives(activeAsideTab);
         if (missingTile && window.location.hash !== "#admin") {
           requestAnimationFrame(() => showToast("This portfolio tile couldn’t be opened."));
