@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-menu-scroll" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-shared-dropdowns" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.17";
+      const portfolioBuildVersion = "26.12.31.18";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1121,8 +1121,8 @@ ${
         getVisibleSections().forEach((sec) => {
           dropdownMenuHtml += `<button type="button" id="menu-item-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')" class="nav-menu-item w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left">${sec.name}</button>`;
           sec.subsections.forEach((sub) => {
-            dropdownMenuHtml += `<button type="button" id="menu-item-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')" class="nav-menu-item w-full p-3 pl-8 hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
-                                            <div class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></div><span>${sub.name}</span>
+            dropdownMenuHtml += `<button type="button" id="menu-item-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')" class="nav-menu-item portfolio-dropdown-subitem w-full hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
+                                            <span>${sub.name}</span>
                                          </button>`;
           });
         });
@@ -4816,36 +4816,36 @@ updateVerifyButtonState();
                             <div class="whitespace-nowrap hidden lg:flex items-center overflow-x-auto no-scrollbar max-w-[500px]">${breadcrumbs}</div>
                             
                             <!-- Custom Admin Tab Navigation Pill -->
-                            <div class="custom-dropdown-wrapper relative items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full shadow-inner text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex flex-shrink-0 min-w-[240px]">
-                                <button onclick="toggleCustomDropdown(event, 'admin-tab-menu')" class="w-full py-2 pl-5 pr-10 focus:outline-none cursor-pointer font-normal text-secondary dark:text-blue-400 flex items-center justify-between text-left">
+                            <div class="custom-dropdown-wrapper relative flex flex-shrink-0 min-w-[200px]" onkeydown="handlePortfolioDropdownKey(event)">
+                                <button type="button" aria-controls="admin-tab-menu" aria-expanded="false" onclick="toggleCustomDropdown(event, 'admin-tab-menu')">
                                     <span id="admin-tab-label" class="whitespace-nowrap flex-shrink-0">${tabLabels[adminCurrentTab]}</span>
-                                    <i class="fa-solid fa-chevron-down absolute right-4 text-xs text-slate-500 pointer-events-none"></i>
+                                    <i class="fa-solid fa-chevron-down portfolio-menu-chevron" aria-hidden="true"></i>
                                 </button>
                                 <div id="admin-tab-menu" class="custom-dropdown hidden absolute top-[calc(100%+0.5rem)] left-0 w-full bg-white dark:bg-darkCard rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[80] flex-col">
-                                    <div onclick="switchAdminTab('architecture'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "architecture"}">Content Architecture</div>
-                                    <div onclick="switchAdminTab('seo'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "seo"}">SEO & Meta Tags</div>
-                                    <div onclick="switchAdminTab('hero'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "hero"}">Landing Page (Hero)</div>
-                                    <div onclick="switchAdminTab('ui'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "ui"}">Global UI & Contact</div>
-                                    <div onclick="switchAdminTab('bot'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "bot"}">Chatbot Knowledge Base</div>
-                                    <div onclick="switchAdminTab('social'); closeCustomDropdowns(); adminNavigate([])"
+                                    <button type="button" onclick="switchAdminTab('architecture'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "architecture"}">Content Architecture</button>
+                                    <button type="button" onclick="switchAdminTab('seo'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "seo"}">SEO & Meta Tags</button>
+                                    <button type="button" onclick="switchAdminTab('hero'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "hero"}">Landing Page (Hero)</button>
+                                    <button type="button" onclick="switchAdminTab('ui'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "ui"}">Global UI & Contact</button>
+                                    <button type="button" onclick="switchAdminTab('bot'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors" data-selected="${adminCurrentTab === "bot"}">Chatbot Knowledge Base</button>
+                                    <button type="button" onclick="switchAdminTab('social'); closeCustomDropdowns(); adminNavigate([])"
      class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors"
      data-selected="${adminCurrentTab === "social"}">
     Social Verification
-</div>
+</button>
 
 
-<div
+<button type="button"
     onclick="switchAdminTab('docs'); closeCustomDropdowns(); adminNavigate([])"
     class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors"
     data-selected="${adminCurrentTab === "docs"}">
 
     DOCS from Rahul
 
-</div>
+</button>
 
 
 
-                                    <div onclick="switchAdminTab('health'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 bg-rose-50/50 hover:bg-rose-100 dark:bg-rose-900/10 dark:hover:bg-rose-900/30 text-rose-600 dark:text-rose-400 cursor-pointer font-normal transition-colors border-t border-slate-100 dark:border-slate-700" data-selected="${adminCurrentTab === "health"}"><i class="fa-solid fa-heart-pulse mr-1"></i> Platform Health Check</div>
+                                    <button type="button" onclick="switchAdminTab('health'); closeCustomDropdowns(); adminNavigate([])" class="dropdown-item p-3 bg-rose-50/50 hover:bg-rose-100 dark:bg-rose-900/10 dark:hover:bg-rose-900/30 text-rose-600 dark:text-rose-400 cursor-pointer font-normal transition-colors border-t border-slate-100 dark:border-slate-700" data-selected="${adminCurrentTab === "health"}"><i class="fa-solid fa-heart-pulse mr-1"></i> Platform Health Check</button>
                                 </div>
                             </div>
                         </div>
