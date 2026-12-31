@@ -2067,3 +2067,21 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
   from { transform: translateX(0); }
   to { transform: translateX(var(--portfolio-pane-slide-distance, 100vw)); }
 }
+
+
+/* On phones the action block is fixed in the drawer; only the section tree scrolls. */
+#portfolio-nav-shell { display: contents; }
+@media (max-width: 639.98px) {
+  #app-container #portfolio-nav-shell {
+    display: flex; flex-direction: column; position: relative;
+    width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  }
+  #app-container :is(#phone-drawer-heading, #phone-drawer-actions) { flex: 0 0 auto; }
+  #app-container #phone-drawer-actions { padding-bottom: .75rem; border-bottom: 1px solid var(--menu-edge, #8884); }
+  #app-container #portfolio-nav-shell > #left-nav-scroll {
+    flex: 1 1 auto; height: auto; min-height: 0; top: auto;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
+    scrollbar-width: thin; scrollbar-gutter: stable;
+    padding-block: .8rem max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
