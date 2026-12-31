@@ -1732,7 +1732,7 @@ html.dark { color-scheme: dark; background: #000; }
 
 /* One corner system for nested portfolio surfaces. Clip the paint, not menus. */
 #app-container #left-content {
-  --portfolio-section-radius: 22px;
+  --portfolio-section-radius: 0px;
   --portfolio-subsection-radius: 18px;
   --portfolio-tile-radius: 14px;
 }
