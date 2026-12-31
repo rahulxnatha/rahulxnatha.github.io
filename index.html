@@ -97,7 +97,13 @@
     <script>
       (() => {
         let dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const explicit = new URLSearchParams(location.search).get("theme");
+        const launchParams = new URLSearchParams(location.search);
+        const explicit = launchParams.get("theme");
+        document.documentElement.classList.toggle("portfolio-glass-preview", launchParams.get("splash") === "glass");
+        const launchAside = launchParams.get("aps");
+        if (["min", "max", "closed"].includes(launchAside)) {
+          document.documentElement.classList.add("portfolio-skeleton-no-dock");
+        }
         if (explicit === "dark" || explicit === "light") {
           dark = explicit === "dark";
         } else {
@@ -137,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-glass-shimmer" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-layout-shimmer" />
   </head>
 
   <body
@@ -152,8 +158,39 @@
       </defs>
     </svg>
     <div id="loader-wrapper">
-      <div class="portfolio-splash" role="status" aria-label="Loading portfolio">
-        <span class="portfolio-splash-glass" aria-hidden="true"></span>
+      <div class="portfolio-splash-a11y" role="status">Loading portfolio</div>
+      <div class="portfolio-splash" aria-hidden="true">
+        <span class="portfolio-splash-glass"></span>
+      </div>
+      <div class="portfolio-skeleton" aria-hidden="true">
+        <div class="portfolio-skeleton-header">
+          <span class="portfolio-skeleton-block portfolio-skeleton-logo"></span>
+          <span class="portfolio-skeleton-block portfolio-skeleton-selector"></span>
+          <div class="portfolio-skeleton-actions"><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span></div>
+        </div>
+        <div class="portfolio-skeleton-layout">
+          <div class="portfolio-skeleton-nav">
+            <span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span>
+          </div>
+          <div class="portfolio-skeleton-main">
+            <div class="portfolio-skeleton-hero">
+              <span class="portfolio-skeleton-block portfolio-skeleton-avatar"></span>
+              <span class="portfolio-skeleton-block portfolio-skeleton-heading"></span>
+              <span class="portfolio-skeleton-block portfolio-skeleton-subtitle"></span>
+              <span class="portfolio-skeleton-block portfolio-skeleton-line"></span>
+              <span class="portfolio-skeleton-block portfolio-skeleton-line portfolio-skeleton-short"></span>
+            </div>
+            <div class="portfolio-skeleton-projects">
+              <span class="portfolio-skeleton-block portfolio-skeleton-section-title"></span>
+              <div class="portfolio-skeleton-cards"><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span></div>
+            </div>
+          </div>
+          <div class="portfolio-skeleton-aside">
+            <span class="portfolio-skeleton-block portfolio-skeleton-selector"></span>
+            <span class="portfolio-skeleton-block portfolio-skeleton-chat"></span>
+            <span class="portfolio-skeleton-block portfolio-skeleton-input"></span>
+          </div>
+        </div>
       </div>
     </div>
     <div id="portfolio-copy-status" class="sr-only" role="status" aria-atomic="true"></div>
@@ -216,7 +253,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.8";
+      const portfolioBuildVersion = "26.12.31.9";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
