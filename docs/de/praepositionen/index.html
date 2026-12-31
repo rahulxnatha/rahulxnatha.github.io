@@ -57,6 +57,10 @@ button{cursor:pointer}
 .word-gloss{position:absolute;z-index:1;top:100%;left:50%;width:max-content;max-width:min(9rem,30vw);transform:translate(-50%,-.15rem);opacity:0;pointer-events:none;margin-top:.22rem;color:var(--accent);font-size:clamp(.64rem,2vw,.92rem);text-align:center;transition:opacity 170ms ease,transform 190ms ease}
 .word-gloss[data-shown]{opacity:1;transform:translate(-50%,0)}
 .phrase-line{row-gap:clamp(1.35rem,3vh,2.2rem)}
+.between-actions{position:relative;height:0;display:flex;justify-content:center}
+.between-actions button{position:absolute;top:.5rem;min-height:44px;padding:.16rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font-size:.87rem;font-weight:680}
+.between-actions button:hover{background:var(--selected)}
+@media(width <= 600px){.between-actions{height:auto;margin-top:.4rem}.between-actions button{position:static}}
 .phrase-join{font-size:calc(var(--phrase-size) * .56);font-weight:685;color:var(--accent);line-height:1;padding:.1em .08em;flex:none}
 @media(width <= 600px){.phrase-line[data-between]{--phrase-size:clamp(1.4rem,6.2vw,2.55rem);gap:.15rem}.phrase-line[data-between] .phrase-word{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
@@ -381,11 +385,16 @@ function align(id){
  if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
 }
 const phraseLine=document.querySelector('.phrase-line');
+const betweenActions=document.createElement('div');betweenActions.className='between-actions';betweenActions.hidden=true;
+const betweenButton=document.createElement('button');betweenButton.type='button';betweenButton.setAttribute('aria-controls',secondKeys.map(id=>'between-slot-'+id).join(' '));
+betweenActions.append(betweenButton);phraseLine.after(betweenActions);
+let betweenChoice=null;
+betweenButton.addEventListener('click',()=>{betweenChoice=betweenButton.getAttribute('aria-expanded')!=='true';render();});
 const join=document.createElement('span');join.className='phrase-join';join.textContent='und';join.hidden=true;
 $('phrase').before(join);
 const secondSlots=secondKeys.map(id=>{
  const slot=$('word-'+baseKey(id)).parentElement.cloneNode(true);
- slot.hidden=true;
+ slot.hidden=true;slot.id='between-slot-'+id;
  for(const el of slot.querySelectorAll('[id]'))el.id=el.id.endsWith('-jump')?id+'-jump':el.id+'2';
  for(const el of slot.querySelectorAll('[aria-controls],[aria-labelledby]'))for(const attr of ['aria-controls','aria-labelledby'])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr)+'2');
  const word=slot.querySelector('.phrase-word');word.dataset.caption+=' 2';word.setAttribute('aria-expanded','false');
@@ -417,7 +426,16 @@ function fitPhrase(allowGrow){
 }
 function render(){
  const {word:p,group:g}=data.prep[selected.prep],w=value('direction');
- const plural=value('number')==='p',c=phraseCase(g,w),between=p==='zwischen';
+ const plural=value('number')==='p',c=phraseCase(g,w);
+ const isBetween=p==='zwischen';
+ if(!isBetween)betweenChoice=null;
+ const between=isBetween&&(betweenChoice??!plural);
+ betweenActions.hidden=!isBetween;
+ if(isBetween){
+  betweenButton.setAttribute('aria-expanded',String(between));
+  betweenButton.textContent=between?'− und …':'+ und …';
+  betweenButton.setAttribute('aria-label',between?'Zweite Nominalphrase entfernen':'Zweite Nominalphrase hinzufügen');
+ }
  const before=phraseLine.hasAttribute('data-between');
  phraseLine.toggleAttribute('data-between',between);join.hidden=!between;
  secondSlots.forEach(slot=>slot.hidden=!between);
