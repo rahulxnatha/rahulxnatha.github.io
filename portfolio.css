@@ -2133,20 +2133,28 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
   #app-container > header #portfolio-header-brand { opacity: 1; visibility: visible; justify-self: start; }
   #app-container > header #portfolio-header-brand img { max-width: min(100%, 150px); max-height: 32px; }
   #app-container > header #portfolio-header-leading > #header-nav-container {
-    display: flex; width: 100%; max-width: none; min-height: 44px;
-    box-sizing: border-box; padding: 0 .68rem;
+    display: flex; width: max-content; max-width: 100%; min-height: 44px;
+    justify-self: start;
+    box-sizing: border-box; padding: 0 2.86rem 0 .68rem;
     opacity: 0; visibility: hidden; pointer-events: none;
   }
   #app-container > header[data-phone-brand="nav"] #portfolio-header-brand { opacity: 0; visibility: hidden; pointer-events: none; }
   #app-container > header[data-phone-brand="nav"] #portfolio-header-leading > #header-nav-container {
     opacity: 1; visibility: visible; pointer-events: auto;
   }
-  #app-container #dynamic-breadcrumbs { max-width: calc(100% - 2.45rem); min-width: 0; margin-inline-end: 0; pointer-events: none; }
+  #app-container #header-nav-container #dynamic-breadcrumbs {
+    width: max-content; max-width: 100%; min-width: 0; overflow: hidden; margin-inline-end: 0; pointer-events: none;
+  }
+  #app-container #header-nav-container #dynamic-breadcrumbs > span:not(:has(> i)) {
+    display: block; min-width: 0; flex: 0 1 auto;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
   #app-container #nav-dropdown-btn {
     position: absolute; inset: 0; width: 100%; justify-content: flex-end;
     padding-inline: .82rem; border-radius: 999px;
   }
-  #app-container #custom-nav-menu { inset-inline: .5rem; max-width: none; }
+  #app-container #nav-dropdown-btn::before { inset-inline-start: auto; inset-inline-end: 2.25rem; }
+  #app-container #custom-nav-menu { inset-inline: .5rem auto; width: min(18rem, calc(100vw - 1rem)); max-width: none; }
   #app-container > header[data-phone-search="open"] :is(#portfolio-header-leading,#phone-header-actions) { display: none; }
   #app-container > header[data-phone-search="open"] #portfolio-search-form {
     display: flex; grid-area: 1 / 1 / 2 / -1; padding: 0 .12rem 0 .64rem;
