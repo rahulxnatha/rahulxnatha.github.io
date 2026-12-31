@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20270101-direct-phone-settings" />
+    <link rel="stylesheet" href="./portfolio.css?v=20270101-polished-phone-menu" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.2";
+      const portfolioBuildVersion = "27.01.01.3";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1306,9 +1306,15 @@
               <strong>Menu</strong>
               <button type="button" id="phone-menu-close" aria-label="Close navigation" onclick="togglePhoneNavigation(false)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <div id="phone-drawer-actions">
-              <button type="button" onclick="runPhoneDrawerAction(event, 'right')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> <span id="phone-right-action-label">Open right pane</span></button>
-              <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
+            <div id="phone-drawer-actions" role="group" aria-label="Quick actions">
+              <button type="button" class="phone-menu-action-primary" onclick="runPhoneDrawerAction(event, 'right')">
+                <span class="phone-menu-action-icon" aria-hidden="true"><i class="fa-solid fa-table-columns"></i></span>
+                <span id="phone-right-action-label">Open right pane</span>
+              </button>
+              <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')">
+                <span class="phone-menu-action-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
+                <span>Diagnostics</span><small>v${portfolioBuildVersion.split(".").pop()}</small>
+              </button>
             </div>
             <section id="phone-drawer-settings" aria-label="Settings"></section>
             <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
