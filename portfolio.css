@@ -2191,3 +2191,65 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
   }
 }
 @keyframes portfolio-phone-search-in { from { opacity: .55; } to { opacity: 1; } }
+
+
+/* Phone settings are visible in the drawer, with one tap per action. */
+@media (max-width: 639.98px) {
+  #app-container #phone-drawer-settings { border-top: 0; padding: .95rem .85rem max(1rem, env(safe-area-inset-bottom, 0px)); }
+  #app-container #phone-drawer-actions > button { text-align: center; }
+  .phone-inline-settings-title { margin: 0 0 .8rem; font-size: 1rem; font-weight: 650; color: var(--menu-ink); }
+  .phone-setting-view { margin: 0 0 .7rem; padding: 0; border: 0; }
+  .phone-setting-view legend, .phone-setting-extra legend { margin-bottom: .42rem; font-size: .82rem; color: var(--p-muted); }
+  .phone-layout-pill {
+    display: grid; grid-template-columns: 1fr 1fr; isolation: isolate; position: relative;
+    width: min(100%, 14rem); padding: .23rem; border-radius: 999px;
+    background: #e5eaf1; box-shadow: inset 0 0 0 1px #8883, inset 0 1px 4px #1111;
+  }
+  .dark .phone-layout-pill { background: #171717; }
+  .phone-layout-pill::before {
+    content: ""; position: absolute; z-index: -1; inset: .23rem auto .23rem .23rem;
+    width: calc(50% - .23rem); border-radius: 999px;
+    background: linear-gradient(160deg, var(--glass-glint), var(--glass-fill) 36%, var(--glass-fill) 72%, var(--glass-glint));
+    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px #fff4, 0 3px 12px var(--glass-shadow);
+  }
+  .phone-layout-pill[data-view="timeline"]::before { transform: translateX(100%); }
+  .phone-layout-pill label { position: relative; display: grid; place-items: center; min-width: 0; }
+  .phone-layout-pill input, .phone-setting-switch-row > input {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1;
+  }
+  .phone-layout-pill label > span {
+    display: grid; place-items: center; min-height: 44px; width: 100%; padding: .15rem .25rem;
+    border-radius: 999px; font-size: .73rem; text-align: center; color: var(--p-muted);
+  }
+  .phone-layout-pill input:checked + span { color: var(--menu-ink); font-weight: 650; }
+  .phone-setting-switch-row {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    min-height: 48px; gap: .5rem; border-top: 1px solid var(--menu-edge);
+    font-size: .88rem; color: var(--menu-ink);
+  }
+  .phone-setting-switch-track {
+    width: 2.65rem; height: 1.48rem; flex: 0 0 auto; position: relative; border-radius: 999px;
+    background: var(--menu-hover); border: 1px solid var(--menu-edge);
+  }
+  .phone-setting-switch-track::before {
+    content: ""; display: block; position: absolute; inset: .15rem auto auto .15rem;
+    width: 1.06rem; height: 1.06rem; border-radius: 50%; background: var(--p-muted);
+  }
+  .phone-setting-switch-row > input:checked + .phone-setting-switch-track { background: #304f88; border-color: #304f88; }
+  .dark .phone-setting-switch-row > input:checked + .phone-setting-switch-track { background: #7497cd; border-color: #93b2df; }
+  .phone-setting-switch-row > input:checked + .phone-setting-switch-track::before { transform: translateX(1.16rem); background: #fff; }
+  .phone-layout-pill input:focus-visible + span, .phone-setting-switch-row > input:focus-visible + .phone-setting-switch-track {
+    outline: 2px solid var(--p-focus, currentColor); outline-offset: 2px;
+  }
+  .phone-setting-extra { margin: .8rem 0 0; padding: .55rem; border: 1px solid var(--menu-edge); border-radius: .7rem; }
+  .phone-setting-extra > button { min-height: 44px; padding-inline: .6rem; border-radius: .5rem; background: var(--menu-hover); }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) .phone-layout-pill::before { transition: transform 280ms cubic-bezier(.2,.75,.25,1); }
+  #app-container:not([data-reduced-motion="true"]) .phone-setting-switch-track::before { transition: transform 160ms ease-out; }
+}
+@media (forced-colors: active) {
+  .phone-layout-pill input:checked + span, .phone-setting-switch-row > input:checked + .phone-setting-switch-track {
+    outline: 2px solid Highlight;
+  }
+}
