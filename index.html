@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-wide-section-overlay" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-pane-fold" />
   </head>
 
   <body
@@ -219,7 +219,7 @@
       }
 
       let viewMode = "default";
-      let isAsideOpenMobile = false;
+      let mobilePaneState = "closed";
       let isSettingsOpen = false;
       let isNavMenuOpen = false;
       let isInitialLoad = true;
@@ -256,7 +256,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.11";
+      const portfolioBuildVersion = "26.12.31.12";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -710,8 +710,8 @@
           aps = apsParam;
 
         // Shared tile URLs also open the details drawer on narrow screens.
-        if (["float", "max"].includes(aps) || (tileParam && getTileById(activeAsideTab) && aps === "dock")) {
-          isAsideOpenMobile = window.matchMedia("(max-width: 767px)").matches;
+        if (isPortfolioPaneMobile() && (["float", "max"].includes(aps) || (linkedId && getTileById(activeAsideTab) && aps !== "closed"))) {
+          mobilePaneState = "expanded";
         }
 
         const viewParam = params.get("view");
@@ -1113,7 +1113,7 @@ ${
           brandHtml = `<img src="${src}" alt="${appData.uiText.siteTitle}" class="h-8 max-w-[150px] object-contain">`;
         }
 
-        let dropdownMenuHtml = `<div class="flex flex-col text-left">`;
+        let dropdownMenuHtml = `<div class="flex flex-col text-left"><button type="button" class="portfolio-phone-pane-menu-item nav-menu-item w-full p-3 text-left border-b border-slate-200 dark:border-slate-700" onclick="openPortfolioPaneFromNavigation(event)">Open right pane</button>`;
         dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="scrollToNavTarget('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left">Overview (Top)</button>`;
 
         getVisibleSections().forEach((sec) => {
@@ -1158,7 +1158,6 @@ ${
                     </div>
                     
                     <div id="phone-header-actions">
-                        <button type="button" class="portfolio-pane-restore" title="Show right pane" aria-label="Show right pane" aria-controls="right-aside" onclick="showPortfolioPane()" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button>
                         <button type="button" id="phone-search-toggle" aria-label="Open search" aria-controls="portfolio-search-form" aria-expanded="false" onclick="togglePhoneSearch()">
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
                         </button>
@@ -1214,6 +1213,14 @@ ${
                                 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9h12M6 15h12"/></svg>
                             </button>
                             <div id="portfolio-pane-controls" role="group" aria-label="Right pane controls"></div>
+                            <div id="portfolio-mobile-pane-controls" role="group" aria-label="Phone right pane controls">
+                                <button type="button" id="portfolio-mobile-pane-fold" aria-controls="aside-body-wrapper" aria-expanded="true" onclick="togglePortfolioPaneFold()">
+                                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span>Fold</span>
+                                </button>
+                                <button type="button" id="portfolio-mobile-pane-close" aria-label="Close right pane" title="Close right pane" onclick="setMobilePaneState('closed',true)">
+                                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Sticky Tab Bar with Pinned Elements -->
@@ -1749,17 +1756,26 @@ ${
         if (!aside) return;
         const mobile = isPortfolioPaneMobile();
         const full = document.fullscreenElement === aside || portfolioPaneImmersive;
-        const modeHidden = aps === "closed" || (mobile && !isAsideOpenMobile);
-        aside.className = `border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left aps-${aps}`;
+        const modeHidden = mobile ? mobilePaneState === "closed" : aps === "closed";
+        const styleMode = mobile ? `mobile-pane-${mobilePaneState}` : `aps-${aps}`;
+        aside.className = `border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left ${styleMode}`;
         aside.classList.toggle("open", !modeHidden && mobile);
-        aside.classList.toggle("pane-immersive", portfolioPaneImmersive);
+        aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
-        const minimized = aps === "min";
-        document.getElementById("aside-body-wrapper").className =
-          `flex-col flex-1 overflow-hidden ${minimized ? "hidden" : "flex"} text-left`;
+        const minimized = !mobile && aps === "min";
+        const folded = mobile && mobilePaneState === "folded";
+        const body = document.getElementById("aside-body-wrapper");
+        body.className = `flex-col flex-1 overflow-hidden ${minimized || folded ? "hidden" : "flex"} text-left`;
+        body.inert = minimized || folded;
+        const foldButton = document.getElementById("portfolio-mobile-pane-fold");
+        if (foldButton) {
+          const foldLabel = folded ? "Unfold" : "Fold";
+          foldButton.setAttribute("aria-expanded", String(!folded));
+          if (foldButton.lastElementChild.textContent !== foldLabel) foldButton.lastElementChild.textContent = foldLabel;
+        }
         document.getElementById("aside-min-view").className =
           `${minimized ? "flex" : "hidden"} flex-1 items-center justify-between px-4 bg-white dark:bg-slate-800 cursor-pointer hover:bg-slate-50 dark:bg-slate-700 text-left`;
-        for (const button of document.querySelectorAll(".portfolio-pane-restore")) button.hidden = !modeHidden;
+        for (const button of document.querySelectorAll(".portfolio-pane-restore")) button.hidden = mobile || !modeHidden;
         document.getElementById("portfolio-pane-grip").hidden = mobile || aps !== "float";
         const status = document.getElementById("portfolio-pane-mode");
         const title = full ? "Full screen" : ({dock:"Docked",float:"Floating",max:"Maximized",min:"Minimized",closed:"Hidden"})[aps];
@@ -1780,9 +1796,30 @@ ${
       }
 
       function showPortfolioPane() {
-        if (isPortfolioPaneMobile()) isAsideOpenMobile = true;
+        if (isPortfolioPaneMobile()) return setMobilePaneState("expanded", true);
         setAsideState(aps === "closed" || aps === "min" ? "dock" : aps);
         focusPortfolioPaneControl("hide");
+      }
+
+      function openPortfolioPaneFromNavigation(event) {
+        event.stopPropagation();
+        toggleNavMenu(null, false);
+        showPortfolioPane();
+      }
+
+      function setMobilePaneState(state, moveFocus = false) {
+        if (!["expanded", "folded", "closed"].includes(state)) return;
+        mobilePaneState = state;
+        syncPortfolioPaneMode();
+        if (!moveFocus) return;
+        if (state === "closed") {
+          const menuId = matchMedia("(max-width: 639.98px)").matches ? "phone-menu-toggle" : "nav-dropdown-btn";
+          document.getElementById(menuId)?.focus({preventScroll:true});
+        } else document.getElementById("portfolio-mobile-pane-fold")?.focus({preventScroll:true});
+      }
+
+      function togglePortfolioPaneFold() {
+        setMobilePaneState(mobilePaneState === "folded" ? "expanded" : "folded");
       }
 
       function clampPortfolioPanePosition(x, y) {
@@ -1830,6 +1867,7 @@ ${
       }
 
       async function runPortfolioPaneAction(action) {
+        if (isPortfolioPaneMobile()) return;
         const aside = document.getElementById("right-aside");
         if (!aside) return;
         if (action === "fullscreen") {
@@ -2821,8 +2859,6 @@ updateVerifyButtonState();
         trigger.setAttribute("aria-expanded", String(open));
         trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
         if (open) {
-          const right = document.getElementById("phone-right-action-label");
-          if (right) right.textContent = isAsideOpenMobile ? "Close right pane" : "Open right pane";
           document.getElementById("phone-menu-close")?.focus({ preventScroll: true });
         } else if (wasOpen && restore) {
           trigger.focus({ preventScroll: true });
@@ -2860,9 +2896,7 @@ updateVerifyButtonState();
         event.stopPropagation();
         togglePhoneNavigation(false);
         if (action === "right") {
-          if (!isAsideOpenMobile && (aps === "closed" || aps === "min")) aps = "dock";
-          toggleMobileAside();
-          if (isAsideOpenMobile) focusPortfolioPaneControl("hide");
+          showPortfolioPane();
         } else if (action === "settings") toggleSettings(true);
         else if (action === "diagnostics") openPortfolioDiagnostics();
       }
@@ -3297,11 +3331,6 @@ updateVerifyButtonState();
         }
       }
 
-      function toggleMobileAside() {
-        if (!isAsideOpenMobile) return showPortfolioPane();
-        setAsideState("closed");
-      }
-
       function togglePillDropdown(event, dropdownId) {
         toggleCustomDropdown(event, dropdownId);
       }
@@ -3504,8 +3533,9 @@ updateVerifyButtonState();
       }
 
       function tileClicked(tileId) {
-        const wasHidden = aps === "closed" || aps === "min" || (isPortfolioPaneMobile() && !isAsideOpenMobile);
-        if (aps === "closed" || aps === "min") aps = "dock";
+        const mobile = isPortfolioPaneMobile();
+        const wasHidden = aps === "closed" || aps === "min";
+        if (!mobile && wasHidden) aps = "dock";
         previewTabId = null; // Instantly lock it in
 
         clearTimeout(hoverTimeoutId);
@@ -3523,7 +3553,7 @@ updateVerifyButtonState();
           .forEach((el) => el.classList.remove("is-focused-wrapper"));
 
         // If the user clicks a tile that is already the official active tab, toggle it off
-        if (!wasHidden && activeAsideTab === tileId && openTabs.includes(tileId)) {
+        if (!mobile && !wasHidden && activeAsideTab === tileId && openTabs.includes(tileId)) {
           // Deactivate the tile, keep the tab open, switch to chatbot
           activeAsideTab = "chatbot";
           updateAsideUI();
@@ -3536,16 +3566,22 @@ updateVerifyButtonState();
       }
 
       function openTab(tabId) {
+        const mobile = isPortfolioPaneMobile();
+        if (mobile && activeAsideTab === tabId && openTabs.includes(tabId) && mobilePaneState !== "expanded") {
+          setMobilePaneState("expanded");
+          updateTileHighlights();
+          return;
+        }
         const asideContent = document.getElementById("aside-content");
         if (asideContent) {
           asideContent.style.transition = "none";
           asideContent.style.opacity = "1";
         }
 
-        if (aps === "closed" || aps === "min") aps = "dock";
+        if (mobile) mobilePaneState = "expanded";
+        else if (aps === "closed" || aps === "min") aps = "dock";
         if (!openTabs.includes(tabId)) openTabs.push(tabId);
         activeAsideTab = tabId;
-        isAsideOpenMobile = true;
 
         const path = findTilePath(tabId);
         let needsReRender = false;
@@ -3624,8 +3660,6 @@ updateVerifyButtonState();
           if (document.fullscreenElement?.id === "right-aside") document.exitFullscreen().catch(() => {});
         }
         aps = newState;
-        if (newState === "closed") isAsideOpenMobile = false;
-        else if (isPortfolioPaneMobile()) isAsideOpenMobile = true;
         // Keep tab contents and scroll position mounted while switching layouts.
         if (previewTabId) {
           previewTabId = null;
@@ -3876,7 +3910,7 @@ updateVerifyButtonState();
           portfolioSearchScroll = pane.scrollTop;
           portfolioSearchIndex = buildPortfolioSearchIndex(getVisibleSections());
           if (aps === "max") setAsideState("dock");
-          if (window.innerWidth < 768 && isAsideOpenMobile) toggleMobileAside();
+          if (isPortfolioPaneMobile() && mobilePaneState !== "closed") setMobilePaneState("closed");
         }
         if (clear) clear.hidden = false;
         results.hidden = false;
@@ -4098,7 +4132,7 @@ updateVerifyButtonState();
         portfolioTimelineJumpYear = year;
         clearPortfolioSearch(false, false);
         if (aps === "max") aps = "dock";
-        if (window.innerWidth < 768) isAsideOpenMobile = false;
+        if (isPortfolioPaneMobile()) mobilePaneState = "closed";
         if (changingView) setViewMode("timeline");
         else renderApp();
 
@@ -4259,7 +4293,7 @@ updateVerifyButtonState();
         togglePhoneNavigation(false);
         clearPortfolioSearch(false, false);
         toggleNavMenu(null, false);
-        if (window.innerWidth < 768 && isAsideOpenMobile) toggleMobileAside();
+        if (isPortfolioPaneMobile() && mobilePaneState !== "closed") setMobilePaneState("closed");
 
         if (viewMode === "timeline" && targetId !== "top") {
           viewMode = "default";
