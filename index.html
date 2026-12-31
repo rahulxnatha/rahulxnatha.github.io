@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.27.36";
+      const portfolioBuildVersion = "26.12.31.1";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -522,7 +522,7 @@
         }
 
         if (trimmed.match(/\.(jpeg|jpg|gif|png|webp|svg)$/i)) {
-          return `<img src="${trimmed}" class="w-full max-h-[400px] object-cover bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 relative z-10 pointer-events-none">`;
+          return `<img src="${trimmed}" alt="" class="w-full max-h-[400px] object-cover bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 relative z-10 pointer-events-none">`;
         }
 
         const driveData = parseDriveLink(trimmed);
@@ -622,6 +622,11 @@
         const apsParam = params.get("aps");
         if (apsParam && ["dock", "min", "max", "closed"].includes(apsParam))
           aps = apsParam;
+
+        // Shared tile URLs also open the details drawer on narrow screens.
+        if (tileParam && getTileById(activeAsideTab) && aps !== "min" && aps !== "closed") {
+          isAsideOpenMobile = window.matchMedia("(max-width: 767px)").matches;
+        }
 
         const viewParam = params.get("view");
         if (viewParam && ["default", "timeline"].includes(viewParam))
@@ -1372,39 +1377,10 @@ ${
 
         return (
           heroHTML +
-          renderSelectedPortfolioWork() +
           `<div id="left-content-dynamic" class="text-left w-full"></div>` +
           footerHTML +
           `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-tiles"></div></section>`
         );
-      }
-
-      function renderSelectedPortfolioWork() {
-        return `
-          <section id="portfolio-selected-work" aria-labelledby="portfolio-selected-work-title">
-            <div class="portfolio-selected-inner">
-              <h2 id="portfolio-selected-work-title">Selected work</h2>
-              <div class="portfolio-selected-grid">
-                <article class="portfolio-search-tile">
-                  <p class="portfolio-search-path">Shared expenses</p>
-                  <h3>Split: make group settlements easier to follow</h3>
-                  <p>I built a browser app for groups to log shared expenses and see who needs to pay whom. It puts the amount and the breakdown together, and lets a group share the settlement on WhatsApp.</p>
-                  <div class="portfolio-selected-links"><a href="/split/">Open Split <span aria-hidden="true">↗</span></a></div>
-                </article>
-                <article class="portfolio-search-tile">
-                  <p class="portfolio-search-path">Language learning</p>
-                  <h3>German Learning Resources</h3>
-                  <p>I built a website for learning German through practice. <strong>Nomen</strong> helps learners look up articles and plurals, and <strong>Verben</strong> lets them compare verb forms. The <strong>Prepositional Phrase Builder</strong> updates endings as learners change words, and <strong>Doghouse Quest</strong> turns the difference between <em>Wo?</em> and <em>Wohin?</em> into a game.</p>
-                  <p><strong>Mini quizzes</strong> give instant feedback, the <strong>A2 Speaking Studio</strong> offers prompts to practise aloud, and a public <strong>Goethe Exam Calendar</strong> puts A1–B2 exam dates and registration windows in one place. The site adapts to phones, tablets, laptops and large classroom displays.</p>
-                  <div class="portfolio-selected-links">
-                    <a href="https://rahulxnatha.github.io/docs?id=de.siic.shared">Explore German Learning Resources <span aria-hidden="true">↗</span></a>
-                    <a href="/docs/demo/">Try the free demos <span aria-hidden="true">↗</span></a>
-                    <a href="/docs/de/goethe/">View exam dates <span aria-hidden="true">↗</span></a>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </section>`;
       }
 
       function renderCategorizedView() {
