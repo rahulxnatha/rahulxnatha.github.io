@@ -1,34 +1,22 @@
 
-      /* Sleek Modern Scrollbars */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 9999px;
-      }
-
-      .dark ::-webkit-scrollbar-thumb {
-        background: #475569;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-      }
-
-      .dark ::-webkit-scrollbar-thumb:hover {
-        background: #64748b;
-      }
-
-      ::-webkit-scrollbar-corner {
-        background: transparent;
-      }
+/* One scrollbar palette, including panes, menu lists and dialog content.
+   Native overlay timing is left to the OS on touch devices. */
+html { --portfolio-scroll-thumb: #7a8594; --portfolio-scroll-hover: #536276; }
+html.dark { --portfolio-scroll-thumb: #747d89; --portfolio-scroll-hover: #a0a9b6; }
+@media (not (forced-colors: active)) {
+  :where(html, body, #app-container, #app-container *) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--portfolio-scroll-thumb) transparent;
+  }
+}
+@supports not (scrollbar-color: gray transparent) {
+  @media (not (forced-colors: active)) {
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--portfolio-scroll-thumb); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--portfolio-scroll-hover); }
+  }
+}
 
       .no-scrollbar::-webkit-scrollbar {
         display: none;
@@ -453,8 +441,6 @@ html.dark { color-scheme: dark; background: #000; }
 .dark #app-container #layout-slider { background: linear-gradient(160deg, var(--glass-glint), var(--glass-fill) 36%, var(--glass-fill) 72%, var(--glass-glint)); }
 .dark #app-container #top img { border-color: #303030; }
 .dark #app-container .nav-sub-container > .absolute.inset-0 { background-color: #0c0c0cdb; }
-.dark ::-webkit-scrollbar-thumb { background-color: #414141; }
-.dark ::-webkit-scrollbar-thumb:hover { background-color: #626262; }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   #left-nav .left-nav-active, .dark #left-nav .left-nav-active,
   #app-container #layout-slider, .dark #app-container #layout-slider { background: var(--p-surface); outline: 1px solid currentColor; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1301,35 +1287,11 @@ html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
 
 #portfolio-overview-photo[hidden], #portfolio-overview-overlay[hidden] { display: none !important; }
 /* Expose the moving canvas through controls without changing their geometry or focus borders. */
-#app-container { --wall-control-rgb: 255 255 255; --wall-thumb-rgb: 30 45 69; }
-.dark #app-container { --wall-control-rgb: 9 12 22; --wall-thumb-rgb: 214 231 246; }
+#app-container { --wall-control-rgb: 255 255 255; }
+.dark #app-container { --wall-control-rgb: 9 12 22; }
 @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) {
-    scrollbar-color: rgb(var(--wall-thumb-rgb) / .53) transparent;
-  }
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) ::-webkit-scrollbar-track,
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) ::-webkit-scrollbar-corner { background: transparent; }
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) ::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--wall-thumb-rgb) / .53);
-    border-color: transparent;
-  }
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--wall-thumb-rgb) / .72);
-  }
   #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"])
-    :is(#portfolio-search-form,#layout-view-pill,#header-nav-container,#chat-input,#social-platform) {
-    background-color: rgb(var(--wall-control-rgb) / .49);
-    --search-active-fill: rgb(var(--wall-control-rgb) / .66);
-  }
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #portfolio-search-form:focus-within {
-    background-color: var(--search-active-fill);
-  }
-  #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"]) #layout-slider {
-    background: linear-gradient(165deg, rgb(255 255 255 / .23), rgb(var(--wall-control-rgb) / .18) 65%, rgb(255 255 255 / .11));
-  }
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    #app-container:is([data-portfolio-wallpaper="waves"],[data-portfolio-wallpaper="orbit"])
-      :is(#portfolio-search-form,#header-nav-container,#layout-slider,#chat-input,#social-platform) {
+    :is(#portfolio-search-form,#header-nav-container,#layout-slider,#chat-input,#social-platform) {
       -webkit-backdrop-filter: blur(5px) saturate(135%);
       backdrop-filter: blur(5px) saturate(135%);
     }
@@ -1361,15 +1323,6 @@ html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
 }
 @media (max-width: 639.98px) {
   #app-container #custom-nav-menu { top: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)); }
-}
-#app-container :where(#left-nav-scroll,#left-content,#aside-content,#chat-window,#settings-menu,#custom-nav-menu,.pill-dropdown-content,#portfolio-search-suggestions,#portfolio-diagnostics-values) {
-  scrollbar-width: thin;
-}
-@media (not (forced-colors: active)) {
-  #app-container { scrollbar-color: rgb(var(--wall-thumb-rgb) / .48) transparent; }
-  #app-container :where(#left-nav-scroll,#left-content,#aside-content,#chat-window,#settings-menu,#custom-nav-menu,.pill-dropdown-content,#portfolio-search-suggestions)::-webkit-scrollbar { width: 8px; height: 8px; }
-  #app-container ::-webkit-scrollbar-track { background: transparent; }
-  #app-container ::-webkit-scrollbar-thumb { background: rgb(var(--wall-thumb-rgb) / .48); border-radius: 999px; }
 }
 #app-container #portfolio-version-badge {
   padding: .18rem .36rem;
