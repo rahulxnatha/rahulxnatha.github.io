@@ -1355,14 +1355,6 @@ html.dark { color-scheme: dark; background: #000; }
     background-color: rgb(var(--live-surface) / .43);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    #app-container #right-aside .chat-bubble > div {
-      background-color: rgb(var(--live-surface) / .67);
-      border: 1px solid var(--menu-edge);
-      color: var(--menu-ink);
-      box-shadow: inset 0 1px 0 var(--menu-highlight);
-      -webkit-backdrop-filter: blur(12px) saturate(135%);
-      backdrop-filter: blur(12px) saturate(135%);
-    }
     #app-container #right-aside #portfolio-chat-composer {
       -webkit-backdrop-filter: blur(13px);
       backdrop-filter: blur(13px);
@@ -1777,3 +1769,72 @@ html.dark { color-scheme: dark; background: #000; }
   display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:auto; padding-top:.35rem;
 }
 #portfolio-selected-work a { color: var(--menu-ink); text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+
+/* Virtual Rahul: tinted acrylic with mirrored iOS-style message tails. */
+#app-container #right-aside #chat-window {
+  --vr-in: 242 246 250;
+  --vr-out: 203 240 221;
+  --vr-in-ink: #182437;
+  --vr-out-ink: #16382c;
+}
+html.dark #app-container #right-aside #chat-window {
+  --vr-in: 47 57 72;
+  --vr-out: 25 83 66;
+  --vr-in-ink: #f3f7fa;
+  --vr-out-ink: #f2fff7;
+}
+#app-container #right-aside .chat-bubble > div {
+  --vr-rgb: var(--vr-in);
+  --vr-text: var(--vr-in-ink);
+  --vr-alpha: 1;
+  --vr-fill: rgb(var(--vr-rgb) / var(--vr-alpha));
+  position: relative;
+  isolation: isolate;
+  max-width: min(86%, 46rem);
+  padding: .58rem .85rem;
+  border: 0;
+  border-radius: 17px 17px 17px 5px;
+  background: var(--vr-fill);
+  color: var(--vr-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .08);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#app-container #right-aside .chat-bubble.justify-end > div {
+  --vr-rgb: var(--vr-out);
+  --vr-text: var(--vr-out-ink);
+  border-radius: 17px 17px 5px 17px;
+}
+#app-container #right-aside .chat-bubble > div::after {
+  content: "";
+  position: absolute;
+  inline-size: 10px;
+  block-size: 15px;
+  bottom: 0;
+  left: -8px;
+  pointer-events: none;
+  background: var(--vr-fill);
+  --vr-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 15'%3E%3Cpath d='M10 0H8C8 6 6 11 1 13.4C.2 13.8 .6 15 1.7 15C5.3 15 8.5 13.7 10 10Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--vr-tail) center / 100% 100% no-repeat;
+  mask: var(--vr-tail) center / 100% 100% no-repeat;
+}
+#app-container #right-aside .chat-bubble.justify-end > div::after {
+  left: auto;
+  right: -8px;
+  transform: scaleX(-1);
+}
+#app-container #right-aside .chat-bubble a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #app-container #right-aside .chat-bubble > div { --vr-alpha: .76; }
+    #app-container #right-aside .chat-bubble > div,
+    #app-container #right-aside .chat-bubble > div::after {
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+      backdrop-filter: blur(12px) saturate(125%);
+    }
+  }
+}
+@media (forced-colors: active) {
+  #app-container #right-aside .chat-bubble > div { border: 1px solid CanvasText; }
+  #app-container #right-aside .chat-bubble > div::after { display: none; }
+}
