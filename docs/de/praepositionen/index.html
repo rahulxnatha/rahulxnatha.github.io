@@ -59,9 +59,11 @@ button{cursor:pointer}
 .phrase-line{row-gap:clamp(1.35rem,3vh,2.2rem)}
 .between-actions{position:relative;height:0;display:flex;justify-content:center}
 .between-actions button{position:absolute;top:.5rem;min-height:44px;padding:.16rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font-size:.87rem;font-weight:680}
-.between-actions button:hover{background:var(--selected)}
+.between-actions button:hover,.between-inline:hover{background:var(--selected)}
+.between-inline{flex:none;inline-size:44px;block-size:44px;margin-inline-start:.42rem;display:inline-grid;place-items:center;border:1px solid var(--accent);border-radius:50%;background:var(--card);color:var(--accent);font-size:1.4rem;font-weight:680;line-height:1}
+@media(width <= 600px){.phrase-slot:has(>.between-inline){grid-template-columns:minmax(0,1fr) auto}}
 @media(width <= 600px){.between-actions{height:auto;margin-top:.4rem}.between-actions button{position:static}}
-.phrase-join{font-size:calc(var(--phrase-size) * .56);font-weight:685;color:var(--accent);line-height:1;padding:.1em .08em;flex:none}
+.phrase-join{font-size:var(--phrase-size);font-weight:685;color:var(--accent);line-height:1;padding:.1em .08em;flex:none}
 @media(width <= 600px){.phrase-line[data-between]{--phrase-size:clamp(1.4rem,6.2vw,2.55rem);gap:.15rem}.phrase-line[data-between] .phrase-word{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
 
@@ -429,12 +431,22 @@ function render(){
  const plural=value('number')==='p',c=phraseCase(g,w);
  const isBetween=p==='zwischen';
  if(!isBetween)betweenChoice=null;
- const between=isBetween&&(betweenChoice??!plural);
- betweenActions.hidden=!isBetween;
+ const between=isBetween&&betweenChoice===true;
+ // A singular group normally names one reference point. A plural can name both.
+ const needsReference=isBetween&&!between&&!plural;
+ const priorPlacement=betweenButton.classList.contains('between-inline');
+ const target=needsReference?$('word-noun').parentElement:betweenActions;
+ if(betweenButton.parentElement!==target){
+  const heldFocus=document.activeElement===betweenButton;
+  target.append(betweenButton);
+  if(heldFocus&&isBetween)requestAnimationFrame(()=>betweenButton.focus({preventScroll:true}));
+ }
+ betweenButton.classList.toggle('between-inline',needsReference);
+ betweenActions.hidden=!isBetween||needsReference;
  if(isBetween){
   betweenButton.setAttribute('aria-expanded',String(between));
-  betweenButton.textContent=between?'− und …':'+ und …';
-  betweenButton.setAttribute('aria-label',between?'Zweite Nominalphrase entfernen':'Zweite Nominalphrase hinzufügen');
+  betweenButton.textContent=between?'− und …':needsReference?'+':'+ und …';
+  betweenButton.setAttribute('aria-label',between?'Zweite Nominalphrase entfernen':needsReference?'Zweiten Bezug für „zwischen“ hinzufügen':'Zweite Nominalphrase hinzufügen');
  }
  const before=phraseLine.hasAttribute('data-between');
  phraseLine.toggleAttribute('data-between',between);join.hidden=!between;
@@ -481,7 +493,7 @@ function render(){
   }
   button.setAttribute('aria-label',button.dataset.caption+': '+(words[i]||'nicht gewählt'));
  }
- if(moves||before!==between||!phraseLine.hasAttribute('data-one-line'))fitPhrase(!active);
+ if(moves||before!==between||priorPlacement!==needsReference||!phraseLine.hasAttribute('data-one-line'))fitPhrase(!active);
  if(movingElements.length){
   movingElements.forEach(el=>positionAnimations.get(el)?.cancel());
   const to=movingElements.map(el=>el.getBoundingClientRect());
@@ -493,7 +505,7 @@ function render(){
    }));
   });
  }
- if((moves||before!==between)&&active)place(active,true);
+ if((moves||before!==between||priorPlacement!==needsReference)&&active)place(active,true);
  if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
  for(const [id,d] of Object.entries(dials)){
   const kind=baseKey(id),ctx=id.endsWith('2')?second:first;
