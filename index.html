@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.11";
+      const portfolioBuildVersion = "27.01.01.12";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -980,6 +980,10 @@
           panel.dataset.wallpaper = portfolioWallpaper;
           panel.innerHTML = `
               <h2 class="phone-inline-settings-title">Settings</h2>
+              <button type="button" id="phone-settings-chat" aria-controls="right-aside" onclick="runPhoneDrawerAction(event, 'chat')" class="flex min-h-[44px] w-full items-center gap-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-left text-sm font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+                <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                <span>Chat with Virtual Rahul</span>
+              </button>
               <fieldset class="phone-setting-view">
                 <legend>Content view</legend>
                 <div id="phone-layout-view-pill" class="phone-layout-pill">
@@ -3045,9 +3049,12 @@ updateVerifyButtonState();
 
       function runPhoneDrawerAction(event, action) {
         event.stopPropagation();
-        togglePhoneNavigation(false);
+        togglePhoneNavigation(false, action !== "chat");
         if (action === "right") showPortfolioPane();
-        else if (action === "diagnostics") openPortfolioDiagnostics();
+        else if (action === "chat") {
+          openTab("chatbot");
+          document.getElementById("portfolio-mobile-pane-fold")?.focus({preventScroll:true});
+        } else if (action === "diagnostics") openPortfolioDiagnostics();
       }
 
       function syncPortfolioHeaderHeight() {
