@@ -2017,3 +2017,24 @@ html.dark #app-container #right-aside #chat-window {
   #app-container #right-aside #aside-body-wrapper, #portfolio-mobile-pane-controls svg { transition: none; }
 }
 html #app-container[data-reduced-motion="true"] :is(#right-aside,#right-aside #aside-body-wrapper,#portfolio-mobile-pane-controls svg) { transition: none; }
+
+
+/* Capture just the right pane, not the whole page, for desktop window expansion. */
+@media (min-width: 768px) {
+  #app-container #right-aside:is(.aps-dock,.aps-max) { transition: none; }
+}
+html.portfolio-pane-view-transition::view-transition-group(root),
+html.portfolio-pane-view-transition::view-transition-old(root),
+html.portfolio-pane-view-transition::view-transition-new(root) { animation: none; }
+html.portfolio-pane-view-transition::view-transition-old(root) { opacity: 0; }
+html.portfolio-pane-view-transition::view-transition-group(portfolio-right-pane) {
+  animation-duration: 265ms;
+  animation-timing-function: cubic-bezier(.22,.75,.25,1);
+  z-index: 1;
+}
+html.portfolio-pane-view-transition::view-transition-image-pair(portfolio-right-pane) { overflow: clip; }
+html.portfolio-pane-view-transition::view-transition-old(portfolio-right-pane),
+html.portfolio-pane-view-transition::view-transition-new(portfolio-right-pane) {
+  animation-duration: 235ms;
+  animation-timing-function: ease-in-out;
+}
