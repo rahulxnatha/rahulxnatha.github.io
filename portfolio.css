@@ -2085,3 +2085,57 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
     padding-block: .8rem max(1.5rem, env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* One portfolio dropdown treatment. Placement and width stay appropriate to their trigger. */
+#app-container :is(#header-nav-container,.custom-dropdown-wrapper > button[aria-controls],.portfolio-footer-dropdown > button[aria-controls],.pill-dropdown-container > button[aria-controls]),
+#app-container #settings-menu .custom-dropdown-wrapper > button[aria-controls] {
+  min-block-size: 2.3rem;
+  border: 1px solid var(--menu-edge); border-radius: 999px;
+  background-color: var(--menu-solid); color: var(--menu-ink);
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 6px var(--menu-shadow);
+  font-size: .84rem; font-weight: 500;
+}
+#app-container :is(#nav-dropdown-btn,.custom-dropdown-wrapper > button[aria-controls],.portfolio-footer-dropdown > button[aria-controls],.pill-dropdown-container > button[aria-controls]):focus-visible {
+  outline: 2px solid var(--p-focus, currentColor); outline-offset: 2px;
+}
+#app-container :is(#nav-dropdown-btn,.custom-dropdown-wrapper > button[aria-controls],.portfolio-footer-dropdown > button[aria-controls],.pill-dropdown-container > button[aria-controls]) .fa-chevron-down {
+  color: inherit; font-size: .68rem; opacity: .75;
+}
+#app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions) {
+  padding: .3rem; border: 1px solid var(--menu-edge); border-radius: 1rem;
+  background-color: var(--menu-solid); color: var(--menu-ink);
+  box-shadow: inset 0 1px 0 var(--menu-highlight), 0 14px 34px var(--menu-shadow);
+  scrollbar-width: thin;
+}
+#app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions)
+  :is(.nav-menu-item,.dropdown-item,.portfolio-suggestion),
+#app-container .pill-dropdown-content > button {
+  display: flex; align-items: center; gap: .35rem; width: 100%;
+  min-block-size: 2.5rem; padding: .5rem .7rem;
+  border: 0; border-radius: .65rem; background: transparent;
+  color: var(--menu-ink); font-size: .875rem; font-weight: 500; line-height: 1.35;
+  text-align: start; overflow-wrap: anywhere;
+}
+#app-container #custom-nav-menu .portfolio-dropdown-subitem { padding-inline-start: 1.18rem; }
+#app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions)
+  :is(.nav-menu-item,.dropdown-item,.portfolio-suggestion):is(:hover,:focus-visible),
+#app-container .pill-dropdown-content > button:is(:hover,:focus-visible) { background-color: var(--menu-hover); }
+#app-container :is(#custom-nav-menu,.custom-dropdown,#portfolio-search-suggestions)
+  :is(.nav-menu-item.text-secondary,.dropdown-item[data-selected="true"],.portfolio-suggestion[aria-selected="true"]) {
+  background-color: var(--menu-selected); font-weight: 650;
+}
+@media (max-width: 767.98px), (any-pointer: coarse) {
+  #app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions)
+    :is(.nav-menu-item,.dropdown-item,.portfolio-suggestion),
+  #app-container .pill-dropdown-content > button { min-block-size: 44px; }
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+    #app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions) {
+      background-color: var(--menu-glass);
+      -webkit-backdrop-filter: blur(16px) saturate(115%);
+      backdrop-filter: blur(16px) saturate(115%);
+    }
+  }
+}
