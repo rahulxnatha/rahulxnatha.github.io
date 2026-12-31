@@ -949,7 +949,6 @@ html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
   #app-container > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 3.15rem 2.8rem; padding-block: .3rem; height: var(--portfolio-search-header-height); column-gap: .5rem; }
   #portfolio-search-form { grid-column: 1 / -1; grid-row: 2; place-self: center; width: min(100%, 32rem); min-width: 0; }
   #portfolio-header-actions { grid-column: 2; grid-row: 1; }
-  #main-wrapper { padding-top: var(--portfolio-search-header-height); }
   #left-nav-scroll { top: var(--portfolio-search-header-height); height: calc(100vh - var(--portfolio-search-header-height)); }
   #right-aside.aps-max, #settings-menu { top: var(--portfolio-search-header-height); }
   .tile-wrapper.is-focused-wrapper::before { top: var(--portfolio-search-header-height); }
@@ -1302,14 +1301,14 @@ html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
   }
 }
 
-/* The viewport, not stacked height calculations, defines the pane bottoms. */
-#app-container > #main-wrapper {
-  position: fixed;
-  inset: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)) 0 0;
-  height: auto;
-  min-height: 0;
-  padding: 0;
-  align-items: stretch;
+/* Desktop keeps an independently positioned workspace; phones use normal sibling rows. */
+#app-container > #main-wrapper { min-height: 0; padding: 0; align-items: stretch; }
+@media (min-width: 768px) {
+  #app-container > #main-wrapper {
+    position: fixed;
+    inset: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)) 0 0;
+    height: auto;
+  }
 }
 #app-container :is(#left-nav,#left-content,#right-aside,#aside-body-wrapper,#aside-content) { min-block-size: 0; }
 #app-container #left-nav-scroll { position: relative; top: auto; height: 100%; }
@@ -2333,21 +2332,23 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
 }
 
 
-/* Mobile uses one shell with separate header and scroll rows, not two fixed boxes. */
+/* The phone header and workspace are in-flow siblings with no inset or gap between them. */
 @media (max-width: 767.98px) {
   #app-container:has(> header) {
-    position: fixed; inset: 0; display: grid;
-    grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
-    width: 100%; height: auto; min-height: 0; overflow: hidden;
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    width: 100%; height: auto; min-height: 0;
+    gap: 0; padding: 0; margin: 0; overflow: hidden;
   }
   #app-container:has(> header) > header {
-    grid-area: 1 / 1; position: relative; inset: auto;
+    position: relative; inset: auto; flex: 0 0 auto; margin: 0;
   }
   #app-container:has(> header) > #main-wrapper {
-    grid-area: 2 / 1; position: relative; inset: auto;
-    height: auto; min-height: 0; isolation: isolate; overflow: hidden;
+    position: relative; inset: auto; flex: 1 1 0%;
+    height: auto; min-height: 0; width: 100%; margin: 0; padding: 0;
+    isolation: isolate; overflow: hidden;
   }
   #app-container:has(> header) > #main-wrapper > #left-content {
-    min-height: 0; max-height: 100%; overflow-anchor: none;
+    min-height: 0; max-height: 100%; margin: 0; padding: 0; overflow-anchor: none;
   }
+  #app-container > #portfolio-layout-diagnostics:not([open]) { display: none; }
 }
