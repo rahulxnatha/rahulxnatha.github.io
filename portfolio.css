@@ -2233,20 +2233,17 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
 }
 
 
-/* A compact menu surface under the phone's hamburger, not a full-height rail. */
+/* Full-height phone drawer within the viewport area below the header. */
 @media (max-width: 639.98px) {
   #app-container > #main-wrapper > #left-nav {
-    --phone-menu-edge-gap: .55rem;
-    --phone-menu-top: .38rem;
-    inset-block: var(--phone-menu-top) auto;
-    inset-inline: max(var(--phone-menu-edge-gap), env(safe-area-inset-left, 0px)) auto;
-    display: flex; flex-direction: column; height: auto; min-height: 0;
-    width: min(19.25rem, calc(100% - 1.1rem));
-    max-height: calc(100% - var(--phone-menu-top) - max(.55rem, env(safe-area-inset-bottom, 0px)));
-    padding: 0; border: 1px solid var(--menu-edge); border-radius: 1.2rem;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    display: flex; flex-direction: column; height: 100%; min-height: 0;
+    width: min(20rem, calc(100% - 40px)); max-height: 100%;
+    padding: 0; border: 0; border-inline-end: 1px solid var(--menu-edge); border-radius: 0;
     background: var(--menu-solid); color: var(--menu-ink);
     box-shadow: inset 0 1px 0 var(--menu-highlight), 0 16px 44px var(--menu-shadow);
-    overflow: hidden; opacity: 0; transform: translateX(calc(-100% - var(--phone-menu-edge-gap)));
+    overflow: hidden; opacity: 0; transform: translateX(-100%);
     transform-origin: top left; visibility: hidden; pointer-events: none;
     transition: transform 230ms cubic-bezier(.22,.75,.25,1), opacity 170ms ease, visibility 0s 230ms;
   }
