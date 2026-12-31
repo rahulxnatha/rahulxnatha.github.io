@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.8";
+      const portfolioBuildVersion = "27.01.01.9";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -849,7 +849,14 @@
       function renderApp(refreshSection = false) {
         const container = document.getElementById("app-container");
         const hash = window.location.hash;
-        container.dataset.phoneNav = "closed";
+        const keepPhoneMenu = hash !== "#admin" && isPortfolioCompactHeader() &&
+          container.dataset.phoneNav === "open" && !!document.getElementById("main-wrapper");
+        if (!keepPhoneMenu) {
+          container.dataset.phoneNav = "closed";
+          const phoneToggle = document.getElementById("phone-menu-toggle");
+          phoneToggle?.setAttribute("aria-expanded", "false");
+          phoneToggle?.setAttribute("aria-label", "Open navigation");
+        }
         isSettingsOpen = false;
         isNavMenuOpen = false;
         container.dataset.reducedMotion = String(reduceAnimations);
