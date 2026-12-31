@@ -459,7 +459,7 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container #layout-slider, .dark #app-container #layout-slider { background: var(--p-surface); outline: 1px solid currentColor; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* Typographic splash, independent of Tailwind and with no forced wait. */
+/* Acrylic tile splash. Its exit is tied to page readiness, not the intro. */
 #loader-wrapper {
   position: fixed; inset: 0; z-index: 101;
   display: grid; place-items: center;
@@ -471,13 +471,48 @@ html.dark { color-scheme: dark; background: #000; }
 .dark #loader-wrapper { background: #000; color: #f5f5f5; --splash-muted: #a0a0a0; }
 #loader-wrapper.is-ready { opacity: 0; pointer-events: none; }
 .portfolio-splash { display: grid; justify-items: center; gap: .55rem; max-width: 100%; }
-.portfolio-splash-kicker {
-  color: var(--splash-muted);
-  font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+.portfolio-splash-grid {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: clamp(6rem, 20vw, 8.25rem);
+  aspect-ratio: 1.18;
+  gap: .38rem;
+  --tile-glint: #fff;
+  --tile-fill: #dae2eb;
+  --tile-edge: #8998ab69;
+  --tile-shadow: #52637e26;
 }
-#loader-main-text {
-  font-size: clamp(2.35rem, 8.5vw, 4.5rem);
-  font-weight: 650; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance;
+.dark .portfolio-splash-grid {
+  --tile-glint: #5e6776;
+  --tile-fill: #1c232d;
+  --tile-edge: #b1c4df52;
+  --tile-shadow: #0008;
+}
+.portfolio-splash-tile {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--tile-edge);
+  border-radius: .7rem;
+  background: linear-gradient(145deg, var(--tile-glint), var(--tile-fill) 65%);
+  box-shadow: inset 0 1px 0 #fff3, 0 .32rem 1.05rem var(--tile-shadow);
+  --tile-x: .74rem;
+  --tile-y: -.64rem;
+}
+.portfolio-splash-tile:first-child { grid-row: span 2; --tile-x: -.9rem; --tile-y: .27rem; }
+.portfolio-splash-tile:last-child { --tile-x: .74rem; --tile-y: .64rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-splash-tile { animation: portfolio-tile-snap 370ms cubic-bezier(.2,.72,.26,1) both; }
+  .portfolio-splash-tile:nth-child(2) { animation-delay: 52ms; }
+  .portfolio-splash-tile:nth-child(3) { animation-delay: 104ms; }
+}
+@keyframes portfolio-tile-snap {
+  from { opacity: .28; transform: translate(var(--tile-x), var(--tile-y)) scale(.87); }
+  78% { opacity: 1; transform: translate(0, 0) scale(1.035); }
+  to { opacity: 1; transform: none; }
+}
+@media (forced-colors: active) {
+  .portfolio-splash-tile { border-color: CanvasText; background: Canvas; }
 }
 .portfolio-splash-status { margin-top: .7rem; color: var(--splash-muted); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) {
