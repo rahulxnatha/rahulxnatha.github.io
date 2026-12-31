@@ -2092,3 +2092,24 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
     }
   }
 }
+
+
+/* Let the mobile page pass behind the acrylic header, rather than clipping at its edge. */
+@media (max-width: 767.98px) {
+  #app-container > #main-wrapper {
+    --portfolio-under-header: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
+    inset-block-start: 0;
+  }
+  #app-container > #main-wrapper > #left-content {
+    padding-block-start: var(--portfolio-under-header);
+    scroll-padding-block-start: var(--portfolio-under-header);
+  }
+}
+@media (max-width: 639.98px) {
+  /* The navigation drawer and its scrim stay below the header, independent of the page. */
+  #app-container > #main-wrapper > :is(#left-nav, #phone-menu-scrim) {
+    inset-block-start: var(--portfolio-under-header);
+    inset-block-end: 0;
+    height: auto;
+  }
+}
