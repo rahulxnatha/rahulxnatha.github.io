@@ -2113,3 +2113,73 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
     height: auto;
   }
 }
+
+
+/* Compact header: the intro logo, section pill and search share one stable row. */
+#portfolio-search-exit, #phone-drawer-settings { display: none; }
+@media (max-width: 639.98px) {
+  #app-container > header {
+    box-sizing: border-box; height: var(--portfolio-search-header-height, 3.625rem);
+    grid-template-rows: minmax(0, 1fr); align-items: center;
+    padding-block: 5px; row-gap: 0;
+  }
+  #app-container > header #portfolio-header-leading {
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    grid-column: 1; grid-row: 1; align-items: center; min-height: 44px; min-width: 0;
+  }
+  #portfolio-header-leading > :is(#portfolio-header-brand,#header-nav-container) {
+    grid-area: 1 / 1; min-width: 0;
+  }
+  #app-container > header #portfolio-header-brand { opacity: 1; visibility: visible; justify-self: start; }
+  #app-container > header #portfolio-header-brand img { max-width: min(100%, 150px); max-height: 32px; }
+  #app-container > header #portfolio-header-leading > #header-nav-container {
+    display: flex; width: 100%; max-width: none; min-height: 44px;
+    box-sizing: border-box; padding: 0 .68rem;
+    opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  #app-container > header[data-phone-brand="nav"] #portfolio-header-brand { opacity: 0; visibility: hidden; pointer-events: none; }
+  #app-container > header[data-phone-brand="nav"] #portfolio-header-leading > #header-nav-container {
+    opacity: 1; visibility: visible; pointer-events: auto;
+  }
+  #app-container #dynamic-breadcrumbs { max-width: calc(100% - 2.45rem); min-width: 0; margin-inline-end: 0; pointer-events: none; }
+  #app-container #nav-dropdown-btn {
+    position: absolute; inset: 0; width: 100%; justify-content: flex-end;
+    padding-inline: .82rem; border-radius: 999px;
+  }
+  #app-container #custom-nav-menu { inset-inline: .5rem; max-width: none; }
+  #app-container > header[data-phone-search="open"] :is(#portfolio-header-leading,#phone-header-actions) { display: none; }
+  #app-container > header[data-phone-search="open"] #portfolio-search-form {
+    display: flex; grid-area: 1 / 1 / 2 / -1; padding: 0 .12rem 0 .64rem;
+    height: 44px; min-height: 44px; width: 100%; box-sizing: border-box; gap: .14rem;
+  }
+  #app-container > header[data-phone-search="open"] #portfolio-search-form > #portfolio-search-clear { display: none; }
+  #app-container > header[data-phone-search="open"] #portfolio-search-form > #portfolio-search-exit {
+    display: inline-grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+    padding: 0; border-radius: 999px; color: var(--menu-ink);
+  }
+  #portfolio-search-exit svg { width: 21px; height: 21px; }
+  #app-container > header[data-phone-search="open"] #portfolio-search-input { min-width: 0; flex: 1 1 auto; }
+  #app-container #left-nav > #portfolio-nav-shell > #left-nav-scroll,
+  #app-container > header #settings-menu { display: none; }
+  #app-container #phone-drawer-settings:not([hidden]) {
+    display: block; flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: .8rem .75rem max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+  #app-container #phone-drawer-settings .custom-dropdown:not(.hidden) {
+    position: relative; inset: auto; margin-top: .3rem; max-height: 12rem; overflow: auto;
+  }
+  #app-container > #main-wrapper > #left-nav { inset-block-start: var(--portfolio-under-header, 3.625rem); }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+  #app-container:not([data-reduced-motion="true"]) > header #portfolio-header-brand {
+    transition: opacity 190ms ease, visibility 0s 190ms;
+  }
+  #app-container:not([data-reduced-motion="true"]) > header #portfolio-header-leading > #header-nav-container {
+    transition: opacity 230ms ease 60ms, visibility 0s;
+  }
+  #app-container:not([data-reduced-motion="true"]) > header[data-phone-search="open"] #portfolio-search-form {
+    animation: portfolio-phone-search-in 150ms ease-out both;
+  }
+}
+@keyframes portfolio-phone-search-in { from { opacity: .55; } to { opacity: 1; } }
