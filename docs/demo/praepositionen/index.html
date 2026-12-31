@@ -57,6 +57,8 @@ button{cursor:pointer}
 .word-gloss{position:absolute;z-index:1;top:100%;left:50%;width:max-content;max-width:min(9rem,30vw);transform:translate(-50%,-.15rem);opacity:0;pointer-events:none;margin-top:.22rem;color:var(--accent);font-size:clamp(.64rem,2vw,.92rem);text-align:center;transition:opacity 170ms ease,transform 190ms ease}
 .word-gloss[data-shown]{opacity:1;transform:translate(-50%,0)}
 .phrase-line{row-gap:clamp(1.35rem,3vh,2.2rem)}
+.phrase-join{font-size:calc(var(--phrase-size) * .56);font-weight:685;color:var(--accent);line-height:1;padding:.1em .08em;flex:none}
+@media(width <= 600px){.phrase-line[data-between]{--phrase-size:clamp(1.4rem,6.2vw,2.55rem);gap:.15rem}.phrase-line[data-between] .phrase-word{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
 
 .docs-bar{z-index:5;gap:.65rem}
@@ -92,12 +94,12 @@ button{cursor:pointer}
 /* Align option starts with the first letter in the phrase. */
 .wheel-popover .wheel button{container-type:inline-size;align-items:flex-start;text-align:left;padding-inline-start:var(--word-start,.55rem);padding-inline-end:.55rem}
 .wheel-popover .reel-word,.wheel-popover .reel-category{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
-#panel-art .wheel button,#panel-adj .wheel button{align-items:center;text-align:center;padding-inline-start:max(.45rem,calc(2 * var(--word-mid,50%) - 100% + .45rem));padding-inline-end:max(.45rem,calc(100% - 2 * var(--word-mid,50%) + .45rem))}
-#panel-art .reel-word,#panel-art .reel-category,#panel-adj .reel-word,#panel-adj .reel-category{text-align:center}
-#panel-art .wheel button[aria-pressed=true] .reel-category,#panel-adj .wheel button[aria-pressed=true] .reel-category{inset-inline-start:var(--word-mid,50%);inset-inline-end:auto;transform:translateX(-50%);max-width:calc(2 * min(var(--word-mid,50%),100% - var(--word-mid,50%)) - .9rem)}
-#panel-noun .wheel button{align-items:flex-end;text-align:right;padding-inline-start:.55rem;padding-inline-end:var(--word-end,.55rem)}
-#panel-noun .reel-word,#panel-noun .reel-category{text-align:right}
-#panel-noun .wheel button[aria-pressed=true] .reel-category{inset-inline-start:.55rem;inset-inline-end:var(--word-end,.55rem)}
+:is(#panel-art,#panel-art2) .wheel button,:is(#panel-adj,#panel-adj2) .wheel button{align-items:center;text-align:center;padding-inline-start:max(.45rem,calc(2 * var(--word-mid,50%) - 100% + .45rem));padding-inline-end:max(.45rem,calc(100% - 2 * var(--word-mid,50%) + .45rem))}
+:is(#panel-art,#panel-art2) .reel-word,:is(#panel-art,#panel-art2) .reel-category,:is(#panel-adj,#panel-adj2) .reel-word,:is(#panel-adj,#panel-adj2) .reel-category{text-align:center}
+:is(#panel-art,#panel-art2) .wheel button[aria-pressed=true] .reel-category,:is(#panel-adj,#panel-adj2) .wheel button[aria-pressed=true] .reel-category{inset-inline-start:var(--word-mid,50%);inset-inline-end:auto;transform:translateX(-50%);max-width:calc(2 * min(var(--word-mid,50%),100% - var(--word-mid,50%)) - .9rem)}
+:is(#panel-noun,#panel-noun2) .wheel button{align-items:flex-end;text-align:right;padding-inline-start:.55rem;padding-inline-end:var(--word-end,.55rem)}
+:is(#panel-noun,#panel-noun2) .reel-word,:is(#panel-noun,#panel-noun2) .reel-category{text-align:right}
+:is(#panel-noun,#panel-noun2) .wheel button[aria-pressed=true] .reel-category{inset-inline-start:.55rem;inset-inline-end:var(--word-end,.55rem)}
 .wheel-popover .reel-word{font-size:clamp(16px,calc((100cqi - 2px) / var(--reel-em,1)),var(--phrase-size))}
 .wheel-popover .wheel button[aria-pressed=true] .reel-word{visibility:hidden}
 .wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;inset-inline-start:var(--word-start,.55rem);inset-inline-end:.55rem;}
@@ -233,7 +235,7 @@ if(!DEMO)try{
  if(!Array.isArray(payload?.headers)||!Array.isArray(payload?.data)||!payload.data.length)throw Error('Lizenz nicht bestätigt');
 }catch{deny('DOCS konnte den Zugriff für diesen Browser nicht bestätigen.');return;}
 // Verified snapshot of the vocabulary tabs, used only until the licensed Apps Script feed is connected.
-const sheetSnapshot={"Präpositionen":[["für","a","for","",""],["mit","d","with","",""],["wegen","g","because of","",""],["in","w","in","into",""]],"Artikel":[["def","Bestimmt","a","den","die","das","die","the"],["ind","Unbestimmt","a","einen","eine","ein","","a"],["def","Bestimmt","d","dem","der","dem","den","the"],["ind","Unbestimmt","d","einem","einer","einem","","a"],["def","Bestimmt","g","des","der","des","der","the"],["ind","Unbestimmt","g","eines","einer","eines","","a"],["none","Ohne Artikel","","","","","",""]],"Adjektive":[["klein","small"],["neu","new"],["ruhig","quiet"]],"Nomen-Vorschau":[["Hund","m","Hundes","Hunde","dog","","","Hunden","dogs"],["Schule","f","Schule","Schulen","school","","","Schulen","schools"],["Haus","n","Hauses","Häuser","house","","","Häusern","houses"]],"Regionale Varianten":[]};
+const sheetSnapshot={"Präpositionen":[["zwischen","w","between","between",""],["für","a","for","",""],["mit","d","with","",""],["wegen","g","because of","",""],["in","w","in","into",""]],"Artikel":[["def","Bestimmt","a","den","die","das","die","the"],["ind","Unbestimmt","a","einen","eine","ein","","a"],["def","Bestimmt","d","dem","der","dem","den","the"],["ind","Unbestimmt","d","einem","einer","einem","","a"],["def","Bestimmt","g","des","der","des","der","the"],["ind","Unbestimmt","g","eines","einer","eines","","a"],["none","Ohne Artikel","","","","","",""]],"Adjektive":[["klein","small"],["neu","new"],["ruhig","quiet"]],"Nomen-Vorschau":[["Hund","m","Hundes","Hunde","dog","","","Hunden","dogs"],["Schule","f","Schule","Schulen","school","","","Schulen","schools"],["Haus","n","Hauses","Häuser","house","","","Häusern","houses"]],"Regionale Varianten":[]};
 try{
  if(!DEMO&&Object.hasOwn(payload,'wheels')){if(!payload.wheels)throw Error('Wortdaten fehlen');wheelData=payload.wheels;}else wheelData=sheetSnapshot;
  const required=['Präpositionen','Artikel','Adjektive','Nomen-Vorschau','Regionale Varianten'];
@@ -304,6 +306,9 @@ const data={
  adj:adjectives.map(([word])=>word),noun:nounPool
 };
 const selected={prep:Math.max(0,data.prep.findIndex(p=>p.word==='in')),art:0,adj:adjectives.length>1?1:0,noun:Math.max(0,demoNouns.findIndex(n=>n[0]==='Haus'))};
+const secondKeys=['art2','adj2','noun2'],baseKey=id=>id.replace(/2$/,'');
+data.art2=data.art;data.adj2=data.adj;data.noun2=data.noun;
+selected.art2=0;selected.adj2=0;selected.noun2=Math.max(0,demoNouns.findIndex(n=>n[0]==='Hund'));
 const dials={},wordAnimations={},positionAnimations=new Map();
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const audioStatus=$('voice-status'),speaker=$('speak');
@@ -343,11 +348,22 @@ function reelWidth(word){
  return reelWidths.get(word);
 }
 function align(id){
- const d=dials[id],top=selected[id]*rowHeight(d);
+ const d=dials[id];if(!d||!d.box.clientHeight)return;
+ const top=selected[id]*rowHeight(d);
  if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
 }
 const phraseLine=document.querySelector('.phrase-line');
-const phraseSlots=[...phraseLine.querySelectorAll('.phrase-slot')];
+const join=document.createElement('span');join.className='phrase-join';join.textContent='und';join.hidden=true;
+$('phrase').before(join);
+const secondSlots=secondKeys.map(id=>{
+ const slot=$('word-'+baseKey(id)).parentElement.cloneNode(true);
+ slot.hidden=true;
+ for(const el of slot.querySelectorAll('[id]'))el.id=el.id.endsWith('-jump')?id+'-jump':el.id+'2';
+ for(const el of slot.querySelectorAll('[aria-controls],[aria-labelledby]'))for(const attr of ['aria-controls','aria-labelledby'])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr)+'2');
+ const word=slot.querySelector('.phrase-word');word.dataset.caption+=' 2';word.setAttribute('aria-expanded','false');
+ $('phrase').before(slot);return slot;
+});
+const phraseSlots=[...phraseLine.querySelectorAll('.phrase-slot,.phrase-join')];
 function fitPhrase(allowGrow){
  const style=phraseLine.style;
  if(mobileLayout.matches){phraseLine.removeAttribute('data-one-line');style.removeProperty('--phrase-fit');return;}
@@ -357,8 +373,9 @@ function fitPhrase(allowGrow){
  if(allowGrow)style.removeProperty('--phrase-fit');
  phraseLine.setAttribute('data-one-line','');
  const gap=parseFloat(getComputedStyle(phraseLine).columnGap)||0;
- const fixed=speaker.offsetWidth+phraseSlots.length*gap;
- const need=()=>phraseSlots.reduce((sum,slot)=>sum+slot.getBoundingClientRect().width,0);
+ const slots=phraseSlots.filter(slot=>!slot.hidden);
+ const fixed=speaker.offsetWidth+slots.length*gap;
+ const need=()=>slots.reduce((sum,slot)=>sum+slot.getBoundingClientRect().width,0);
  const words=need();
  if(words+fixed<=budget-2)return;
  const font=parseFloat(getComputedStyle(word).fontSize);
@@ -371,22 +388,40 @@ function fitPhrase(allowGrow){
  if(need()+fixed>budget)phraseLine.removeAttribute('data-one-line');
 }
 function render(){
- const priorArticle=selected.art;
  const {word:p,group:g}=data.prep[selected.prep],w=value('direction');
- const plural=value('number')==='p',item=data.noun[selected.noun],adj=data.adj[selected.adj];
- if(plural&&selected.art===1)selected.art=2;
- if(needsGenitiveDeterminer(g,data.art[selected.art].key,adj))selected.art=0;
- const article=data.art[selected.art].key;
+ const plural=value('number')==='p',c=g==='w'?(w==='to'?'a':'d'):g,between=p==='zwischen';
+ const before=phraseLine.hasAttribute('data-between');
+ phraseLine.toggleAttribute('data-between',between);join.hidden=!between;
+ secondSlots.forEach(slot=>slot.hidden=!between);
+ if(between&&!dials.art2){for(const id of secondKeys)mountDial(id);}
+ if(!between&&active?.endsWith('2'))closeWheel(false);
+ const context=suffix=>{
+  const artId='art'+suffix,item=data['noun'+suffix][selected['noun'+suffix]],adj=data['adj'+suffix][selected['adj'+suffix]];
+  const genus=plural?3:'mfn'.indexOf(regionalNoun(item)[1]),prior=selected[artId];
+  if(plural&&selected[artId]===1)selected[artId]=2;
+  if(needsGenitiveDeterminer(g,data[artId][selected[artId]].key,adj))selected[artId]=0;
+  if(prior!==selected[artId])requestAnimationFrame(()=>align(artId));
+  const article=data[artId][selected[artId]].key;
+  const result=build(suffix?'':p,g,w,article,adj,item,plural);
+  const nounWord=$('word-noun'+suffix),adjective=adj&&adj+result.e;
+  nounWord.title=result.uncertain?'This noun form could not be verified.':'';
+  nounWord.toggleAttribute('data-unverified',result.uncertain);
+  return {item,adj,genus,article,result,adjective};
+ };
+ const first=context(''),second=between?context('2'):null,{result}=first;
+ if(between&&!before)requestAnimationFrame(()=>secondKeys.forEach(align));
+ const phrase=second?result.phrase+' und '+second.result.phrase:result.phrase;
  $('direction').disabled=g!=='w';
- const result=build(p,g,w,article,adj,item,plural),{phrase}=result;
- speaker.disabled=result.uncertain;speaker.title=result.uncertain?'Diese Kasusform ist nicht belegt.':'Phrase vorlesen';
- $('word-noun').title=result.uncertain?'Diese Kasusform ist nicht belegt.':'';
- const words=[p,result.a,adj&&adj+result.e,result.word];
- const wordButtons=Object.keys(data).map(id=>$('word-'+id));
+ const uncertain=result.uncertain||Boolean(second?.result.uncertain);
+ speaker.disabled=uncertain;speaker.title=uncertain?'This noun form could not be verified.':'Phrase vorlesen';
+ 
+ const wordKeys=['prep','art','adj','noun',...(between?secondKeys:[])];
+ const words=[p,result.a,first.adjective,result.word,...(second?[second.result.a,second.adjective,second.result.word]:[])];
+ const wordButtons=wordKeys.map(id=>$('word-'+id));
  const moves=words.some((w,i)=>(w||'—')!==wordButtons[i].textContent);
  const movingElements=moves&&!reduceMotion.matches&&$('phrase').textContent?[...wordButtons,speaker]:[];
  const from=movingElements.map(el=>el.getBoundingClientRect());
- for(const [i,id] of Object.keys(data).entries()){
+ for(const [i,id] of wordKeys.entries()){
   const button=$('word-'+id),value=words[i]||'—';
   if(button.textContent!==value){
    button.textContent=value;
@@ -400,7 +435,7 @@ function render(){
   }
   button.setAttribute('aria-label',button.dataset.caption+': '+(words[i]||'nicht gewählt'));
  }
- if(moves||!phraseLine.hasAttribute('data-one-line'))fitPhrase(!active);
+ if(moves||before!==between||!phraseLine.hasAttribute('data-one-line'))fitPhrase(!active);
  if(movingElements.length){
   movingElements.forEach(el=>positionAnimations.get(el)?.cancel());
   const to=movingElements.map(el=>el.getBoundingClientRect());
@@ -412,16 +447,18 @@ function render(){
    }));
   });
  }
- if(priorArticle!==selected.art)requestAnimationFrame(()=>align('art'));
- if(moves&&active)place(active,true);
+ if((moves||before!==between)&&active)place(active,true);
  if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
  for(const [id,d] of Object.entries(dials)){
+  const kind=baseKey(id),ctx=id.endsWith('2')?second:first;
+  if(!ctx)continue;
+  const {item,adj,genus,article,result}=ctx;
   let indices;
-  if(id==='noun'){
+  if(kind==='noun'){
    const signature=result.c+':'+plural+':'+region;
-   if(d.signature===signature){indices=[...new Set([d.last,selected.noun])].filter(Number.isInteger);}
+   if(d.signature===signature){indices=[...new Set([d.last,selected[id]])].filter(Number.isInteger);}
    else{d.signature=signature;indices=d.buttons.map((_,i)=>i);}
-   d.last=selected.noun;
+   d.last=selected[id];
   }else indices=d.buttons.map((_,i)=>i);
   for(const i of indices){
    const b=d.buttons[i];
@@ -432,15 +469,15 @@ function render(){
     detail=v.group==='w'?'Wechselpräposition · '+(w==='to'?'Akkusativ':'Dativ'):cases[v.group];
     if(v.note)detail+=' · '+v.note;
    }
-   if(id==='art'){
+   if(kind==='art'){
     const bare=needsGenitiveDeterminer(g,v.key,adj);
     disabled=(v.key==='ind'&&plural)||bare;
     t=disabled?'—':build(p,g,w,v.key,adj,item,plural).a||'—';detail=bare?'Ohne Artikel: mit Adjektiv':v.name;
    }
-   if(id==='adj'){
+   if(kind==='adj'){
     t=v?v+build(p,g,w,article,v,item,plural).e:'—';detail=v?'Adjektiv':'Ohne Adjektiv';
    }
-   if(id==='noun'){
+   if(kind==='noun'){
     const form=build(p,g,w,article,adj,v,plural);t=form.word;
     detail=[({m:'Maskulin',f:'Feminin',n:'Neutrum'})[regionalNoun(v)[1]],plural?'Plural':'Singular',form.uncertain?'Kasusform nicht belegt':''].filter(Boolean).join(' · ');
    }
@@ -495,40 +532,44 @@ function mountDial(id,replace=false){
   if(buttons[i]?.disabled)align(id);
  },155);},{passive:true});
 }
-for(const id of Object.keys(data))mountDial(id);
+for(const id of ['prep','art','adj','noun'])mountDial(id);
 function setNounMode(){
- const previous=data.noun[selected.noun],plural=value('number')==='p';
- const keys=new Set();
- data.noun=nounPool.filter(n=>{
+ const plural=value('number')==='p',keys=new Set();
+ const list=nounPool.filter(n=>{
   if(plural?!n[3]:!n[0])return false;
-  const k=plural?[n[0],n[1],n[3]].join(':'):[n[1],n[0]].join(':');
-  if(keys.has(k))return false;keys.add(k);return true;
+  const key=plural?[n[0],n[1],n[3]].join(':'):[n[1],n[0]].join(':');
+  if(keys.has(key))return false;keys.add(key);return true;
  });
- const ri=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]&&(!plural||n[3]===previous[3]));
- const stem=data.noun.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]);
- selected.noun=ri>=0?ri:stem>=0?stem:Math.min(selected.noun,data.noun.length-1);
- mountDial('noun',true);render();align('noun');align('art');
+ for(const id of ['noun','noun2']){
+  const previous=data[id][selected[id]];data[id]=list;
+  const ri=list.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]&&(!plural||n[3]===previous[3]));
+  const stem=list.findIndex(n=>n[0]===previous?.[0]&&n[1]===previous?.[1]);
+  selected[id]=ri>=0?ri:stem>=0?stem:Math.max(0,Math.min(selected[id],list.length-1));
+  if(dials[id])mountDial(id,true);
+ }
+ render();for(const id of Object.keys(dials))align(id);
 }
 $('number').addEventListener('change',setNounMode);
 $('direction').addEventListener('change',render);
 let active=null,mode='',hideTimer=0,pointerMode=false,scrollingUntil=0;
 const glossTimers={};
 function gloss(id){
- const prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
+ const kind=baseKey(id),prep=data.prep[selected.prep],plural=value('number')==='p',direction=value('direction');
  if(id==='prep'){
   return (prep.group==='w'&&direction==='to'&&prep.toGloss)||prep.gloss;
  }
- if(id==='art'){
-  const chosen=data.art[selected.art].key;
-  if(chosen==='def')return data.art[selected.art].gloss;
+ if(kind==='art'){
+  const chosen=data[id][selected[id]].key;
+  if(chosen==='def')return data[id][selected[id]].gloss;
   if(chosen==='ind'){
-   const next=data.adj[selected.adj]?adjectives[selected.adj][1]:data.noun[selected.noun][4];
+   const suffix=id.endsWith('2')?'2':'',a=selected['adj'+suffix];
+   const next=data['adj'+suffix][a]?adjectives[a][1]:data['noun'+suffix][selected['noun'+suffix]][4];
    return /^[aeiou]/i.test(next)?'an':'a';
   }
   return '';
  }
- if(id==='adj')return data.adj[selected.adj]?adjectives[selected.adj][1]:'';
- const noun=data.noun[selected.noun];return (plural&&noun[8])||noun[4]||'';
+ if(kind==='adj')return data[id][selected[id]]?adjectives[selected[id]][1]:'';
+ const noun=data[id][selected[id]];return (plural&&noun[8])||noun[4]||'';
 }
 function hideGloss(id){clearTimeout(glossTimers[id]);$('gloss-'+id).removeAttribute('data-shown');}
 function flashGloss(id){
@@ -554,7 +595,7 @@ function place(id,layout=false){
  const textRect=range.getBoundingClientRect(),origin=slot.left+box.offsetLeft-boxRect.left;
  const start=origin+textRect.left,end=origin+textRect.right;
  const centeredX=anchor.left+(anchor.width-width)/2;
- const x=Math.max(8,Math.min(innerWidth-width-8,id==='noun'?Math.max(centeredX,end-width+8):id==='prep'?Math.min(centeredX,start-8):centeredX));
+ const x=Math.max(8,Math.min(innerWidth-width-8,baseKey(id)==='noun'?Math.max(centeredX,end-width+8):id==='prep'?Math.min(centeredX,start-8):centeredX));
  panel.style.setProperty('--reel-width',width+'px');
  panel.style.setProperty('--row',row+'px');
  panel.style.setProperty('--panel-x',x+'px');
@@ -586,7 +627,7 @@ function openWheel(id,kind){
 function delayClose(id){
  clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(active===id&&mode==='hover'&&!trigger(id).parentElement.matches(':hover'))closeWheel();},Math.max(155,scrollingUntil-performance.now()));
 }
-for(const id of Object.keys(dials)){
+for(const id of Object.keys(data)){
  const button=trigger(id),panel=popover(id),slot=button.parentElement;
  let drag=null,blockSwipeClickUntil=0;
  button.addEventListener('pointerdown',e=>{
@@ -744,7 +785,7 @@ $('noun-jump').addEventListener('input',e=>{
   const d=dials.noun;selected.noun=index;render();align('noun');d.wheelTarget=null;
  }
 });
-for(const id of ['prep','art']){
+for(const id of ['prep','art','art2']){
  const search=$(id+'-jump');
  search.addEventListener('focus',()=>{if(active===id)mode='keyboard';});
  search.addEventListener('input',()=>{
