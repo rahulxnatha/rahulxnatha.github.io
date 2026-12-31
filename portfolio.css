@@ -1950,23 +1950,41 @@ html.dark #app-container #right-aside #chat-window {
     transition: opacity 140ms ease;
   }
 }
+#portfolio-mobile-pane-controls, #app-container .portfolio-phone-pane-menu-item { display: none; }
 @media (max-width: 767.98px) {
-  #app-container #right-aside:not(.aps-closed) {
-    position: fixed; z-index: 58; inset: auto 0 0; width: 100%; max-width: none; min-width: 0; min-height: 0;
-    height: min(78dvh, calc(100dvh - var(--portfolio-header-actual, 4rem)));
-    border: 1px solid var(--menu-edge, #8885); border-radius: 1rem 1rem 0 0;
-    overflow: hidden; transform: translateY(100%); visibility: hidden; pointer-events: none;
+  #app-container .portfolio-phone-pane-menu-item { display: block; min-height: 44px; }
+  #app-container #right-aside.mobile-pane-closed { display: none; }
+  #app-container #right-aside:is(.mobile-pane-expanded,.mobile-pane-folded) {
+    position: fixed; z-index: 58;
+    width: auto; max-width: none; min-width: 0; min-height: 0;
+    overflow: hidden; transform: none; visibility: visible; pointer-events: auto;
   }
-  #app-container #right-aside.open { transform: none; visibility: visible; pointer-events: auto; }
-  #app-container #right-aside.aps-max { height: calc(100dvh - var(--portfolio-header-actual, 4rem)); border-radius: 0; }
-  #app-container #right-aside.aps-float {
-    inset: auto .55rem max(.55rem, env(safe-area-inset-bottom, 0px)); width: auto; height: min(64dvh, 34rem);
-    border-radius: 1rem; box-shadow: 0 14px 44px #0005;
+  #app-container #right-aside.mobile-pane-expanded {
+    inset: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem)) 0 0;
+    height: auto; border-radius: 0; border-width: 0;
   }
-  #app-container #right-aside.aps-min { height: 3.5rem; }
-  #portfolio-pane-toolbar { padding: .18rem .4rem .18rem .75rem; }
-  #portfolio-pane-controls button, #app-container .portfolio-pane-restore { min-width: 44px; min-height: 44px; }
-  #right-aside:not(.aps-float) #aside-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #app-container #right-aside.mobile-pane-folded {
+    inset: auto max(.65rem, env(safe-area-inset-right, 0px)) max(.65rem, env(safe-area-inset-bottom, 0px)) max(.65rem, env(safe-area-inset-left, 0px));
+    height: auto; max-width: 39rem; margin-inline: auto;
+    border: 1px solid var(--menu-edge, #8885); border-radius: 1.45rem;
+    box-shadow: 0 10px 32px #0005;
+  }
+  #app-container #right-aside.mobile-pane-folded #aside-body-wrapper { display: none; }
+  #portfolio-pane-toolbar { padding: .2rem .45rem; }
+  #portfolio-pane-mode, #portfolio-pane-controls, #portfolio-pane-grip { display: none !important; }
+  #portfolio-mobile-pane-controls { display: flex; margin-inline-start: auto; align-items: center; gap: .28rem; }
+  #portfolio-mobile-pane-controls button {
+    display: inline-flex; justify-content: center; align-items: center; gap: .35rem;
+    min-width: 44px; min-height: 44px; padding: 0 .65rem; border-radius: 999px;
+    border: 1px solid var(--menu-edge, #8885); background: var(--menu-glass, transparent);
+    color: var(--menu-ink, inherit); font-size: .8rem;
+  }
+  #portfolio-mobile-pane-controls button:hover { background: var(--menu-selected, #8883); }
+  #portfolio-mobile-pane-controls button:focus-visible { outline: 2px solid var(--p-focus, currentColor); outline-offset: 1px; }
+  #portfolio-mobile-pane-controls svg { width: 1.05rem; height: 1.05rem; }
+  #portfolio-mobile-pane-fold[aria-expanded="false"] svg { transform: rotate(180deg); }
+  #app-container #right-aside.mobile-pane-folded .portfolio-pane-tabs { border-bottom: 0; }
+  #right-aside.mobile-pane-expanded #aside-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 #app-container #right-aside:is(:fullscreen,.pane-immersive) {
   position: fixed; inset: 0; z-index: 120; margin: 0;
