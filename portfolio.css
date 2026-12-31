@@ -539,6 +539,79 @@ html.dark { color-scheme: dark; background: #000; }
   .portfolio-splash::before, .portfolio-splash-glass::before, .portfolio-splash-glass::after { display: none; }
 }
 
+/* Match the portfolio's first view instead of showing a generic loading badge. */
+.portfolio-splash-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
+.portfolio-glass-preview #loader-wrapper .portfolio-skeleton { display: none; }
+.portfolio-skeleton {
+  position: absolute; inset: 0; overflow: hidden;
+  display: grid; grid-template-rows: 3.625rem minmax(0,1fr);
+  background: #f8f9fb;
+  --sk-surface: #fff; --sk-edge: #e0e5ec; --sk-block: #e1e5eb; --sk-glint: #f8faff;
+  --sk-gutter: clamp(1rem,3vw,3rem);
+}
+.dark .portfolio-skeleton {
+  background: #080808;
+  --sk-surface: #111; --sk-edge: #292929; --sk-block: #252525; --sk-glint: #474747;
+}
+.portfolio-skeleton-header {
+  display: flex; align-items: center; gap: clamp(.65rem,2vw,1.5rem);
+  padding-inline: var(--sk-gutter); background: var(--sk-surface);
+  border-bottom: 1px solid var(--sk-edge);
+}
+.portfolio-skeleton-block {
+  display: block; min-width: 0; border-radius: .42rem;
+  background-color: var(--sk-block);
+}
+.portfolio-skeleton-logo { width: clamp(4.6rem,12vw,8rem); height: 1.35rem; }
+.portfolio-skeleton-selector { width: clamp(5rem,17vw,10rem); height: 1.75rem; border-radius: 999px; }
+.portfolio-skeleton-actions { display: flex; gap: .6rem; margin-left: auto; }
+.portfolio-skeleton-actions .portfolio-skeleton-block { width: 1.8rem; height: 1.8rem; border-radius: 50%; }
+.portfolio-skeleton-layout { display: flex; min-width: 0; min-height: 0; text-align: left; }
+.portfolio-skeleton-nav, .portfolio-skeleton-aside { display: none; background: var(--sk-surface); }
+.portfolio-skeleton-main { flex: 1; min-width: 0; }
+.portfolio-skeleton-hero {
+  padding: clamp(2.75rem,6vw,5.25rem) var(--sk-gutter);
+  border-bottom: 1px solid var(--sk-edge);
+}
+.portfolio-skeleton-avatar { width: clamp(7.5rem,13vw,10rem); aspect-ratio: 1; border-radius: 41% 59% 48% 52%; margin-bottom: 1.8rem; }
+.portfolio-skeleton-heading { width: min(100%, 24rem); height: clamp(2rem,5vw,3.25rem); margin-bottom: .85rem; }
+.portfolio-skeleton-subtitle { width: min(60%, 15rem); height: 1.12rem; margin-bottom: 1.5rem; }
+.portfolio-skeleton-line { width: min(92%, 30rem); height: .75rem; margin-top: .65rem; }
+.portfolio-skeleton-short { width: min(68%, 23rem); }
+.portfolio-skeleton-projects { padding: clamp(2.25rem,5vw,4.5rem) var(--sk-gutter); }
+.portfolio-skeleton-section-title { width: min(55%, 12rem); height: 1.45rem; margin-bottom: 1.4rem; }
+.portfolio-skeleton-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .8rem; }
+.portfolio-skeleton-cards .portfolio-skeleton-block { height: 8rem; border-radius: .875rem; }
+@media (min-width: 768px) {
+  .portfolio-skeleton { grid-template-rows: 4rem minmax(0,1fr); }
+  html:not(.portfolio-skeleton-no-dock) .portfolio-skeleton-aside {
+    display: flex; flex: 0 0 clamp(17rem,29vw,26.25rem); flex-direction: column; gap: 1.5rem; padding: 1rem;
+    border-left: 1px solid var(--sk-edge);
+  }
+  .portfolio-skeleton-chat { height: 3.2rem; width: 77%; border-radius: .95rem; }
+  .portfolio-skeleton-input { height: 2.5rem; border-radius: 999px; margin-top: auto; }
+}
+@media (width >= calc(36rem + 2 * clamp(1rem, 3vw, 3rem) + 2 * clamp(.75rem, 2.5vw, 1.5rem) + clamp(10.75rem, 17vw, 16.25rem) + clamp(17rem, 29vw, 26.25rem))) {
+  .portfolio-skeleton-nav { display: flex; flex: 0 0 clamp(10.75rem,17vw,16.25rem); flex-direction: column; gap: 1.15rem; padding: 1.6rem 1rem; border-right: 1px solid var(--sk-edge); }
+  .portfolio-skeleton-nav .portfolio-skeleton-block { width: 74%; height: .8rem; }
+  .portfolio-skeleton-nav .portfolio-skeleton-block:nth-child(even) { width: 58%; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portfolio-skeleton-block {
+    background-image: linear-gradient(105deg, transparent 32%, var(--sk-glint) 50%, transparent 68%);
+    background-size: 245% 100%; background-repeat: no-repeat;
+    animation: portfolio-placeholder-shimmer 1.28s ease-in-out infinite;
+  }
+}
+@keyframes portfolio-placeholder-shimmer {
+  from { background-position: 112% 50%; }
+  to { background-position: -45% 50%; }
+}
+@media (forced-colors: active) {
+  .portfolio-skeleton-block { forced-color-adjust: none; background: GrayText; }
+}
+
 /* The footer platform picker mirrors the header control but stays a native select. */
 #app-container #social-platform {
   appearance: none;
