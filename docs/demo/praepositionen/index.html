@@ -75,7 +75,7 @@ button{cursor:pointer}
 
 :root{--phrase-base:clamp(2rem,8.9vw,8.2rem);--phrase-size:var(--phrase-fit,var(--phrase-base))}
 @media (width > 600px){
- .phrase-line{min-height:calc(var(--phrase-base) * 1.26)}
+ .phrase-line{--phrase-size:var(--phrase-fit,var(--phrase-base));min-height:calc(var(--phrase-base) * 1.26)}
  .phrase-line[data-one-line]{flex-wrap:nowrap}
  .phrase-line[data-one-line]>.phrase-slot{flex:none;max-width:none}
  .phrase-line[data-one-line] .phrase-word{white-space:nowrap}
