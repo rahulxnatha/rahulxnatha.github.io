@@ -61,6 +61,9 @@ button{cursor:pointer}
 .between-actions button{position:absolute;top:.5rem;min-height:44px;padding:.16rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font-size:.87rem;font-weight:680}
 .between-actions button:hover,.between-inline:hover{background:var(--selected)}
 .between-inline{flex:none;inline-size:44px;block-size:44px;margin-inline-start:.42rem;display:inline-grid;place-items:center;border:1px solid var(--accent);border-radius:50%;background:var(--card);color:var(--accent);font-size:1.4rem;font-weight:680;line-height:1}
+.phrase-line{--noun-optical-offset:clamp(2px,calc(var(--phrase-size) * .075),9px)}
+.between-inline{position:relative;top:var(--noun-optical-offset)}
+.phrase-line[data-one-line]:has(.between-inline)>#speak{position:relative;top:var(--noun-optical-offset)}
 @media(width <= 600px){.phrase-slot:has(>.between-inline){grid-template-columns:minmax(0,1fr) auto}}
 @media(width <= 600px){.between-actions{height:auto;margin-top:.4rem}.between-actions button{position:static}}
 html:not([data-licensed]) .phrase-practice{display:none}
