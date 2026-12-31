@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20270101-phone-nav-fit" />
+    <link rel="stylesheet" href="./portfolio.css?v=20270101-direct-phone-settings" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.1";
+      const portfolioBuildVersion = "27.01.01.2";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -966,14 +966,60 @@
         }
       }
 
+      function renderPhoneInlineSettings(panel) {
+        if (panel.dataset.wallpaper !== portfolioWallpaper || !panel.firstElementChild) {
+          const focusId = panel.contains(document.activeElement) ? document.activeElement.id : "";
+          panel.dataset.wallpaper = portfolioWallpaper;
+          panel.innerHTML = `
+              <h2 class="phone-inline-settings-title">Settings</h2>
+              <fieldset class="phone-setting-view">
+                <legend>Content view</legend>
+                <div id="phone-layout-view-pill" class="phone-layout-pill">
+                  <label><input id="phone-view-categorised" type="radio" name="phone-portfolio-view" onchange="setViewMode('default')"><span>Categorised</span></label>
+                  <label><input id="phone-view-chronological" type="radio" name="phone-portfolio-view" onchange="setViewMode('timeline')"><span>Chronological</span></label>
+                </div>
+              </fieldset>
+              <label class="phone-setting-switch-row">
+                <span>Dark mode</span>
+                <input id="phone-setting-dark" type="checkbox" role="switch" onchange="setThemeMode(this.checked ? 'dark' : 'light')">
+                <span class="phone-setting-switch-track" aria-hidden="true"></span>
+              </label>
+              <label class="phone-setting-switch-row">
+                <span>Animations</span>
+                <input id="phone-setting-animations" type="checkbox" role="switch" onchange="setReduceAnimations(!this.checked)">
+                <span class="phone-setting-switch-track" aria-hidden="true"></span>
+              </label>
+              ${portfolioWallpaper !== "off" ? `
+                <fieldset id="portfolio-wallpaper-options" class="phone-setting-extra">
+                  <legend>Live wallpaper</legend><button type="button" data-wallpaper="off" onclick="setPortfolioWallpaper('off')">Turn off</button>
+                </fieldset>
+                <fieldset id="portfolio-photo-options" class="phone-setting-extra">
+                  <legend>Show background photos</legend>
+                  <div class="portfolio-photo-choices">${Object.entries(portfolioPhotoLayers).map(([id, label]) =>
+                    `<label><input type="checkbox" ${portfolioPhotoPrefs[id] ? "checked" : ""} onchange="setPortfolioPhotoVisibility('${id}', this.checked)"><span>${label}</span></label>`
+                  ).join("")}</div>
+                </fieldset>` : ""}
+            `;
+          if (focusId) document.getElementById(focusId)?.focus({preventScroll:true});
+        }
+        panel.querySelector("#phone-layout-view-pill").dataset.view = viewMode;
+        panel.querySelector("#phone-view-categorised").checked = viewMode === "default";
+        panel.querySelector("#phone-view-chronological").checked = viewMode === "timeline";
+        panel.querySelector("#phone-setting-dark").checked = document.documentElement.classList.contains("dark");
+        panel.querySelector("#phone-setting-animations").checked = !reduceAnimations;
+      }
+
       function updateSettingsMenuHTML() {
         const desktop = document.getElementById("settings-menu");
         const phone = document.getElementById("phone-drawer-settings");
-        const compact = isPortfolioCompactHeader();
-        const menu = compact && phone ? phone : desktop;
+        if (isPortfolioCompactHeader() && phone) {
+          if (desktop?.firstChild) desktop.replaceChildren();
+          renderPhoneInlineSettings(phone);
+          return;
+        }
+        if (phone?.firstChild) phone.replaceChildren();
+        const menu = desktop;
         if (!menu) return;
-        const unusedMenu = menu === desktop ? phone : desktop;
-        if (unusedMenu?.firstChild) unusedMenu.replaceChildren();
 
         const isDark = document.documentElement.classList.contains("dark");
         const themeLabel = isDark ? "Dark Mode" : "Light Mode";
@@ -1262,10 +1308,9 @@
             </div>
             <div id="phone-drawer-actions">
               <button type="button" onclick="runPhoneDrawerAction(event, 'right')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> <span id="phone-right-action-label">Open right pane</span></button>
-              <button type="button" id="phone-drawer-settings-toggle" aria-controls="phone-drawer-settings" aria-expanded="${isSettingsOpen && isPortfolioCompactHeader()}" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
               <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
             </div>
-            <section id="phone-drawer-settings" aria-label="Settings" ${isSettingsOpen && isPortfolioCompactHeader() ? "" : "hidden"}></section>
+            <section id="phone-drawer-settings" aria-label="Settings"></section>
             <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
             <span id="left-nav-selection" aria-hidden="true"></span>
             <h2 class="portfolio-nav-heading">On this page</h2>
@@ -2868,21 +2913,7 @@ updateVerifyButtonState();
       }
 
       function toggleSettings(open) {
-        if (isPortfolioCompactHeader()) {
-          const panel = document.getElementById("phone-drawer-settings");
-          const trigger = document.getElementById("phone-drawer-settings-toggle");
-          if (!panel || !trigger) return;
-          isSettingsOpen = open ?? !isSettingsOpen;
-          panel.hidden = !isSettingsOpen;
-          trigger.setAttribute("aria-expanded", String(isSettingsOpen));
-          if (isSettingsOpen) updateSettingsMenuHTML();
-          else {
-            closeCustomDropdowns();
-            if (panel.contains(document.activeElement) && document.getElementById("app-container")?.dataset.phoneNav === "open")
-              trigger.focus({preventScroll:true});
-          }
-          return;
-        }
+        if (isPortfolioCompactHeader()) return;
         const menu = document.getElementById("settings-menu");
         const trigger = document.getElementById("settings-toggle-btn");
         if (!menu) { isSettingsOpen = false; return; }
@@ -3000,7 +3031,6 @@ updateVerifyButtonState();
 
       function runPhoneDrawerAction(event, action) {
         event.stopPropagation();
-        if (action === "settings") return toggleSettings();
         togglePhoneNavigation(false);
         if (action === "right") showPortfolioPane();
         else if (action === "diagnostics") openPortfolioDiagnostics();
@@ -3034,9 +3064,6 @@ updateVerifyButtonState();
             desktopSettings.classList.add("translate-x-[150%]", "opacity-0", "invisible");
           }
           document.getElementById("settings-toggle-btn")?.setAttribute("aria-expanded", "false");
-          const phonePanel = document.getElementById("phone-drawer-settings");
-          if (phonePanel) phonePanel.hidden = true;
-          document.getElementById("phone-drawer-settings-toggle")?.setAttribute("aria-expanded", "false");
           document.getElementById("phone-menu-toggle")?.setAttribute("aria-expanded", "false");
           document.getElementById("phone-menu-toggle")?.setAttribute("aria-label", "Open navigation");
           document.getElementById("phone-search-toggle")?.setAttribute("aria-expanded", "false");
@@ -3116,7 +3143,7 @@ updateVerifyButtonState();
           const controls = document.getElementById("portfolio-wallpaper-options");
           const hadFocus = controls?.contains(document.activeElement);
           controls?.remove();
-          if (hadFocus) document.querySelector('button[aria-controls="theme-dropdown"]')?.focus();
+          if (hadFocus) document.querySelector('#phone-setting-dark,button[aria-controls="theme-dropdown"]')?.focus({preventScroll:true});
         }
         if (changedPhotoVisibility) refreshPortfolioPhotoSurfaces();
       }
