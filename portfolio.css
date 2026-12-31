@@ -2133,7 +2133,10 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
     padding-inline: .82rem; border-radius: 999px;
   }
   #app-container #nav-dropdown-btn::before { inset-inline-start: auto; inset-inline-end: 2.25rem; }
-  #app-container #custom-nav-menu { inset-inline: .5rem auto; width: min(18rem, calc(100vw - 1rem)); max-width: none; }
+  #app-container #custom-nav-menu {
+    inset-inline: .5rem auto; width: max-content; max-width: min(18rem, calc(100vw - 1rem));
+    scrollbar-gutter: stable;
+  }
   #app-container > header[data-phone-search="open"] :is(#portfolio-header-leading,#phone-header-actions) { display: none; }
   #app-container > header[data-phone-search="open"] #portfolio-search-form {
     display: flex; grid-area: 1 / 1 / 2 / -1; padding: 0 .12rem 0 .64rem;
