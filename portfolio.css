@@ -403,7 +403,6 @@ html.dark { --portfolio-scroll-thumb: #747d89; --portfolio-scroll-hover: #a0a9b6
   padding-inline-start: .65rem;
   padding-inline-end: .65rem;
 }
-#left-nav .left-nav-active[id^="left-nav-sub-"] { padding-inline-start: 1.65rem; }
 @supports (backdrop-filter: url("#portfolio-glass-refraction")) {
   #left-nav .left-nav-active, .dark #left-nav .left-nav-active,
   #layout-slider { backdrop-filter: url("#portfolio-glass-refraction") blur(5px); }
@@ -737,7 +736,6 @@ html:not(.portfolio-glass-preview) #loader-wrapper .portfolio-splash,
   padding-inline: .75rem;
   opacity: 1;
 }
-#app-container #left-nav-scroll [id^="left-nav-sub-"] { padding-inline-start: 1.6rem; }
 #app-container #left-nav-scroll .left-nav-active {
   color: var(--rail-ink);
   border: 0;
