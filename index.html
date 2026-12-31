@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-square-sections" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-minimal-splash" />
   </head>
 
   <body
@@ -153,9 +153,9 @@
     </svg>
     <div id="loader-wrapper">
       <div class="portfolio-splash" role="status" aria-label="Loading Rahul Natha’s portfolio">
-        <span class="portfolio-splash-mark" aria-hidden="true">RN<img src="/assets/media/social-preview.jpg" alt="" width="112" height="112" decoding="async" fetchpriority="high" onerror="this.remove()" /></span>
+        <span class="portfolio-splash-kicker" aria-hidden="true">Portfolio</span>
         <span id="loader-main-text" aria-hidden="true">Rahul Natha</span>
-        <span class="portfolio-splash-track" aria-hidden="true"></span>
+        <span class="portfolio-splash-status" aria-hidden="true">Loading…</span>
       </div>
     </div>
     <div id="portfolio-copy-status" class="sr-only" role="status" aria-atomic="true"></div>
@@ -218,7 +218,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.5";
+      const portfolioBuildVersion = "26.12.31.6";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
