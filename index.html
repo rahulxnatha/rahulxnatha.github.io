@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-shared-dropdowns" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-shared-scrollbars" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.18";
+      const portfolioBuildVersion = "26.12.31.19";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
