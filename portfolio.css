@@ -2070,7 +2070,9 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
   color: var(--menu-ink); font-size: .875rem; font-weight: 500; line-height: 1.35;
   text-align: start; overflow-wrap: anywhere;
 }
-#app-container #custom-nav-menu .portfolio-dropdown-subitem { padding-inline-start: 1.18rem; }
+/* Type, rather than indentation, marks section hierarchy in the dropdown. */
+#app-container #custom-nav-menu .nav-menu-item[id]:not(.portfolio-dropdown-subitem) { font-size: 1rem; font-weight: 650; }
+#app-container #custom-nav-menu .portfolio-dropdown-subitem { padding-inline: .7rem; }
 #app-container :is(#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions)
   :is(.nav-menu-item,.dropdown-item,.portfolio-suggestion):is(:hover,:focus-visible),
 #app-container .pill-dropdown-content > button:is(:hover,:focus-visible) { background-color: var(--menu-hover); }
