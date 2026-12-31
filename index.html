@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-menu-layer" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-menu-scroll" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.16";
+      const portfolioBuildVersion = "26.12.31.17";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1254,8 +1254,7 @@ ${
         if (!nav) return;
 
         let html = `
-          <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
-            <span id="left-nav-selection" aria-hidden="true"></span>
+          <div id="portfolio-nav-shell">
             <div id="phone-drawer-heading">
               <strong>Menu</strong>
               <button type="button" id="phone-menu-close" aria-label="Close navigation" onclick="togglePhoneNavigation(false)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -1265,6 +1264,8 @@ ${
               <button type="button" onclick="runPhoneDrawerAction(event, 'settings')"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
               <button type="button" onclick="runPhoneDrawerAction(event, 'diagnostics')"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Diagnostics <small>v${portfolioBuildVersion.split(".").pop()}</small></button>
             </div>
+            <div id="left-nav-scroll" class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white dark:bg-slate-900">
+            <span id="left-nav-selection" aria-hidden="true"></span>
             <h2 class="portfolio-nav-heading">On this page</h2>
             <ul class="portfolio-nav-tree" role="list">
               <li><button type="button" class="portfolio-nav-item" id="left-nav-top" onclick="scrollToNavTarget('top')">
@@ -1287,9 +1288,12 @@ ${
           }
           html += '</li>';
         });
-        html += '</ul></div>';
+        html += '</ul></div></div>';
 
+        const previousNavScroll = nav.querySelector("#left-nav-scroll")?.scrollTop || 0;
         nav.innerHTML = html;
+        const navScroll = nav.querySelector("#left-nav-scroll");
+        if (navScroll) navScroll.scrollTop = previousNavScroll;
         leftNavResizeObserver?.disconnect();
         if ("ResizeObserver" in window) {
           leftNavResizeObserver = new ResizeObserver(() => moveLeftNavSelection(previousLeftNavItem, false));
