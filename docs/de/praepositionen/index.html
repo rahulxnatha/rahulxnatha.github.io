@@ -83,6 +83,10 @@ button{cursor:pointer}
 .wheel-popover .wheel{border-radius:inherit}
 .wheel-popover .wheel button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--phrase-size);letter-spacing:-.055em;font-weight:745;line-height:.94;transform:none;white-space:nowrap;overflow:hidden}
 .reel-category{font-size:clamp(.64rem,1.35vw,.92rem);letter-spacing:0;line-height:1.12;font-weight:670;color:var(--accent)}
+/* Keep all reel rows on the same axis as the word in the phrase. */
+.wheel-popover .wheel button{padding-inline-start:max(.45rem,calc(2 * var(--word-x,50%) - 100% + .45rem));padding-inline-end:max(.45rem,calc(100% - 2 * var(--word-x,50%) + .45rem))}
+.wheel-popover .reel-word,.wheel-popover .reel-category{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.wheel-popover .wheel button[aria-pressed=true] .reel-category{max-width:calc(2 * min(var(--word-x,50%),100% - var(--word-x,50%)) - .9rem)}
 .wheel-popover .wheel button[aria-pressed=true] .reel-word{visibility:hidden}
 .wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;left:var(--word-x,50%);transform:translateX(-50%);}
 @media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
@@ -93,7 +97,7 @@ button{cursor:pointer}
 #noun-jump,#adj-jump{position:absolute;z-index:1;top:5px;right:6px;width:min(9rem,36%);min-height:32px;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;background:var(--card);color:var(--ink);font:inherit;font-size:.74rem}
 #speak:disabled{opacity:.55;cursor:default}
 
-.wheel-popover .dial{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(3px) saturate(145%);-webkit-backdrop-filter:blur(3px) saturate(145%);box-shadow:0 12px 45px #0003,inset 0 0 0 1px var(--line)}
+.wheel-popover .dial{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(1px) saturate(145%);-webkit-backdrop-filter:blur(1px) saturate(145%);box-shadow:0 12px 45px #0003,inset 0 0 0 1px var(--line)}
 .wheel-popover .wheel{background:linear-gradient(to bottom,transparent 33.333%,color-mix(in srgb,var(--selected) 27%,transparent) 33.333% 66.667%,transparent 66.667%)}
 .wheel-popover .reel-word,.wheel-popover .reel-category{text-shadow:0 1px .35em var(--card),0 0 .12em var(--card)}
 @media(prefers-reduced-transparency:reduce){.wheel-popover .dial{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
