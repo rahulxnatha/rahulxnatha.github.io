@@ -63,6 +63,15 @@ button{cursor:pointer}
 .between-inline{flex:none;inline-size:44px;block-size:44px;margin-inline-start:.42rem;display:inline-grid;place-items:center;border:1px solid var(--accent);border-radius:50%;background:var(--card);color:var(--accent);font-size:1.4rem;font-weight:680;line-height:1}
 @media(width <= 600px){.phrase-slot:has(>.between-inline){grid-template-columns:minmax(0,1fr) auto}}
 @media(width <= 600px){.between-actions{height:auto;margin-top:.4rem}.between-actions button{position:static}}
+html:not([data-licensed]) .phrase-practice{display:none}
+.phrase-practice{position:sticky;top:var(--practice-top,0px);z-index:5;align-self:center;max-width:calc(100% - 1rem);margin:.45rem auto 0;text-align:center}
+.phrase-practice button{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);padding:.18rem .75rem;font-weight:670}
+.phrase-practice button:hover{background:var(--selected)}
+.phrase-practice [data-practice-card]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem .55rem;max-width:48rem;padding:.45rem .65rem;border:1px solid var(--line);border-radius:1rem;background:var(--card);box-shadow:0 8px 24px #0002}
+.phrase-practice [data-practice-prompt]{margin:0;font-weight:690;font-size:clamp(.95rem,2vw,1.17rem);overflow-wrap:anywhere}
+.phrase-practice [data-practice-feedback]{flex-basis:100%;margin:0;color:var(--muted);font-size:.84rem}
+.phrase-practice [data-practice-feedback]:empty{display:none}
+@media(width <= 600px){.phrase-practice{margin:.25rem auto 0}.phrase-practice [data-practice-prompt]{flex-basis:100%}.phrase-practice button{min-height:44px}}
 .phrase-join{font-size:var(--phrase-size);font-weight:685;color:var(--accent);line-height:1;padding:.1em .08em;flex:none}
 @media(width <= 600px){.phrase-line[data-between]{--phrase-size:clamp(1.4rem,6.2vw,2.55rem);gap:.15rem}.phrase-line[data-between] .phrase-word{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.word-gloss{transition:none}}
@@ -189,6 +198,16 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
     <fieldset class="segments" id="direction"><legend class="visually-hidden">Wo oder wohin?</legend><label title="Location"><input class="visually-hidden" type="radio" name="direction" value="at" checked><span>Wo?</span></label><label title="Destination"><input class="visually-hidden" type="radio" name="direction" value="to"><span>Wohin?</span></label></fieldset>
   </div>
 </header>
+<section class="phrase-practice" aria-label="Translation practice" lang="en">
+ <button type="button" id="phrase-practice-launch" aria-expanded="false" aria-controls="phrase-practice-card">Practice</button>
+ <div id="phrase-practice-card" data-practice-card hidden>
+  <p id="phrase-practice-prompt" data-practice-prompt></p>
+  <button type="button" id="phrase-practice-check">Check</button>
+  <button type="button" id="phrase-practice-next">Next</button>
+  <button type="button" id="phrase-practice-close" aria-label="Close practice">Close</button>
+  <p id="phrase-practice-feedback" data-practice-feedback role="status"></p>
+ </div>
+</section>
 <section id="access-notice" aria-label="DOCSlicense"><p id="access-message" role="status">Checking your DOCSlicense…</p><a id="open-access" href="/docs/?id=de.siic.shared" hidden>Open DOCSlicense</a> <button id="retry-load" type="button" hidden>Try again</button> <a id="open-public-demo" href="/docs/demo/praepositionen/" hidden>Open the public demo</a></section>
 <main aria-label="Präpositionen: Baukasten" class="builder">
   <div class="phrase-line">
@@ -387,6 +406,62 @@ function align(id){
  if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
 }
 const phraseLine=document.querySelector('.phrase-line');
+const practiceCard=$('phrase-practice-card'),practiceLaunch=$('phrase-practice-launch'),practiceFeedback=$('phrase-practice-feedback');
+const practiceSeed=[
+ ['with the small dog','mit','at','s','def','klein','Hund'],
+ ['into the new house','in','to','s','def','neu','Haus'],
+ ['for a new school','für','at','s','ind','neu','Schule'],
+ ['with the small dogs','mit','at','p','def','klein','Hund'],
+ ['in the quiet school','in','at','s','def','ruhig','Schule'],
+ ['because of the small house','wegen','at','s','def','klein','Haus'],
+ ['between the small house and the quiet school (location)','zwischen','at','s','def','klein','Haus',['def','ruhig','Schule']],
+ ['into the space between the small house and the quiet school','zwischen','to','s','def','klein','Haus',['def','ruhig','Schule']]
+];
+let practiceIndex=-1,practiceTarget=null,checkedPhrase='';
+const practiceNormalize=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
+function practiceItems(){
+ return practiceSeed.flatMap(([prompt,prep,where,number,article,adj,noun,extra])=>{
+  const pre=data.prep.find(x=>x.word===prep),isPlural=number==='p';
+  if(!pre)return [];
+  const compose=(head,a,ad,n)=>{
+   const item=nounPool.find(x=>x[0]===n&&(!isPlural||x[3])&&(n==='Hund'?x[1]==='m':n==='Haus'?x[1]==='n':x[1]==='f'));
+   if(!item||!data.adj.includes(ad)||!data.art.some(x=>x.key===a))return null;
+   const r=build(head,pre.group,where,a,ad,item,isPlural);
+   return r.uncertain?null:r.phrase;
+  };
+  const first=compose(prep,article,adj,noun),second=extra?compose('',...extra):null;
+  return first&&(!extra||second)?[{prompt,answer:second?first+' und '+second:first,prep,where,number}]:[];
+ });
+}
+function practiceNext(){
+ const pool=practiceItems();
+ if(!pool.length){practiceTarget=null;$('phrase-practice-prompt').textContent='No prompts are available for this word list.';return;}
+ practiceIndex=(practiceIndex+1)%pool.length;practiceTarget=pool[practiceIndex];checkedPhrase='';
+ $('phrase-practice-prompt').textContent=practiceTarget.prompt;practiceFeedback.textContent='';
+ if(active)place(active);
+}
+function syncPracticeTop(){document.documentElement.style.setProperty('--practice-top',Math.max(0,document.querySelector('.docs-bar').getBoundingClientRect().bottom)+'px');}
+if('ResizeObserver' in window)new ResizeObserver(syncPracticeTop).observe(document.querySelector('.docs-bar'));
+practiceLaunch.addEventListener('click',()=>{
+ closeWheel(false);syncPracticeTop();practiceCard.hidden=false;practiceLaunch.setAttribute('aria-expanded','true');practiceLaunch.hidden=true;
+ if(!practiceTarget)practiceNext();
+ $('phrase-practice-check').focus({preventScroll:true});
+});
+$('phrase-practice-next').addEventListener('click',practiceNext);
+$('phrase-practice-close').addEventListener('click',()=>{
+ practiceCard.hidden=true;practiceLaunch.hidden=false;practiceLaunch.setAttribute('aria-expanded','false');practiceLaunch.focus({preventScroll:true});
+ if(active)place(active);
+});
+$('phrase-practice-check').addEventListener('click',()=>{
+ if(!practiceTarget)return;
+ const current=$('phrase').textContent;checkedPhrase=current;
+ if(practiceNormalize(current)===practiceNormalize(practiceTarget.answer)){practiceFeedback.textContent='Correct!';return;}
+ const prep=data.prep[selected.prep].word;
+ practiceFeedback.textContent=prep!==practiceTarget.prep?'Check the preposition.':
+  value('number')!==practiceTarget.number?'Check whether the prompt is singular or plural.':
+  data.prep[selected.prep].group==='w'&&value('direction')!==practiceTarget.where?'Check Wo? for location or Wohin? for destination.':
+  'Not quite. Check the words and their endings.';
+});
 const betweenActions=document.createElement('div');betweenActions.className='between-actions';betweenActions.hidden=true;
 const betweenButton=document.createElement('button');betweenButton.type='button';betweenButton.setAttribute('aria-controls',secondKeys.map(id=>'between-slot-'+id).join(' '));
 betweenActions.append(betweenButton);phraseLine.after(betweenActions);
@@ -506,7 +581,7 @@ function render(){
   });
  }
  if((moves||before!==between||priorPlacement!==needsReference)&&active)place(active,true);
- if($('phrase').textContent!==phrase){stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
+ if($('phrase').textContent!==phrase){if(checkedPhrase&&checkedPhrase!==phrase){practiceFeedback.textContent='';checkedPhrase='';}stopVoice();voiceMessage();$('phrase').textContent=phrase;if(active)flashGloss(active);}
  for(const [id,d] of Object.entries(dials)){
   const kind=baseKey(id),ctx=id.endsWith('2')?second:first;
   if(!ctx)continue;
@@ -636,7 +711,7 @@ function flashGloss(id){
 const trigger=id=>$('word-'+id),popover=id=>$('panel-'+id);
 function place(id,layout=false){
  const box=trigger(id),anchor=(layout?box.parentElement:box).getBoundingClientRect(),panel=popover(id);
- const bar=document.querySelector('.docs-bar').getBoundingClientRect().bottom;
+ const bar=Math.max(document.querySelector('.docs-bar').getBoundingClientRect().bottom,practiceCard.hidden?0:practiceCard.getBoundingClientRect().bottom);
  const center=anchor.top+anchor.height/2;
  const phone=matchMedia('(max-width:600px)').matches,viewport=phone?window.visualViewport:null;
  const availableTop=Math.max(bar,viewport?.offsetTop??0)+8;
