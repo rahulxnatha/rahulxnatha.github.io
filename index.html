@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20270101-full-height-phone-menu" />
+    <link rel="stylesheet" href="./portfolio.css?v=20270101-nav-glass-selection" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.5";
+      const portfolioBuildVersion = "27.01.01.6";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1161,14 +1161,14 @@
           brandHtml = `<img src="${src}" alt="${appData.uiText.siteTitle}" class="h-8 max-w-[150px] object-contain">`;
         }
 
-        let dropdownMenuHtml = `<div class="flex flex-col text-left"><button type="button" class="portfolio-phone-pane-menu-item nav-menu-item w-full p-3 text-left border-b border-slate-200 dark:border-slate-700" onclick="openPortfolioPaneFromNavigation(event)">Open right pane</button>`;
-        dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="scrollToNavTarget('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left">Overview (Top)</button>`;
+        let dropdownMenuHtml = `<div id="portfolio-nav-menu-list" class="flex flex-col text-left"><span id="dropdown-nav-selection" aria-hidden="true"></span><button type="button" class="portfolio-phone-pane-menu-item nav-menu-item w-full p-3 text-left border-b border-slate-200 dark:border-slate-700" onclick="openPortfolioPaneFromNavigation(event)">Open right pane</button>`;
+        dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="choosePortfolioNavLocation('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left"><span class="portfolio-dropdown-label">Overview (Top)</span></button>`;
 
         getVisibleSections().forEach((sec) => {
-          dropdownMenuHtml += `<button type="button" id="menu-item-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')" class="nav-menu-item w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left">${sec.name}</button>`;
+          dropdownMenuHtml += `<button type="button" id="menu-item-${sec.id}" onclick="choosePortfolioNavLocation('nav-sec-${sec.id}')" class="nav-menu-item w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left"><span class="portfolio-dropdown-label">${sec.name}</span></button>`;
           sec.subsections.forEach((sub) => {
-            dropdownMenuHtml += `<button type="button" id="menu-item-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')" class="nav-menu-item portfolio-dropdown-subitem w-full hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
-                                            <span>${sub.name}</span>
+            dropdownMenuHtml += `<button type="button" id="menu-item-${sub.id}" onclick="choosePortfolioNavLocation('nav-sub-${sub.id}')" class="nav-menu-item portfolio-dropdown-subitem w-full hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
+                                            <span class="portfolio-dropdown-label">${sub.name}</span>
                                          </button>`;
           });
         });
@@ -3440,18 +3440,18 @@ updateVerifyButtonState();
           menu.classList.add("opacity-100", "scale-100");
           icon.style.transform = "rotate(180deg)";
 
-          // Auto-scroll the dropdown to the currently highlighted item
-          setTimeout(() => {
-            const activeItem = menu.querySelector(
-              ".text-secondary.dark\\:text-blue-400",
-            );
-            if (activeItem)
-              activeItem.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-              });
-          }, 50);
+          syncDropdownNavSelection(activeScrollSec, activeScrollSub, false);
+          const current = menu.querySelector('[aria-current="location"]');
+          if (current) {
+            const box = menu.getBoundingClientRect();
+            const row = current.getBoundingClientRect();
+            if (row.top < box.top || row.bottom > box.bottom) {
+              menu.scrollTop += (row.top + row.bottom - box.top - box.bottom) / 2;
+            }
+          }
         } else {
+          clearTimeout(portfolioNavChoiceTimer);
+          portfolioNavChoiceTimer = 0;
           menu.classList.add("opacity-0", "scale-95", "pointer-events-none");
           menu.classList.remove("opacity-100", "scale-100");
           icon.style.transform = "rotate(0deg)";
@@ -4453,10 +4453,10 @@ updateVerifyButtonState();
         );
       }
 
-      function scrollToNavTarget(targetId) {
+      function scrollToNavTarget(targetId, keepDropdown = false) {
         togglePhoneNavigation(false);
         clearPortfolioSearch(false, false);
-        toggleNavMenu(null, false);
+        if (!keepDropdown) toggleNavMenu(null, false);
         if (isPortfolioPaneMobile() && mobilePaneState !== "closed") setMobilePaneState("closed");
 
         if (viewMode === "timeline" && targetId !== "top") {
@@ -4496,37 +4496,67 @@ updateVerifyButtonState();
         }
       }
 
+      let portfolioNavChoiceTimer = 0;
+
+      function moveDropdownNavSelection(item, animate = true) {
+        const rail = document.getElementById("portfolio-nav-menu-list");
+        const slider = document.getElementById("dropdown-nav-selection");
+        const label = item?.querySelector(".portfolio-dropdown-label");
+        if (!rail || !slider || !item || !label || !rail.contains(item) || !rail.clientWidth) return;
+        const left = Math.max(3, item.offsetLeft + label.offsetLeft - 22);
+        const right = Math.min(rail.clientWidth - 3, item.offsetLeft + label.offsetLeft + label.offsetWidth + 22);
+        slider.dataset.animate = String(animate && !shouldReduceLayoutMotion() && slider.dataset.ready === "true");
+        slider.style.transform = `translate3d(${left}px, ${item.offsetTop + 2}px, 0)`;
+        slider.style.width = `${Math.max(0, right - left)}px`;
+        slider.style.height = `${Math.max(0, item.offsetHeight - 4)}px`;
+        slider.dataset.ready = "true";
+        rail.classList.add("has-selection-slider");
+      }
+
+      function setDropdownNavCurrent(id, animate = true) {
+        const menu = document.getElementById("custom-nav-menu");
+        if (!menu) return;
+        const previous = menu.querySelector('[aria-current="location"]');
+        const item = id ? document.getElementById(id) : null;
+        if (previous !== item) {
+          previous?.classList.remove("text-secondary");
+          previous?.removeAttribute("aria-current");
+          item?.classList.add("text-secondary");
+          item?.setAttribute("aria-current", "location");
+        }
+        if (!item) {
+          const slider = document.getElementById("dropdown-nav-selection");
+          if (slider) slider.dataset.ready = "false";
+        } else if (isNavMenuOpen) moveDropdownNavSelection(item, animate);
+      }
+
+      function syncDropdownNavSelection(sec, sub, animate = true) {
+        const key = sub?.id?.replace(/^nav-sub-/, "") || sec?.id?.replace(/^nav-sec-/, "") || "top";
+        setDropdownNavCurrent(viewMode === "timeline" ? null : "menu-item-" + key, animate);
+      }
+
+      function choosePortfolioNavLocation(target) {
+        const id = "menu-item-" + target.replace(/^nav-(sec|sub)-/, "");
+        const item = document.getElementById(id);
+        if (!isNavMenuOpen || viewMode === "timeline" || shouldReduceLayoutMotion() ||
+            item?.getAttribute("aria-current") === "location") return scrollToNavTarget(target);
+        clearTimeout(portfolioNavChoiceTimer);
+        setDropdownNavCurrent(id);
+        portfolioNavChoiceTimer = setTimeout(() => toggleNavMenu(null, false), 365);
+        scrollToNavTarget(target, true);
+      }
+
       function updateBreadcrumbs(secObj, subObj) {
         const container = document.getElementById("dynamic-breadcrumbs");
         if (!container) return;
 
-        // Sync Dropdown Active Highlights
-        document
-          .querySelectorAll(".nav-menu-item")
-          .forEach((el) =>
-            el.classList.remove("text-secondary", "dark:text-blue-400"),
-          );
+        if (!portfolioNavChoiceTimer) syncDropdownNavSelection(secObj, subObj);
         if (viewMode === "timeline") {
           if (currentBreadcrumbId !== "timeline" || !container.innerHTML) {
             resizeBreadcrumbs(container, `<span class="text-slate-500 font-normal cursor-default text-left flex-shrink-0 whitespace-nowrap">Timeline View</span>`);
             currentBreadcrumbId = "timeline";
           }
           return;
-        }
-
-        if (!secObj || secObj.id === "top") {
-          const topEl = document.getElementById("menu-item-top");
-          if (topEl)
-            topEl.classList.add("text-secondary", "dark:text-blue-400");
-        } else {
-          const secEl = document.getElementById(`menu-item-${secObj.id}`);
-          if (secEl)
-            secEl.classList.add("text-secondary", "dark:text-blue-400");
-        }
-        if (subObj) {
-          const subEl = document.getElementById(`menu-item-${subObj.id}`);
-          if (subEl)
-            subEl.classList.add("text-secondary", "dark:text-blue-400");
         }
 
         const newId =
@@ -6407,6 +6437,9 @@ adminRenderWithScroll();
           else setTimeout(() => loader.remove(), 220);
         }
         window.addEventListener("hashchange", renderApp);
+        window.addEventListener("resize", () => {
+          if (isNavMenuOpen) moveDropdownNavSelection(document.querySelector('#custom-nav-menu [aria-current="location"]'), false);
+        }, {passive:true});
         document.addEventListener("fullscreenchange", syncPortfolioPaneMode);
         matchMedia("(max-width: 767.98px)").addEventListener("change", syncPortfolioPaneMode);
         window.addEventListener("resize", () => clampPortfolioPanePosition(), {passive:true});
