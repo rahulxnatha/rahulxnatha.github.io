@@ -480,6 +480,25 @@ html.dark { color-scheme: dark; background: #000; }
   font-weight: 650; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance;
 }
 .portfolio-splash-status { margin-top: .7rem; color: var(--splash-muted); font-size: .8rem; }
+/* Let the name settle into place, then keep the loading cue quiet. */
+.portfolio-splash-name-part { display: inline-block; white-space: nowrap; }
+.portfolio-splash-dots { display: inline-flex; vertical-align: .18em; gap: .22em; margin-inline-start: .36em; }
+.portfolio-splash-dots i { width: .23em; height: .23em; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-splash-name-part { animation: portfolio-name-arrive 430ms cubic-bezier(.2,.72,.24,1) both; }
+  .portfolio-splash-name-part + .portfolio-splash-name-part { animation-delay: 85ms; }
+  .portfolio-splash-dots i { animation: portfolio-loading-dot 1.35s ease-in-out infinite both; }
+  .portfolio-splash-dots i:nth-child(2) { animation-delay: 150ms; }
+  .portfolio-splash-dots i:nth-child(3) { animation-delay: 300ms; }
+}
+@keyframes portfolio-name-arrive {
+  from { opacity: .15; transform: translateY(.22em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes portfolio-loading-dot {
+  0%, 60%, 100% { opacity: .38; }
+  28% { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   #loader-wrapper { transition: none; }
 }
