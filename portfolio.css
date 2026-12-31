@@ -2331,3 +2331,23 @@ html.portfolio-pane-view-transition[data-portfolio-pane-slide="closing"]::view-t
 #app-container #custom-nav-menu {
   width: max-content; max-width: min(18rem, calc(100vw - 1rem)); scrollbar-gutter: stable;
 }
+
+
+/* Mobile uses one shell with separate header and scroll rows, not two fixed boxes. */
+@media (max-width: 767.98px) {
+  #app-container:has(> header) {
+    position: fixed; inset: 0; display: grid;
+    grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+    width: 100%; height: auto; min-height: 0; overflow: hidden;
+  }
+  #app-container:has(> header) > header {
+    grid-area: 1 / 1; position: relative; inset: auto;
+  }
+  #app-container:has(> header) > #main-wrapper {
+    grid-area: 2 / 1; position: relative; inset: auto;
+    height: auto; min-height: 0; isolation: isolate; overflow: hidden;
+  }
+  #app-container:has(> header) > #main-wrapper > #left-content {
+    min-height: 0; max-height: 100%; overflow-anchor: none;
+  }
+}
