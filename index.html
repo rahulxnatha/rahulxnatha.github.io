@@ -217,7 +217,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.2";
+      const portfolioBuildVersion = "26.12.31.3";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -377,6 +377,11 @@
         return "id_" + Math.random().toString(36).substr(2, 9);
       }
 
+      // Tile IDs are assigned once, stored in the CMS and retained on edits and moves.
+      function createPortfolioTileId() {
+        return `tile_${crypto.randomUUID()}`;
+      }
+
       function parseDriveLink(url) {
         if (!url) return null;
         const match =
@@ -398,7 +403,7 @@
       }
 
       function getVisibleSections() {
-        // Keep stored indices stable so previously shared tile URLs still resolve.
+        // Display preference only; permalink lookup does not use section order.
         const displaySections = [...appData.sections];
         const personal = displaySections.findIndex(sec => sec.id === "sec_personal_projects");
         const extra = displaySections.findIndex(sec => sec.id === "id_pmititpn1");
@@ -549,48 +554,72 @@
         return "";
       }
 
-      function encodeTileToPath(tileId) {
-        if (tileId === "chatbot") return "chatbot";
-        if (tileId.startsWith("newtab_")) return tileId;
-        for (let s = 0; s < appData.sections.length; s++) {
-          for (let ss = 0; ss < appData.sections[s].subsections.length; ss++) {
-            for (
-              let t = 0;
-              t < appData.sections[s].subsections[ss].tiles.length;
-              t++
-            ) {
-              if (appData.sections[s].subsections[ss].tiles[t].id === tileId)
-                return `${s + 1}-${ss + 1}-${t + 1}`;
-            }
-          }
-        }
-        return "chatbot";
+      // Snapshot of the positional URLs issued before permanent tile links.
+      // Keep these aliases frozen: never resolve old links against the current order.
+      const legacyTileIds = Object.freeze({
+        "1-1-1": "id_ubx0l60bp",
+        "1-2-1": "id_jtbwzepha",
+        "2-1-1": "tile_exp_1", "2-1-2": "id_xfsxn20mf",
+        "2-2-1": "id_yg5cz5ugq", "2-2-2": "id_n2p7pjbst", "2-2-3": "id_eotasrq9f", "2-2-4": "id_d1t872u54",
+        "2-3-1": "id_ljf8mutu8",
+        "2-4-1": "id_39tzp6ldf", "2-4-2": "id_1ebp3v6t6",
+        "3-1-1": "tile_skill_1", "3-1-2": "id_bw095524b", "3-1-3": "id_l16b8yf0f", "3-1-4": "tile_skill_2", "3-1-5": "id_3rm50iw3a", "3-1-6": "id_4a937l6p3", "3-1-7": "id_jxhbk1cem", "3-1-8": "id_ai498dg76",
+        "3-2-1": "id_et05i1i18", "3-2-2": "id_0joc9d9d3", "3-2-3": "id_g933prrzm",
+        "3-3-1": "id_4uihgcyd6", "3-3-2": "id_i5t9g535i", "3-3-3": "id_bvtt46evk",
+        "4-1-1": "id_okpn7zl6l", "4-1-2": "id_9i3pstmtz",
+        "4-2-1": "id_fuyw6cpnu",
+        "4-3-1": "id_5p2q3apy6", "4-3-2": "id_cev46r9pt",
+        "4-4-1": "id_rx8azql5l",
+        "4-5-1": "id_3tkwwipr2",
+        "4-6-1": "id_1zee3aa8r", "4-6-2": "id_6kysjpw4c", "4-6-3": "id_6okiixari", "4-6-4": "id_dkx10af1f", "4-6-5": "id_ux3kd06hx",
+        "5-1-1": "id_lan6o8z30", "5-1-2": "id_qo38yf8k2",
+        "5-2-1": "id_gl4v8la78",
+        "5-3-1": "id_e31fcwl1n", "5-3-2": "id_e277j2o5y", "5-3-3": "id_91pqtylxn",
+        "5-4-1": "id_pw673ql0c", "5-4-2": "id_tvkhcmo8x",
+        "5-5-1": "id_j896a076k",
+        "5-6-1": "id_cxabtt3hs",
+        "6-1-1": "tile_personal_split", "6-1-2": "tile_personal_german_learning",
+      });
+
+      function resolvePortfolioTab(value) {
+        if (value === "chatbot" || /^newtab_[a-z0-9]+$/.test(value || "")) return value;
+        const id = Object.hasOwn(legacyTileIds, value) ? legacyTileIds[value] : value;
+        if (!id || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id)) return null;
+        const path = findTilePath(id);
+        if (!path?.tile || [path.sec, path.sub, path.tile].some(item => item.visibility === "hidden")) return null;
+        return id;
       }
 
-      function decodePathToTile(path) {
-        if (path === "chatbot") return "chatbot";
-        if (path.startsWith("newtab_")) return path;
-        const parts = path.split("-");
-        if (parts.length === 3) {
-          const s = parseInt(parts[0]) - 1;
-          const ss = parseInt(parts[1]) - 1;
-          const t = parseInt(parts[2]) - 1;
-          try {
-            return appData.sections[s].subsections[ss].tiles[t].id;
-          } catch (e) {}
+      function readPortfolioTabs(params) {
+        const tabs = params.getAll("tab");
+        // Older links joined numeric positions and temporary tab IDs using underscores.
+        // Treat an exact stable ID as a whole, since stable IDs can contain underscores.
+        const values = tabs.length === 1 && !resolvePortfolioTab(tabs[0])
+          ? (tabs[0].match(/(?:^|_)(?:[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*|chatbot|newtab_[a-z0-9]+)(?=_|$)/g) || [])
+              .map(value => value.replace(/^_/, ""))
+          : tabs;
+        return [...new Set(values.map(resolvePortfolioTab).filter(Boolean))];
+      }
+
+      function revealLinkedArchives(id) {
+        const path = findTilePath(id);
+        if (!path?.tile) return;
+        for (const item of [path.sec, path.sub, path.tile]) {
+          if (item.visibility === "archived" && !revealedArchives.includes(item.id)) {
+            revealedArchives.push(item.id);
+          }
         }
-        return "chatbot";
       }
 
       function syncStateToURL() {
         if (window.location.hash === "#admin") return;
         try {
           const url = new URL(window.location);
-          url.searchParams.set("tile", encodeTileToPath(activeAsideTab));
-          url.searchParams.set(
-            "tab",
-            openTabs.map((t) => encodeTileToPath(t)).join("_"),
-          );
+          url.searchParams.set("tile", activeAsideTab);
+          url.searchParams.delete("tab");
+          if (openTabs.length > 1 || openTabs[0] !== activeAsideTab) {
+            for (const id of openTabs) url.searchParams.append("tab", id);
+          }
           url.searchParams.set("aps", aps);
           url.searchParams.set("view", viewMode);
           url.searchParams.set(
@@ -608,23 +637,16 @@
       function loadStateFromURL() {
         const params = new URLSearchParams(window.location.search);
 
-        const tabParam = params.get("tab");
-        if (tabParam) {
-          const paths = tabParam.split("_");
-          openTabs = paths
-            .map((p) => decodePathToTile(p))
-            .filter(
-              (id) =>
-                id === "chatbot" || id.startsWith("newtab_") || getTileById(id),
-            );
-          if (openTabs.length === 0) openTabs = ["chatbot"];
-        }
-
+        const tabIds = readPortfolioTabs(params);
         const tileParam = params.get("tile");
-        if (tileParam) {
-          const decoded = decodePathToTile(tileParam);
-          if (openTabs.includes(decoded)) activeAsideTab = decoded;
-          else activeAsideTab = openTabs[0];
+        const linkedId = resolvePortfolioTab(tileParam);
+        const missingTile = Boolean(tileParam && !linkedId);
+
+        activeAsideTab = missingTile ? "chatbot" : linkedId || tabIds[0] || "chatbot";
+        openTabs = tabIds.includes(activeAsideTab) ? tabIds : [...tabIds, activeAsideTab];
+        revealLinkedArchives(activeAsideTab);
+        if (missingTile && window.location.hash !== "#admin") {
+          requestAnimationFrame(() => showToast("This portfolio tile couldn’t be opened."));
         }
 
         const apsParam = params.get("aps");
@@ -5756,7 +5778,7 @@ adminRenderWithScroll();
               clone.name += " (Copy)";
               clone.subsections.forEach((ss) => {
                 ss.id = generateId();
-                ss.tiles.forEach((t) => (t.id = generateId()));
+                ss.tiles.forEach((t) => (t.id = createPortfolioTileId()));
               });
               appData.sections.splice(i + 1, 0, clone);
               continue;
@@ -5767,7 +5789,7 @@ adminRenderWithScroll();
                 let clone = JSON.parse(JSON.stringify(ss));
                 clone.id = generateId();
                 clone.name += " (Copy)";
-                clone.tiles.forEach((t) => (t.id = generateId()));
+                clone.tiles.forEach((t) => (t.id = createPortfolioTileId()));
                 s.subsections.splice(j + 1, 0, clone);
                 continue;
               }
@@ -5775,7 +5797,7 @@ adminRenderWithScroll();
                 const t = ss.tiles[k];
                 if (ids.includes(t.id)) {
                   let clone = JSON.parse(JSON.stringify(t));
-                  clone.id = generateId();
+                  clone.id = createPortfolioTileId();
                   if (clone.heading) clone.heading += " (Copy)";
                   ss.tiles.splice(k + 1, 0, clone);
                 }
@@ -5798,6 +5820,7 @@ adminRenderWithScroll();
         adminRenderWithScroll();
       }
       function adminUpdateTileProp(sId, ssId, tId, prop, val) {
+        if (prop === "id") return;
         appData.sections
           .find((s) => s.id === sId)
           .subsections.find((ss) => ss.id === ssId)
@@ -5831,7 +5854,7 @@ adminRenderWithScroll();
           .find((s) => s.id === sId)
           .subsections.find((ss) => ss.id === ssId)
           .tiles.push({
-            id: generateId(),
+            id: createPortfolioTileId(),
             heading: "",
             role: "",
             baseSubject: "",
