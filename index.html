@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-pane-fold" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-pane-motion" />
   </head>
 
   <body
@@ -208,6 +208,7 @@
       let activeAsideTab = "chatbot";
       let aps = "dock";
       let portfolioPaneImmersive = false;
+      let portfolioDesktopTransition = null;
       let portfolioPaneDrag = null;
       let portfolioPanePosition = null;
       let verificationAlreadyPerformed = false;
@@ -220,6 +221,7 @@
 
       let viewMode = "default";
       let mobilePaneState = "closed";
+      let mobilePaneLastShape = "expanded";
       let isSettingsOpen = false;
       let isNavMenuOpen = false;
       let isInitialLoad = true;
@@ -256,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.12";
+      const portfolioBuildVersion = "26.12.31.13";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1759,13 +1761,15 @@ ${
         const modeHidden = mobile ? mobilePaneState === "closed" : aps === "closed";
         const styleMode = mobile ? `mobile-pane-${mobilePaneState}` : `aps-${aps}`;
         aside.className = `border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl md:shadow-none text-left ${styleMode}`;
+        if (mobile && !modeHidden) mobilePaneLastShape = mobilePaneState;
+        aside.classList.toggle("mobile-pane-shape-folded", mobile && mobilePaneLastShape === "folded");
         aside.classList.toggle("open", !modeHidden && mobile);
         aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
         const minimized = !mobile && aps === "min";
         const folded = mobile && mobilePaneState === "folded";
         const body = document.getElementById("aside-body-wrapper");
-        body.className = `flex-col flex-1 overflow-hidden ${minimized || folded ? "hidden" : "flex"} text-left`;
+        body.className = `flex-col flex-1 overflow-hidden ${minimized ? "hidden" : "flex"} text-left`;
         body.inert = minimized || folded;
         const foldButton = document.getElementById("portfolio-mobile-pane-fold");
         if (foldButton) {
@@ -1866,6 +1870,40 @@ ${
         clampPortfolioPanePosition(rect.left + delta[0], rect.top + delta[1]);
       }
 
+      async function changePortfolioDesktopMode(mode) {
+        const previousTransition = portfolioDesktopTransition;
+        if (previousTransition) {
+          previousTransition.skipTransition();
+          await previousTransition.updateCallbackDone.catch(() => {});
+        }
+        const aside = document.getElementById("right-aside");
+        const betweenDockAndMax = (aps === "dock" && mode === "max") || (aps === "max" && mode === "dock");
+        if (!aside || isPortfolioPaneMobile() || !betweenDockAndMax || reduceAnimations ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setAsideState(mode);
+          return;
+        }
+        const root = document.documentElement;
+        if (!document.startViewTransition || document.visibilityState !== "visible") {
+          setAsideState(mode);
+          aside.animate?.([{opacity:.72}, {opacity:1}], {duration:150, easing:"ease-out"});
+          return;
+        }
+        root.classList.add("portfolio-pane-view-transition");
+        aside.style.setProperty("view-transition-name", "portfolio-right-pane");
+        const change = document.startViewTransition(() => setAsideState(mode));
+        portfolioDesktopTransition = change;
+        const clear = () => {
+          if (portfolioDesktopTransition !== change) return;
+          portfolioDesktopTransition = null;
+          root.classList.remove("portfolio-pane-view-transition");
+          aside.style.removeProperty("view-transition-name");
+        };
+        change.ready.catch(() => {});
+        change.finished.then(clear, clear);
+        await change.updateCallbackDone;
+      }
+
       async function runPortfolioPaneAction(action) {
         if (isPortfolioPaneMobile()) return;
         const aside = document.getElementById("right-aside");
@@ -1897,7 +1935,7 @@ ${
           return;
         }
         if (["dock", "float", "max"].includes(action)) {
-          setAsideState(action);
+          await changePortfolioDesktopMode(action);
           focusPortfolioPaneControl(action === "dock" ? "float" : action === "float" ? "dock" : "fullscreen");
         }
       }
@@ -2992,8 +3030,8 @@ updateVerifyButtonState();
         if (changedPhotoVisibility) refreshPortfolioPhotoSurfaces();
       }
 
-      function setPortfolioPanelLayout(state) {
-        setAsideState(state);
+      async function setPortfolioPanelLayout(state) {
+        await changePortfolioDesktopMode(state);
         updateSettingsMenuHTML();
         document.querySelector('button[aria-controls="layout-dropdown"]')?.focus();
       }
