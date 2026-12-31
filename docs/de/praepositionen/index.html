@@ -100,7 +100,7 @@ button{cursor:pointer}
 .wheel-popover[data-open]{transition:left 230ms cubic-bezier(.2,.75,.25,1),top 230ms cubic-bezier(.2,.75,.25,1),opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms}
 @media(prefers-reduced-motion:reduce){.wheel-popover[data-open]{transition:none}}
 
-#noun-jump,#adj-jump{position:absolute;z-index:1;top:5px;right:6px;width:min(9rem,36%);min-height:32px;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;background:var(--card);color:var(--ink);font:inherit;font-size:.74rem}
+.wheel-search{position:absolute;z-index:1;top:5px;right:6px;width:min(9rem,36%);min-height:32px;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;background:var(--card);color:var(--ink);font:inherit;font-size:.74rem}
 #speak:disabled{opacity:.55;cursor:default}
 
 .wheel-popover .dial{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(1px) saturate(145%);-webkit-backdrop-filter:blur(1px) saturate(145%);box-shadow:0 12px 45px #0003,inset 0 0 0 1px var(--line)}
@@ -136,7 +136,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
   .wheel-popover .reel-word{max-width:96%;overflow-wrap:anywhere;white-space:normal;text-align:center}
   .phrase-slot:has(.wheel-popover[data-open][data-offset]) .phrase-word[aria-expanded=true]{z-index:2}
   .wheel-popover[data-offset] .wheel button[aria-pressed=true] .reel-word{visibility:visible}
-  #adj-jump,#noun-jump{min-height:36px}
+  .wheel-search{min-height:36px}
 }
 
 
@@ -182,6 +182,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
       <button type="button" class="phrase-word" id="word-prep" aria-controls="panel-prep" aria-expanded="false" data-caption="Präposition">—</button>
       <span class="word-gloss" id="gloss-prep" aria-hidden="true"></span>
       <div class="wheel-popover" id="panel-prep" inert>
+        <input id="prep-jump" class="wheel-search" type="search" placeholder="Präposition suchen" aria-label="Präposition suchen" autocomplete="off">
         <div class="dial"><h2 id="label-prep">Präposition</h2><div id="wheel-prep" class="wheel" role="group" aria-labelledby="label-prep"></div></div>
       </div>
     </div>
@@ -189,6 +190,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
       <button type="button" class="phrase-word" id="word-art" aria-controls="panel-art" aria-expanded="false" data-caption="Artikel">—</button>
       <span class="word-gloss" id="gloss-art" aria-hidden="true"></span>
       <div class="wheel-popover" id="panel-art" inert>
+        <input id="art-jump" class="wheel-search" type="search" placeholder="Artikel suchen" aria-label="Artikel suchen" autocomplete="off">
         <div class="dial"><h2 id="label-art">Artikel</h2><div id="wheel-art" class="wheel" role="group" aria-labelledby="label-art"></div></div>
       </div>
     </div>
@@ -196,7 +198,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
       <button type="button" class="phrase-word" id="word-adj" aria-controls="panel-adj" aria-expanded="false" data-caption="Adjektiv">—</button>
       <span class="word-gloss" id="gloss-adj" aria-hidden="true"></span>
       <div class="wheel-popover" id="panel-adj" inert>
-        <input id="adj-jump" type="search" placeholder="Adjektiv suchen" aria-label="Adjektiv suchen" autocomplete="off">
+        <input id="adj-jump" class="wheel-search" type="search" placeholder="Adjektiv suchen" aria-label="Adjektiv suchen" autocomplete="off">
         <div class="dial"><h2 id="label-adj">Adjektiv</h2><div id="wheel-adj" class="wheel" role="group" aria-labelledby="label-adj"></div></div>
       </div>
     </div>
@@ -204,7 +206,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
       <button type="button" class="phrase-word" id="word-noun" aria-controls="panel-noun" aria-expanded="false" data-caption="Nomen">—</button>
       <span class="word-gloss" id="gloss-noun" aria-hidden="true"></span>
       <div class="wheel-popover" id="panel-noun" inert>
-        <input id="noun-jump" type="search" placeholder="Nomen suchen" aria-label="Nomen suchen" autocomplete="off" hidden>
+        <input id="noun-jump" class="wheel-search" type="search" placeholder="Nomen suchen" aria-label="Nomen suchen" autocomplete="off" hidden>
         <div class="dial"><h2 id="label-noun">Nomen</h2><div id="wheel-noun" class="wheel" role="group" aria-labelledby="label-noun"></div></div>
       </div>
     </div>
@@ -311,10 +313,10 @@ function syncControls(){
 syncControls();
 mobileLayout.addEventListener('change',syncControls);
 window.visualViewport?.addEventListener('resize',()=>{
- const editable=document.activeElement?.matches('#adj-jump,#noun-jump');
+ const editable=document.activeElement?.matches('.wheel-search');
  document.documentElement.toggleAttribute('data-phrase-keyboard',Boolean(mobileLayout.matches&&editable&&innerHeight-window.visualViewport.height>105));
 },{passive:true});
-document.addEventListener('focusout',e=>{if(e.target.matches?.('#adj-jump,#noun-jump'))document.documentElement.removeAttribute('data-phrase-keyboard');});
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.wheel-search'))document.documentElement.removeAttribute('data-phrase-keyboard');});
 
 const value=id=>$(id).querySelector('input:checked').value;
 const data={
@@ -754,6 +756,25 @@ for(const id of ['noun','adj']){
   if(index>=0){
    const d=dials[id];selected[id]=index;render();align(id);d.wheelTarget=null;
   }
+ });
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dials[id].buttons[selected[id]]?.focus({preventScroll:true});}});
+}
+for(const id of ['prep','art']){
+ const search=$(id+'-jump');
+ search.addEventListener('focus',()=>{if(active===id)mode='keyboard';});
+ search.addEventListener('input',()=>{
+  const q=searchNorm(search.value);if(!q)return;
+  const dial=dials[id],options=data[id];
+  const transliterate=v=>v.replaceAll('ae','a').replaceAll('oe','o').replaceAll('ue','u');
+  const term=transliterate(q);
+  const fields=(v,i)=>id==='prep'?[v.word,v.gloss,v.toGloss]:
+   [dial.buttons[i]?.firstChild?.textContent,v.name,v.gloss,v.key.replace(/^poss-/,''),v.key==='def'?'definite':v.key==='ind'?'indefinite':v.key==='none'?'no article':''];
+  const find=match=>options.findIndex((v,i)=>!dial.buttons[i]?.disabled&&fields(v,i).some(s=>match(searchNorm(s))));
+  let index=find(s=>s===q);
+  if(index<0)index=find(s=>transliterate(s)===term);
+  if(index<0)index=find(s=>s.startsWith(q)||transliterate(s).startsWith(term));
+  if(index<0)index=find(s=>s.includes(q)||transliterate(s).includes(term));
+  if(index>=0){clearTimeout(dial.wheelIdle);dial.wheelTarget=null;dial.wheelEnergy=0;selected[id]=index;render();align(id);}
  });
  search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dials[id].buttons[selected[id]]?.focus({preventScroll:true});}});
 }
