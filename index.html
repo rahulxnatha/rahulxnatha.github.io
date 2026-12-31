@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-phone-pane-tools" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-pane-right-edge" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.14";
+      const portfolioBuildVersion = "26.12.31.15";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1799,9 +1799,9 @@ ${
         document.querySelector(`#portfolio-pane-controls [data-pane-action="${action}"]`)?.focus({preventScroll:true});
       }
 
-      function showPortfolioPane() {
+      async function showPortfolioPane() {
         if (isPortfolioPaneMobile()) return setMobilePaneState("expanded", true);
-        setAsideState(aps === "closed" || aps === "min" ? "dock" : aps);
+        await changePortfolioDesktopMode(aps === "closed" || aps === "min" ? "dock" : aps);
         focusPortfolioPaneControl("hide");
       }
 
@@ -1878,25 +1878,44 @@ ${
         }
         const aside = document.getElementById("right-aside");
         const betweenDockAndMax = (aps === "dock" && mode === "max") || (aps === "max" && mode === "dock");
-        if (!aside || isPortfolioPaneMobile() || !betweenDockAndMax || document.fullscreenElement || portfolioPaneImmersive || reduceAnimations ||
+        const visibleModes = ["dock", "float", "max"];
+        const edgeMotion = aps === "closed" && visibleModes.includes(mode) ? "opening" :
+          mode === "closed" && visibleModes.includes(aps) ? "closing" : "";
+        if (!aside || isPortfolioPaneMobile() || (!betweenDockAndMax && !edgeMotion) || document.fullscreenElement || portfolioPaneImmersive || reduceAnimations ||
             matchMedia("(prefers-reduced-motion: reduce)").matches) {
           setAsideState(mode);
           return;
         }
         const root = document.documentElement;
+        const distance = () => Math.max(12, Math.ceil(root.clientWidth - aside.getBoundingClientRect().left + 8));
+        const offscreen = () => `translateX(${distance()}px)`;
+        const timing = {duration:245, easing:"cubic-bezier(.22,.75,.25,1)"};
         if (!document.startViewTransition || document.visibilityState !== "visible") {
-          setAsideState(mode);
-          aside.animate?.([{opacity:.72}, {opacity:1}], {duration:150, easing:"ease-out"});
+          if (edgeMotion === "closing" && aside.animate) {
+            await aside.animate([{transform:"none"}, {transform:offscreen()}], timing).finished.catch(() => {});
+            setAsideState(mode);
+          } else {
+            setAsideState(mode);
+            aside.animate?.(edgeMotion === "opening" ? [{transform:offscreen()}, {transform:"none"}] : [{opacity:.72}, {opacity:1}], timing);
+          }
           return;
         }
         root.classList.add("portfolio-pane-view-transition");
+        if (edgeMotion) root.dataset.portfolioPaneSlide = edgeMotion;
+        const measureSlide = () => root.style.setProperty("--portfolio-pane-slide-distance", distance() + "px");
+        if (edgeMotion === "closing") measureSlide();
         aside.style.setProperty("view-transition-name", "portfolio-right-pane");
-        const change = document.startViewTransition(() => setAsideState(mode));
+        const change = document.startViewTransition(() => {
+          setAsideState(mode);
+          if (edgeMotion === "opening") measureSlide();
+        });
         portfolioDesktopTransition = change;
         const clear = () => {
           if (portfolioDesktopTransition !== change) return;
           portfolioDesktopTransition = null;
           root.classList.remove("portfolio-pane-view-transition");
+          delete root.dataset.portfolioPaneSlide;
+          root.style.removeProperty("--portfolio-pane-slide-distance");
           aside.style.removeProperty("view-transition-name");
         };
         change.ready.catch(() => {});
@@ -1930,7 +1949,7 @@ ${
           return;
         }
         if (action === "hide") {
-          setAsideState("closed");
+          await changePortfolioDesktopMode("closed");
           requestAnimationFrame(() => [...document.querySelectorAll(".portfolio-pane-restore")].find(button => button.getClientRects().length)?.focus({preventScroll:true}));
           return;
         }
