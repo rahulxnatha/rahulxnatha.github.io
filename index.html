@@ -137,7 +137,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20261231-acrylic" />
+    <link rel="stylesheet" href="./portfolio.css?v=20261231-square-sections" />
   </head>
 
   <body
@@ -218,7 +218,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "26.12.31.4";
+      const portfolioBuildVersion = "26.12.31.5";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
