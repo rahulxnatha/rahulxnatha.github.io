@@ -89,12 +89,18 @@ button{cursor:pointer}
 .wheel-popover .wheel{border-radius:inherit}
 .wheel-popover .wheel button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--phrase-size);letter-spacing:-.055em;font-weight:745;line-height:.94;transform:none;white-space:nowrap;overflow:hidden}
 .reel-category{font-size:clamp(.64rem,1.35vw,.92rem);letter-spacing:0;line-height:1.12;font-weight:670;color:var(--accent)}
-/* Keep all reel rows on the same axis as the word in the phrase. */
-.wheel-popover .wheel button{padding-inline-start:max(.45rem,calc(2 * var(--word-x,50%) - 100% + .45rem));padding-inline-end:max(.45rem,calc(100% - 2 * var(--word-x,50%) + .45rem))}
-.wheel-popover .reel-word,.wheel-popover .reel-category{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.wheel-popover .wheel button[aria-pressed=true] .reel-category{max-width:calc(2 * min(var(--word-x,50%),100% - var(--word-x,50%)) - .9rem)}
+/* Align option starts with the first letter in the phrase. */
+.wheel-popover .wheel button{container-type:inline-size;align-items:flex-start;text-align:left;padding-inline-start:var(--word-start,.55rem);padding-inline-end:.55rem}
+.wheel-popover .reel-word,.wheel-popover .reel-category{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#panel-art .wheel button,#panel-adj .wheel button{align-items:center;text-align:center;padding-inline-start:max(.45rem,calc(2 * var(--word-mid,50%) - 100% + .45rem));padding-inline-end:max(.45rem,calc(100% - 2 * var(--word-mid,50%) + .45rem))}
+#panel-art .reel-word,#panel-art .reel-category,#panel-adj .reel-word,#panel-adj .reel-category{text-align:center}
+#panel-art .wheel button[aria-pressed=true] .reel-category,#panel-adj .wheel button[aria-pressed=true] .reel-category{inset-inline-start:var(--word-mid,50%);inset-inline-end:auto;transform:translateX(-50%);max-width:calc(2 * min(var(--word-mid,50%),100% - var(--word-mid,50%)) - .9rem)}
+#panel-noun .wheel button{align-items:flex-end;text-align:right;padding-inline-start:.55rem;padding-inline-end:var(--word-end,.55rem)}
+#panel-noun .reel-word,#panel-noun .reel-category{text-align:right}
+#panel-noun .wheel button[aria-pressed=true] .reel-category{inset-inline-start:.55rem;inset-inline-end:var(--word-end,.55rem)}
+.wheel-popover .reel-word{font-size:clamp(16px,calc((100cqi - 2px) / var(--reel-em,1)),var(--phrase-size))}
 .wheel-popover .wheel button[aria-pressed=true] .reel-word{visibility:hidden}
-.wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;left:var(--word-x,50%);transform:translateX(-50%);}
+.wheel-popover .wheel button[aria-pressed=true] .reel-category{position:absolute;top:3px;inset-inline-start:var(--word-start,.55rem);inset-inline-end:.55rem;}
 @media(prefers-reduced-motion:reduce){.wheel-popover,.phrase-word{transition:none}}
 .phrase-slot:has(.phrase-word[aria-expanded=true]) .word-gloss{top:calc(50% + min(var(--phrase-size)*.49,49px));z-index:5;padding:.1em .4em;border-radius:999px;background:var(--selected);margin-top:0}
 .wheel-popover[data-open]{transition:left 230ms cubic-bezier(.2,.75,.25,1),top 230ms cubic-bezier(.2,.75,.25,1),opacity 145ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),visibility 200ms}
@@ -131,7 +137,7 @@ html:not([data-licensed]) .builder,html:not([data-licensed]) .grammar-controls{d
   .phrase-word,.phrase-word[aria-expanded=true]{width:min(100%,30rem);min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:.1em .24em}
   #speak{margin-top:.3rem}
   #case-status{position:static;transform:none;margin:.6rem auto 0}
-  .wheel-popover .reel-word{max-width:96%;overflow-wrap:anywhere;white-space:normal;text-align:center}
+  .wheel-popover .reel-word{max-width:100%}
   .phrase-slot:has(.wheel-popover[data-open][data-offset]) .phrase-word[aria-expanded=true]{z-index:2}
   .wheel-popover[data-offset] .wheel button[aria-pressed=true] .reel-word{visibility:visible}
   .wheel-search{min-height:36px}
@@ -327,6 +333,15 @@ speaker.addEventListener('click',()=>{
  speaker.classList.add('is-speaking');synth.speak(say);
 });
 const rowHeight=d=>d.box.clientHeight/3;
+const reelMeasure=document.createElement('canvas').getContext('2d'),reelWidths=new Map();
+if(reelMeasure){
+ reelMeasure.font='745 100px '+getComputedStyle(document.documentElement).fontFamily;
+ if('letterSpacing' in reelMeasure)reelMeasure.letterSpacing='-5.5px';
+}
+function reelWidth(word){
+ if(!reelWidths.has(word))reelWidths.set(word,Math.max(.1,reelMeasure?reelMeasure.measureText(word).width/100+.05:word.length*.64));
+ return reelWidths.get(word);
+}
 function align(id){
  const d=dials[id],top=selected[id]*rowHeight(d);
  if(Math.abs(d.box.scrollTop-top)>1)d.box.scrollTop=top;
@@ -429,7 +444,7 @@ function render(){
     const form=build(p,g,w,article,adj,v,plural);t=form.word;
     detail=[({m:'Maskulin',f:'Feminin',n:'Neutrum'})[regionalNoun(v)[1]],plural?'Plural':'Singular',form.uncertain?'Kasusform nicht belegt':''].filter(Boolean).join(' · ');
    }
-   if(b.firstChild.textContent!==t)b.firstChild.textContent=t;
+   if(b.firstChild.textContent!==t){b.firstChild.textContent=t;b.firstChild.style.setProperty('--reel-em',reelWidth(t));}
    if(b.lastChild.textContent!==detail)b.lastChild.textContent=detail;
    const name=detail?(t==='—'?detail:t+' · '+detail):t;
    b.title=name;
@@ -534,7 +549,12 @@ function place(id,layout=false){
  const room=Math.min(center-bar,innerHeight-center);
  const width=phone?Math.max(1,innerWidth-24):Math.min(innerWidth-16,Math.max(anchor.width+40,innerWidth*.60),832);
  const row=phone?Math.max(28,Math.min(Math.max(56,anchor.height+16),Math.floor((availableBottom-availableTop)/3),90)):Math.max(48,Math.min(anchor.height+28,(room-4)/1.5,147));
- const x=Math.max(8,Math.min(innerWidth-width-8,anchor.left+(anchor.width-width)/2));
+ const slot=box.parentElement.getBoundingClientRect(),boxRect=box.getBoundingClientRect();
+ const range=document.createRange();range.selectNodeContents(box);
+ const textRect=range.getBoundingClientRect(),origin=slot.left+box.offsetLeft-boxRect.left;
+ const start=origin+textRect.left,end=origin+textRect.right;
+ const centeredX=anchor.left+(anchor.width-width)/2;
+ const x=Math.max(8,Math.min(innerWidth-width-8,id==='noun'?Math.max(centeredX,end-width+8):id==='prep'?Math.min(centeredX,start-8):centeredX));
  panel.style.setProperty('--reel-width',width+'px');
  panel.style.setProperty('--row',row+'px');
  panel.style.setProperty('--panel-x',x+'px');
@@ -542,7 +562,9 @@ function place(id,layout=false){
  const top=phone?Math.max(availableTop,Math.min(centered,availableBottom-row*3)):centered;
  panel.toggleAttribute('data-offset',phone&&Math.abs(top-centered)>6);
  panel.style.setProperty('--panel-y',top+'px');
- panel.style.setProperty('--word-x',(anchor.left+anchor.width/2-x)+'px');
+ panel.style.setProperty('--word-start',Math.max(0,start-x)+'px');
+ panel.style.setProperty('--word-end',Math.max(0,x+width-end)+'px');
+ panel.style.setProperty('--word-mid',((start+end)/2-x)+'px');
 }
 function closeWheel(reveal=true){
  if(!active)return;
