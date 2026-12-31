@@ -144,6 +144,23 @@
     />
 
     <link rel="stylesheet" href="./portfolio.css?v=20270101-phone-no-header-gap" />
+    <style>
+      /* Fit expanded chat to the visible area only while typing on a phone. */
+      @media (max-width: 767.98px) {
+        html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
+          top: var(--portfolio-chat-vv-top);
+          bottom: auto;
+          height: var(--portfolio-chat-vv-height);
+          transition: none;
+        }
+        html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded #aside-content {
+          padding-bottom: 0;
+        }
+        html[data-chat-keyboard] #app-container #right-aside #chat-window {
+          min-height: 0;
+        }
+      }
+    </style>
   </head>
 
   <body
@@ -258,7 +275,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.12";
+      const portfolioBuildVersion = "27.01.01.13";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1884,6 +1901,7 @@
         if (!["expanded", "folded", "closed"].includes(state)) return;
         mobilePaneState = state;
         syncPortfolioPaneMode();
+        schedulePortfolioChatViewport();
         if (!moveFocus) return;
         if (state === "closed") {
           const menuId = matchMedia("(max-width: 639.98px)").matches ? "phone-menu-toggle" : "nav-dropdown-btn";
@@ -2081,6 +2099,7 @@
         document.getElementById("pinned-add-tab").innerHTML = addTabHtml;
 
         const contentContainer = document.getElementById("aside-content");
+        schedulePortfolioChatViewport();
         const previousInput = contentContainer.querySelector("#chat-input");
         const keepChatFocus = document.activeElement === previousInput;
         const cursor = previousInput?.selectionStart;
@@ -3263,6 +3282,43 @@ updateVerifyButtonState();
           (parent.top + anchor.clientTop)) + "px";
         panel.dataset.placement = upwards ? "above" : "below";
       }
+
+      // Android's keyboard can shrink and pan the visual viewport without resizing the page.
+      let portfolioChatViewportFrame = 0;
+      function schedulePortfolioChatViewport() {
+        if (portfolioChatViewportFrame) return;
+        portfolioChatViewportFrame = requestAnimationFrame(() => {
+          portfolioChatViewportFrame = 0;
+          const root = document.documentElement;
+          const vv = window.visualViewport;
+          const pane = document.getElementById("right-aside");
+          const chatExpanded = pane?.classList.contains("mobile-pane-expanded") &&
+            pane.querySelector("#chat-input");
+          const layoutHeight = root.clientHeight;
+          const keyboard = isPortfolioPaneMobile() && chatExpanded && vv &&
+            Math.abs(vv.scale - 1) < .02 && layoutHeight - vv.height > 100 &&
+            (document.activeElement === chatExpanded || root.hasAttribute("data-chat-keyboard"));
+          if (!keyboard) {
+            delete root.dataset.chatKeyboard;
+            root.style.removeProperty("--portfolio-chat-vv-top");
+            root.style.removeProperty("--portfolio-chat-vv-height");
+            return;
+          }
+          const headerBottom = document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0;
+          const top = Math.max(0, vv.offsetTop, headerBottom);
+          const bottom = Math.min(layoutHeight, vv.offsetTop + vv.height);
+          if (bottom <= top) return;
+          root.style.setProperty("--portfolio-chat-vv-top", top + "px");
+          root.style.setProperty("--portfolio-chat-vv-height", (bottom - top) + "px");
+          root.dataset.chatKeyboard = "true";
+        });
+      }
+
+      window.addEventListener("resize", schedulePortfolioChatViewport, { passive: true });
+      window.visualViewport?.addEventListener("resize", schedulePortfolioChatViewport, { passive: true });
+      window.visualViewport?.addEventListener("scroll", schedulePortfolioChatViewport, { passive: true });
+      document.addEventListener("focusin", schedulePortfolioChatViewport);
+      document.addEventListener("focusout", schedulePortfolioChatViewport);
 
       let pendingTileDropdownPlacement = 0;
       function repositionOpenTileDropdown() {
