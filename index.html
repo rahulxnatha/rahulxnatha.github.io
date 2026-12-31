@@ -143,7 +143,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="./portfolio.css?v=20270101-nav-popup-fit" />
+    <link rel="stylesheet" href="./portfolio.css?v=20270101-phone-header-row" />
   </head>
 
   <body
@@ -258,7 +258,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.7";
+      const portfolioBuildVersion = "27.01.01.8";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1176,7 +1176,7 @@
 
         return `
                 <video id="portfolio-wallpaper-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
-                <div id="global-dark-curtain"></div>
+                <div id="global-dark-curtain" hidden></div>
                 <header data-phone-brand="logo" onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
                     <div id="portfolio-header-leading" class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
                         <div id="portfolio-header-brand" class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
@@ -3100,6 +3100,8 @@ updateVerifyButtonState();
           rect("Layout", "#main-wrapper"),
           rect("Left nav", "#left-nav-scroll"),
           rect("Main pane", "#left-content"),
+          rect("Overview photo", "#top img"),
+          "Main pane scrollTop: " + Math.round(document.getElementById("left-content")?.scrollTop || 0) + " px",
           rect("Right pane", "#right-aside"),
           "Wallpaper: " + portfolioWallpaper + "; layout: " + viewMode + "; panel: " + aps,
         ].join("\n");
