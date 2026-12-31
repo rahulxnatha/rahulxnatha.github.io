@@ -435,7 +435,6 @@ html.dark { color-scheme: dark; background: #000; }
 }
 .dark #loader-wrapper, .dark #left-nav-scroll,
 .dark #aside-content, .dark #chat-input { background-color: #000; }
-.dark #loader-status { color: #d4d4d4; }
 .dark #app-container :is([class~="dark:bg-slate-900"],[class~="dark:bg-darkBg"]) { background-color: #000; }
 .dark #app-container :is([class~="dark:bg-slate-800"],[class~="dark:bg-darkCard"],[class~="dark:bg-slate-800/80"],[class~="dark:bg-slate-900/50"]) { background-color: #151515; }
 .dark #app-container :is([class~="dark:bg-slate-700"],[class~="dark:bg-slate-700/50"],[class~="dark:bg-slate-600"],[class~="dark:bg-slate-800/50"],[class~="dark:bg-blue-900/30"],[class~="dark:bg-blue-900/20"]) { background-color: #232323; }
@@ -460,38 +459,29 @@ html.dark { color-scheme: dark; background: #000; }
   #app-container #layout-slider, .dark #app-container #layout-slider { background: var(--p-surface); outline: 1px solid currentColor; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* Branded startup, independent of Tailwind and with no forced wait. */
+/* Typographic splash, independent of Tailwind and with no forced wait. */
 #loader-wrapper {
   position: fixed; inset: 0; z-index: 101;
   display: grid; place-items: center;
-  background: #f4f6fa; color: #172336; text-align: center;
+  box-sizing: border-box; padding: 1.5rem; text-align: center;
+  background: #f7f7f5; color: #151515; --splash-muted: #606060;
   opacity: 1; transition: opacity 200ms ease;
   font: 1rem/1.45 "Segoe UI", system-ui, sans-serif;
 }
-.dark #loader-wrapper { background: #000; color: #f5f5f5; }
+.dark #loader-wrapper { background: #000; color: #f5f5f5; --splash-muted: #a0a0a0; }
 #loader-wrapper.is-ready { opacity: 0; pointer-events: none; }
-.portfolio-splash { display: grid; justify-items: center; gap: .8rem; padding: 1.25rem; }
-.portfolio-splash-mark {
-  display: grid; place-items: center; width: 3.4rem; height: 3.4rem;
-  border-radius: 1.12rem;
-  background: linear-gradient(155deg, #8883, #8880 70%);
-  box-shadow: inset 0 0 0 1px #8886, inset 0 1px 1px #fff4, 0 8px 30px #8882;
-  font-weight: 650; font-size: 1rem; letter-spacing: .07em;
+.portfolio-splash { display: grid; justify-items: center; gap: .55rem; max-width: 100%; }
+.portfolio-splash-kicker {
+  color: var(--splash-muted);
+  font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
 }
-#loader-main-text { font-size: clamp(1.35rem, 4.5vw, 2.1rem); font-weight: 650; letter-spacing: -.04em; }
-.portfolio-splash-track {
-  width: 6rem; height: 2px; border-radius: 10px; overflow: hidden;
-  background: #8885; margin-top: .15rem;
+#loader-main-text {
+  font-size: clamp(2.35rem, 8.5vw, 4.5rem);
+  font-weight: 650; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance;
 }
-.portfolio-splash-track::after {
-  content: ""; display: block; width: 45%; height: 100%;
-  border-radius: inherit; background: currentColor;
-  animation: portfolio-loading 1.35s ease-in-out infinite;
-}
-@keyframes portfolio-loading { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.portfolio-splash-status { margin-top: .7rem; color: var(--splash-muted); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) {
   #loader-wrapper { transition: none; }
-  .portfolio-splash-track::after { animation: none; transform: translateX(60%); }
 }
 
 /* The footer platform picker mirrors the header control but stays a native select. */
@@ -770,65 +760,10 @@ html.dark { color-scheme: dark; background: #000; }
   from { opacity: 0; translate: 0 -.22rem; }
   to { opacity: 1; translate: 0 0; }
 }
-#loader-wrapper .portfolio-splash {
-  --splash-metal: #627084;
-  --splash-shine: #fff;
-  gap: .9rem;
-}
-.dark #loader-wrapper .portfolio-splash {
-  --splash-metal: #aaa;
-  --splash-shine: #fff;
-}
-#loader-wrapper .portfolio-splash-mark {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: 4.1rem; height: 4.1rem;
-  border-radius: 1.25rem;
-  color: inherit; font-size: 1.15rem; letter-spacing: .045em;
-  background: linear-gradient(145deg, #aaa4, #7770 63%), linear-gradient(325deg, #8882, #8880 60%);
-}
-#loader-wrapper .portfolio-splash-mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -25%;
-  background: linear-gradient(108deg, transparent 35%, var(--splash-shine) 50%, transparent 65%);
-  opacity: .37;
-  transform: translateX(-105%);
-  animation: portfolio-splash-sheen 1.85s cubic-bezier(.25,.65,.35,1) infinite;
-  pointer-events: none;
-}
-#loader-wrapper .portfolio-splash-track {
-  width: 4.8rem;
-  background: color-mix(in srgb, var(--splash-metal) 28%, transparent);
-}
-#loader-wrapper .portfolio-splash-track::after { animation-duration: 1.1s; }
-@keyframes portfolio-splash-sheen {
-  0%, 12% { transform: translateX(-105%); }
-  69%, 100% { transform: translateX(105%); }
-}
 @media (prefers-reduced-motion: reduce) {
   #app-container :is(#custom-nav-menu,#settings-menu) { transition: none; }
-  #app-container :is(.custom-dropdown,.pill-dropdown-content):not(.hidden),
-  #loader-wrapper .portfolio-splash-mark::before { animation: none; }
+  #app-container :is(.custom-dropdown,.pill-dropdown-content):not(.hidden) { animation: none; }
 }
-
-#loader-wrapper .portfolio-splash-mark {
-  width: clamp(5.3rem, 13vw, 7rem);
-  height: clamp(5.3rem, 13vw, 7rem);
-  border-radius: 1.35rem;
-  border: 2px solid #8888;
-}
-#loader-wrapper .portfolio-splash-mark img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 25%;
-}
-#loader-wrapper .portfolio-splash-mark::before { z-index: 1; opacity: .19; }
 
 /* One moving selection highlight, measured against the existing sidebar labels. */
 #left-nav-selection {
