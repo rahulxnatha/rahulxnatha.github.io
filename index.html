@@ -157,6 +157,23 @@
         }
       }
       #app-container #portfolio-chat-composer { position: relative; flex-shrink: 0; }
+      #app-container #portfolio-chat-composer form,
+      #app-container #portfolio-chat-field { align-items: flex-end; }
+      #app-container #portfolio-chat-field { border-radius: 1.25rem; }
+      #app-container #portfolio-chat-field #chat-input {
+        --portfolio-chat-max-lines: 6;
+        box-sizing: border-box;
+        min-height: calc(1lh + .6rem);
+        max-height: calc(var(--portfolio-chat-max-lines) * 1lh + .6rem);
+        field-sizing: content;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        resize: none;
+      }
+      @media (max-width: 767.98px) {
+        #app-container #portfolio-chat-field #chat-input { --portfolio-chat-max-lines: 4; }
+      }
+
       #app-container #portfolio-chat-suggestions {
         display: none; position: absolute; z-index: 3; inset-inline: .6rem;
         bottom: calc(100% + .35rem); max-height: min(10rem, 35dvh); overflow-y: auto;
@@ -320,7 +337,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.19";
+      const portfolioBuildVersion = "27.01.01.20";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2151,6 +2168,7 @@
         if (effectiveActiveTab === "chatbot") {
           contentContainer.innerHTML = renderChatbotHTML();
           const field = contentContainer.querySelector("#chat-input");
+          resizePortfolioChatDraft(field);
           if (keepChatFocus && field) {
             field.focus({ preventScroll: true });
             field.setSelectionRange(cursor ?? field.value.length, cursor ?? field.value.length);
@@ -2211,7 +2229,7 @@
                                 spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
                                 aria-label="Message to Virtual Rahul" onkeydown="handleChatComposerKey(event)"
                                 onfocus="this.closest('#portfolio-chat-composer').dataset.suggestionsReady='true'" onclick="delete this.closest('#portfolio-chat-composer').dataset.suggestionsDismissed"
-                                oninput="portfolioChatDraft=this.value" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
+                                oninput="portfolioChatDraft=this.value;resizePortfolioChatDraft(this)" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
                                 aria-label="${portfolioChatVoiceState === "listening" ? "Stop listening" : "Dictate a chat message"}"
                                 aria-pressed="${portfolioChatVoiceState === "listening"}"
@@ -4426,6 +4444,7 @@ updateVerifyButtonState();
           if (!input || !words) return;
           portfolioChatDraft = [input.value.trim(), words].filter(Boolean).join(" ").slice(0, input.maxLength);
           input.value = portfolioChatDraft;
+          resizePortfolioChatDraft(input);
           input.focus({ preventScroll: true });
           input.setSelectionRange(input.value.length, input.value.length);
           status = "Added to the draft. Review it, then press Send.";
@@ -4572,11 +4591,22 @@ updateVerifyButtonState();
         return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or contact Rahul for details not listed here.";
       }
 
+      // Fallback for browsers without native field-sizing support.
+      function resizePortfolioChatDraft(input = document.getElementById("chat-input")) {
+        if (!input || CSS.supports("field-sizing", "content") || !input.getClientRects().length) return;
+        const scrollTop = input.scrollTop;
+        input.style.height = "auto";
+        input.style.height = input.scrollHeight + "px";
+        input.scrollTop = scrollTop;
+      }
+      window.addEventListener("resize", () => resizePortfolioChatDraft(), {passive:true});
+
       function usePortfolioChatSuggestion(index) {
         const input = document.getElementById("chat-input");
         const suggestion = portfolioChatSuggestions[index];
         if (!input || !suggestion || input.value.trim()) return;
         input.value = portfolioChatDraft = suggestion;
+        resizePortfolioChatDraft(input);
         input.focus({preventScroll:true});
         input.setSelectionRange(suggestion.length, suggestion.length);
       }
