@@ -459,18 +459,22 @@
           min-height: 0;
         }
       }
-      #portfolio-time-trigger { display:flex; align-items:center; gap:.45rem; min-width:0; color:inherit; padding:0; border:0; background:none; }
+      #app-container #header-nav-container { column-gap:0; }
+      #portfolio-time-trigger { display:grid; place-items:center; flex:none; min-inline-size:25px; min-block-size:32px; color:inherit; padding:0 .5rem 0 0; border:0; background:none; }
       .portfolio-time-icon { flex:none; width:1rem; height:1rem; }
-      #portfolio-time-trigger { min-block-size: 40px; }
+      #app-container #header-nav-container #nav-dropdown-btn {
+        position:relative; inset:auto; width:auto; padding:0; border:0; background:none;
+        display:flex; align-items:center; justify-content:flex-start; flex:0 1 auto; min-inline-size:0;
+        color:inherit; border-radius:999px;
+      }
+      #app-container #header-nav-container #nav-dropdown-btn::before { content:none; }
+      #app-container #header-nav-container #dynamic-breadcrumbs { pointer-events:none; flex:0 1 auto; min-inline-size:0; overflow:hidden; margin:0; padding:0; }
+      #portfolio-nav-chevron { position:relative; display:grid; place-items:center; flex:none; inline-size:36px; min-block-size:30px; padding-inline-start:4px; }
+      #portfolio-nav-chevron::before { content:""; position:absolute; inset-inline-start:8px; inset-block-start:50%; inline-size:1px; block-size:.8rem; transform:translateY(-50%); background:currentColor; opacity:.22; }
       @media (max-width:639.98px) {
+        #app-container > header #portfolio-header-leading > #header-nav-container { padding-inline: .68rem 0; }
         #portfolio-time-trigger { min-block-size:44px; }
-        #app-container > header #portfolio-header-leading > #header-nav-container {
-          padding-inline-end:48px;
-        }
-        #app-container #header-nav-container #nav-dropdown-btn {
-          inset:0 0 0 auto; width:44px; justify-content:center; padding-inline:0;
-        }
-        #app-container #header-nav-container #nav-dropdown-btn::before { inset-inline-start:4px; inset-inline-end:auto; }
+        #portfolio-nav-chevron { inline-size:44px; min-block-size:44px; }
       }
       #portfolio-time-switch { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:.5rem; background:#f5f7fb; font-weight:650; }
       .dark #portfolio-time-switch { background:#22262e; }
@@ -661,7 +665,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.52";
+      const portfolioBuildVersion = "27.01.01.53";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1467,12 +1471,13 @@
                         
                         <div class="flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
                             <button id="portfolio-time-trigger" type="button" aria-label="Switch portfolio time" aria-haspopup="dialog" onclick="openPortfolioTimePicker()">
-                                ${timeIcon}<span id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar pr-1">
-                                    <span class="text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
-                                </span>
+                                ${timeIcon}
                             </button>
                             <button onclick="toggleNavMenu(event)" id="nav-dropdown-btn" aria-label="Portfolio sections" aria-controls="custom-nav-menu" aria-expanded="false" type="button" class="text-slate-400 hover:text-secondary transition-colors focus:outline-none flex items-center flex-shrink-0">
-                                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="nav-dropdown-icon"></i>
+                                <span id="dynamic-breadcrumbs" class="flex items-center gap-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar">
+                                    <span class="text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
+                                </span>
+                                <span id="portfolio-nav-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="nav-dropdown-icon"></i></span>
                             </button>
                             
                             <div id="custom-nav-menu" inert onkeydown="if(event.key==='Escape'){event.stopPropagation();toggleNavMenu(event,false);}" class="absolute top-[calc(100%+0.75rem)] left-0 w-72 bg-white dark:bg-darkCard rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 flex-col max-h-[70vh] overflow-y-auto text-left transform opacity-0 scale-95 transition-all duration-200 origin-top-left invisible scroll-smooth">
