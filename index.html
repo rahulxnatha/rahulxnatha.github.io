@@ -2014,7 +2014,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.137";
+      const portfolioBuildVersion = "27.01.01.138";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4656,7 +4656,7 @@
             `;
       }
 
-      function portfolioCertificateMedia(link, title, credential) {
+      function portfolioCertificateMedia(link, title, credential, prominent=false) {
         const safeTitle=escapePortfolioChat(searchPlainText(title) || "Certificate");
         if (/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w(?:1024|1280|1600)$/.test(link)) {
           return {certificate:true,html:`<figure class="w-full mb-4 rounded-lg overflow-hidden"><img src="${escapePortfolioChat(link)}" alt="${safeTitle} certificate" width="1024" height="790" class="block w-full h-auto" loading="lazy"></figure>`};
@@ -4664,6 +4664,7 @@
         if (!/^https:\/\/images\.credly\.com\//i.test(link)) return null;
         const badge=`<img src="${escapePortfolioChat(link)}" alt="${safeTitle} digital badge" class="w-36 h-auto" loading="lazy">`;
         const validCredential=/^https:\/\/www\.credly\.com\/badges\/[0-9a-f-]{36}\/public_url\/?$/i.test(credential || "");
+        if (prominent && validCredential) return {certificate:false,html:`<figure class="mb-6 flex justify-center"><a href="${escapePortfolioChat(credential)}" target="_blank" rel="noopener noreferrer" class="inline-flex flex-col items-center gap-2 rounded text-center focus-visible:outline focus-visible:outline-2"><img src="${escapePortfolioChat(link)}" alt="${safeTitle} digital badge" width="192" height="192" class="w-48 max-w-full h-auto" loading="lazy"><span class="text-sm text-secondary underline underline-offset-4">Verify on Credly</span></a></figure>`};
         return {certificate:false,html:validCredential
           ? `<figure class="mb-4"><a href="${escapePortfolioChat(credential)}" target="_blank" rel="noopener noreferrer" class="inline-flex flex-col items-start gap-2 rounded focus-visible:outline focus-visible:outline-2"><span class="sr-only">Verify on Credly: </span>${badge}<span aria-hidden="true" class="text-sm text-secondary">Verify on Credly</span></a></figure>`
           : `<figure class="mb-4">${badge}<figcaption class="text-sm mt-2">Digital badge.</figcaption></figure>`};
@@ -4719,11 +4720,19 @@
         const sharedCertificate = certificate?.url
           ? portfolioDocumentPreview(certificate.url,certificate.label || getEffectiveHeading(tile),true)
           : "";
+        const badgeHero = !isPortfolioPastView() && typeof tile.workspaceBadgeHero === "string"
+          ? portfolioCertificateMedia(tile.workspaceBadgeHero,getEffectiveHeading(tile),tile.employerUrl,true)?.html || "" : "";
         let hasDocumentPreview = inDocuments && !!sharedCertificate;
         let mediaHtml = (tile.mediaLinks || [])
           .map((link) => {
             if (!link || !link.trim()) return "";
             const trimmed = link.trim();
+            const socialPost = /^https:\/\/www\.linkedin\.com\/embed\/feed\/update\/(urn:li:(?:ugcPost|share|activity):[0-9]+)\/?$/.exec(trimmed);
+            if (socialPost) {
+              if (isPortfolioPastView()) return "";
+              const postUrl = "https://www.linkedin.com/feed/update/"+socialPost[1]+"/";
+              return `<figure class="mx-auto mb-6 w-full max-w-[504px]"><iframe class="block w-full rounded-lg border-0" src="${escapePortfolioChat(trimmed)}" height="1026" title="LinkedIn post about ${escapePortfolioChat(searchPlainText(getEffectiveHeading(tile)))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption class="mt-2 text-center text-sm"><a class="underline" href="${escapePortfolioChat(postUrl)}" target="_blank" rel="noopener noreferrer">View on LinkedIn</a></figcaption></figure>`;
+            }
             const certificateMedia = portfolioCertificateMedia(trimmed,getEffectiveHeading(tile),tile.employerUrl);
             if (certificateMedia) {
               if (certificateMedia.certificate && inDocuments) hasDocumentPreview = true;
@@ -4793,7 +4802,7 @@
         if (tile.specialisation)
           metaItems.push(`<span>${tile.specialisation}</span>`);
         if (tile.employer) {
-          if (tile.employerUrl)
+          if (tile.employerUrl && !badgeHero)
             metaItems.push(
               `<a href="${tile.employerUrl}" target="_blank" class="text-secondary hover:underline inline-flex items-center gap-1">${tile.employer} <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>`,
             );
@@ -4826,8 +4835,10 @@
                     
                     <h2 class="text-2xl font-normal text-primary dark:text-white mb-2 text-left">${getEffectiveHeading(tile)}</h2>
                     ${metaHTML}
+                    ${inDocuments ? badgeHero : ""}
                     ${hasDocumentPreview ? `<div class="portfolio-document-visual">${sharedCertificate}${mediaHtml}</div>` : ""}
                     <div class="portfolio-detail-prose text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-8 text-left">${formatText(tile.tabText || tile.description, "mt-4")}</div>
+                    ${!inDocuments ? badgeHero : ""}
                     ${hasDocumentPreview ? "" : mediaHtml}
                     ${!inDocuments && sharedCertificate ? `<section aria-label="Certificate"><h3 class="text-lg font-normal mb-2">${escapePortfolioChat(searchPlainText(certificate.label || "Certificate"))}</h3>${sharedCertificate}</section>` : ""}
                     ${relatedHtml}
