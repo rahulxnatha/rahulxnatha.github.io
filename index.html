@@ -1251,7 +1251,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.78";
+      const portfolioBuildVersion = "27.01.01.79";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2316,7 +2316,7 @@
 
 `;
         const footerHTML = `
-                <footer class="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left px-6 md:px-12">
+                <footer id="portfolio-contact" tabindex="-1" aria-label="Contact" class="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left px-6 md:px-12">
                     <div class="max-w-4xl mx-auto text-left">
                         <div class="flex gap-6 mb-4 justify-start text-left">
                             <a href="mailto:${appData.uiText.contactEmail}" class="text-slate-400 hover:text-secondary text-xl"><i class="fa-solid fa-envelope"></i></a>
@@ -4851,6 +4851,18 @@ updateVerifyButtonState();
             (link.target && link.target.toLowerCase() !== "_self")) return;
         let url;
         try { url = new URL(link.href, location.href); } catch { return; }
+        if (link.getAttribute("href") === "#portfolio-contact") {
+          const footer = document.getElementById("portfolio-contact");
+          if (!footer) return;
+          event.preventDefault();
+          if (isPortfolioPaneMobile()) setMobilePaneState("closed");
+          else if (["float","max"].includes(aps)) setAsideState("dock");
+          requestAnimationFrame(() => {
+            footer.focus({preventScroll:true});
+            footer.scrollIntoView({behavior:shouldReduceLayoutMotion() ? "auto" : "smooth",block:"end"});
+          });
+          return;
+        }
         if (url.origin !== location.origin || url.hash ||
             !["/","/index.html"].includes(url.pathname) ||
             [...url.searchParams.keys()].some(key => key !== "tile")) return;
@@ -5608,11 +5620,37 @@ updateVerifyButtonState();
 
       function portfolioChatFollowUp(q, ui) {
         const owner = escapePortfolioChat(portfolioOwnerFirstName() || "the portfolio owner");
-        if (/\b(career (objective|goal|goals|direction|aim)|professional goals?|looking for next|wants? to do next|what are .* career plans)\b/.test(q)) {
+        const contact = '<a href="#portfolio-contact" class="underline underline-offset-2">contact ' + owner + '</a>';
+        const past = /\b(former|previous|past|last|used to|was|were|did)\b/.test(q);
+        const goals = /\b(career (objective|goal|goals|direction|aim|plans?)|professional goals?|looking for next|wants? to do next)\b/.test(q);
+        const rolePreference = /\b(looking for|searching for|seeking|interested in|open to|targeting|want(?:s|ed)?)\b/.test(q) && /\b(job|jobs|role|roles|work|position|positions|opportunit(?:y|ies)|employment|career|next)\b/.test(q);
+        const preferences = /\b(preferred (?:work )?(?:location|city|country|schedule)|prefer(?:s)? (?:remote|hybrid|on site)|(?:willing|able) to move|location preferences?|where (?:does|would|will|can) .{1,45}? (?:want to |like to |prefer to |be willing to )?(?:work|relocate)|relocat(?:e|ing|ion)|hybrid (?:work|roles?)|remote (?:work|roles?|jobs?)|salary expectations?|expected (?:salary|pay|ctc)|(?:salary|pay) range|notice period|availability|available (?:to|for|now)|when (?:can|could|would) .{1,50} (?:start|join)|open to work)\b/.test(q);
+        const currentTitle = /\b(current|currently|present)\b/.test(q) && /\b(title|role|job|position|employer|work)\b/.test(q);
+        if (!past && (goals || rolePreference || preferences || currentTitle)) {
           portfolioChatTopicIds = [];
           portfolioChatMatches = [];
-          const answer = String(ui.botCareerObjective || "").trim();
-          return answer ? escapePortfolioChat(answer) : "The portfolio doesn’t state " + owner + "’s current career objective. You can ask him directly about what he’s looking for next.";
+          return currentTitle ? "I can’t confirm his current role from the portfolio. Please " + contact + " directly." :
+            "Please " + contact + " to discuss what he’s looking for now.";
+        }
+        if (/\b(?:job title|most recent (?:job|role|position)|last (?:job|role|position)|previous (?:job title|role)|latest (?:job title|role))\b/.test(q) &&
+            !/\b(?:at|there)\b/.test(q)) {
+          portfolioChatTopicIds = [];
+          portfolioChatMatches = [];
+          const experience = getVisibleSections().find(sec => sec.id === "sec_exp" && !["archived","hidden"].includes(sec.visibility));
+          const latest = experience?.subsections
+            .filter(sub => !["archived","hidden"].includes(sub.visibility))
+            .flatMap(sub => sub.tiles)
+            .filter(tile => !["archived","hidden"].includes(tile.visibility) && tile.employer && (tile.role || tile.subtitle))
+            .map(tile => {
+              const dates = [...String(tile.date || "").matchAll(/\b(0?[1-9]|1[0-2])\/((?:19|20)\d{2})\b/g)];
+              const end = dates.length > 1 ? dates[dates.length - 1] : null;
+              return {tile, order: end && !/\b(present|current|ongoing)\b/i.test(tile.date) ? Number(end[2]) * 12 + Number(end[1]) : 0};
+            }).filter(item => item.order).sort((a,b) => b.order - a.order)[0]?.tile;
+          if (!latest) return "I couldn’t confirm a previous job title from the public portfolio. You can " + contact + " directly.";
+          portfolioChatTopicIds = [latest.id];
+          return "His most recent listed role was <strong>" + escapePortfolioChat(searchPlainText(latest.role || latest.subtitle)) +
+            "</strong> at " + escapePortfolioChat(searchPlainText(latest.employer)) + " (" +
+            escapePortfolioChat(searchPlainText(latest.date)) + ").";
         }
         if (/\b(doing now|working on (now|currently|today|at the moment)|currently (working on|doing)|current projects?|working on these days|what .* up to (now|these days)|what .* been working on lately)\b/.test(q)) {
           portfolioChatTopicIds = [];
@@ -6597,8 +6635,7 @@ updateVerifyButtonState();
                           <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Leave these blank if you don’t want the chatbot to speak for you about current plans.</p>
                           <label for="admin-bot-current-work" class="${adminLabelCls}">What Rahul is working on now</label>
                           <textarea id="admin-bot-current-work" rows="2" maxlength="1000" onchange="appData.uiText.botCurrentWork=this.value" class="${adminInputCls} resize-y">${escapePortfolioChat(ui.botCurrentWork || "")}</textarea>
-                          <label for="admin-bot-career-objective" class="${adminLabelCls} mt-3 block">Career objective</label>
-                          <textarea id="admin-bot-career-objective" rows="2" maxlength="1000" onchange="appData.uiText.botCareerObjective=this.value" class="${adminInputCls} resize-y">${escapePortfolioChat(ui.botCareerObjective || "")}</textarea>
+                          <p class="text-sm text-slate-500 dark:text-slate-400">For current role preferences, location, availability and salary, the bot directs visitors to Contact.</p>
                         </div>
                         <p class="text-sm text-slate-500 mb-6 max-w-3xl">Train your chatbot to answer custom intent-based questions that recruiters and professors frequently ask.</p>
                         <div class="space-y-4 w-full max-w-3xl">
