@@ -748,6 +748,7 @@
         box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 8px #0001;
       }
       #app-container > header #portfolio-header-brand { border-radius: .75rem; }
+      #app-container > header #layout-view-pill { border:1px solid var(--menu-edge); }
       @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
           #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form),
@@ -2081,7 +2082,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.02.147";
+      const portfolioBuildVersion = "27.01.02.148";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2867,7 +2868,7 @@
                             </div>
                         </div>
                         <!-- Layout View Pill -->
-                        <div class="hidden md:flex items-center bg-slate-200/50 dark:bg-slate-800 rounded-full p-1 shadow-inner text-sm ml-2 relative isolate w-[208px] flex-shrink-0" id="layout-view-pill">
+                        <div class="hidden md:flex items-center bg-slate-200/50 dark:bg-slate-800 rounded-full p-1 shadow-inner text-sm ml-2 relative isolate w-[210px] flex-shrink-0" id="layout-view-pill">
                             <div id="layout-slider" class="absolute top-1 bottom-1 w-[100px] bg-white dark:bg-slate-600 rounded-full shadow-sm transition-all duration-[350ms] ease-in-out -z-10" style="left: ${viewMode === "timeline" ? "104px" : "4px"}"></div>
                             
                             <button id="btn-view-default" onclick="setViewMode('default')" class="py-1.5 w-[100px] text-center rounded-full font-normal transition-colors duration-[350ms] ${viewMode === "default" ? "text-secondary dark:text-white" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}">Categorised</button>
