@@ -459,15 +459,18 @@
           min-height: 0;
         }
       }
-      #portfolio-time-trigger { display:flex; align-items:center; gap:.45rem; min-width:0; color:inherit; }
+      #portfolio-time-trigger { display:flex; align-items:center; gap:.45rem; min-width:0; color:inherit; padding:0; border:0; background:none; }
       .portfolio-time-icon { flex:none; width:1rem; height:1rem; }
       #portfolio-time-trigger { min-block-size: 40px; }
       @media (max-width:639.98px) {
         #portfolio-time-trigger { min-block-size:44px; }
+        #app-container > header #portfolio-header-leading > #header-nav-container {
+          padding-inline-end:48px;
+        }
         #app-container #header-nav-container #nav-dropdown-btn {
           inset:0 0 0 auto; width:44px; justify-content:center; padding-inline:0;
         }
-        #app-container #header-nav-container #nav-dropdown-btn::before { inset-inline-start:0; inset-inline-end:auto; }
+        #app-container #header-nav-container #nav-dropdown-btn::before { inset-inline-start:4px; inset-inline-end:auto; }
       }
       #portfolio-time-switch { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:.5rem; background:#f5f7fb; font-weight:650; }
       .dark #portfolio-time-switch { background:#22262e; }
@@ -658,7 +661,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.51";
+      const portfolioBuildVersion = "27.01.01.52";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
