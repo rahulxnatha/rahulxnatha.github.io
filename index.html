@@ -1967,7 +1967,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.120";
+      const portfolioBuildVersion = "27.01.01.121";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3626,7 +3626,7 @@
         const previous = portfolioVerticalActiveBounds(list);
         const scrollTop = list.scrollTop;
         const closeAll = document.getElementById("portfolio-close-all-tabs");
-        if (closeAll) closeAll.hidden = list.inert || !openTabs.some(tab => tab !== "chatbot");
+        if (closeAll) closeAll.hidden = !!portfolioWorkspaceKey || list.inert || !openTabs.some(tab => tab !== "chatbot");
         const groups = new Map();
         let ungrouped = "";
         for (const {id,key,groupName} of portfolioOpenTabEntries(openTabs)) {
@@ -4032,7 +4032,7 @@
         const pinned = list.closest("#right-aside")?.dataset.tabPicker === "pinned";
         if (event.target.closest?.("#portfolio-pin-tabs")) { pinPortfolioTabList(); return; }
         const closeAll = event.target.closest?.("#portfolio-close-all-tabs");
-        if (closeAll && !closeAll.hidden && !list.inert) {
+        if (!portfolioWorkspaceKey && closeAll && !closeAll.hidden && !list.inert) {
           if (!pinned) togglePortfolioPhoneTabList(false, true);
           openTabs = ["chatbot"];
           portfolioOpenGroups.clear();
