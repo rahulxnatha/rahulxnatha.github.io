@@ -2015,7 +2015,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.142";
+      const portfolioBuildVersion = "27.01.01.143";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3742,14 +3742,15 @@
           group.current ||= current;
         }
         let sawCoreDocuments = false, insertedDocumentGap = false;
-        list.innerHTML = introduction + ungrouped + [...groups].map(([key,group]) => {
+        const documentDivider = '<div class="portfolio-document-tier-divider" aria-hidden="true"></div>';
+        list.innerHTML = introduction + (introduction && groups.size ? documentDivider : "") + ungrouped + [...groups].map(([key,group]) => {
           const name = escapePortfolioChat(searchPlainText(group.name));
           const count = group.rows.length;
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
           if (group.tier==="core") sawCoreDocuments = true;
           const addGap = group.tier==="additional" && sawCoreDocuments && !insertedDocumentGap;
           if (addGap) insertedDocumentGap = true;
-          const gap = addGap ? `<div class="portfolio-document-tier-divider" aria-hidden="true"></div>` : "";
+          const gap = addGap ? documentDivider : "";
           return `${gap}<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <span class="portfolio-group-badge"><svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
