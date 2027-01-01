@@ -286,7 +286,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.14";
+      const portfolioBuildVersion = "27.01.01.15";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2171,11 +2171,12 @@
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
                     <div id="portfolio-chat-composer" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
-                        <form onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
+                        <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
-                              <input id="chat-input" type="text" spellcheck="false" autocomplete="off" autocorrect="off"
-                                autocapitalize="off" maxlength="1200" aria-label="Ask Virtual Rahul a question"
-                                value="${escapePortfolioChat(portfolioChatDraft)}" oninput="portfolioChatDraft=this.value" placeholder="Ask a question…">
+                              <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
+                                spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
+                                aria-label="Message to Virtual Rahul" onkeydown="handleChatComposerKey(event)"
+                                oninput="portfolioChatDraft=this.value" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
                                 aria-label="${portfolioChatVoiceState === "listening" ? "Stop listening" : "Dictate a chat message"}"
                                 aria-pressed="${portfolioChatVoiceState === "listening"}"
@@ -4502,6 +4503,12 @@ updateVerifyButtonState();
         if (top.length) return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
         if (category) return categoryLink;
         return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or contact Rahul for details not listed here.";
+      }
+
+      function handleChatComposerKey(event) {
+        if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        if (!event.repeat) event.currentTarget.form?.requestSubmit();
       }
 
       function handleChatSubmit(e) {
