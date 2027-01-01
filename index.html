@@ -533,15 +533,36 @@
         background:rgb(128 139 157 / .12); color:inherit; color-scheme:light; }
       .dark .portfolio-time-field input { color-scheme:dark; }
       .portfolio-time-meta { font-size:.875rem; line-height:1.5; }
-      #portfolio-time-dialog[data-time-mode="history"] { inline-size:min(65rem,calc(100vw - 1.5rem)); }
-      #portfolio-time-dialog[data-time-mode="history"]::backdrop { background:#eef1f7; }
-      .dark #portfolio-time-dialog[data-time-mode="history"]::backdrop { background:#12151c; }
-      #portfolio-time-dialog[data-time-mode="history"] .portfolio-time-body { padding:clamp(1rem,3vw,2rem); }
-      .portfolio-time-history-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:.85rem; }
-      .portfolio-time-entry { min-inline-size:0; padding:1rem; border-radius:var(--portfolio-shared-tile-radius);
-        border:1px solid rgb(130 145 171 / .45); background:rgb(127 127 127 / .10); overflow-wrap:anywhere; }
-      .portfolio-time-entry h3 { margin-block:.25rem .5rem; font-size:1.125rem; font-weight:500; }
-      .portfolio-time-entry p + p { margin-block-start:.5rem; }
+      #portfolio-asof-pill {
+        display:inline-flex; flex:none; align-items:center; justify-content:center; min-block-size:40px;
+        padding:0 .8rem; border-radius:999px; border:1px solid var(--menu-edge);
+        background:var(--menu-solid); color:var(--menu-ink); font-size:.75rem; font-weight:400; white-space:nowrap;
+        pointer-events:auto;
+      }
+      #portfolio-asof-pill[hidden], #portfolio-nav-menu-list [hidden] { display:none !important; }
+      @supports (backdrop-filter:blur(8px)) {
+        @media (not (prefers-reduced-transparency:reduce)) and (forced-colors:none) {
+          #portfolio-asof-pill { background:var(--menu-glass); backdrop-filter:blur(10px) saturate(120%); }
+        }
+      }
+      #app-container[data-as-of] > header #portfolio-header-leading { gap:clamp(.3rem,.85vw,.75rem); }
+      #app-container[data-as-of] > header #header-nav-container { flex-shrink:1; }
+      #app-container[data-as-of] > header #portfolio-header-actions > #layout-view-pill { margin-inline:0 .35rem; }
+      #app-container .portfolio-asof-empty { padding:1.5rem clamp(1rem,5vw,3rem); }
+      @media (max-width:639.98px) {
+        #app-container[data-as-of] > header #portfolio-header-leading {
+          display:flex; min-width:0; align-items:center; gap:.3rem;
+        }
+        #app-container[data-as-of] > header[data-phone-search="open"] #portfolio-header-leading { display:none; }
+        #app-container[data-as-of] > header #portfolio-header-brand { display:none; }
+        #app-container[data-as-of] > header #portfolio-header-leading > #header-nav-container {
+          min-width:0; flex:0 1 auto; max-width:calc(100% - 88px);
+          opacity:1; visibility:visible; pointer-events:auto;
+        }
+        #app-container[data-as-of] #portfolio-asof-pill { min-block-size:44px; padding-inline:.52rem; font-size:.72rem; }
+        #app-container[data-as-of] #portfolio-time-trigger { padding-inline-end:.25rem; min-inline-size:21px; }
+        #app-container[data-as-of] #portfolio-nav-chevron { inline-size:28px; }
+      }
       #settings-menu .portfolio-inline-settings-heading {
         display:flex; align-items:center; justify-content:space-between; gap:.6rem;
       }
@@ -1347,7 +1368,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.84";
+      const portfolioBuildVersion = "27.01.01.85";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1394,6 +1415,8 @@
 
       function getVisibleSections() {
         // Display preference only; permalink lookup does not use section order.
+        const past = isPortfolioPastView();
+        const eligible = past ? new Set(portfolioPastEntries(portfolioPastCutoff).map(({tile}) => tile.id)) : null;
         const displaySections = [...appData.sections];
         const personal = displaySections.findIndex(sec => sec.id === "sec_personal_projects");
         const extra = displaySections.findIndex(sec => sec.id === "id_pmititpn1");
@@ -1423,18 +1446,20 @@
                 const newSub = { ...sub };
                 newSub.tiles = sub.tiles.filter((tile) => {
                   const vis = tile.visibility || "visible";
+                  if (eligible && !eligible.has(tile.id)) return false;
                   if (vis === "hidden") return false;
                   if (vis === "archived" && !revealedArchives.includes(tile.id))
                     return false;
                   return true;
                 });
                 return newSub;
-              });
+              }).filter(sub => !past || sub.tiles.length > 0);
             return newSec;
-          });
+          }).filter(sec => !past || sec.subsections.length > 0);
       }
 
       function getTileById(id) {
+        if (isPortfolioPastView()) return portfolioPastEntries(portfolioPastCutoff).find(entry => entry.tile.id === id)?.tile || null;
         for (let sec of appData.sections) {
           for (let sub of sec.subsections) {
             for (let tile of sub.tiles) {
@@ -1619,7 +1644,7 @@
       }
 
       function syncStateToURL() {
-        if (window.location.hash === "#admin") return;
+        if (window.location.hash === "#admin" || isPortfolioPastView()) return;
         try {
           const url = new URL(window.location);
           url.searchParams.set("tile", activeAsideTab);
@@ -1880,7 +1905,9 @@
           }
 
           document.getElementById("left-content-dynamic").innerHTML =
-            viewMode === "timeline"
+            isPortfolioPastView() && !getVisibleSections().length
+              ? '<p class="portfolio-asof-empty">No dated public tiles were completed by this date.</p>'
+              : viewMode === "timeline"
               ? renderTimelineView()
               : renderCategorizedView();
 
@@ -1890,6 +1917,7 @@
           }
 
           updateSettingsMenuHTML();
+          syncPortfolioPastHeader();
           updateAsideUI();
           updateTileHighlights();
           if (refreshSection === true && viewMode !== "timeline") {
@@ -2085,6 +2113,8 @@
                             </div>
                         </div>
 
+                        <button type="button" id="portfolio-asof-pill" hidden aria-haspopup="dialog" onclick="openPortfolioTimePicker('past')"></button>
+                        <span id="portfolio-view-pill-home" hidden></span>
                         <!-- Layout View Pill -->
                         <div class="hidden md:flex items-center bg-slate-200/50 dark:bg-slate-800 rounded-full p-1 shadow-inner text-sm ml-2 relative isolate w-[208px] flex-shrink-0" id="layout-view-pill">
                             <div id="layout-slider" class="absolute top-1 bottom-1 w-[100px] bg-white dark:bg-slate-600 rounded-full shadow-sm transition-all duration-[350ms] ease-in-out -z-10" style="left: ${viewMode === "timeline" ? "104px" : "4px"}"></div>
@@ -2629,6 +2659,7 @@
             if (
               path &&
               path.sub &&
+              (!isPortfolioPastView() || getTileById(relId)) &&
               (path.tile.visibility || "visible") !== "hidden"
             ) {
               const subName = path.sub.name;
@@ -4618,6 +4649,80 @@ updateVerifyButtonState();
       });
 
       let portfolioPastChosenDate = "";
+      let portfolioPastCutoff = "";
+      let portfolioTodayState = null;
+      let portfolioPastCache = null;
+
+      function isPortfolioPastView() {
+        return Boolean(portfolioPastCutoff && location.hash !== "#admin");
+      }
+
+      function syncPortfolioPastHeader() {
+        const app = document.getElementById("app-container");
+        const date = document.getElementById("portfolio-asof-pill");
+        if (!app || !date) return;
+        const past = isPortfolioPastView();
+        if (past) app.dataset.asOf = portfolioPastCutoff;
+        else delete app.dataset.asOf;
+        date.hidden = !past;
+        if (past) {
+          const time = document.createElement("time");
+          time.dateTime = portfolioPastCutoff;
+          time.textContent = new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
+            .format(new Date(portfolioPastCutoff+"T00:00:00Z"));
+          date.replaceChildren(time);
+          date.setAttribute("aria-label","Portfolio as of " + time.textContent + ". Change date");
+          date.title = date.getAttribute("aria-label");
+        }
+        const switcher = document.getElementById("layout-view-pill");
+        const actions = document.getElementById("portfolio-header-actions");
+        const home = document.getElementById("portfolio-view-pill-home");
+        if (switcher && actions && home) {
+          if (past && switcher.parentElement !== actions) actions.prepend(switcher);
+          if (!past && switcher.parentElement === actions) home.after(switcher);
+        }
+        const sections = getVisibleSections();
+        const menuIds = new Set(sections.flatMap(sec => [sec.id,...sec.subsections.map(sub=>sub.id)]));
+        document.querySelectorAll('#portfolio-nav-menu-list [id^="menu-item-"]').forEach(el => {
+          if (el.id !== "menu-item-top") el.hidden = past && !menuIds.has(el.id.slice("menu-item-".length));
+        });
+      }
+
+      function applyPortfolioPastCutoff(cutoff) {
+        if (!cutoff && !portfolioPastCutoff) return;
+        const pane = document.getElementById("left-content");
+        if (cutoff && !portfolioPastCutoff) {
+          portfolioTodayState = {
+            openTabs:[...openTabs], activeAsideTab, scroll:pane?.scrollTop || 0,
+            chatHistory, portfolioChatDraft, portfolioChatMatches, portfolioChatTopicIds
+          };
+          chatHistory = [{sender:"bot",text:"Ask about the tiles visible on this date. For the full portfolio, switch back to Today."}];
+          portfolioChatDraft = "";
+          portfolioChatMatches = [];
+          portfolioChatTopicIds = [];
+        }
+        clearPortfolioSearch(false,false);
+        portfolioSearchIndex = null;
+        portfolioPastCutoff = cutoff;
+        previewTabId = null;
+        if (cutoff) {
+          const eligible = new Set(portfolioPastEntries(cutoff).map(({tile}) => tile.id));
+          openTabs = [...new Set(["chatbot",...openTabs.filter(id => eligible.has(id))])];
+          if (!openTabs.includes(activeAsideTab)) activeAsideTab = "chatbot";
+          if (isPortfolioPaneMobile()) mobilePaneState = "closed";
+        } else if (portfolioTodayState) {
+          ({openTabs,activeAsideTab,chatHistory,portfolioChatDraft,portfolioChatMatches,portfolioChatTopicIds} = portfolioTodayState);
+        }
+        const scroll = !cutoff ? portfolioTodayState?.scroll || 0 : 0;
+        if (!cutoff) portfolioTodayState = null;
+        activeScrollSec = activeScrollSub = null;
+        currentBreadcrumbId = "";
+        if (pane) pane.scrollTop = scroll;
+        renderLeftNavigation();
+        renderApp(true);
+        const currentPane = document.getElementById("left-content");
+        if (currentPane) currentPane.scrollTop = scroll;
+      }
       const portfolioTimeMonthNames = "january february march april may june july august september october november december".split(" ");
 
       function portfolioTimeISO(year,month,day) {
@@ -4656,17 +4761,20 @@ updateVerifyButtonState();
       }
 
       function portfolioPastEntries(cutoff) {
+        if (portfolioPastCache?.data === appData && portfolioPastCache.cutoff === cutoff) return portfolioPastCache.entries;
         const publicEntry = item => !item.visibility || item.visibility === "visible";
-        return (appData?.sections || []).filter(publicEntry).flatMap(sec =>
+        const entries = (appData?.sections || []).filter(publicEntry).flatMap(sec =>
           sec.subsections.filter(publicEntry).flatMap(sub => sub.tiles.filter(publicEntry).map(tile => ({
             tile, section: sec.name, end: portfolioTimePeriodEnd(tile.date)
           })))
         ).filter(item => item.end && item.end <= cutoff).sort((a,b) => b.end.localeCompare(a.end));
+        portfolioPastCache = {data:appData,cutoff,entries};
+        return entries;
       }
 
-      function openPortfolioTimePicker() {
+      function openPortfolioTimePicker(initialMode = "picker") {
         if (document.getElementById("portfolio-time-dialog") || typeof HTMLDialogElement === "undefined") return;
-        const restoreId = isNavMenuOpen ? "nav-dropdown-btn" : "portfolio-time-trigger";
+        const restoreId = isNavMenuOpen ? "nav-dropdown-btn" : initialMode === "past" ? "portfolio-asof-pill" : "portfolio-time-trigger";
         if (isNavMenuOpen) toggleNavMenu(null,false);
         const dialog = document.createElement("dialog");
         dialog.id = "portfolio-time-dialog";
@@ -4697,7 +4805,7 @@ updateVerifyButtonState();
           if (!dialog.open || transitioning) return;
           const previous = dialog.querySelector(".portfolio-time-body");
           if (shouldReduceLayoutMotion() || !previous?.animate) {
-            if (mode === "today") dialog.close();
+            if (mode === "today") { applyPortfolioPastCutoff(""); dialog.close(); }
             else show(mode);
             return;
           }
@@ -4713,18 +4821,17 @@ updateVerifyButtonState();
             const incoming = animate(body,direction*100,0,250);
             await incoming.finished.catch(() => {});
             incoming.cancel();
-            if (mode === "today" && dialog.open) dialog.close();
+            if (mode === "today" && dialog.open) { applyPortfolioPastCutoff(""); dialog.close(); }
           } finally { transitioning = false; }
         }
         function show(mode="picker") {
           dialog.dataset.timeMode = mode;
           const head = el("div",null,"portfolio-time-head");
-          const title = el("h2",{picker:"Time Travel",past:"Choose a past date",future:"Future",today:"Today",history:"Portfolio through this date"}[mode]);
+          const title = el("h2",{picker:"Time Travel",past:"Choose a past date",future:"Future",today:"Today"}[mode]);
           title.id = "portfolio-time-title";
           title.tabIndex = -1;
           head.append(title);
-          if (mode === "history") head.append(action("Today", () => move("today",-1)));
-          else if (mode === "picker") head.append(action("Close", () => dialog.close()));
+          if (mode === "picker") head.append(action("Close", () => dialog.close()));
           else if (mode !== "today") head.append(action("Back", () => move("picker",-1)));
           const stage = el("div",null,"portfolio-time-stage");
           const body = el("div",null,"portfolio-time-body");
@@ -4756,27 +4863,11 @@ updateVerifyButtonState();
               const chosen = date.value;
               if (!chosen || portfolioTimePeriodEnd(chosen) !== chosen || chosen > date.max || chosen < date.min) return;
               portfolioPastChosenDate = chosen;
-              move("history");
+              applyPortfolioPastCutoff(chosen);
+              dialog.close();
             });
             body.append(form);
-          } else if (mode === "history") {
-            const cutoff = portfolioPastChosenDate;
-            const entries = portfolioPastEntries(cutoff);
-            const dateLabel = new Intl.DateTimeFormat(undefined,{dateStyle:"long",timeZone:"UTC"}).format(new Date(cutoff+"T00:00:00Z"));
-            body.append(
-              el("p",dateLabel + " · " + entries.length + (entries.length === 1 ? " entry" : " entries"),"portfolio-time-meta"),
-              action("Change date",() => move("past",-1))
-            );
-            if (!entries.length) body.append(el("p","No dated public entries are completed by this date."));
-            const grid = el("div",null,"portfolio-time-history-grid");
-            for (const {tile,section} of entries) {
-              const card = el("article",null,"portfolio-time-entry");
-              card.append(el("p",searchPlainText(section),"portfolio-time-meta"),
-                el("h3",searchPlainText(getEffectiveHeading(tile))),
-                el("p",searchPlainText(tile.date),"portfolio-time-meta"));
-              grid.append(card);
-            }
-            if (entries.length) body.append(grid);
+            if (isPortfolioPastView()) body.append(action("Return to Today",() => move("today",-1)));
           } else if (mode === "future") {
             body.append(el("p","The vision board is private. Access-code entry isn’t available yet."),
               action("Back to Today",() => move("today",-1)));
@@ -4787,9 +4878,13 @@ updateVerifyButtonState();
         }
         dialog.addEventListener("close",() => {
           dialog.remove();
-          requestAnimationFrame(() => document.getElementById(restoreId)?.focus({preventScroll:true}));
+          requestAnimationFrame(() => {
+            const target = document.getElementById(restoreId);
+            if (isPortfolioPastView()) document.getElementById("portfolio-asof-pill")?.focus({preventScroll:true});
+            else (target && !target.hidden ? target : document.getElementById("portfolio-time-trigger"))?.focus({preventScroll:true});
+          });
         },{once:true});
-        show();
+        show(initialMode === "past" ? "past" : "picker");
         document.body.append(dialog);
         dialog.showModal();
         dialog.querySelector("h2").focus({preventScroll:true});
@@ -5092,6 +5187,8 @@ updateVerifyButtonState();
       }
 
       function openTab(tabId, {scrollToTile = true} = {}) {
+        if (isPortfolioPastView() && tabId !== "chatbot" && !tabId.startsWith("newtab_") &&
+            !getVisibleSections().some(sec => sec.subsections.some(sub => sub.tiles.some(tile => tile.id === tabId)))) return;
         const mobile = isPortfolioPaneMobile();
         if (mobile && activeAsideTab === tabId && openTabs.includes(tabId) && mobilePaneState !== "expanded") {
           setMobilePaneState("expanded");
@@ -5582,6 +5679,7 @@ updateVerifyButtonState();
       let portfolioSearchAssistantTimer = 0;
 
       function portfolioSearchAssistantAnswer(query) {
+        if (isPortfolioPastView()) return "";
         const prior = [portfolioChatMatches, portfolioChatTopicIds, revealedArchives];
         try {
           portfolioChatMatches = [];
@@ -5995,6 +6093,12 @@ updateVerifyButtonState();
       }
 
       function generateBotResponse(query) {
+        if (isPortfolioPastView() && location.hash !== "#admin") {
+          const index = buildPortfolioSearchIndex(getVisibleSections());
+          const matches = rankPortfolioResults(query,index).slice(0,2);
+          return matches.length ? portfolioChatEvidence(matches, "Here’s what appears in this date view:") :
+            "I don’t see a matching tile at this date. Switch to Today to ask about the full portfolio.";
+        }
         const q = normalizePortfolioSearch(query);
         const whole = (needle, haystack) => needle && (" " + haystack + " ").includes(" " + needle + " ");
         const ui = appData.uiText;
@@ -6198,9 +6302,11 @@ updateVerifyButtonState();
 
         // Resolve context in send order, even if visitors type follow-ups quickly.
         const reply = generateBotResponse(text);
+        const transcript = chatHistory;
         setTimeout(() => {
-          chatHistory = chatHistory.map(msg => msg.id === typingId ? {sender:"bot",text:reply} : msg);
-          syncPortfolioChatMessages();
+          const index = transcript.findIndex(msg => msg.id === typingId);
+          if (index >= 0) transcript[index] = {sender:"bot",text:reply};
+          if (transcript === chatHistory) syncPortfolioChatMessages();
         }, 680);
       }
 
