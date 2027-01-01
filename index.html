@@ -532,6 +532,35 @@
     </div>
     <div id="portfolio-copy-status" class="sr-only" role="status" aria-atomic="true"></div>
     <div id="app-container" class="h-screen w-full text-left"></div>
+    <template id="portfolio-load-error">
+      <main style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;box-sizing:border-box;text-align:center;font-family:system-ui,sans-serif">
+        <div role="status">
+          <h1 style="font-size:1.5rem;font-weight:650">Portfolio temporarily unavailable</h1>
+          <p style="margin:1rem 0">The portfolio couldn’t load. Please try again.</p>
+          <button type="button" style="border:1px solid currentColor;border-radius:999px;padding:.55rem 1rem" onclick="location.reload()">Try again</button>
+        </div>
+      </main>
+    </template>
+    <script>
+      (() => {
+        const app = document.getElementById("app-container");
+        const loader = document.getElementById("loader-wrapper");
+        window.finishPortfolioStartup = (ready) => {
+          if (app.dataset.startup) return;
+          clearTimeout(deadline);
+          app.dataset.startup = ready ? "ready" : "failed";
+          if (!ready) {
+            app.replaceChildren(document.getElementById("portfolio-load-error").content.cloneNode(true));
+            loader.remove();
+          } else {
+            loader.classList.add("is-ready");
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) loader.remove();
+            else setTimeout(() => loader.remove(), 220);
+          }
+        };
+        const deadline = setTimeout(() => window.finishPortfolioStartup(false), 14000);
+      })();
+    </script>
 
     <script>
       // ==========================================
@@ -540,6 +569,16 @@
       const GOOGLE_SCRIPT_URL =
         "https://script.google.com/macros/s/AKfycbyrkPTKCVNyKSmR0jFbjKpdJfJ019fce37Kvv9oWqQh8cS__ILtv7eFN98TwuRFBI9nAg/exec";
       let passcode = "";
+
+      function readPortfolioPreference(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function readPortfolioJsonPreference(key) {
+        try { return JSON.parse(readPortfolioPreference(key)); } catch { return null; }
+      }
+      function writePortfolioPreference(key, value) {
+        try { localStorage.setItem(key, value); } catch {}
+      }
 
       let openTabs = ["chatbot"];
       let activeAsideTab = "chatbot";
@@ -611,16 +650,15 @@
       let hoverTimeoutId = null;
       let hoverCloseTimeoutId;
       let hoverFocusTimeoutId = null;
-      let reduceAnimations =
-        JSON.parse(localStorage.getItem("reduceAnimations")) || false;
+      let reduceAnimations = readPortfolioJsonPreference("reduceAnimations") === true;
       const portfolioWallpapers = Object.freeze({ off: "Off", waves: "Ocean", orbit: "Outer Space" });
-      let portfolioWallpaper = localStorage.getItem("portfolioWallpaper");
+      let portfolioWallpaper = readPortfolioPreference("portfolioWallpaper");
       if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, portfolioWallpaper)) portfolioWallpaper = "off";
       const portfolioPhotoLayers = Object.freeze({ sections: "Sections + Overview", subsections: "Subsections", tiles: "Tiles" });
       const portfolioPhotoPrefs = Object.fromEntries(
-        Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
+        Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.50";
+      const portfolioBuildVersion = "27.01.01.51";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -944,7 +982,7 @@
           viewMode = viewParam;
 
         const themeParam = params.get("theme");
-        const storedTheme = JSON.parse(localStorage.getItem("themePref"));
+        const storedTheme = readPortfolioJsonPreference("themePref");
         const now = new Date().getTime();
 
         if (themeParam === "dark" || themeParam === "light") {
@@ -961,7 +999,7 @@
 
       function setTheme(isDark) {
         document.documentElement.classList.toggle("dark", isDark);
-        localStorage.setItem(
+        writePortfolioPreference(
           "themePref",
           JSON.stringify({
             mode: isDark ? "dark" : "light",
@@ -995,18 +1033,6 @@
         } finally {
           clearTimeout(timeout);
         }
-      }
-
-      function renderPortfolioUnavailable() {
-        const container = document.getElementById("app-container");
-        container.innerHTML = `<main class="grid min-h-screen place-items-center p-6">
-          <div class="max-w-sm text-center" role="status">
-            <h1 class="text-2xl font-semibold">Portfolio temporarily unavailable</h1>
-            <p class="mt-3">The portfolio couldn’t load. Please try again.</p>
-            <button type="button" class="mt-4 rounded-full border border-current px-4 py-2" onclick="location.reload()">Try again</button>
-          </div>
-        </main>`;
-        document.getElementById("loader-wrapper")?.remove();
       }
 
       function showToast(msg) {
@@ -2279,9 +2305,9 @@
         aside.classList.toggle("open", !modeHidden && mobile);
         aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
+        const minimized = !mobile && aps === "min";
         if (mobile ? mobilePaneState !== "expanded" : modeHidden || minimized) togglePortfolioPhoneTabList(false);
         else updatePortfolioTabPickerPosition();
-        const minimized = !mobile && aps === "min";
         const folded = mobile && mobilePaneState === "folded";
         const body = document.getElementById("aside-body-wrapper");
         body.className = `flex-col flex-1 overflow-hidden ${minimized ? "hidden" : "flex"} text-left`;
@@ -3614,7 +3640,7 @@ updateVerifyButtonState();
       function setPortfolioPhotoVisibility(id, show) {
         if (!Object.prototype.hasOwnProperty.call(portfolioPhotoLayers, id)) return;
         portfolioPhotoPrefs[id] = Boolean(show);
-        localStorage.setItem("portfolioPhotos:" + id, show ? "on" : "off");
+        writePortfolioPreference("portfolioPhotos:" + id, show ? "on" : "off");
         if (portfolioWallpaper !== "off") refreshPortfolioPhotoSurfaces();
       }
 
@@ -3623,7 +3649,7 @@ updateVerifyButtonState();
         const changedPhotoVisibility = (id === "off") !== (portfolioWallpaper === "off") &&
           Object.values(portfolioPhotoPrefs).some(visible => !visible);
         portfolioWallpaper = id;
-        localStorage.setItem("portfolioWallpaper", id);
+        writePortfolioPreference("portfolioWallpaper", id);
         document.getElementById("app-container").dataset.portfolioWallpaper = id;
         syncPortfolioWallpaperVideo();
         const photoOptions = document.getElementById("portfolio-photo-options");
@@ -3646,7 +3672,7 @@ updateVerifyButtonState();
       function setReduceAnimations(val) {
         reduceAnimations = val;
         document.getElementById("app-container").dataset.reducedMotion = String(val);
-        localStorage.setItem("reduceAnimations", JSON.stringify(val));
+        writePortfolioPreference("reduceAnimations", JSON.stringify(val));
         updateLayoutPillUI();
         syncPortfolioWallpaperVideo();
         updateSettingsMenuHTML();
@@ -7134,20 +7160,16 @@ adminRenderWithScroll();
       async function initApp() {
         profileBlobShape = generateRandomBlob();
         appData = await fetchPortfolioData();
-        if (!appData) {
-          renderPortfolioUnavailable();
+        const app = document.getElementById("app-container");
+        if (!appData || app.dataset.startup === "failed") {
+          appData = null;
+          window.finishPortfolioStartup(false);
           return;
         }
         initializePortfolioChat();
         loadStateFromURL();
 
         renderApp();
-        const loader = document.getElementById("loader-wrapper");
-        if (loader) {
-          loader.classList.add("is-ready");
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) loader.remove();
-          else setTimeout(() => loader.remove(), 220);
-        }
         window.addEventListener("hashchange", renderApp);
         window.addEventListener("resize", () => {
           if (isNavMenuOpen) moveDropdownNavSelection(document.querySelector('#custom-nav-menu [aria-current="location"]'), false);
@@ -7158,6 +7180,7 @@ adminRenderWithScroll();
         document.addEventListener("keydown", event => {
           if (event.key === "Escape" && portfolioPaneImmersive) runPortfolioPaneAction("exit");
         });
+        window.finishPortfolioStartup(true);
       }
 
       window.addEventListener("pagehide", event => {
@@ -7166,7 +7189,10 @@ adminRenderWithScroll();
       window.addEventListener("pageshow", event => {
         if (event.persisted) location.reload();
       });
-      initApp();
+      initApp().catch(() => {
+        appData = null;
+        window.finishPortfolioStartup(false);
+      });
     </script>
   </body>
 </html>
