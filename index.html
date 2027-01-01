@@ -226,7 +226,7 @@
       @media (any-pointer: coarse) { #app-container #portfolio-chat-suggestions button { min-height: 44px; } }
       /* Keep the conversation and composer visible while the phone keyboard is open. */
       @media (max-width: 767.98px) {
-        html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) :is(#portfolio-pane-toolbar, .portfolio-pane-tabs) {
+        html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) :is(#portfolio-pane-toolbar, .portfolio-pane-tabs, #portfolio-phone-tab-list) {
           display: none;
         }
         html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded #portfolio-chat-composer {
@@ -238,15 +238,39 @@
       }
       @media (max-width: 767.98px) {
         #app-container #right-aside:is(.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed) {
-          --phone-pane-toolbar: 46px;
+          --phone-pane-toolbar: 0px;
           --phone-pane-tabs: 52px;
         }
-        #app-container #right-aside #portfolio-pane-toolbar { padding: 0 .35rem; }
-        #app-container #portfolio-mobile-pane-controls { gap: .15rem; }
+        #app-container #right-aside #portfolio-pane-toolbar { display: none; }
+        #app-container #portfolio-mobile-pane-controls { flex: 0 0 auto; margin-inline-start: 0; gap: 0; }
         #app-container #portfolio-mobile-pane-controls button { width: 44px; height: 44px; padding: 0; }
         #app-container #portfolio-mobile-pane-fold > span { display: none; }
         #app-container #right-aside .portfolio-pane-tabs {
-          gap: .25rem; padding: .2rem .35rem; align-items: center;
+          gap: .2rem; padding: .2rem .35rem; align-items: center;
+          background-color: #f2f4f7;
+        }
+        html.dark #app-container #right-aside .portfolio-pane-tabs { background-color: #18191b; }
+        #app-container #right-aside :is(#pinned-chat-tab,#pinned-add-tab) {
+          background: transparent;
+        }
+        @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+            #app-container #right-aside .portfolio-pane-tabs {
+              background-color: rgb(247 249 253 / .72);
+              -webkit-backdrop-filter: blur(16px) saturate(135%);
+              backdrop-filter: blur(16px) saturate(135%);
+              box-shadow: inset 0 1px 0 #fffb;
+            }
+            html.dark #app-container #right-aside .portfolio-pane-tabs {
+              background-color: rgb(22 23 26 / .73);
+              box-shadow: inset 0 1px 0 #fff2;
+            }
+            #app-container #right-aside.mobile-pane-shape-folded { background: transparent; }
+          }
+        }
+        @media (max-width: 345px) {
+          #app-container #tab-btn-chatbot { min-width: 44px; justify-content: center; }
+          #app-container #tab-btn-chatbot > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         }
         #app-container #tab-btn-chatbot,
         #app-container #scrollable-tabs > div {
@@ -261,6 +285,44 @@
         }
         #app-container #pinned-add-tab { padding-inline-start: 0; }
         #app-container #pinned-add-tab > button { width: 44px; height: 44px; }
+      }
+      #app-container #portfolio-phone-tab-list-toggle,
+      #app-container #portfolio-phone-tab-list { display: none; }
+      @media (max-width: 767.98px) {
+        #app-container #portfolio-phone-tab-list-toggle {
+          display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+          border-radius: 999px; color: var(--menu-ink, inherit);
+        }
+        #app-container #portfolio-phone-tab-list-toggle:is(:hover,[aria-expanded="true"]) { background: var(--menu-selected, #8883); }
+        #app-container #portfolio-phone-tab-list-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+        #app-container #portfolio-phone-tab-list:not([hidden]) {
+          display: grid; position: absolute; z-index: 32;
+          inset: calc(var(--phone-pane-tabs) + .3rem) .5rem auto auto;
+          inline-size: min(18rem, calc(100% - 1rem));
+          max-block-size: min(21rem, calc(100% - var(--phone-pane-tabs) - .65rem));
+          overflow-y: auto; overscroll-behavior: contain; padding: .25rem; border-radius: 1rem;
+          border: 1px solid var(--menu-edge, #8886); background: #f6f7f9; color: #18202a;
+          box-shadow: 0 6px 24px #0004;
+        }
+        html.dark #app-container #portfolio-phone-tab-list:not([hidden]) { background: #222328; color: #f5f5f5; }
+        #app-container #portfolio-phone-tab-list button {
+          display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+          padding: .35rem .65rem; gap: .35rem; text-align: start; overflow-wrap: anywhere;
+          font-size: .875rem; border-radius: .7rem;
+        }
+        #app-container #portfolio-phone-tab-list button:is(:hover,[aria-current="true"]) { background: var(--menu-selected, #8883); }
+        #app-container :is(#portfolio-phone-tab-list-toggle,#portfolio-phone-tab-list button):focus-visible {
+          outline: 2px solid var(--p-focus, currentColor); outline-offset: -2px;
+        }
+        @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+            #app-container #portfolio-phone-tab-list:not([hidden]) {
+              background: rgb(246 247 249 / .8);
+              -webkit-backdrop-filter: blur(16px) saturate(125%); backdrop-filter: blur(16px) saturate(125%);
+            }
+            html.dark #app-container #portfolio-phone-tab-list:not([hidden]) { background: rgb(28 29 33 / .82); }
+          }
+        }
       }
       /* Fit expanded chat to the visible area only while typing on a phone. */
       @media (max-width: 767.98px) {
@@ -414,7 +476,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.30";
+      const portfolioBuildVersion = "27.01.01.31";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1430,6 +1492,16 @@
                                 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9h12M6 15h12"/></svg>
                             </button>
                             <div id="portfolio-pane-controls" role="group" aria-label="Right pane controls"></div>
+                        </div>
+
+                        <!-- Sticky Tab Bar with Pinned Elements -->
+                        <div class="portfolio-pane-tabs flex items-center w-full px-2 py-2 gap-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 relative text-left h-14">
+                            <div id="pinned-chat-tab" class="flex-shrink-0 z-20 h-full flex items-end bg-slate-100 dark:bg-slate-900"></div>
+                            <div id="scrollable-tabs" class="flex items-end overflow-x-auto no-scrollbar gap-1.5 flex-1 scroll-smooth text-left h-full relative z-10 px-1" style="mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);"></div>
+                            <button type="button" id="portfolio-phone-tab-list-toggle" aria-controls="portfolio-phone-tab-list" aria-expanded="false" aria-label="Show open tabs" title="Show open tabs" onclick="togglePortfolioPhoneTabList()">
+                              <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div id="pinned-add-tab" class="flex-shrink-0 z-20 h-full flex items-center pl-1 bg-slate-100 dark:bg-slate-900"></div>
                             <div id="portfolio-mobile-pane-controls" role="group" aria-label="Phone right pane controls">
                                 <button type="button" id="portfolio-mobile-pane-fold" aria-controls="aside-body-wrapper" aria-expanded="true" aria-label="Fold right pane" title="Fold right pane" onclick="togglePortfolioPaneFold()">
                                   <svg class="phone-fold-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V5h14v9M4 19h16M12 7v8m-3-3 3 3 3-3"/></svg><svg class="phone-unfold-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v8h14v-8M4 5h16M12 17V9m-3 3 3-3 3 3"/></svg><span>Fold</span>
@@ -1440,12 +1512,7 @@
                             </div>
                         </div>
 
-                        <!-- Sticky Tab Bar with Pinned Elements -->
-                        <div class="portfolio-pane-tabs flex items-center w-full px-2 py-2 gap-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 relative text-left h-14">
-                            <div id="pinned-chat-tab" class="flex-shrink-0 z-20 h-full flex items-end bg-slate-100 dark:bg-slate-900"></div>
-                            <div id="scrollable-tabs" class="flex items-end overflow-x-auto no-scrollbar gap-1.5 flex-1 scroll-smooth text-left h-full relative z-10 px-1" style="mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);"></div>
-                            <div id="pinned-add-tab" class="flex-shrink-0 z-20 h-full flex items-center pl-1 bg-slate-100 dark:bg-slate-900"></div>
-                        </div>
+                        <div id="portfolio-phone-tab-list" role="group" aria-label="Open tabs" hidden></div>
 
                         <div id="aside-body-wrapper" class="flex-col flex-1 overflow-hidden ${aps === "min" ? "hidden" : "flex"} text-left">
                             <div class="flex-1 overflow-y-auto relative bg-slate-50 dark:bg-slate-900 text-left" id="aside-content"></div>
@@ -1978,6 +2045,54 @@
         return matchMedia("(max-width: 767.98px)").matches;
       }
 
+      function renderPortfolioPhoneTabList() {
+        const list = document.getElementById("portfolio-phone-tab-list");
+        if (!list || list.hidden) return;
+        list.innerHTML = [...new Set(openTabs)].map(id => {
+          const tab = resolvePortfolioTab(id);
+          if (!tab) return "";
+          const title = tab === "chatbot" ? "Chat" : tab.startsWith("newtab_") ? "Explore" : getEffectiveHeading(getTileById(tab));
+          const current = tab === activeAsideTab;
+          return `<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><span>${escapePortfolioChat(title)}</span>${current ? '<span aria-hidden="true">✓</span>' : ""}</button>`;
+        }).join("");
+      }
+
+      function togglePortfolioPhoneTabList(open, restoreFocus = false) {
+        const list = document.getElementById("portfolio-phone-tab-list");
+        const trigger = document.getElementById("portfolio-phone-tab-list-toggle");
+        if (!list || !trigger) return;
+        open = open ?? list.hidden;
+        if (open && (!isPortfolioPaneMobile() || mobilePaneState === "closed")) return;
+        if (open && mobilePaneState === "folded") setMobilePaneState("expanded");
+        list.hidden = !open;
+        trigger.setAttribute("aria-expanded", String(open));
+        trigger.setAttribute("aria-label", open ? "Hide open tabs" : "Show open tabs");
+        trigger.title = open ? "Hide open tabs" : "Show open tabs";
+        if (open) {
+          renderPortfolioPhoneTabList();
+          (list.querySelector('[aria-current="true"]') || list.querySelector("button"))?.focus({preventScroll:true});
+        } else if (restoreFocus) trigger.focus({preventScroll:true});
+      }
+
+      document.addEventListener("click", event => {
+        const list = document.getElementById("portfolio-phone-tab-list");
+        if (!list || list.hidden) return;
+        const option = event.target.closest?.("button[data-phone-pane-tab]");
+        if (option && list.contains(option)) {
+          const tab = resolvePortfolioTab(option.dataset.phonePaneTab);
+          togglePortfolioPhoneTabList(false, true);
+          if (tab && openTabs.includes(tab)) openTab(tab);
+        } else if (!event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle")) {
+          togglePortfolioPhoneTabList(false);
+        }
+      });
+      document.addEventListener("keydown", event => {
+        const list = document.getElementById("portfolio-phone-tab-list");
+        if (event.key !== "Escape" || !list || list.hidden) return;
+        event.preventDefault();
+        togglePortfolioPhoneTabList(false, true);
+      });
+
       function syncPortfolioPaneMode() {
         const aside = document.getElementById("right-aside");
         if (!aside) return;
@@ -1991,6 +2106,7 @@
         aside.classList.toggle("open", !modeHidden && mobile);
         aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
+        if (!mobile || mobilePaneState !== "expanded") togglePortfolioPhoneTabList(false);
         const minimized = !mobile && aps === "min";
         const folded = mobile && mobilePaneState === "folded";
         const body = document.getElementById("aside-body-wrapper");
@@ -2238,6 +2354,7 @@
         document.getElementById("pinned-chat-tab").innerHTML = chatTabHtml;
         document.getElementById("scrollable-tabs").innerHTML = exploreTabsHtml;
         document.getElementById("pinned-add-tab").innerHTML = addTabHtml;
+        renderPortfolioPhoneTabList();
 
         const contentContainer = document.getElementById("aside-content");
         schedulePortfolioChatViewport();
