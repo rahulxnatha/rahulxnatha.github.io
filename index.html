@@ -1786,7 +1786,7 @@
         margin-block-start:.2rem; color:inherit; text-decoration:underline; text-underline-offset:.2em;
       }
       #app-container .portfolio-document-visual { margin-block-end:1.25rem; }
-      #app-container .portfolio-document-tier { margin:.8rem .45rem .25rem; color:inherit; opacity:.78; font-size:.82rem; font-weight:500; }
+      #app-container .portfolio-document-tier-gap { block-size:.75rem; flex:0 0 .75rem; pointer-events:none; }
       #app-container .portfolio-detail-prose { max-inline-size:70ch; margin-inline:auto; overflow-wrap:anywhere; }
       @media (max-width:639.98px) {
         #app-container .portfolio-document-detail { padding-inline:.65rem; }
@@ -2014,7 +2014,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.138";
+      const portfolioBuildVersion = "27.01.01.139";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3740,16 +3740,16 @@
           group.rows.push(row);
           group.current ||= current;
         }
-        const tierLabels = {core:"Core documents",additional:"Additional credentials"};
-        const tiersRendered = new Set();
+        let sawCoreDocuments = false, insertedDocumentGap = false;
         list.innerHTML = introduction + ungrouped + [...groups].map(([key,group]) => {
           const name = escapePortfolioChat(searchPlainText(group.name));
           const count = group.rows.length;
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
-          const heading = group.tier && tierLabels[group.tier] && !tiersRendered.has(group.tier)
-            ? `<h3 class="portfolio-document-tier">${tierLabels[group.tier]}</h3>` : "";
-          if (heading) tiersRendered.add(group.tier);
-          return `${heading}<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
+          if (group.tier==="core") sawCoreDocuments = true;
+          const addGap = group.tier==="additional" && sawCoreDocuments && !insertedDocumentGap;
+          if (addGap) insertedDocumentGap = true;
+          const gap = addGap ? `<div class="portfolio-document-tier-gap" aria-hidden="true"></div>` : "";
+          return `${gap}<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <span class="portfolio-group-badge"><svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
               <span class="portfolio-vertical-group-title">${name}</span></span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
