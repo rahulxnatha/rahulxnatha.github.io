@@ -308,7 +308,7 @@
       }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary:hover { background:var(--menu-hover); }
       #app-container #portfolio-phone-tab-list .portfolio-group-disclosure-chevron { flex:none; }
-      #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open] > summary > svg { transform:rotate(90deg); }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open] > summary .portfolio-group-disclosure-chevron { transform:rotate(90deg); }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-group-title {
         flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
       }
@@ -442,6 +442,75 @@
       @media (min-width:768px) and (hover:hover) and (pointer:fine) {
         #app-container #portfolio-phone-tab-list .portfolio-vertical-group-shell:has(> details > summary:hover, > .portfolio-close-group:hover) .portfolio-group-close-count { visibility:hidden; }
         #app-container #portfolio-phone-tab-list .portfolio-vertical-group-shell:has(> details > summary:hover, > .portfolio-close-group:hover) .portfolio-group-close-x { visibility:visible; }
+      }
+      #app-container #right-aside #scrollable-tabs > div > .portfolio-strip-title {
+        position:relative; min-inline-size:0; white-space:nowrap;
+      }
+      #app-container #right-aside #scrollable-tabs > div .portfolio-strip-title-full {
+        display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      }
+      #app-container #right-aside #scrollable-tabs > div .portfolio-strip-title-with-close { display:none; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > .portfolio-vertical-tab-close {
+        position:absolute; inset:0 .12rem 0 auto; margin:0;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > [data-phone-pane-tab] {
+        padding-inline-end:max(.55rem,var(--portfolio-copy-pad-end,.55rem));
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id]:is(:has(> [aria-current="true"]),:hover,:has(:focus-visible)) > [data-phone-pane-tab] {
+        padding-inline-end:calc(var(--portfolio-tab-trailing-width) + .23rem);
+      }
+      @media (min-width:768px) and (hover:hover) and (pointer:fine) {
+        #app-container #right-aside #scrollable-tabs > div { position:relative; }
+        #app-container #right-aside #scrollable-tabs > div > .portfolio-strip-tab-close {
+          position:absolute; inset:50% .25rem auto auto; transform:translateY(-50%);
+        }
+        #app-container #right-aside #scrollable-tabs > div:is([data-current-tab="true"],:hover,:has(:focus-visible)) > .portfolio-strip-tab-close,
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row:has(> [aria-current="true"]) > .portfolio-vertical-tab-close {
+          opacity:1; pointer-events:auto;
+        }
+        #app-container #right-aside #scrollable-tabs > div:is([data-current-tab="true"],:hover,:has(:focus-visible)) .portfolio-strip-title-full { opacity:0; }
+        #app-container #right-aside #scrollable-tabs > div:is([data-current-tab="true"],:hover,:has(:focus-visible)) .portfolio-strip-title-with-close {
+          display:block; position:absolute; inset:0 22px 0 0;
+          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none;
+        }
+      }
+      @media (max-width:767.98px), (hover:none) {
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > [data-phone-pane-tab] {
+          padding-inline-end:calc(var(--portfolio-tab-trailing-width) + .23rem);
+        }
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary {
+        padding-inline-start:.35rem; font-size:.875rem; font-weight:400;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-group-badge {
+        display:inline-flex; align-items:center; flex:0 1 auto; gap:.35rem; min-width:0;
+        max-inline-size:calc(100% - var(--portfolio-tab-trailing-width) - .45rem);
+        padding:.24rem .38rem; border-radius:.35rem;
+        background:var(--menu-hover);
+        background:color-mix(in srgb,var(--portfolio-guide-ink) 26%,var(--menu-solid));
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-count { margin-inline-start:auto; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-tabs { padding-block-start:.16rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id]::before {
+        border-radius:.55rem; block-size:calc(var(--portfolio-copy-height,36px) - 2px);
+      }
+      @media (min-width:768px) and (hover:hover) and (pointer:fine) {
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] {
+          min-block-size:36px; block-size:36px;
+        }
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > button {
+          min-block-size:36px;
+        }
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary,
+        #app-container #portfolio-phone-tab-list button.portfolio-close-group {
+          min-block-size:36px;
+        }
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open]::before {
+          inset-block:26px 18px;
+        }
+      }
+      @media (forced-colors:active) {
+        #app-container #portfolio-phone-tab-list .portfolio-group-badge { background:Canvas; outline:1px solid CanvasText; }
       }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
@@ -1668,7 +1737,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.97";
+      const portfolioBuildVersion = "27.01.01.98";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3186,8 +3255,8 @@
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
           return `<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
-              <svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-              <span class="portfolio-vertical-group-title">${name}</span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
+              <span class="portfolio-group-badge"><svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <span class="portfolio-vertical-group-title">${name}</span></span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
             </summary>
             <div class="portfolio-vertical-group-tabs">${group.rows.join("")}</div>
           </details>
@@ -3809,7 +3878,7 @@
             if (isActive)
               document.getElementById("min-title-text").innerText = `New Tab`;
             exploreTabsHtml += `<div id="tab-btn-${tabId}" onclick="openTab('${tabId}')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
-                                <i class="fa-solid fa-layer-group text-xs"></i> <span class="text-sm">Explore</span>${portfolioStripCloseButton(tabId,"Explore")}
+                                <i class="fa-solid fa-layer-group text-xs"></i> <span class="text-sm portfolio-strip-title" title="Explore"><span class="portfolio-strip-title-full">Explore</span><span class="portfolio-strip-title-with-close" aria-hidden="true">Explore</span></span>${portfolioStripCloseButton(tabId,"Explore")}
                             </div>`;
           } else {
             const tile = getTileById(tabId);
@@ -3819,7 +3888,7 @@
               document.getElementById("min-title-text").innerText =
                 effectiveHeading;
             exploreTabsHtml += `<div id="tab-btn-${tile.id}" onclick="openTab('${tile.id}')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
-                                <i class="fa-solid ${tile.icon} text-xs"></i> <span class="text-sm truncate max-w-[120px]" title="${escapePortfolioChat(searchPlainText(effectiveHeading))}">${effectiveHeading}</span>${portfolioStripCloseButton(tile.id,effectiveHeading)}
+                                <i class="fa-solid ${tile.icon} text-xs"></i> <span class="text-sm truncate max-w-[120px] portfolio-strip-title" title="${escapePortfolioChat(searchPlainText(effectiveHeading))}"><span class="portfolio-strip-title-full">${effectiveHeading}</span><span class="portfolio-strip-title-with-close" aria-hidden="true">${escapePortfolioChat(searchPlainText(effectiveHeading))}</span></span>${portfolioStripCloseButton(tile.id,effectiveHeading)}
                             </div>`;
           }
         });
