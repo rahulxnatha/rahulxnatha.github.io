@@ -1251,7 +1251,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.77";
+      const portfolioBuildVersion = "27.01.01.78";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -5028,6 +5028,9 @@ updateVerifyButtonState();
       let portfolioChatVoiceStatus = "";
       let portfolioChatDraft = "";
       let portfolioChatMatches = [];
+      let portfolioChatTopicIds = [];
+      let adminPortfolioChatTopicIds = [];
+      let adminPortfolioChatMatches = [];
       let portfolioChatReadingPosition = {top:0, atEnd:true};
       let portfolioTimelineJumpYear = 0;
       let portfolioTimelineJumpRun = 0;
@@ -5580,10 +5583,77 @@ updateVerifyButtonState();
           '" onclick="openPortfolioTimelineYear(this.dataset.timelineYear)">Go to ' + year + ' in Chronological view ↗</button>';
       }
 
+      function portfolioChatTopicIdsFromAnswer(html) {
+        const template = document.createElement("template");
+        template.innerHTML = String(html || "");
+        const result = [];
+        for (const link of template.content.querySelectorAll("a[href]")) {
+          try {
+            const url = new URL(link.getAttribute("href"), location.origin);
+            if (url.origin !== location.origin || !["/","/index.html"].includes(url.pathname)) continue;
+            const id = resolvePortfolioTab(url.searchParams.get("tile"));
+            if (id && !result.includes(id)) result.push(id);
+          } catch {}
+        }
+        return result.slice(0,3);
+      }
+
+      function portfolioChatTopicView() {
+        const sections = getVisibleSections();
+        const tiles = sections.flatMap(sec => sec.subsections.flatMap(sub => sub.tiles))
+          .filter(tile => tile.visibility !== "archived");
+        const index = buildPortfolioSearchIndex(sections).filter(entry => tiles.some(tile => tile.id === entry.id));
+        return {tiles, index};
+      }
+
+      function portfolioChatFollowUp(q, ui) {
+        const owner = escapePortfolioChat(portfolioOwnerFirstName() || "the portfolio owner");
+        if (/\b(career (objective|goal|goals|direction|aim)|professional goals?|looking for next|wants? to do next|what are .* career plans)\b/.test(q)) {
+          portfolioChatTopicIds = [];
+          portfolioChatMatches = [];
+          const answer = String(ui.botCareerObjective || "").trim();
+          return answer ? escapePortfolioChat(answer) : "The portfolio doesn’t state " + owner + "’s current career objective. You can ask him directly about what he’s looking for next.";
+        }
+        if (/\b(doing now|working on (now|currently|today|at the moment)|currently (working on|doing)|current projects?|working on these days|what .* up to (now|these days)|what .* been working on lately)\b/.test(q)) {
+          portfolioChatTopicIds = [];
+          portfolioChatMatches = [];
+          const answer = String(ui.botCurrentWork || "").trim();
+          if (answer) return escapePortfolioChat(answer);
+          return "The portfolio doesn’t have a current work update. I can point you to " + owner + "’s published projects, but I can’t confirm what he’s working on right now.";
+        }
+        const isLab = /^(which|what) (drdo )?lab( was (he|rahul|it) at| did (he|rahul|you) work at| was that)?$/.test(q);
+        const isWhen = /^(when( (was|did) (that|it|he|rahul|you)( (happen|happened|work there|do that|work on it))?)?|what year( was (that|it))?|how long( did (he|rahul|you) work there)?)$/.test(q);
+        const isMore = /^(tell me )?(more|more details|next|what else|any others|another one)$/.test(q);
+        const isDetail = /^(what (did|does) (he|rahul|you) (do|build|make|use)( (there|on (that|it)|in that (role|project)|with that))?|what was (his|rahul s|your) (role|contribution|part)( (there|in that (role|project)))?|what (was|is) (it|that) about|how (did (he|rahul|you) (do|build|make) (it|that)|does it work)|(?:explain|describe|tell me about) (it|that|that project|that role)|tell me (a bit )?more about (it|that|that project|that role))$/.test(q);
+        if (!isLab && !isWhen && !isDetail && !(isMore && !portfolioChatMatches.length)) return "";
+        if (isLab && !portfolioChatTopicIds.length) return ""; // Let the reviewed standalone lab FAQ answer.
+        if (!portfolioChatTopicIds.length) return "Which employer or project do you mean? If you name it, I can look it up in the portfolio.";
+        const context = portfolioChatTopicView();
+        const items = portfolioChatTopicIds.map(id => context.index.find(x => x.id === id)).filter(Boolean);
+        if (!items.length) return "Which employer or project do you mean?";
+        if (items.length > 1) return "Which one do you mean: " + items.map(x => escapePortfolioChat(x.title)).join(" or ") + "?";
+        const item = items[0];
+        const tile = context.tiles.find(x => x.id === item.id);
+        if (isLab) {
+          const faq = (appData.botKnowledge || []).find(entry =>
+            String(entry.keywords || "").split(",").some(key => normalizePortfolioSearch(key) === "which lab") &&
+            portfolioChatTopicIdsFromAnswer(entry.answer).includes(item.id));
+          return faq?.answer || "I don’t see a lab named for that entry. Did you mean Rahul’s DRDO role?";
+        }
+        if (isWhen) {
+          const date = searchPlainText(tile?.date);
+          return date ? escapePortfolioChat(item.title) + " is listed as <strong>" + escapePortfolioChat(date) + "</strong>." :
+            "The portfolio doesn’t list a date for " + escapePortfolioChat(item.title) + ".";
+        }
+        return portfolioChatEvidence([item], "Here’s what the portfolio says about that:");
+      }
+
       function generateBotResponse(query) {
         const q = normalizePortfolioSearch(query);
         const whole = (needle, haystack) => needle && (" " + haystack + " ").includes(" " + needle + " ");
         const ui = appData.uiText;
+        const followUp = portfolioChatFollowUp(q, ui);
+        if (followUp) return followUp;
         const fullOwner = normalizePortfolioSearch(portfolioOwnerName());
         const shortOwner = normalizePortfolioSearch(portfolioOwnerFirstName());
         const ownerNames = [...new Set([fullOwner, shortOwner])].filter(Boolean);
@@ -5596,11 +5666,12 @@ updateVerifyButtonState();
         if (/^(tell me )?(more|more details|next|what else|any others|another one)$/.test(q)) {
           if (!portfolioChatMatches.length) return "What would you like more detail on? Try a project, employer, or skill.";
           const extra = portfolioChatMatches.splice(0, 2);
+          portfolioChatTopicIds = extra.map(x => x.id);
           return portfolioChatEvidence(extra, "Here’s more from the portfolio:");
         }
         portfolioChatMatches = [];
         const years = [...new Set(q.match(/\b(?:19|20)\d{2}\b/g) || [])];
-        if (years.length === 1) return portfolioYearAnswer(Number(years[0]));
+        if (years.length === 1) { portfolioChatTopicIds = []; return portfolioYearAnswer(Number(years[0])); }
         if (q === "who are you" || ownerNames.some(n => ["who is ", "about ", "tell me about "].some(prefix => q === prefix + n))) {
           const summary = searchPlainText(appData.hero?.bio);
           const name = escapePortfolioChat(portfolioOwnerName());
@@ -5626,11 +5697,25 @@ updateVerifyButtonState();
             if (score > faqScore) { faqScore = score; faq = entry; }
           }
         }
-        if (faq) return faq.answer;
+        if (faq) {
+          const citedTopics = portfolioChatTopicIdsFromAnswer(faq.answer);
+          if (citedTopics.length) portfolioChatTopicIds = citedTopics;
+          return faq.answer;
+        }
         if (!words.length) return ui.botEmptyQuery || "Try asking about a skill, employer, or project by name.";
 
         const sections = getVisibleSections();
-        const index = buildPortfolioSearchIndex(sections);
+        const {tiles, index} = portfolioChatTopicView();
+        const named = index.filter(item => {
+          const tile = tiles.find(t => t.id === item.id);
+          const employer = normalizePortfolioSearch(String(tile?.employer || "").split(",")[0]);
+          return (item.label.length >= 4 && whole(item.label, q)) ||
+            (employer.length >= 4 && whole(employer, q));
+        });
+        if (named.length === 1) {
+          portfolioChatTopicIds = [named[0].id];
+          return portfolioChatEvidence(named, "Here’s what the portfolio lists:");
+        }
         const aliases = { experience: "work", jobs: "work", education: "education", skills: "skills", projects: "projects" };
         const topic = words.join(" ");
         const canonical = Object.prototype.hasOwnProperty.call(aliases, topic) ? aliases[topic] : topic;
@@ -5653,7 +5738,10 @@ updateVerifyButtonState();
         const categoryLink = category ? '<button class="portfolio-chat-category" type="button" data-chat-section="' +
           escapePortfolioChat(category.to) + '" onclick="scrollToNavTarget(this.dataset.chatSection)">Go to ' +
           escapePortfolioChat(category.name) + ' ↗</button>' : "";
-        if (top.length) return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
+        if (top.length) {
+          portfolioChatTopicIds = top.slice(0,2).map(item => item.id);
+          return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
+        }
         if (category) return categoryLink;
         return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or use the Contact details for anything not listed here.";
       }
@@ -5762,11 +5850,12 @@ updateVerifyButtonState();
         });
         syncPortfolioChatMessages(true);
 
+        // Resolve context in send order, even if visitors type follow-ups quickly.
+        const reply = generateBotResponse(text);
         setTimeout(() => {
-          chatHistory = chatHistory.filter(msg => msg.id !== typingId);
-          chatHistory.push({ sender: "bot", text: generateBotResponse(text) });
+          chatHistory = chatHistory.map(msg => msg.id === typingId ? {sender:"bot",text:reply} : msg);
           syncPortfolioChatMessages();
-        }, 600 + Math.random() * 500);
+        }, 680);
       }
 
       function scrollToNavTarget(targetId, keepDropdown = false) {
@@ -6359,6 +6448,17 @@ updateVerifyButtonState();
         return "";
       };
 
+      function resetAdminPortfolioBotPreview() {
+        adminPortfolioChatMatches = [];
+        adminPortfolioChatTopicIds = [];
+        const field = document.getElementById("admin-bot-preview-question");
+        const result = document.getElementById("admin-bot-preview-result");
+        const answer = document.getElementById("admin-bot-preview-answer");
+        if (result) result.hidden = true;
+        answer?.replaceChildren();
+        if (field) { field.value = ""; field.focus(); }
+      }
+
       function testPortfolioBotReply(event) {
         event.preventDefault();
         const question = event.currentTarget.elements.question?.value.trim();
@@ -6366,16 +6466,21 @@ updateVerifyButtonState();
         const answer = document.getElementById("admin-bot-preview-answer");
         if (!question || !result || !answer || adminCurrentTab !== "bot" || !appData) return;
         const priorMatches = portfolioChatMatches;
+        const priorTopics = portfolioChatTopicIds;
         const priorArchives = revealedArchives;
         let reply;
         try {
-          portfolioChatMatches = [];
+          portfolioChatMatches = adminPortfolioChatMatches;
+          portfolioChatTopicIds = adminPortfolioChatTopicIds;
           revealedArchives = [];
           reply = generateBotResponse(question);
+          adminPortfolioChatMatches = portfolioChatMatches;
+          adminPortfolioChatTopicIds = portfolioChatTopicIds;
         } catch {
           reply = "Couldn’t generate a preview for that question.";
         } finally {
           portfolioChatMatches = priorMatches;
+          portfolioChatTopicIds = priorTopics;
           revealedArchives = priorArchives;
         }
         // Display formatting, but do not activate links, embedded media, or event handlers.
@@ -6457,12 +6562,13 @@ updateVerifyButtonState();
                         
                         <section class="mb-6 p-5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl max-w-3xl" aria-labelledby="admin-bot-preview-title">
                           <h4 id="admin-bot-preview-title" class="text-base font-semibold">Test a reply</h4>
-                          <p id="admin-bot-preview-help" class="mt-1 text-sm text-slate-600 dark:text-slate-300">Uses your current edits. Testing does not save anything or add to the public chat.</p>
+                          <p id="admin-bot-preview-help" class="mt-1 text-sm text-slate-600 dark:text-slate-300">Uses your current edits and remembers earlier test questions until you reset. Nothing is saved to the public chat.</p>
                           <form autocomplete="off" class="mt-4" onsubmit="testPortfolioBotReply(event)">
                             <label for="admin-bot-preview-question" class="${adminLabelCls}">Visitor question</label>
                             <div class="flex flex-wrap items-stretch gap-2">
                               <input id="admin-bot-preview-question" name="question" type="text" maxlength="1200" required aria-describedby="admin-bot-preview-help" class="${adminInputCls} flex-1 min-w-0" placeholder="What experience does Rahul have?">
                               <button type="submit" class="px-4 py-2 min-h-11 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">Test reply</button>
+                              <button type="button" class="px-4 py-2 min-h-11 rounded-full text-sm border border-slate-300 dark:border-slate-600" onclick="resetAdminPortfolioBotPreview()">Reset</button>
                             </div>
                           </form>
                           <div id="admin-bot-preview-result" class="mt-4 max-w-2xl rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 text-sm" hidden>
@@ -6486,6 +6592,14 @@ updateVerifyButtonState();
                             </div>
                         </div>
 
+                        <div class="mb-6 p-5 rounded-xl border border-slate-200 dark:border-slate-700 max-w-3xl">
+                          <h4 class="text-sm font-semibold mb-2">Public updates (optional)</h4>
+                          <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Leave these blank if you don’t want the chatbot to speak for you about current plans.</p>
+                          <label for="admin-bot-current-work" class="${adminLabelCls}">What Rahul is working on now</label>
+                          <textarea id="admin-bot-current-work" rows="2" maxlength="1000" onchange="appData.uiText.botCurrentWork=this.value" class="${adminInputCls} resize-y">${escapePortfolioChat(ui.botCurrentWork || "")}</textarea>
+                          <label for="admin-bot-career-objective" class="${adminLabelCls} mt-3 block">Career objective</label>
+                          <textarea id="admin-bot-career-objective" rows="2" maxlength="1000" onchange="appData.uiText.botCareerObjective=this.value" class="${adminInputCls} resize-y">${escapePortfolioChat(ui.botCareerObjective || "")}</textarea>
+                        </div>
                         <p class="text-sm text-slate-500 mb-6 max-w-3xl">Train your chatbot to answer custom intent-based questions that recruiters and professors frequently ask.</p>
                         <div class="space-y-4 w-full max-w-3xl">
                             ${(appData.botKnowledge || [])
