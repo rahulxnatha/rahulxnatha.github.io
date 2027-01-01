@@ -262,6 +262,20 @@
         #app-container #portfolio-phone-tab-list-toggle { flex-basis: 36px; width: 36px; height: 36px; }
         #app-container #right-aside:is(.aps-min,.aps-closed) #portfolio-phone-tab-list-toggle { display: none; }
       }
+      /* Extend only the main scrollport behind the header; its top padding scrolls away. */
+      #app-container:has(> header) {
+        --portfolio-header-overlap: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
+        --header-acrylic: rgb(249 249 250 / .70);
+      }
+      html.dark #app-container:has(> header) { --header-acrylic: rgb(14 14 14 / .64); }
+      #app-container:has(> header) > #main-wrapper { overflow: visible; padding: 0; align-items: stretch; }
+      #app-container:has(> header) > #main-wrapper > #left-content {
+        margin-block-start: calc(-1 * var(--portfolio-header-overlap));
+        padding-block-start: var(--portfolio-header-overlap);
+        scroll-padding-block-start: var(--portfolio-header-overlap);
+        max-block-size: none;
+        isolation: isolate;
+      }
       /* Fit expanded chat to the visible area only while typing on a phone. */
       @media (max-width: 767.98px) {
         html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
@@ -417,7 +431,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.41";
+      const portfolioBuildVersion = "27.01.01.42";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3353,7 +3367,8 @@ updateVerifyButtonState();
           rect("Layout", "#main-wrapper"),
           rect("Left nav", "#left-nav-scroll"),
           rect("Main pane", "#left-content"),
-          "Header-to-pane gap: " + Math.round((document.getElementById("left-content")?.getBoundingClientRect().top || 0) - (document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0)) + " px",
+          "Header-to-workspace gap: " + Math.round((document.getElementById("main-wrapper")?.getBoundingClientRect().top || 0) - (document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0)) + " px",
+          "Main scrollport under header: " + Math.round((document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0) - (document.getElementById("left-content")?.getBoundingClientRect().top || 0)) + " px",
           rect("Overview photo", "#top img"),
           "Main pane scrollTop: " + Math.round(document.getElementById("left-content")?.scrollTop || 0) + " px",
           rect("Right pane", "#right-aside"),
@@ -3474,7 +3489,8 @@ updateVerifyButtonState();
         const y1 = y0 + (vv?.height ?? document.documentElement.clientHeight);
         const left = Math.max(x0, p.left + pane.clientLeft) + 8;
         const right = Math.min(x1, p.left + pane.clientLeft + pane.clientWidth) - 8;
-        const top = Math.max(y0, p.top) + 6;
+        const headerBottom = document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0;
+        const top = Math.max(y0, p.top, headerBottom) + 6;
         const bottom = Math.min(y1, p.bottom) - 6;
 
         if (right <= left || a.bottom < top || a.top > bottom || a.right < left || a.left > right) {
