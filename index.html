@@ -79,6 +79,9 @@
         min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
       }
       #app-container #right-aside #portfolio-chat-messages { flex: 1 0 auto; min-width: 0; }
+      #app-container #right-aside #chat-window > :is(#portfolio-chat-messages,#portfolio-chat-composer) {
+        box-sizing:border-box; inline-size:100%; max-inline-size:500px; margin-inline:auto;
+      }
       #app-container #right-aside #chat-window > #portfolio-chat-composer {
         position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto;
       }
@@ -1737,7 +1740,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.98";
+      const portfolioBuildVersion = "27.01.01.99";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
