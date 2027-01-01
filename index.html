@@ -310,6 +310,7 @@
           outline:1px solid ButtonText; outline-offset:-1px;
         }
       }
+      #app-container #right-aside #portfolio-pin-tabs[hidden],
       #app-container #right-aside > #portfolio-pin-tabs { display:none; }
       @media (min-width:768px) {
         #app-container #right-aside > #portfolio-pin-tabs:not([hidden]) {
@@ -350,6 +351,12 @@
           scroll-padding-block-start:calc(48px + var(--portfolio-tabs-underlap));
           border-radius:.65rem; align-content:start;
           -webkit-backdrop-filter:none; backdrop-filter:none;
+        }
+        html #app-container #right-aside[data-tab-picker="pinned"]:has(.portfolio-pane-tabs > #portfolio-pin-tabs:not([hidden])) > #portfolio-phone-tab-list:not([hidden]) {
+          margin-block-start:calc(.5rem - var(--portfolio-tabs-underlap));
+          border:0; box-shadow:none;
+          padding-block-start:var(--portfolio-tabs-underlap);
+          scroll-padding-block-start:var(--portfolio-tabs-underlap);
         }
         #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper {
           grid-column:2; grid-row:2; min-inline-size:0; min-block-size:0;
@@ -796,21 +803,21 @@
       #app-container #right-aside > .portfolio-pane-tabs > :is(#pinned-chat-tab,#scrollable-tabs) {
         background: transparent;
       }
-      #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+      #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-pin-tabs,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
         pointer-events: auto; border-radius: 999px;
         background: var(--portfolio-tab-solid); color: var(--menu-ink, inherit);
         border-color: var(--menu-edge, #8885); box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 7px #0002;
       }
-      #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+      #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-pin-tabs[aria-pressed="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
         background: var(--portfolio-tab-active-solid); font-weight: 650;
       }
       @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-pin-tabs,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
             background: var(--portfolio-tab-glass);
             -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
           }
-          #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+          #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-pin-tabs[aria-pressed="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
             background: var(--portfolio-tab-active);
           }
         }
@@ -851,7 +858,7 @@
         background: transparent; box-shadow: none; border-color: transparent;
         -webkit-backdrop-filter: none; backdrop-filter: none;
       }
-      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher :is([data-current-tab="true"],#portfolio-pin-tabs[aria-pressed="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
         background: var(--menu-selected, #8883);
       }
       #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
@@ -1176,6 +1183,15 @@
         #app-container #right-aside .portfolio-pane-tabs > :is(#pinned-chat-tab) {
           height:auto; align-items:center;
         }
+        #app-container #right-aside .portfolio-pane-tabs > #portfolio-pin-tabs:not([hidden]) {
+          display:inline-grid; place-items:center; flex:none; box-sizing:border-box;
+          inline-size:var(--desktop-pane-control-size); block-size:var(--desktop-pane-control-size);
+          padding:0; border:1px solid var(--menu-edge,#8885); border-radius:50%;
+        }
+        #app-container #right-aside .portfolio-pane-tabs > #portfolio-pin-tabs:focus-visible {
+          outline:2px solid var(--p-focus,currentColor); outline-offset:2px;
+        }
+        #app-container #right-aside .portfolio-pane-tabs > #portfolio-pin-tabs > svg { width:19px; height:19px; }
         #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#portfolio-pane-controls button,#portfolio-pane-grip) {
           box-sizing:border-box;
           height:var(--desktop-pane-control-size); min-height:var(--desktop-pane-control-size);
@@ -1669,7 +1685,7 @@
           }
           #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form)::after,
           #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button,
-          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#portfolio-phone-tab-list-toggle,#portfolio-pane-controls button,#portfolio-pane-grip,#portfolio-mobile-pane-controls button),
+          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-pin-tabs,#portfolio-tab-switcher,#portfolio-phone-tab-list-toggle,#portfolio-pane-controls button,#portfolio-pane-grip,#portfolio-mobile-pane-controls button),
           #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher > button#portfolio-phone-tab-list-toggle,
           #app-container #right-aside .portfolio-pane-tabs #portfolio-pane-toolbar :is(#portfolio-pane-controls button,#portfolio-pane-grip),
           #app-container #right-aside :is(#portfolio-chat-field,#portfolio-chat-send) {
@@ -1994,7 +2010,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.127";
+      const portfolioBuildVersion = "27.01.01.128";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3863,6 +3879,13 @@
         pin.hidden = list.hidden || list.inert || !canPinPortfolioTabList(pane);
         pin.setAttribute("aria-pressed",String(pinned));
         pin.title = pinned ? "Unpin vertical tabs" : "Pin vertical tabs";
+        pin.setAttribute("aria-label",pin.title);
+        const chat = pane.querySelector(".portfolio-pane-tabs > #pinned-chat-tab");
+        if (portfolioWorkspaceKey && chat) {
+          if (pin.nextElementSibling !== chat) chat.before(pin);
+          return;
+        }
+        if (pin.parentElement !== pane) pane.insertBefore(pin,list);
         if (pin.hidden) return;
         const edge = pane.getBoundingClientRect().left + pane.clientLeft;
         const all = document.getElementById("portfolio-close-all-tabs");
