@@ -280,6 +280,22 @@
         max-block-size:min(72dvh,calc(100% - var(--portfolio-tab-list-top,52px) - .5rem));
         padding-block-start:calc(var(--portfolio-tab-picker-pill-height,40px) + .16rem);
       }
+      #app-container #right-aside > #portfolio-close-all-tabs {
+        position:absolute; z-index:36; pointer-events:auto;
+        inset-inline-start:var(--portfolio-close-all-x,8px);
+        inset-block-start:var(--portfolio-close-all-y,0px);
+        min-block-size:44px; padding:0 .62rem;
+        display:inline-flex; align-items:center; justify-content:center;
+        border-radius:.35rem; color:var(--menu-ink,inherit);
+        background:transparent; font-size:.875rem; font-weight:400; white-space:nowrap;
+      }
+      #app-container #right-aside > #portfolio-close-all-tabs[hidden] { display:none; }
+      #app-container #right-aside > #portfolio-close-all-tabs:focus-visible {
+        outline:2px solid var(--p-focus,currentColor); outline-offset:-2px;
+      }
+      @media (hover:hover) and (pointer:fine) {
+        #app-container #right-aside > #portfolio-close-all-tabs:hover { background:var(--menu-hover,#8882); }
+      }
       #app-container #right-aside > #portfolio-phone-tab-list[data-geometry-transition] { overflow:hidden; }
       #app-container #portfolio-phone-tab-list button {
         display: flex; align-items: center; justify-content: space-between; min-height: 44px;
@@ -1814,7 +1830,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.109";
+      const portfolioBuildVersion = "27.01.01.110";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2659,6 +2675,7 @@
                             </div>
                         </div>
 
+                        <button type="button" id="portfolio-close-all-tabs" aria-label="Close all unpinned tabs" hidden>Close all</button>
                         <div id="portfolio-phone-tab-list" role="group" aria-label="Open tabs" hidden></div>
 
                         <div id="aside-body-wrapper" class="flex-col flex-1 overflow-hidden ${aps === "min" ? "hidden" : "flex"} text-left">
@@ -3307,6 +3324,8 @@
       function renderPortfolioPhoneTabList() {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const closeAll = document.getElementById("portfolio-close-all-tabs");
+        if (closeAll) closeAll.hidden = list.inert || !openTabs.some(tab => tab !== "chatbot");
         const groups = new Map();
         let ungrouped = "";
         for (const {id,key,groupName} of portfolioOpenTabEntries(openTabs)) {
@@ -3507,6 +3526,10 @@
         } else list.style.removeProperty("--portfolio-tab-list-left");
         list.style.setProperty("--portfolio-tab-list-top",top + "px");
         list.style.setProperty("--portfolio-tab-picker-bar-size",barBox.height + "px");
+        const trigger = document.getElementById("portfolio-phone-tab-list-toggle").getBoundingClientRect();
+        const left = list.getBoundingClientRect().left;
+        pane.style.setProperty("--portfolio-close-all-x", (left - paneBox.left - pane.clientLeft + 6) + "px");
+        pane.style.setProperty("--portfolio-close-all-y", (trigger.top - paneBox.top - pane.clientTop + (trigger.height - 44)/2) + "px");
         syncPortfolioVerticalTabCopies(list);
       }
       window.addEventListener("resize", updatePortfolioTabPickerPosition, {passive:true});
@@ -3603,6 +3626,8 @@
         cancelPortfolioPhoneTabPress();stopPortfolioPhoneTabTitleReveal();
         if (restoreFocus || list.contains(document.activeElement)) trigger.focus({preventScroll:true});
         list.inert=true;
+        const closeAll = document.getElementById("portfolio-close-all-tabs");
+        if (closeAll) closeAll.hidden = true;
         const finish=()=>{
           list.hidden=true;
           const oldWidth=pill.getBoundingClientRect().width;
@@ -3659,6 +3684,16 @@
       document.addEventListener("click", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const closeAll = event.target.closest?.("#portfolio-close-all-tabs");
+        if (closeAll && !closeAll.hidden && !list.inert) {
+          togglePortfolioPhoneTabList(false, true);
+          openTabs = ["chatbot"];
+          portfolioOpenGroups.clear();
+          portfolioVerticalGroupExpanded.clear();
+          previewTabId = null;
+          openTab("chatbot", {scrollToTile:false});
+          return;
+        }
         const groupClose=event.target.closest?.("button[data-close-tab-group]");
         list.querySelectorAll("[data-close-tab-group][data-armed]").forEach(button=>{
           if (button!==groupClose) {
