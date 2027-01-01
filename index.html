@@ -1725,35 +1725,61 @@
         }
       }
       #app-container > header #portfolio-workspace-trigger {
-        display:inline-grid; place-items:center; flex:none; padding:0; pointer-events:auto;
-        inline-size:var(--portfolio-header-action-size); block-size:var(--portfolio-header-action-size);
-        border:1px solid var(--menu-edge); border-radius:50%; color:var(--menu-ink);
+        display:inline-flex; align-items:center; flex:none; gap:.45rem; padding-inline:.72rem .24rem;
+        pointer-events:auto; min-inline-size:0; block-size:var(--portfolio-header-action-size);
+        border:1px solid var(--menu-edge); border-radius:999px; color:var(--menu-ink);
+        font-size:var(--portfolio-pill-label-size); font-weight:400; white-space:nowrap;
         background:var(--header-pill-fallback); box-shadow:inset 0 1px 0 var(--menu-highlight),0 2px 8px #0001;
       }
-      #app-container > header #portfolio-workspace-trigger svg { width:19px; height:19px; }
+      #portfolio-workspace-trigger > svg { inline-size:18px; block-size:18px; flex:none; }
+      .portfolio-workspace-chevron {
+        position:relative; display:grid; place-items:center; flex:none; color:inherit;
+        inline-size:28px; block-size:100%; padding-inline-start:3px;
+      }
+      .portfolio-workspace-chevron::before {
+        content:""; position:absolute; inset-inline-start:0; inset-block-start:50%;
+        inline-size:1px; block-size:.8rem; translate:0 -50%; background:currentColor; opacity:.26;
+      }
+      .portfolio-workspace-chevron > svg { inline-size:14px; block-size:14px; }
+      #portfolio-workspace-trigger[aria-expanded="true"] .portfolio-workspace-chevron > svg { rotate:180deg; }
+      @media (max-width:639.98px) {
+        #app-container > header #portfolio-header-leading > :is(#portfolio-header-brand,#header-nav-container) { flex:0 1 auto; min-inline-size:0; }
+        #app-container > header #portfolio-workspace-trigger { gap:.3rem; padding-inline:.45rem .1rem; font-size:.8rem; }
+        .portfolio-workspace-chevron { inline-size:23px; }
+        #portfolio-workspace-trigger > svg { inline-size:16px; block-size:16px; }
+      }
+      @media (max-width:389.98px) {
+        #app-container[data-as-of] > header #portfolio-workspace-trigger { gap:.25rem; padding-inline:.32rem 0; font-size:.75rem; }
+        #app-container[data-as-of] #portfolio-asof-pill { font-size:.75rem; padding-inline:.36rem 0; }
+        #app-container[data-as-of] .portfolio-date-chevron { inline-size:21px; }
+        #app-container[data-as-of] .portfolio-date-chevron::before { inset-inline-start:3px; }
+      }
       #app-container > header #portfolio-workspace-presets {
         position:absolute; inset-block-start:calc(100% + .35rem);
         inset-inline-start:var(--workspace-menu-left,.55rem); z-index:71;
         width:max-content; max-width:calc(100vw - 1rem);
-        display:flex; gap:.35rem; align-items:center; padding:0; pointer-events:auto;
+        display:grid; gap:.2rem; align-items:stretch; padding:.28rem; pointer-events:auto;
+        border:1px solid var(--menu-edge); border-radius:1rem; background:var(--header-pill-fallback);
+        box-shadow:0 10px 30px #0002;
       }
       #app-container > header #portfolio-workspace-presets[hidden] { display:none; }
       #app-container > header #portfolio-workspace-presets button {
         min-height:var(--portfolio-header-action-size); padding-inline:clamp(.55rem,2.4vw,.85rem);
-        border:1px solid var(--menu-edge); border-radius:999px; white-space:nowrap;
+        border:1px solid transparent; border-radius:.7rem; white-space:nowrap; text-align:start;
         color:var(--menu-ink); font-size:var(--portfolio-pill-label-size); font-weight:400;
-        background:var(--header-pill-fallback); box-shadow:inset 0 1px 0 var(--menu-highlight),0 2px 8px #0001;
+        background:transparent;
       }
       #app-container > header #portfolio-workspace-presets button[hidden] { display:none; }
-      #app-container > header :is(#portfolio-workspace-trigger[data-current],#portfolio-workspace-presets button[aria-pressed="true"]) {
-        border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor,0 2px 8px #0001;
+      #app-container > header #portfolio-workspace-presets button:hover { background:var(--menu-hover); }
+      #app-container > header #portfolio-workspace-presets button[aria-pressed="true"] {
+        background:var(--menu-selected); border-color:var(--menu-edge);
       }
       #app-container > header :is(#portfolio-workspace-trigger,#portfolio-workspace-presets button):focus-visible {
         outline:2px solid currentColor; outline-offset:2px;
       }
       @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
         @supports (backdrop-filter:blur(1px)) {
-          #app-container > header :is(#portfolio-workspace-trigger,#portfolio-workspace-presets button) {
+          #app-container > header :is(#portfolio-workspace-trigger,#portfolio-workspace-presets) {
             background:var(--header-pill-fill); backdrop-filter:var(--portfolio-glass-lens,blur(12px) saturate(125%));
           }
         }
@@ -2015,7 +2041,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.143";
+      const portfolioBuildVersion = "27.01.01.144";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2729,7 +2755,13 @@
         syncPortfolioWallpaperVideo();
       }
 
+      const portfolioWorkspaceNames = Object.freeze({"":"Portfolio",documents:"Documents"});
+      function currentPortfolioWorkspaceName() {
+        return portfolioWorkspaceNames[portfolioWorkspaceKey] || portfolioWorkspaceNames[""];
+      }
+
       function renderPublicShell() {
+        const workspaceName = currentPortfolioWorkspaceName();
         let brandHtml = `<span class="font-bold text-primary dark:text-white text-lg truncate text-left">${appData.uiText.siteTitle}</span>`;
         if (
           appData.uiText.brandLogo &&
@@ -2782,8 +2814,10 @@
                             </div>
                         </div>
 
-                        <button id="portfolio-workspace-trigger" type="button" aria-label="Workspace" title="Workspace" aria-controls="portfolio-workspace-presets" aria-expanded="false" onclick="setPortfolioWorkspacePicker(this.getAttribute('aria-expanded')!=='true',true)" ${portfolioWorkspaceKey ? 'data-current' : ''}>
+                        <button id="portfolio-workspace-trigger" type="button" aria-label="Switch workspace, current: ${workspaceName}" title="Switch workspace" aria-controls="portfolio-workspace-presets" aria-expanded="false" onclick="setPortfolioWorkspacePicker(this.getAttribute('aria-expanded')!=='true',true)">
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15M12.5 9h4.5m-4.5 4h4.5"/></svg>
+                            <span id="portfolio-workspace-name">${workspaceName}</span>
+                            <span class="portfolio-workspace-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                         </button>
 
                         <div id="portfolio-asof-control" hidden onfocusout="if(!this.contains(event.relatedTarget))setPortfolioAsofMenu(false)">
@@ -2829,8 +2863,7 @@
                     </div>
 
                     <div id="portfolio-workspace-presets" role="group" aria-label="Workspace presets" hidden>
-                        <button type="button" data-workspace="" aria-pressed="false" onclick="activatePortfolioWorkspace('')">Portfolio</button>
-                        <button type="button" data-workspace="documents" aria-pressed="false" onclick="activatePortfolioWorkspace('documents')">Documents</button>
+                        ${Object.entries(portfolioWorkspaceNames).map(([key,name])=>`<button type="button" data-workspace="${key}" aria-pressed="${key===portfolioWorkspaceKey}" onclick="activatePortfolioWorkspace(this.dataset.workspace)">${name}</button>`).join("")}
                     </div>
 
                     <!-- Slide-in Settings Menu -->
@@ -3340,7 +3373,10 @@
           togglePortfolioPhoneTabList(true);
           if (!isPortfolioPaneMobile() && canPinPortfolioTabList(pane) && pane.dataset.tabPicker!=="pinned") pinPortfolioTabList();
         }
-        document.getElementById("portfolio-workspace-trigger")?.toggleAttribute("data-current",!!key);
+        const label = document.getElementById("portfolio-workspace-name");
+        const name = currentPortfolioWorkspaceName();
+        if (label) label.textContent = name;
+        document.getElementById("portfolio-workspace-trigger")?.setAttribute("aria-label","Switch workspace, current: "+name);
         setPortfolioWorkspacePicker(false,restoreFocus);
       }
 
