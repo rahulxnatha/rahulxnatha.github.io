@@ -156,6 +156,23 @@
           height: calc(100% - var(--portfolio-header-actual, 58px));
         }
       }
+      #app-container #portfolio-chat-composer { position: relative; flex-shrink: 0; }
+      #app-container #portfolio-chat-suggestions {
+        display: none; position: absolute; z-index: 3; inset-inline: .6rem;
+        bottom: calc(100% + .35rem); max-height: min(10rem, 35dvh); overflow-y: auto;
+        padding: .25rem; border: 1px solid var(--menu-edge, #8886); border-radius: .9rem;
+        background: var(--menu-solid, #fff); color: var(--menu-ink, #111);
+        box-shadow: 0 5px 24px #0003;
+      }
+      html.dark #app-container #portfolio-chat-suggestions { background: #242424; color: #f5f5f5; }
+      #app-container #portfolio-chat-composer:focus-within[data-suggestions-ready]:not([data-suggestions-dismissed]):has(#chat-input:placeholder-shown) #portfolio-chat-suggestions { display: grid; }
+      #app-container #portfolio-chat-suggestions button {
+        width: 100%; text-align: start; padding: .35rem .65rem; min-height: 2.35rem;
+        font-size: .875rem; border-radius: .55rem;
+      }
+      #app-container #portfolio-chat-suggestions button:is(:hover,:focus-visible) { background: var(--menu-hover, #8883); }
+      #app-container #portfolio-chat-suggestions button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+      @media (any-pointer: coarse) { #app-container #portfolio-chat-suggestions button { min-height: 44px; } }
       /* Keep the conversation and composer visible while the phone keyboard is open. */
       @media (max-width: 767.98px) {
         html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) :is(#portfolio-pane-toolbar, .portfolio-pane-tabs) {
@@ -272,10 +289,15 @@
       let adminExpanded = {};
       let adminSelected = {};
       let revealedArchives = [];
+      const portfolioChatSuggestions = [
+        "What experience does Rahul have?",
+        "What are Rahul’s skills?",
+        "How can I contact Rahul?",
+      ];
       let chatHistory = [
         {
           sender: "bot",
-          text: `Hello! I’m Virtual Rahul. I can help you explore the portfolio. <p class="mt-2">Try asking:</p><ul class="mt-1 list-disc pl-5"><li>What experience does Rahul have?</li><li>What are Rahul’s skills?</li><li>How can I contact Rahul?</li></ul>`,
+          text: "Hello! I’m Virtual Rahul. Ask me about this portfolio.",
         },
       ];
       let titleInterval;
@@ -298,7 +320,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.18";
+      const portfolioBuildVersion = "27.01.01.19";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2182,12 +2204,13 @@
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
-                    <div id="portfolio-chat-composer" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
+                    <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
                         <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
                               <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
                                 spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
                                 aria-label="Message to Virtual Rahul" onkeydown="handleChatComposerKey(event)"
+                                onfocus="this.closest('#portfolio-chat-composer').dataset.suggestionsReady='true'" onclick="delete this.closest('#portfolio-chat-composer').dataset.suggestionsDismissed"
                                 oninput="portfolioChatDraft=this.value" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
                                 aria-label="${portfolioChatVoiceState === "listening" ? "Stop listening" : "Dictate a chat message"}"
@@ -2199,6 +2222,11 @@
                             </div>
                             <button type="submit" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                         </form>
+                          <div id="portfolio-chat-suggestions" role="group" aria-label="Suggested questions">
+                            ${portfolioChatSuggestions.map((question, index) =>
+                              `<button type="button" onpointerdown="event.preventDefault()" onclick="usePortfolioChatSuggestion(${index})">${escapePortfolioChat(question)}</button>`
+                            ).join("")}
+                          </div>
                     </div>
                 </div>
             `;
@@ -4542,6 +4570,24 @@ updateVerifyButtonState();
         if (top.length) return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
         if (category) return categoryLink;
         return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or contact Rahul for details not listed here.";
+      }
+
+      function usePortfolioChatSuggestion(index) {
+        const input = document.getElementById("chat-input");
+        const suggestion = portfolioChatSuggestions[index];
+        if (!input || !suggestion || input.value.trim()) return;
+        input.value = portfolioChatDraft = suggestion;
+        input.focus({preventScroll:true});
+        input.setSelectionRange(suggestion.length, suggestion.length);
+      }
+
+      function dismissPortfolioChatSuggestions(event, composer) {
+        if (event.key !== "Escape" || !composer.querySelector("#chat-input:placeholder-shown") ||
+            composer.hasAttribute("data-suggestions-dismissed")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        composer.dataset.suggestionsDismissed = "true";
+        composer.querySelector("#chat-input")?.focus({preventScroll:true});
       }
 
       function handleChatComposerKey(event) {
