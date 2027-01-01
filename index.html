@@ -2009,7 +2009,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.131";
+      const portfolioBuildVersion = "27.01.01.132";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3931,13 +3931,21 @@
         const bar = document.getElementById("portfolio-phone-tab-list-toggle")?.closest(".portfolio-pane-tabs");
         const pane = document.getElementById("right-aside");
         if (!list || list.hidden || !bar || !pane) return;
+        // The Workspace pin occupies space in this row; lay it out before measuring the picker.
+        if (portfolioWorkspaceKey) syncPortfolioTabPinControl(pane,list);
         const barBox = bar.getBoundingClientRect();
         const paneBox=pane.getBoundingClientRect();
         const pill=bar.querySelector("#portfolio-tab-switcher");
         const mode=pane.dataset.tabPicker;
         const top = Math.max(0,(mode==="open" ? barBox.top : mode==="compact" && pill ? pill.getBoundingClientRect().top : barBox.bottom) - paneBox.top - pane.clientTop);
         if (mode==="compact" && pill) {
-          list.style.setProperty("--portfolio-tab-list-left",Math.max(8,pill.getBoundingClientRect().left-paneBox.left-pane.clientLeft) + "px");
+          const pillLeft=pill.getBoundingClientRect().left;
+          const tools=bar.querySelector("#portfolio-pane-toolbar")?.getBoundingClientRect();
+          const rightLimit=paneBox.right-8-(tools?.width ? tools.width+6 : 0);
+          const minWidth=document.getElementById("portfolio-phone-tab-list-toggle").offsetWidth+9;
+          const width=Math.max(minWidth,Math.min(350,rightLimit-pillLeft));
+          pane.style.setProperty("--portfolio-max-picker-trigger-size",width+"px");
+          list.style.setProperty("--portfolio-tab-list-left",Math.max(8,pillLeft-paneBox.left-pane.clientLeft)+"px");
           list.style.setProperty("--portfolio-tab-picker-pill-height",pill.getBoundingClientRect().height + "px");
         } else list.style.removeProperty("--portfolio-tab-list-left");
         list.style.setProperty("--portfolio-tab-list-top",top + "px");
@@ -3947,7 +3955,7 @@
         pane.style.setProperty("--portfolio-close-all-x", (left - paneBox.left - pane.clientLeft + 6) + "px");
         const y = mode === "pinned" ? barBox.bottom + 2 : trigger.top + (trigger.height - 44)/2;
         pane.style.setProperty("--portfolio-close-all-y", (y - paneBox.top - pane.clientTop) + "px");
-        syncPortfolioTabPinControl(pane,list);
+        if (!portfolioWorkspaceKey) syncPortfolioTabPinControl(pane,list);
         syncPortfolioVerticalTabCopies(list);
       }
       window.addEventListener("resize", updatePortfolioTabPickerPosition, {passive:true});
@@ -3983,9 +3991,6 @@
           const toggleStart=trigger.getBoundingClientRect();
           if (list.hidden || !portfolioTabPickerOrigin) portfolioTabPickerOrigin={left:start.left-box.left,right:start.right-box.left,top:start.top-box.top,bottom:start.bottom-box.top};
           if (compact) {
-            const tools=pane.querySelector("#portfolio-pane-toolbar")?.getBoundingClientRect();
-            const room=Math.min(box.right-8,tools?.width ? tools.left-6 : box.right-8)-start.left;
-            pane.style.setProperty("--portfolio-max-picker-trigger-size",Math.min(350,Math.max(toggleStart.width+2,room)) + "px");
             pill.style.setProperty("--portfolio-max-picker-strip-size",(pill.querySelector("#scrollable-tabs")?.getBoundingClientRect().width || 200)+"px");
           }
           pane.dataset.tabPicker=compact ? "compact" : "open";
