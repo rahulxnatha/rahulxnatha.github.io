@@ -11,96 +11,9 @@
       }
     </script>
 
-  <!-- Primary Metadata -->
-<title>Rahul Natha | Mechanical Engineer | Design Automation</title>
-
-<meta
-  name="description"
-  content="Portfolio of Rahul Natha featuring mechanical engineering projects, computational engineering, CAD automation, and technical resources."
-/>
-
-<meta name="author" content="Rahul Natha" />
-<meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#1e293b" />
-
-<link rel="canonical" href="https://rahulxnatha.github.io/" />
-
-<!-- Favicons -->
-<link rel="icon" type="image/png" href="/assets/favicon/favicon-96x96.png?v=20260805" sizes="96x96" />
-<link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg?v=20260805" />
-<link rel="shortcut icon" href="/assets/favicon/favicon.ico?v=20260805" />
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png?v=20260805" />
-<meta name="apple-mobile-web-app-title" content="Rahul Natha" />
-<link rel="manifest" href="/assets/favicon/site.webmanifest?v=20260805" />
-
-<!-- Open Graph (Facebook, LinkedIn, WhatsApp, Discord, etc.) -->
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Rahul Natha" />
-<meta property="og:url" content="https://rahulxnatha.github.io/" />
-
-<meta
-  property="og:title"
-  content="Rahul Natha | Mechanical Engineer | Design Automation"
-/>
-
-<meta
-  property="og:description"
-  content="Portfolio of Rahul Natha featuring mechanical engineering projects, computational engineering, CAD automation, and technical resources."
-/>
-
-<!-- Social Preview Image -->
-<meta
-  property="og:image"
-  content="https://rahulxnatha.github.io/assets/media/social-preview.jpg"
-/>
-
-<meta
-  property="og:image:alt"
-  content="Portrait of Rahul Natha, Mechanical Engineer"
-/>
-
-<meta property="og:image:width" content="1680" />
-<meta property="og:image:height" content="894" />
-
-<!-- X (formerly Twitter) -->
-<meta name="twitter:card" content="summary_large_image" />
-
-<meta
-  name="twitter:title"
-  content="Rahul Natha | Mechanical Engineer | Design Automation"
-/>
-
-<meta
-  name="twitter:description"
-  content="Portfolio of Rahul Natha featuring mechanical engineering projects, computational engineering, CAD automation, and technical resources."
-/>
-
-<meta
-  name="twitter:image"
-  content="https://rahulxnatha.github.io/assets/media/social-preview.jpg"
-/>
-
-<meta
-  name="twitter:image:alt"
-  content="Portrait of Rahul Natha, Mechanical Engineer"
-/>
-
-<!-- Structured Data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Rahul Natha",
-  "url": "https://rahulxnatha.github.io/",
-  "jobTitle": "Mechanical Engineer",
-  "description": "Portfolio of Rahul Natha featuring mechanical engineering projects, computational engineering, CAD automation, and technical resources.",
-  "sameAs": [
-    "https://www.linkedin.com/in/rahulnatha/",
-    "https://github.com/rahulxnatha"
-  ]
-}
-</script>    <!-- This part do not touch -->
-
+    <title>Portfolio</title>
+    <meta name="theme-color" content="#1e293b" />
+    
     <script>
       (() => {
         let dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -454,9 +367,9 @@
       let adminSelected = {};
       let revealedArchives = [];
       const portfolioChatSuggestionPairs = [
-        ["What experience does Rahul have?", "What are Rahul’s skills?"],
-        ["What is Split?", "What are German Learning Resources?"],
-        ["Who is Rahul Natha?", "What is Rahul’s education?"],
+        owner => [`What experience does ${owner} have?`, `What are ${owner}’s skills?`],
+        owner => [`What projects has ${owner} built?`, `What tools does ${owner} use?`],
+        owner => [`Who is ${owner}?`, `What is ${owner}’s education?`],
       ];
       const portfolioChatSuggestionRotationKey = "portfolio.chatSuggestionRotation";
       function nextPortfolioChatSuggestionPair() {
@@ -471,16 +384,19 @@
         }
       }
       const portfolioChatSuggestionPair = nextPortfolioChatSuggestionPair();
-      const portfolioChatSuggestions = [
-        ...portfolioChatSuggestionPairs[portfolioChatSuggestionPair],
-        "How can I contact Rahul?",
-      ];
-      let chatHistory = [
-        {
+      let portfolioChatSuggestions = [];
+      let chatHistory = [];
+      function initializePortfolioChat() {
+        const owner = portfolioOwnerFirstName();
+        portfolioChatSuggestions = [
+          ...portfolioChatSuggestionPairs[portfolioChatSuggestionPair](owner),
+          `How can I contact ${owner}?`,
+        ];
+        chatHistory = [{
           sender: "bot",
-          text: "Hello! I’m Virtual Rahul. Ask me about this portfolio.",
-        },
-      ];
+          text: `Hello! I’m ${escapePortfolioChat(portfolioBotName())}. Ask me about this portfolio.`,
+        }];
+      }
       let titleInterval;
       let profileBlobShape = "50%";
       let adminTileView = "grid";
@@ -501,158 +417,18 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.40";
+      const portfolioBuildVersion = "27.01.01.41";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
 
-      let appData = {
-        seo: {
-          title:
-            "Rahul Natha | Mechanical Engineer | Electromechanical Systems | Design Automation",
-          description:
-            "Mechanical Engineer specializing in electromechanical systems, precision mechanical design, CAD automation, FEA, and computational engineering. View projects, resources, and technical guides.",
-          image: "",
-        },
-        uiText: {
-          brandLogo: "",
-          siteTitle: "Rahul Natha",
-          botName: "Virtual Rahul",
-          botGreeting:
-            "Hello! I am Virtual Rahul. You can ask me about specific skills, my work experience, or how to contact me.",
-          botEmptyQuery:
-            "Could you be a bit more specific? I can tell you about my education, experience, or specific skills!",
-          botFallback:
-            "I couldn't find specific details about that in the portfolio data. Feel free to browse the categories or <a href='mailto:rahulnatha.pro@gmail.com' class='text-secondary hover:underline'>contact me directly</a>!",
-          relatedTabsBtn: "See Related Items",
-          contactEmail: "rahulnatha.pro@gmail.com",
-          contactPhone: "+91 98492 49677",
-          linkedinLink: "https://linkedin.com/in/rahulnatha",
-          githubLink: "https://rahulxnatha.github.io",
-        },
-        hero: {
-          name: "Rahul Natha",
-          animatedTitles:
-            "Mechanical R&D · Workflow Automation",
-          bio: "I’m Rahul Natha. My background is in mechanical R&D and workflow automation. More recently, I built Split to help groups settle shared expenses and created German Learning Resources for vocabulary, grammar and speaking practice.",
-          profileImageLink: "",
-          bgImageLink: "",
-        },
-        botKnowledge: [
-          {
-            id: "faq_1",
-            keywords: "resume, cv, download, pdf",
-            answer:
-              "You can download my full resume here: <a href='#' class='text-secondary font-normal hover:underline'>[Insert G-Drive Link in Admin View]</a>",
-          },
-          {
-            id: "faq_2",
-            keywords: "relocate, relocation, move, visa",
-            answer: "Yes, I am open to relocation for the right opportunity.",
-          },
-          {
-            id: "faq_3",
-            keywords: "notice period, join, availability",
-            answer:
-              "I am currently serving a 30-day notice period and can join promptly.",
-          },
-        ],
-        sections: [
-          {
-            id: "sec_exp",
-            name: "Work & Experience",
-            bgImage: "",
-            visibility: "visible",
-            subsections: [
-              {
-                id: "subsec_drdo",
-                name: "DRDO (Research Centre Imarat)",
-                visibility: "visible",
-                bgImage: "",
-                tiles: [
-                  {
-                    id: "tile_exp_1",
-                    heading: "",
-                    role: "Senior Research Fellow",
-                    baseSubject: "Mechanical Engineering",
-                    specialisation: "",
-                    employer: "Research Centre Imarat, DRDO",
-                    employerUrl: "https://drdo.gov.in",
-                    date: "03/2022 - 03/2026",
-                    location: "Hyderabad, India",
-                    description:
-                      "Designed and developed mechanical systems for closed-loop electromechanical actuation focusing on high-precision motion control.\n\nLed 3D CAD modelling of multi-component assemblies. Performed static structural analysis in ANSYS Mechanical.",
-                    tabText:
-                      "Designed and developed mechanical systems for closed-loop electromechanical actuation focusing on high-precision motion control.\n\nLed 3D CAD modelling of multi-component assemblies. Performed static structural analysis in ANSYS Mechanical.",
-                    icon: "fa-rocket",
-                    bgImage: "",
-                    visibility: "visible",
-                    mediaLinks: [],
-                    relatedTiles: [],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-
-        socialVerification: {
-          accounts: [
-            {
-              platform: "LinkedIn",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "GitHub",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "YouTube",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Facebook",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Instagram",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Threads",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "X",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Telegram",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Discord",
-              username: "",
-              verificationEnabled: true,
-            },
-            {
-              platform: "Snapchat",
-              username: "",
-              verificationEnabled: true,
-            },
-          ],
-        },
-
-        docsRegistry: [],
-      };
+      let appData = null;
+      function portfolioOwnerName() { return appData?.hero?.name?.trim() || "the portfolio owner"; }
+      function portfolioOwnerFirstName() { return appData?.hero?.name?.trim().split(/\s+/)[0] || "the owner"; }
+      function portfolioBotName() { return appData?.uiText?.botName?.trim() || "Portfolio assistant"; }
+      function portfolioDocsLabel() {
+        return appData?.sections?.find(section => /^docs\b/i.test(section.name || ""))?.name || "Documents";
+      }
 
       // ==========================================
       // 3. UTILITIES & DATA PARSING
@@ -992,24 +768,42 @@
       }
 
       async function fetchPortfolioData() {
-        if (!GOOGLE_SCRIPT_URL) return appData;
+        if (!GOOGLE_SCRIPT_URL) return null;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
         try {
-          const response = await fetch(GOOGLE_SCRIPT_URL);
+          const response = await fetch(GOOGLE_SCRIPT_URL, {
+            cache: "no-store", signal: controller.signal,
+          });
+          if (!response.ok) return null;
           const data = await response.json();
-
-          if (data && data.uiText) {
-            if (!data.seo) data.seo = appData.seo;
-            if (!data.botKnowledge) data.botKnowledge = appData.botKnowledge;
-            if (!data.socialVerification)
-              data.socialVerification = appData.socialVerification;
-
-            return data;
-          }
-
-          return appData;
-        } catch (e) {
-          return appData;
+          if (!data || typeof data.hero?.name !== "string" || !data.hero.name.trim() ||
+              typeof data.uiText?.siteTitle !== "string" ||
+              !Array.isArray(data.sections) ||
+              data.sections.some(section => !Array.isArray(section?.subsections) ||
+                section.subsections.some(sub => !Array.isArray(sub?.tiles)))) return null;
+          data.seo ??= {};
+          if (!Array.isArray(data.botKnowledge)) data.botKnowledge = [];
+          if (!Array.isArray(data.socialVerification?.accounts)) data.socialVerification = {accounts: []};
+          if (!Array.isArray(data.docsRegistry)) data.docsRegistry = [];
+          return data;
+        } catch {
+          return null;
+        } finally {
+          clearTimeout(timeout);
         }
+      }
+
+      function renderPortfolioUnavailable() {
+        const container = document.getElementById("app-container");
+        container.innerHTML = `<main class="grid min-h-screen place-items-center p-6">
+          <div class="max-w-sm text-center" role="status">
+            <h1 class="text-2xl font-semibold">Portfolio temporarily unavailable</h1>
+            <p class="mt-3">The portfolio couldn’t load. Please try again.</p>
+            <button type="button" class="mt-4 rounded-full border border-current px-4 py-2" onclick="location.reload()">Try again</button>
+          </div>
+        </main>`;
+        document.getElementById("loader-wrapper")?.remove();
       }
 
       function showToast(msg) {
@@ -1225,7 +1019,7 @@
               <h2 class="phone-inline-settings-title">Settings</h2>
               <button type="button" id="phone-settings-chat" aria-controls="right-aside" onclick="runPhoneDrawerAction(event, 'chat')" class="flex min-h-[44px] w-full items-center gap-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-left text-sm font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
                 <i class="fa-solid fa-robot" aria-hidden="true"></i>
-                <span>Chat with Virtual Rahul</span>
+                <span>Chat with ${escapePortfolioChat(portfolioBotName())}</span>
               </button>
               <fieldset class="phone-setting-view">
                 <legend>Content view</legend>
@@ -1721,7 +1515,7 @@
         </h3>
 
         <p class="text-slate-500 dark:text-slate-400 mb-6 max-w-3xl">
-            While I won't reveal Rahul's usernames across social media, I can verify whether the username you already have is correct.
+            I can verify a username you already have without listing social accounts.
             Select a platform, enter the username, and I'll simply answer <strong>Yes</strong> or <strong>No</strong>.
         </p>
 
@@ -2585,7 +2379,7 @@
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
                               <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
                                 spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
-                                aria-label="Message to Virtual Rahul" onkeydown="handleChatComposerKey(event)"
+                                aria-label="Message to ${escapePortfolioChat(portfolioBotName())}" onkeydown="handleChatComposerKey(event)"
                                 onfocus="showPortfolioChatSuggestionsOnce(this)"
                                 oninput="updatePortfolioChatDraft(this)" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
@@ -2785,7 +2579,7 @@
       }
 
       // ============================================================================
-      // DOCS from Rahul
+      // Document verification
       // Document Verification Engine
       // ============================================================================
 
@@ -3027,7 +2821,7 @@ Nothing is uploaded.
             <div class="mt-3 text-sm text-slate-500">
 
                 This document could not be verified under
-                <strong>DOCS from Rahul</strong>.
+                <strong>${escapePortfolioChat(portfolioDocsLabel())}</strong>.
 
             </div>
         `;
@@ -3074,7 +2868,7 @@ Nothing is uploaded.
 
           This document is recognised as an official publication or recognised document under 
             
-            <strong>DOCS from Rahul</strong>.
+            <strong>${escapePortfolioChat(portfolioDocsLabel())}</strong>.
 
         </div>
 
@@ -3152,7 +2946,7 @@ Nothing is uploaded.
     </h2>
 
     <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-8">
-        Verify documents issued under <strong>DOCS from Rahul</strong>.
+        Verify documents issued under <strong>${escapePortfolioChat(portfolioDocsLabel())}</strong>.
     </p>
 
     <!-- Upload -->
@@ -3656,7 +3450,7 @@ updateVerifyButtonState();
             ui: "Global UI & Contact",
             bot: "Chatbot Knowledge Base",
             social: "Social Verification",
-            docs: "DOCS from Rahul",
+            docs: portfolioDocsLabel(),
             health: "Platform Health Check",
           };
           labelEl.innerText = map[tabId];
@@ -4882,10 +4676,14 @@ updateVerifyButtonState();
         const q = normalizePortfolioSearch(query);
         const whole = (needle, haystack) => needle && (" " + haystack + " ").includes(" " + needle + " ");
         const ui = appData.uiText;
-        const stop = new Set([...portfolioStopWords, "rahul", "his", "he", "could", "would", "please", "any", "some", "more", "something", "like", "give", "find"]);
+        const fullOwner = normalizePortfolioSearch(portfolioOwnerName());
+        const shortOwner = normalizePortfolioSearch(portfolioOwnerFirstName());
+        const ownerNames = [...new Set([fullOwner, shortOwner])].filter(Boolean);
+        const stop = new Set([...portfolioStopWords, ...fullOwner.split(" "), "his", "he", "could", "would", "please", "any", "some", "more", "something", "like", "give", "find"]);
         const words = [...new Set(q.split(" ").filter(w => w.length > 1 && !stop.has(w)))];
-        if (/^(hi|hello|hey|greetings|start)( rahul| there)?$/.test(q)) {
-          return ui.botGreeting || "Ask me about Rahul’s projects, work, education, or skills. I’ll point you to the relevant portfolio entries.";
+        const greetings = ["hi", "hello", "hey", "greetings", "start"];
+        if (greetings.some(g => q === g || q === g + " there" || ownerNames.some(n => q === g + " " + n))) {
+          return ui.botGreeting || "Ask me about the work, education, skills, or projects listed here.";
         }
         if (/^(tell me )?(more|more details|next|what else|any others|another one)$/.test(q)) {
           if (!portfolioChatMatches.length) return "What would you like more detail on? Try a project, employer, or skill.";
@@ -4895,18 +4693,19 @@ updateVerifyButtonState();
         portfolioChatMatches = [];
         const years = [...new Set(q.match(/\b(?:19|20)\d{2}\b/g) || [])];
         if (years.length === 1) return portfolioYearAnswer(Number(years[0]));
-        if (/^(who is rahul(?: natha)?|who are you|about rahul(?: natha)?|tell me about rahul(?: natha)?)$/.test(q)) {
+        if (q === "who are you" || ownerNames.some(n => ["who is ", "about ", "tell me about "].some(prefix => q === prefix + n))) {
           const summary = searchPlainText(appData.hero?.bio);
-          const name = escapePortfolioChat(appData.hero?.name || "Rahul Natha");
+          const name = escapePortfolioChat(portfolioOwnerName());
           return (summary ? '<strong>' + name + '</strong><br>' + escapePortfolioChat(summary) :
-            'I’m Virtual Rahul. I can help you explore ' + name + '’s work, projects, education, and skills.') +
+            'I’m ' + escapePortfolioChat(portfolioBotName()) + '. I can help you explore ' + name + '’s work, projects, education, and skills.') +
             ' <button type="button" class="portfolio-chat-category" onclick="scrollToNavTarget(\'top\')">Open Overview ↗</button>';
         }
-        if (/^(contact|hire)$|\b(how (do i|can i|to) (contact|reach)|contact (info|details|rahul)|email address|phone number)\b/.test(q)) {
+        if (/^(contact|hire)$|\b(how (do i|can i|to) (contact|reach)|contact (info|details)|email address|phone number)\b/.test(q) ||
+            ownerNames.some(n => whole("contact " + n, q))) {
           const email = String(ui.contactEmail || "").trim();
           const phone = String(ui.contactPhone || "").trim();
           const links = [email ? '<a class="underline" href="mailto:' + escapePortfolioChat(email) + '">' + escapePortfolioChat(email) + '</a>' : "", phone ? escapePortfolioChat(phone) : ""].filter(Boolean);
-          return links.length ? "You can contact Rahul at " + links.join(" or ") + "." : "The portfolio doesn’t list contact details.";
+          return links.length ? "You can contact " + escapePortfolioChat(portfolioOwnerFirstName()) + " at " + links.join(" or ") + "." : "The portfolio doesn’t list contact details.";
         }
         let faq = null, faqScore = 0;
         for (const entry of appData.botKnowledge || []) {
@@ -4948,7 +4747,7 @@ updateVerifyButtonState();
           escapePortfolioChat(category.name) + ' ↗</button>' : "";
         if (top.length) return portfolioChatEvidence(top, categoryLink || "Here’s what the portfolio lists:");
         if (category) return categoryLink;
-        return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or contact Rahul for details not listed here.";
+        return ui.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or use the Contact details for anything not listed here.";
       }
 
       // Fallback for browsers without native field-sizing support.
@@ -5523,7 +5322,7 @@ updateVerifyButtonState();
           ui: "Global UI & Contact",
           bot: "Chatbot Knowledge Base",
           social: "Social Verification",
-          docs: "DOCS from Rahul",
+          docs: portfolioDocsLabel(),
           health: "Platform Health Check",
         };
 
@@ -5580,7 +5379,7 @@ updateVerifyButtonState();
     class="dropdown-item p-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer font-normal transition-colors"
     data-selected="${adminCurrentTab === "docs"}">
 
-    DOCS from Rahul
+    ${escapePortfolioChat(portfolioDocsLabel())}
 
 </button>
 
@@ -5813,7 +5612,7 @@ autocapitalize="off"
             </h3>
 
             <p class="text-sm text-slate-500 mb-6">
-                Configure which usernames Virtual Rahul can verify.
+                Configure which usernames the assistant can verify.
             </p>
 
             <div class="mb-8 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 p-4 text-sm text-slate-600 dark:text-slate-300">
@@ -5912,7 +5711,7 @@ ${
 
         </div>
 
-        DOCS from Rahul
+        ${escapePortfolioChat(portfolioDocsLabel())}
 
     </h3>
 
@@ -6597,9 +6396,9 @@ adminRenderWithScroll();
 
           distribution: "",
 
-          issuedBy: "Rahul Natha",
+          issuedBy: appData.hero.name,
 
-          authors: ["Rahul Natha"],
+          authors: [appData.hero.name],
 
           issueDate: "",
 
@@ -6713,7 +6512,7 @@ adminRenderWithScroll();
                             <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Role / Title</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'role', this.value)" value="${tile.role || tile.subtitle || ""}" class="${adminInputCls}" placeholder="e.g. Mechanical Engineer"></div>
                             <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Base Subject / Major</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'baseSubject', this.value)" value="${tile.baseSubject || ""}" class="${adminInputCls}" placeholder="e.g. Mechanical Engineering"></div>
                             <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Specialisation / Minor</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'specialisation', this.value)" value="${tile.specialisation || ""}" class="${adminInputCls}" placeholder="e.g. Robotics"></div>
-                            <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Employer / Organization</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'employer', this.value)" value="${tile.employer || ""}" class="${adminInputCls}" placeholder="e.g. Cyient"></div>
+                            <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Employer / Organization</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'employer', this.value)" value="${tile.employer || ""}" class="${adminInputCls}" placeholder="e.g. Employer"></div>
                             <div class="text-left space-y-1.5"><label class="${adminLabelCls}">Employer Official URL</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'employerUrl', this.value)" value="${tile.employerUrl || ""}" class="${adminInputCls} font-mono text-sm" placeholder="https://..."></div>
                             <div class="flex gap-4">
                                 <div class="text-left space-y-1.5 flex-1"><label class="${adminLabelCls}">Score / GPA</label><input type="text" onchange="adminUpdateTileProp('${adminPath[0]}', '${adminPath[1]}', '${tile.id}', 'score', this.value)" value="${tile.score || ""}" class="${adminInputCls}" placeholder="e.g. 7.5"></div>
@@ -7035,6 +6834,11 @@ adminRenderWithScroll();
       async function initApp() {
         profileBlobShape = generateRandomBlob();
         appData = await fetchPortfolioData();
+        if (!appData) {
+          renderPortfolioUnavailable();
+          return;
+        }
+        initializePortfolioChat();
         loadStateFromURL();
 
         renderApp();
@@ -7056,6 +6860,12 @@ adminRenderWithScroll();
         });
       }
 
+      window.addEventListener("pagehide", event => {
+        if (event.persisted) document.getElementById("app-container").hidden = true;
+      });
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) location.reload();
+      });
       initApp();
     </script>
   </body>
