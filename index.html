@@ -1786,6 +1786,7 @@
         margin-block-start:.2rem; color:inherit; text-decoration:underline; text-underline-offset:.2em;
       }
       #app-container .portfolio-document-visual { margin-block-end:1.25rem; }
+      #app-container .portfolio-document-tier { margin:.8rem .45rem .25rem; color:inherit; opacity:.78; font-size:.82rem; font-weight:500; }
       #app-container .portfolio-detail-prose { max-inline-size:70ch; margin-inline:auto; overflow-wrap:anywhere; }
       @media (max-width:639.98px) {
         #app-container .portfolio-document-detail { padding-inline:.65rem; }
@@ -2013,7 +2014,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.136";
+      const portfolioBuildVersion = "27.01.01.137";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3232,27 +3233,38 @@
           ["work-certificate","Work certificates",/^(work|employment|experience|service|relieving) (certificates?|letters?)$/i],
           ["certification","Certifications",/^certifications?$/i]
         ];
-        const byKind = new Map(kinds.map(([id])=>[id,[]]));
+        const subGroups = new Map(), introIds = [];
         const source = inPast ? getVisibleSections() : (appData?.sections || []);
+        const coreRank = {resume:0, "education-certificate":1, "work-certificate":2};
         for (const section of source.filter(eligible)) {
           for (const sub of section.subsections.filter(eligible)) {
-            const subKind = kinds.find(([, ,pattern])=>pattern?.test(searchPlainText(sub.name).trim()))?.[0];
+            const name = searchPlainText(sub.name).trim();
+            const subKind = kinds.find(([, ,pattern])=>pattern?.test(name))?.[0];
             for (const tile of sub.tiles.filter(eligible)) {
-              const title = searchPlainText(getEffectiveHeading(tile)).trim();
               if (tile.workspaceIntroFor) {
-                if (!inPast && tile.workspaceIntroFor===key && tile.id) byKind.get("introduction").push(tile.id);
+                if (!inPast && tile.workspaceIntroFor===key && tile.id) introIds.push(tile.id);
                 continue;
               }
+              const title = searchPlainText(getEffectiveHeading(tile)).trim();
               const kind = (!inPast && tile.workspaceCertificate?.kind) || tile.workspaceDocumentKind ||
                 kinds.find(([, ,pattern])=>pattern?.test(title))?.[0] || subKind;
-              if (tile.id && byKind.has(kind)) byKind.get(kind).push(tile.id);
+              if (!tile.id || !sub.id || !name || !kinds.some(([id])=>id===kind && id!=="introduction")) continue;
+              const inferredCore = kind==="resume" || kind==="work-certificate" ||
+                (kind==="education-certificate" && /^(degrees?|education certificates?|academic qualifications?)$/i.test(name));
+              const core = tile.workspaceDocumentPriority==="core" ||
+                (tile.workspaceDocumentPriority!=="additional" && inferredCore);
+              const tier = core ? "core" : "additional";
+              const groupKey = "workspace-"+key+"-"+tier+"-"+sub.id;
+              if (!subGroups.has(groupKey)) subGroups.set(groupKey,{
+                name,ids:[],workspaceTier:tier,rank:core ? (coreRank[kind] ?? 3) : 4
+              });
+              const group = subGroups.get(groupKey);
+              if (!group.ids.includes(tile.id)) group.ids.push(tile.id);
             }
           }
         }
-        for (const [id,name] of kinds) {
-          const ids = [...new Set(byKind.get(id))];
-          if (ids.length) groups.set("workspace-documents-"+id,{name,ids});
-        }
+        if (introIds.length) groups.set("workspace-"+key+"-introduction",{name:"Guide",ids:[...new Set(introIds)],workspaceTier:"introduction"});
+        for (const [id,group] of [...subGroups].sort((a,b)=>a[1].rank-b[1].rank)) groups.set(id,group);
         return groups;
       }
 
@@ -3708,7 +3720,7 @@
         const closeAll = document.getElementById("portfolio-close-all-tabs");
         if (closeAll) closeAll.hidden = !!portfolioWorkspaceKey || list.inert || !openTabs.some(tab => tab !== "chatbot");
         const groups = new Map();
-        let ungrouped = "";
+        let ungrouped = "", introduction = "";
         for (const {id,key,groupName} of portfolioOpenTabEntries(openTabs)) {
           const tab = resolvePortfolioTab(id);
           if (!tab || tab === "chatbot") continue;
@@ -3720,17 +3732,24 @@
           const selectButton =`<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="phone-tab-title" title="${escapePortfolioChat(title)}"><span>${escapePortfolioChat(title)}</span></span></button>`;
           const closeButton = `<button type="button" class="portfolio-vertical-tab-close" data-phone-pane-tab-close="${escapePortfolioChat(tab)}" aria-label="Close ${escapePortfolioChat(title)}" title="Close tab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
           const row = `<div class="portfolio-vertical-tab-row" data-vertical-tab-id="${escapePortfolioChat(tab)}">${selectButton}${closeButton}</div>`;
+          const tier = portfolioWorkspaceKey ? portfolioOpenGroups.get(key)?.workspaceTier : null;
+          if (tier==="introduction") { introduction += row; continue; }
           if (!key) { ungrouped += row; continue; }
-          if (!groups.has(key)) groups.set(key,{name:groupName,rows:[],current:false});
+          if (!groups.has(key)) groups.set(key,{name:groupName,rows:[],current:false,tier});
           const group = groups.get(key);
           group.rows.push(row);
           group.current ||= current;
         }
-        list.innerHTML = ungrouped + [...groups].map(([key,group]) => {
+        const tierLabels = {core:"Core documents",additional:"Additional credentials"};
+        const tiersRendered = new Set();
+        list.innerHTML = introduction + ungrouped + [...groups].map(([key,group]) => {
           const name = escapePortfolioChat(searchPlainText(group.name));
           const count = group.rows.length;
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
-          return `<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
+          const heading = group.tier && tierLabels[group.tier] && !tiersRendered.has(group.tier)
+            ? `<h3 class="portfolio-document-tier">${tierLabels[group.tier]}</h3>` : "";
+          if (heading) tiersRendered.add(group.tier);
+          return `${heading}<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <span class="portfolio-group-badge"><svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
               <span class="portfolio-vertical-group-title">${name}</span></span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
