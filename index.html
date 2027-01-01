@@ -316,7 +316,6 @@
       #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary:focus-visible {
         outline:2px solid currentColor; outline-offset:-2px;
       }
-      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary:hover { background:var(--menu-hover); }
       #app-container #portfolio-phone-tab-list .portfolio-group-disclosure-chevron { flex:none; }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open] > summary .portfolio-group-disclosure-chevron { transform:rotate(90deg); }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-group-title {
@@ -1790,7 +1789,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.103";
+      const portfolioBuildVersion = "27.01.01.104";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3511,29 +3510,6 @@
       let portfolioTabPickerMotion = null;
       let portfolioTabPickerOrigin = null;
 
-      function portfolioPickerClip(origin, panel) {
-        const p=panel.getBoundingClientRect();
-        const pane=panel.closest("#right-aside").getBoundingClientRect();
-        const inset=[
-          origin.top+pane.top-p.top, p.right-origin.right-pane.left,
-          p.bottom-origin.bottom-pane.top, origin.left+pane.left-p.left
-        ].map(v=>Math.max(0,v).toFixed(2)+"px").join(" ");
-        return "inset("+inset+" round 999px)";
-      }
-
-      function movePortfolioPickerTabs(list, origins) {
-        let count=0;
-        for (const row of list.querySelectorAll("[data-vertical-tab-id]")) {
-          const source=origins.get(row.dataset.verticalTabId);
-          const target=row.getBoundingClientRect();
-          if (!source || !target.height || row.closest("details:not([open])") || count++ > 5) continue;
-          row.animate([
-            {transform:`translate(${source.left-target.left}px,${source.top-target.top}px)`,opacity:0},
-            {transform:"translate(0,0)",opacity:1}
-          ],{duration:240,delay:count*12,easing:"cubic-bezier(.2,.75,.25,1)"});
-        }
-      }
-
       function togglePortfolioPhoneTabList(open, restoreFocus = false) {
         const list=document.getElementById("portfolio-phone-tab-list");
         const trigger=document.getElementById("portfolio-phone-tab-list-toggle");
@@ -3548,7 +3524,9 @@
         if (open === wasOpen && (open || list.hidden)) return;
         const canAnimate=!!list.animate && !shouldReduceLayoutMotion() &&
           !(mobile ? mobilePaneState === "closed" : aps === "closed" || aps === "min");
-        const previousClip=portfolioTabPickerMotion ? getComputedStyle(list).clipPath : "";
+        const currentStyle=portfolioTabPickerMotion && getComputedStyle(list);
+        const interrupted=currentStyle ? {bounds:list.getBoundingClientRect(),radius:currentStyle.borderTopLeftRadius,
+          paddingStart:currentStyle.paddingBlockStart,paddingEnd:currentStyle.paddingBlockEnd} : null;
         const compact=(!mobile && aps==="max" && open) || pane.dataset.tabPicker==="compact";
         portfolioTabPickerMotion?.cancel();
         portfolioTabPickerMotion=null;
@@ -3558,11 +3536,6 @@
         if (open) {
           const start=pill.getBoundingClientRect(), box=pane.getBoundingClientRect();
           const toggleStart=trigger.getBoundingClientRect();
-          const origins=new Map();
-          for (const tab of pill.querySelectorAll("#scrollable-tabs > [id^='tab-btn-']")) {
-            const rect=tab.getBoundingClientRect();
-            if (rect.width && rect.left>=start.left && rect.right<=start.right) origins.set(tab.id.slice(8),rect);
-          }
           if (list.hidden || !portfolioTabPickerOrigin) portfolioTabPickerOrigin={left:start.left-box.left,right:start.right-box.left,top:start.top-box.top,bottom:start.bottom-box.top};
           if (compact) {
             const tools=pane.querySelector("#portfolio-pane-toolbar")?.getBoundingClientRect();
@@ -3574,27 +3547,50 @@
           list.hidden=false;list.inert=false;
           updatePortfolioTabPickerPosition();
           renderPortfolioPhoneTabList();
-          if (canAnimate && compact) {
-            const end=pill.getBoundingClientRect();
-            pill.animate([{inlineSize:start.width+"px"},{inlineSize:end.width+"px"}],
-              {duration:220,easing:"cubic-bezier(.2,.75,.25,1)"});
-            const endList=list.getBoundingClientRect();
+          if (canAnimate) {
+            const target=list.getBoundingClientRect(), triggerEnd=trigger.getBoundingClientRect();
+            const panelStyle=getComputedStyle(list);
+            const radius=panelStyle.borderTopLeftRadius;
+            const source=interrupted?.bounds || start;
+            const stage=.24, duration=270;
+            const resizeEase="cubic-bezier(.24,.72,.3,1)";
+            const at=(r)=>({
+              left:(r.left-box.left-pane.clientLeft)+"px",top:(r.top-box.top-pane.clientTop)+"px",
+              right:"auto",bottom:"auto",inlineSize:r.width+"px",blockSize:r.height+"px",
+              minBlockSize:"0px",maxInlineSize:"none",maxBlockSize:"none"
+            });
+            const square={...at(source),borderRadius:radius,paddingBlockStart:interrupted?.paddingStart || "0px",paddingBlockEnd:interrupted?.paddingEnd || "0px"};
+            const effects=[];
             list.dataset.geometryTransition="true";
+            if (compact) {
+              const endWidth=pill.getBoundingClientRect().width+"px";
+              effects.push(pill.animate([
+                {inlineSize:source.width+"px",offset:0},
+                {inlineSize:source.width+"px",offset:stage,easing:resizeEase},
+                {inlineSize:endWidth,offset:1}
+              ],{duration}));
+            } else {
+              const translate="translate("+ (toggleStart.left-triggerEnd.left) +"px,"+(toggleStart.top-triggerEnd.top)+"px)";
+              effects.push(trigger.animate([
+                {transform:translate,offset:0},
+                {transform:translate,offset:stage,easing:resizeEase},
+                {transform:"translate(0,0)",offset:1}
+              ],{duration}));
+            }
+            for (const child of list.children) {
+              effects.push(child.animate([{opacity:0},{opacity:1}],{delay:duration*stage,duration:140,fill:"backwards",easing:"ease-out"}));
+            }
             portfolioTabPickerMotion=list.animate([
-              {inlineSize:start.width+"px",blockSize:start.height+"px",borderRadius:"999px",maxInlineSize:"none",maxBlockSize:"none"},
-              {inlineSize:endList.width+"px",blockSize:endList.height+"px",borderRadius:"1rem",maxInlineSize:"none",maxBlockSize:"none"}
-            ],{duration:220,easing:"cubic-bezier(.2,.75,.25,1)"});
-            portfolioTabPickerMotion.onfinish=()=>{delete list.dataset.geometryTransition;};
-            movePortfolioPickerTabs(list,origins);
-          } else if (canAnimate && portfolioTabPickerOrigin) {
-            const end=trigger.getBoundingClientRect();
-            portfolioTabPickerMotion=list.animate([
-              {clipPath:previousClip && previousClip!=="none" ? previousClip : portfolioPickerClip(portfolioTabPickerOrigin,list)},
-              {clipPath:"inset(0 round 1.1rem)"}
-            ],{duration:250,easing:"cubic-bezier(.2,.75,.25,1)"});
-            trigger.animate([{transform:`translateX(${toggleStart.left-end.left}px)`},{transform:"translateX(0)"}],
-              {duration:250,easing:"cubic-bezier(.2,.75,.25,1)"});
-            movePortfolioPickerTabs(list,origins);
+              {...square,borderRadius:interrupted?.radius || (source.height/2)+"px",offset:0,easing:"ease-out"},
+              {...square,offset:stage,easing:resizeEase},
+              {...at(target),borderRadius:radius,paddingBlockStart:panelStyle.paddingBlockStart,paddingBlockEnd:panelStyle.paddingBlockEnd,offset:1}
+            ],{duration});
+            const openingMotion=portfolioTabPickerMotion;
+            openingMotion.oncancel=()=>effects.forEach(effect=>effect.cancel());
+            openingMotion.onfinish=()=>{
+              delete list.dataset.geometryTransition;
+              if (portfolioTabPickerMotion===openingMotion) portfolioTabPickerMotion=null;
+            };
           }
           (visiblePortfolioTabListControls(list,'[aria-current="true"]')[0] ||
             list.querySelector("summary[data-current-group]") || visiblePortfolioTabListControls(list,"summary,button")[0])?.focus({preventScroll:true});
@@ -3619,7 +3615,7 @@
           portfolioTabPickerMotion=null;
         };
         if (!canAnimate || !portfolioTabPickerOrigin || list.hidden || !wasOpen) { finish(); return; }
-        const panel=list.getBoundingClientRect(), frame=pane.getBoundingClientRect();
+        const panel=interrupted?.bounds || list.getBoundingClientRect(), frame=pane.getBoundingClientRect();
         const panelStyle=getComputedStyle(list);
         const target=portfolioTabPickerOrigin;
         const width=target.right-target.left, height=target.bottom-target.top;
@@ -3643,7 +3639,7 @@
         }
         // Hold the rectangle through the entire resize. Round only at the resting dimensions.
         portfolioTabPickerMotion=list.animate([
-          {...at(panel.left-frame.left,panel.top-frame.top,panel.width,panel.height),paddingBlockStart:panelStyle.paddingBlockStart,paddingBlockEnd:panelStyle.paddingBlockEnd,borderRadius:rectangle,offset:0,easing:resizeEase},
+          {...at(panel.left-frame.left,panel.top-frame.top,panel.width,panel.height),paddingBlockStart:interrupted?.paddingStart || panelStyle.paddingBlockStart,paddingBlockEnd:interrupted?.paddingEnd || panelStyle.paddingBlockEnd,borderRadius:interrupted?.radius || rectangle,offset:0,easing:resizeEase},
           {...docked,borderRadius:rectangle,offset:stage,easing:roundEase},
           {...docked,borderRadius:(height/2)+"px",offset:1}
         ],motion);
