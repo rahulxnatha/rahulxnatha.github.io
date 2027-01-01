@@ -599,7 +599,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.48";
+      const portfolioBuildVersion = "27.01.01.49";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3982,13 +3982,7 @@ updateVerifyButtonState();
 
           syncDropdownNavSelection(activeScrollSec, activeScrollSub, false);
           const current = menu.querySelector('[aria-current="location"]');
-          if (current) {
-            const box = menu.getBoundingClientRect();
-            const row = current.getBoundingClientRect();
-            if (row.top < box.top || row.bottom > box.bottom) {
-              menu.scrollTop += (row.top + row.bottom - box.top - box.bottom) / 2;
-            }
-          }
+          revealDropdownNavCurrent(menu, current, true);
         } else {
           clearTimeout(portfolioNavChoiceTimer);
           portfolioNavChoiceTimer = 0;
@@ -5123,6 +5117,26 @@ updateVerifyButtonState();
         rail.classList.add("has-selection-slider");
       }
 
+      function revealDropdownNavCurrent(menu, item, center = false) {
+        if (!item || !menu.contains(item) || !menu.clientHeight || !menu.offsetHeight) return;
+        const box = menu.getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        const scale = box.height / menu.offsetHeight;
+        if (!scale) return;
+
+        // Account for the opening transform; scroll only the menu, never the page.
+        const inset = 4;
+        const start = (row.top - box.top) / scale - menu.clientTop;
+        const end = (row.bottom - box.top) / scale - menu.clientTop;
+        const limit = menu.clientHeight - inset;
+        if (start >= inset - 1 && end <= limit + 1) return;
+        const delta = center ? (start + end - menu.clientHeight) / 2
+          : (start < inset ? start - inset : end - limit);
+        const top = Math.max(0, Math.min(menu.scrollHeight - menu.clientHeight, menu.scrollTop + delta));
+        // Override CSS smooth scrolling so rapid section changes don't queue movement.
+        if (Math.abs(top - menu.scrollTop) >= 1) menu.scrollTo({ top, behavior: "instant" });
+      }
+
       function setDropdownNavCurrent(id, animate = true) {
         const menu = document.getElementById("custom-nav-menu");
         if (!menu) return;
@@ -5137,7 +5151,10 @@ updateVerifyButtonState();
         if (!item) {
           const slider = document.getElementById("dropdown-nav-selection");
           if (slider) slider.dataset.ready = "false";
-        } else if (isNavMenuOpen) moveDropdownNavSelection(item, animate);
+        } else if (isNavMenuOpen) {
+          moveDropdownNavSelection(item, animate);
+          if (animate && previous !== item) revealDropdownNavCurrent(menu, item);
+        }
       }
 
       function syncDropdownNavSelection(sec, sub, animate = true) {
