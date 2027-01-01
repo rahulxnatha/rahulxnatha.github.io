@@ -2009,7 +2009,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.129";
+      const portfolioBuildVersion = "27.01.01.130";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4617,10 +4617,11 @@
           : `<figure class="mb-4">${badge}<figcaption class="text-sm mt-2">Digital badge.</figcaption></figure>`};
       }
 
-      function portfolioDocumentPreview(link,title) {
+      function portfolioDocumentPreview(link,title,embedOnly=false) {
         let url;
         try { url = new URL(link,location.href); } catch { return ""; }
         if (url.protocol!=="https:") return "";
+        if (embedOnly && (url.origin!=="https://drive.google.com" || !/^\/file\/d\/[\w-]+\/preview\/?$/.test(url.pathname))) return "";
         let preview=url, open=url;
         if (["drive.google.com","drive.usercontent.google.com","docs.google.com"].includes(url.hostname)) {
           const id = url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] ||
@@ -4634,7 +4635,7 @@
         const safeTitle=escapePortfolioChat(searchPlainText(title) || "Document");
         return `<figure class="portfolio-document-preview">
           <iframe src="${escapePortfolioChat(preview.href)}" title="${safeTitle} document preview" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <a href="${escapePortfolioChat(open.href)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${safeTitle} in a new tab">Open document in a new tab</a>
+          ${embedOnly ? "" : `<a href="${escapePortfolioChat(open.href)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${safeTitle} in a new tab">Open document in a new tab</a>`}
         </figure>`;
       }
 
@@ -4672,9 +4673,9 @@
               if (certificateMedia.certificate && inDocuments) hasDocumentPreview = true;
               return certificateMedia.html;
             }
-            if (inDocuments) {
-              const preview = portfolioDocumentPreview(trimmed,getEffectiveHeading(tile));
-              if (preview) { hasDocumentPreview = true; return preview; }
+            if (inDocuments || tile.pdfPreviewOnly===true) {
+              const preview = portfolioDocumentPreview(trimmed,getEffectiveHeading(tile),tile.pdfPreviewOnly===true);
+              if (preview) { hasDocumentPreview = inDocuments; return preview; }
             }
 
             if (trimmed.toLowerCase().startsWith("<iframe")) {
