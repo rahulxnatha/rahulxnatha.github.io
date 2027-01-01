@@ -930,6 +930,18 @@
           background-color:rgb(var(--live-surface) / .82);
         }
       }
+      @media (max-width:639.98px) {
+        html:not(.dark) #app-container[data-portfolio-wallpaper="doodles"] > #main-wrapper > #left-nav {
+          background-color:var(--menu-solid,#fbfcfd);
+        }
+      }
+      @supports (backdrop-filter:blur(1px)) {
+        @media (max-width:639.98px) and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          html:not(.dark) #app-container[data-portfolio-wallpaper="doodles"] > #main-wrapper > #left-nav {
+            background-color:var(--menu-glass,rgb(250 251 253 / .78));
+          }
+        }
+      }
       /* The desktop search field is always present, so it has no Exit action. */
       @media (width > 639.98px) {
         #portfolio-search-form > #portfolio-search-exit { display: none; }
@@ -1335,7 +1347,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.83";
+      const portfolioBuildVersion = "27.01.01.84";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
