@@ -701,6 +701,26 @@
       }
       /* Size and the selection pill distinguish navigation items, not font weight. */
       #app-container #custom-nav-menu #portfolio-nav-menu-list .nav-menu-item[id] { font-weight:400; }
+      @media (max-width:767.98px) {
+        html[data-chat-typing] #app-container > #main-wrapper
+          > #right-aside.mobile-pane-expanded:has(#chat-input) > #aside-body-wrapper {
+          margin-block-start:0;
+        }
+        html[data-chat-typing]:not([data-chat-keyboard]) #app-container > #main-wrapper
+          > #right-aside.mobile-pane-expanded:has(#chat-input) {
+          top:0; bottom:auto; height:100%; padding-block-start:0; transition:none;
+          --portfolio-tabs-underlap:var(--portfolio-header-overlap);
+        }
+        html[data-chat-keyboard] #app-container > #main-wrapper > #right-aside.mobile-pane-expanded:has(#chat-input) {
+          top:var(--portfolio-chat-vv-top); bottom:auto; height:var(--portfolio-chat-vv-height);
+          padding-block-start:var(--portfolio-chat-header-inset, 0px); transition:none;
+        }
+        html[data-chat-keyboard][data-chat-typing] #app-container > #main-wrapper
+          > #right-aside.mobile-pane-expanded:has(#chat-input) {
+          padding-block-start:0;
+          --portfolio-tabs-underlap:var(--portfolio-chat-header-inset, var(--portfolio-header-overlap));
+        }
+      }
     </style>
   </head>
 
@@ -879,7 +899,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.60";
+      const portfolioBuildVersion = "27.01.01.61";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3941,14 +3961,16 @@ updateVerifyButtonState();
             delete root.dataset.chatKeyboard;
             root.style.removeProperty("--portfolio-chat-vv-top");
             root.style.removeProperty("--portfolio-chat-vv-height");
+            root.style.removeProperty("--portfolio-chat-header-inset");
             return;
           }
           const headerBottom = document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0;
-          const top = Math.max(0, vv.offsetTop, headerBottom);
+          const top = Math.max(0, vv.offsetTop);
           const bottom = Math.min(layoutHeight, vv.offsetTop + vv.height);
           if (bottom <= top) return;
           root.style.setProperty("--portfolio-chat-vv-top", top + "px");
           root.style.setProperty("--portfolio-chat-vv-height", (bottom - top) + "px");
+          root.style.setProperty("--portfolio-chat-header-inset", Math.max(0, headerBottom - top) + "px");
           root.dataset.chatKeyboard = "true";
         });
       }
