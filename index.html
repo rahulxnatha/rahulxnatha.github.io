@@ -856,6 +856,10 @@
           background-color:rgb(var(--live-surface) / .82);
         }
       }
+      /* The desktop search field is always present, so it has no Exit action. */
+      @media (width > 639.98px) {
+        #portfolio-search-form > #portfolio-search-exit { display: none; }
+      }
     </style>
   </head>
 
@@ -1053,7 +1057,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.63";
+      const portfolioBuildVersion = "27.01.01.64";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
