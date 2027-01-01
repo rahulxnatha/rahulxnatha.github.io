@@ -1904,7 +1904,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.116";
+      const portfolioBuildVersion = "27.01.01.117";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -6026,6 +6026,62 @@ updateVerifyButtonState();
       function shouldReduceLayoutMotion() {
         return reduceAnimations || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       }
+
+      // One short activation pulse. Keep it independent of layout transforms and DOM updates.
+      const portfolioPressAnimations = new WeakMap();
+      const portfolioPressControls = [
+        'button', 'summary', 'a[href]', '[role="button"]', '[role="tab"]',
+        'input:is([type="button"],[type="submit"],[type="reset"],[type="checkbox"],[type="radio"])',
+        '[id^="tab-btn-"]', '.portfolio-tile[onclick]', '#portfolio-header-brand', '#aside-min-view',
+        'label[for]'
+      ].join(",");
+      const portfolioPressIdentity = [
+        "data-phone-pane-tab","data-phone-pane-tab-close","data-close-strip-tab","data-close-tab-group",
+        "data-pane-action","data-phone-pane-new-tab","data-portfolio-layout","data-portfolio-wallpaper",
+        "data-portfolio-photo","data-time-era","aria-controls"
+      ];
+      function portfolioPressPulse(control) {
+        if (!control?.animate || !control.isConnected || !control.getClientRects().length ||
+            control.closest('[hidden],[inert],[aria-disabled="true"]') || control.matches(":disabled")) return;
+        portfolioPressAnimations.get(control)?.cancel();
+        const inline = getComputedStyle(control).display === "inline";
+        // Inline prose links use a brightness pulse so a link never changes line wrapping.
+        const prop = inline ? "filter" : "scale";
+        const keys = (inline ? ["brightness(1)","brightness(.82)","brightness(1.06)","brightness(1)"] :
+          ["1",".95","1.018","1"]).map((value,index)=>({
+            [prop]:value, offset:[0,.24,.67,1][index], easing:["ease-out","ease-out","ease-in-out","linear"][index]
+          }));
+        const pulse=control.animate(keys,{duration:215});
+        portfolioPressAnimations.set(control,pulse);
+        const clean=()=>{if(portfolioPressAnimations.get(control)===pulse)portfolioPressAnimations.delete(control);};
+        pulse.finished.then(clean,clean);
+      }
+
+      document.addEventListener("click", event => {
+        if (!event.isTrusted || event.button!==0 || shouldReduceLayoutMotion()) return;
+        const origin=event.target.closest?.(portfolioPressControls);
+        if (!origin || !origin.closest("#app-container,#portfolio-time-dialog") ||
+            origin.closest('[inert],[aria-disabled="true"]') ||
+            origin.matches(':disabled,#phone-menu-scrim,#portfolio-pane-grip,[data-no-press]')) return;
+        const id=origin.id;
+        const identity=portfolioPressIdentity.find(name=>origin.hasAttribute(name));
+        const value=identity && origin.getAttribute(identity);
+        requestAnimationFrame(()=>{
+          if (shouldReduceLayoutMotion()) return;
+          const control=origin.isConnected ? origin : id ? document.getElementById(id) :
+            identity ? document.querySelector('#app-container '+origin.tagName+'['+identity+'="'+CSS.escape(value)+'"]') : null;
+          // Keep selection and picker geometry independent of the press effect.
+          if (control?.matches('[id^="tab-btn-"]:has(.portfolio-strip-selection)') &&
+              control.querySelector(".portfolio-strip-selection").getAnimations().length) {
+            for (const item of control.querySelectorAll(":scope > i, :scope > .portfolio-strip-title")) portfolioPressPulse(item);
+          } else {
+            // Animate the visible track/label, not the visually hidden settings input.
+            const visual=control?.matches(".phone-setting-switch-row input, #phone-layout-view-pill input") ?
+              control.nextElementSibling : null;
+            portfolioPressPulse(visual || control);
+          }
+        });
+      }, {capture:true,passive:true});
 
       function setViewMode(mode) {
         if (mode === viewMode) return;
