@@ -1092,7 +1092,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.69";
+      const portfolioBuildVersion = "27.01.01.70";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2863,6 +2863,7 @@
       }
 
       function updateAsideUI() {
+        cancelPortfolioTileFlight();
         if (!document.getElementById("right-aside")) return;
         syncPortfolioPaneMode();
 
@@ -4504,17 +4505,19 @@ updateVerifyButtonState();
         const flight = portfolioTileFlight;
         if (!flight) return;
         portfolioTileFlight = null;
-        flight.remove();
+        flight.motion.forEach(animation => animation.cancel());
+        flight.clone.remove();
       }
 
-      function flyTile(sourceNode, onComplete) {
+      function flyTile(sourceNode) {
         cancelPortfolioTileFlight();
         const paneTarget = document.getElementById("aside-content");
-        if (!sourceNode?.isConnected || !paneTarget || reduceAnimations ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          onComplete?.();
-          return;
+        if (paneTarget) {
+          paneTarget.style.transition = "none";
+          paneTarget.style.opacity = "1";
         }
+        if (!sourceNode?.isConnected || !paneTarget?.animate || reduceAnimations ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const sourceRect = sourceNode.getBoundingClientRect();
         const paneRect = paneTarget.getBoundingClientRect();
         // Use one visual copy; a second heading painted accent text over the original.
@@ -4539,29 +4542,30 @@ updateVerifyButtonState();
             clonedHeading.style.setProperty(property, style.getPropertyValue(property));
           }
         }
-        portfolioTileFlight = tileClone;
         document.body.append(tileClone);
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (portfolioTileFlight !== tileClone) return;
-          tileClone.style.transition = "left .5s cubic-bezier(.25,1,.5,1), top .5s cubic-bezier(.25,1,.5,1), width .5s cubic-bezier(.25,1,.5,1), height .5s cubic-bezier(.25,1,.5,1)";
-          Object.assign(tileClone.style, {
-            left: paneRect.left + "px", top: paneRect.top + "px",
-            width: paneRect.width + "px", height: paneRect.height + "px"
-          });
-          setTimeout(() => {
-            if (portfolioTileFlight !== tileClone) return;
-            onComplete?.();
-            tileClone.style.transition = "opacity .15s ease";
-            tileClone.style.opacity = "0";
-            setTimeout(() => {
-              if (portfolioTileFlight === tileClone) cancelPortfolioTileFlight();
-            }, 150);
-          }, 500);
-        }));
+        const duration = 500;
+        const position = rect => ({
+          left: rect.left + "px", top: rect.top + "px",
+          width: rect.width + "px", height: rect.height + "px"
+        });
+        // Crossfade into the real pane while the card is still moving.
+        const motion = [
+          tileClone.animate([position(sourceRect), position(paneRect)],
+            {duration, easing:"cubic-bezier(.25,1,.5,1)", fill:"both"}),
+          tileClone.animate([{opacity:1,offset:0},{opacity:1,offset:.46},{opacity:0,offset:1}],
+            {duration, fill:"both"}),
+          paneTarget.animate([{opacity:0,offset:0},{opacity:0,offset:.46},{opacity:1,offset:1}],
+            {duration})
+        ];
+        const flight = {clone:tileClone, motion};
+        portfolioTileFlight = flight;
+        Promise.allSettled(motion.map(animation => animation.finished)).then(() => {
+          if (portfolioTileFlight === flight) cancelPortfolioTileFlight();
+        });
       }
 
       function handleTileHover(tileId, tileElement) {
-        if (aps !== "dock") return;
+        if (aps !== "dock" && aps !== "float") return;
         // Ignore touch devices and mobile screens
         if (
           window.innerWidth < 768 ||
@@ -4581,29 +4585,13 @@ updateVerifyButtonState();
         clearTimeout(hoverCloseTimeoutId);
 
         hoverTimeoutId = setTimeout(() => {
-          if (aps !== "dock") return;
+          if ((aps !== "dock" && aps !== "float") || !tileElement.isConnected) return;
           previewTabId = tileId;
 
-          aps = "dock";
           updateAsideUI();
           updateTileHighlights();
 
-          const asideContent = document.getElementById("aside-content");
-          if (asideContent && !reduceAnimations && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            asideContent.style.transition = "none";
-            asideContent.style.opacity = "0";
-            flyTile(tileElement, () => {
-                const currentAsideContent =
-                  document.getElementById("aside-content");
-                if (currentAsideContent && previewTabId === tileId) {
-                  currentAsideContent.style.transition = "opacity 0.2s ease";
-                  currentAsideContent.style.opacity = "1";
-                }
-              },
-            );
-          } else if (asideContent) {
-            asideContent.style.opacity = "1";
-          }
+          flyTile(tileElement);
 
           // Add deep curtain focus effect after a total of 3s hovering
           hoverFocusTimeoutId = setTimeout(() => {
@@ -4612,7 +4600,7 @@ updateVerifyButtonState();
             const wrapper = document.getElementById(`tile-wrapper-${tileId}`);
             if (wrapper) wrapper.classList.add("is-focused-wrapper");
           }, 2000);
-        }, 400); // 1000ms safety delay so fast sweeping doesn't trigger animations
+        }, 400); // Ignore quick passes across tiles.
       }
 
       function handleTileLeave(tileId) {
