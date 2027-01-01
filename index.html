@@ -573,6 +573,77 @@
           }
         }
       }
+      @media (min-width:768px) {
+        #app-container #right-aside:is(.aps-dock,.aps-max,.aps-float) { --portfolio-tabs-underlap:0px; }
+        #app-container > #main-wrapper > #left-nav,
+        #app-container #right-aside.aps-dock {
+          margin-block-start:calc(-1 * var(--portfolio-header-overlap));
+          padding-block-start:var(--portfolio-header-overlap);
+          box-sizing:border-box;
+        }
+        #app-container #right-aside.aps-max:not(.pane-immersive):not(:fullscreen) {
+          top:0; padding-block-start:var(--portfolio-header-overlap);
+        }
+        #app-container #right-aside > .portfolio-pane-tabs {
+          --desktop-pane-control-size:40px; container: pane-row / inline-size; align-items:center;
+        }
+        #app-container #right-aside .portfolio-pane-tabs > :is(#pinned-chat-tab,#pinned-add-tab) {
+          height:auto; align-items:center;
+        }
+        #app-container #right-aside .portfolio-pane-tabs > #pinned-add-tab { padding-inline-start:0; }
+        #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#pinned-add-tab > button,#portfolio-pane-controls button,#portfolio-pane-grip) {
+          box-sizing:border-box;
+          height:var(--desktop-pane-control-size); min-height:var(--desktop-pane-control-size);
+          flex-shrink:0; margin-block:0; padding-block:0; border-radius:999px; align-self:center;
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
+          flex-shrink:1; min-inline-size:var(--desktop-pane-control-size);
+        }
+        #app-container #right-aside .portfolio-pane-tabs :is(#pinned-add-tab > button,#portfolio-pane-controls button,#portfolio-pane-grip),
+        #app-container #right-aside #portfolio-tab-switcher:has(#scrollable-tabs:empty) {
+          width:var(--desktop-pane-control-size); min-width:var(--desktop-pane-control-size);
+          max-width:var(--desktop-pane-control-size); aspect-ratio:1; padding-inline:0;
+        }
+        #app-container #right-aside #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle {
+          width:38px; min-width:38px; height:38px; min-height:38px;
+          flex:0 0 38px; aspect-ratio:1; margin:0; padding:0; border-radius:50%;
+        }
+        #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
+          height:36px; min-height:36px;
+        }
+        @container pane-row (max-width:315px) {
+          #app-container #right-aside .portfolio-pane-tabs > #pinned-add-tab { display:none; }
+          #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot {
+            width:var(--desktop-pane-control-size); padding-inline:0; justify-content:center;
+          }
+          #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot > span {
+            position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+          }
+        }
+      }
+      @media (min-width:768px) and (not (forced-colors:active)) {
+        :root { --portfolio-scroll-thumb:#77808d; --portfolio-scroll-hover:#4e5a6a; }
+        :root.dark { --portfolio-scroll-thumb:#717782; --portfolio-scroll-hover:#b4bac4; }
+        @supports selector(::-webkit-scrollbar) {
+          :where(#app-container,#app-container *,#portfolio-time-dialog):not(.no-scrollbar),
+          #app-container :is(#left-nav-scroll,#custom-nav-menu,.custom-dropdown,.pill-dropdown-content,#portfolio-search-suggestions,#settings-menu,#portfolio-phone-tab-list) {
+            scrollbar-width:auto; scrollbar-color:auto;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar { width:8px; height:8px; }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-button {
+            display:none; width:0; height:0;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-track,
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-corner { background:transparent; }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-thumb {
+            background:var(--portfolio-scroll-thumb); border:2px solid transparent;
+            background-clip:padding-box; border-radius:999px;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-thumb:hover {
+            background-color:var(--portfolio-scroll-hover); border-width:1px;
+          }
+        }
+      }
     </style>
   </head>
 
@@ -751,7 +822,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.55";
+      const portfolioBuildVersion = "27.01.01.56";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2526,9 +2597,9 @@
           if (tabId === "chatbot") {
             if (isActive)
               document.getElementById("min-title-text").innerText = `Chat`;
-            chatTabHtml = `<div id="tab-btn-chatbot" onclick="openTab('chatbot')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
-                                <i class="fa-solid fa-robot"></i> <span class="text-sm">Chat</span>
-                            </div>`;
+            chatTabHtml = `<button type="button" id="tab-btn-chatbot" aria-label="Chat" onclick="openTab('chatbot')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
+                                <i class="fa-solid fa-robot" aria-hidden="true"></i> <span class="text-sm">Chat</span>
+                            </button>`;
           } else if (tabId.startsWith("newtab_")) {
             if (isActive)
               document.getElementById("min-title-text").innerText = `New Tab`;
