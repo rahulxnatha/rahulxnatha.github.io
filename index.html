@@ -459,6 +459,27 @@
           min-height: 0;
         }
       }
+      #portfolio-time-trigger { display:flex; align-items:center; gap:.45rem; min-width:0; color:inherit; }
+      .portfolio-time-icon { flex:none; width:1rem; height:1rem; }
+      #portfolio-time-trigger { min-block-size: 40px; }
+      @media (max-width:639.98px) {
+        #portfolio-time-trigger { min-block-size:44px; }
+        #app-container #header-nav-container #nav-dropdown-btn {
+          inset:0 0 0 auto; width:44px; justify-content:center; padding-inline:0;
+        }
+        #app-container #header-nav-container #nav-dropdown-btn::before { inset-inline-start:0; inset-inline-end:auto; }
+      }
+      #portfolio-time-switch { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:.5rem; background:#f5f7fb; font-weight:650; }
+      .dark #portfolio-time-switch { background:#22262e; }
+      #portfolio-time-dialog { width:min(29rem,calc(100vw - 1.5rem)); max-height:calc(100dvh - 1.5rem); margin:auto; padding:0; overflow:auto; border:1px solid #a1a7b470; border-radius:1.25rem; color:#182033; background:#f7f9fd; box-shadow:0 20px 60px #0003; overscroll-behavior:contain; }
+      .dark #portfolio-time-dialog { color:#f0f2f7; background:#1c2029; }
+      #portfolio-time-dialog::backdrop { background:#10162548; backdrop-filter:blur(5px); }
+      .portfolio-time-head { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 1rem; border-bottom:1px solid #a1a7b450; background:inherit; }
+      .portfolio-time-head h2 { font-size:1.15rem; font-weight:700; overflow-wrap:anywhere; }
+      .portfolio-time-action { border-radius:999px; min-height:44px; padding:.5rem .85rem; background:#8795b32b; font-weight:600; text-align:start; }
+      .portfolio-time-body { display:grid; gap:.75rem; padding:1rem; }
+      .portfolio-time-detail { display:block; margin-top:.12rem; font-size:.78rem; font-weight:400; opacity:.84; }
+      #portfolio-time-dialog button:focus-visible, #portfolio-time-trigger:focus-visible { outline:2px solid #4078cf; outline-offset:2px; }
     </style>
   </head>
 
@@ -599,7 +620,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.49";
+      const portfolioBuildVersion = "27.01.01.50";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1392,7 +1413,8 @@
           brandHtml = `<img src="${src}" alt="${appData.uiText.siteTitle}" class="h-8 max-w-[150px] object-contain">`;
         }
 
-        let dropdownMenuHtml = `<div id="portfolio-nav-menu-list" class="flex flex-col text-left"><span id="dropdown-nav-selection" aria-hidden="true"></span><button type="button" class="portfolio-phone-pane-menu-item nav-menu-item w-full p-3 text-left border-b border-slate-200 dark:border-slate-700" onclick="openPortfolioPaneFromNavigation(event)">Open right pane</button>`;
+        const timeIcon = '<svg class="portfolio-time-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+        let dropdownMenuHtml = `<button type="button" id="portfolio-time-switch" class="nav-menu-item w-full p-3 text-left" aria-haspopup="dialog" onclick="openPortfolioTimePicker()">${timeIcon}Switch time</button><div id="portfolio-nav-menu-list" class="flex flex-col text-left"><span id="dropdown-nav-selection" aria-hidden="true"></span><button type="button" class="portfolio-phone-pane-menu-item nav-menu-item w-full p-3 text-left border-b border-slate-200 dark:border-slate-700" onclick="openPortfolioPaneFromNavigation(event)">Open right pane</button>`;
         dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="choosePortfolioNavLocation('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left"><span class="portfolio-dropdown-label">Overview (Top)</span></button>`;
 
         getVisibleSections().forEach((sec) => {
@@ -1415,9 +1437,11 @@
                         </div>
                         
                         <div class="flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
-                            <div id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar pr-1">
-                                <span onclick="scrollToNavTarget('top')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
-                            </div>
+                            <button id="portfolio-time-trigger" type="button" aria-label="Switch portfolio time" aria-haspopup="dialog" onclick="openPortfolioTimePicker()">
+                                ${timeIcon}<span id="dynamic-breadcrumbs" class="flex items-center gap-2 mr-2 text-left whitespace-nowrap overflow-x-auto no-scrollbar pr-1">
+                                    <span class="text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>
+                                </span>
+                            </button>
                             <button onclick="toggleNavMenu(event)" id="nav-dropdown-btn" aria-label="Portfolio sections" aria-controls="custom-nav-menu" aria-expanded="false" type="button" class="text-slate-400 hover:text-secondary transition-colors focus:outline-none flex items-center flex-shrink-0">
                                 <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="nav-dropdown-icon"></i>
                             </button>
@@ -3956,6 +3980,62 @@ updateVerifyButtonState();
           });
       });
 
+      function openPortfolioTimePicker() {
+        if (document.getElementById("portfolio-time-dialog") || typeof HTMLDialogElement === "undefined") return;
+        const restoreId = isNavMenuOpen ? "nav-dropdown-btn" : "portfolio-time-trigger";
+        if (isNavMenuOpen) toggleNavMenu(null, false);
+        const dialog = document.createElement("dialog");
+        dialog.id = "portfolio-time-dialog";
+        dialog.setAttribute("aria-labelledby", "portfolio-time-title");
+        const el = (tag, value, name) => {
+          const node = document.createElement(tag);
+          if (typeof value === "string") node.textContent = value;
+          if (name) node.className = name;
+          return node;
+        };
+        const action = (label, callback, detail = "") => {
+          const button = el("button", label, "portfolio-time-action");
+          button.type = "button";
+          if (detail) button.append(el("small", detail, "portfolio-time-detail"));
+          button.addEventListener("click", callback);
+          return button;
+        };
+        function show(mode = "picker") {
+          const head = el("div", null, "portfolio-time-head");
+          const title = el("h2", { picker:"Time Travel", past:"Past", future:"Future" }[mode]);
+          title.id = "portfolio-time-title";
+          title.tabIndex = -1;
+          head.append(title, action(mode === "picker" ? "Close" : "Back to picker", () => {
+            if (mode === "picker") dialog.close();
+            else show();
+          }));
+          const body = el("div", null, "portfolio-time-body");
+          if (mode === "picker") {
+            body.append(
+              action("Past", () => show("past"), "Browse published portfolio snapshots"),
+              action("Today", () => dialog.close(), "Return to the current portfolio"),
+              action("Future 🔒", () => show("future"), "Private vision board"),
+            );
+          } else {
+            body.append(el("p", mode === "past"
+              ? "The public archive isn't connected yet."
+              : "The vision board is private. Access-code entry isn't available yet."));
+            body.append(action("Back to Today", () => dialog.close()));
+          }
+          dialog.replaceChildren(head, body);
+          dialog.scrollTop = 0;
+          if (dialog.open) title.focus({ preventScroll: true });
+        }
+        dialog.addEventListener("close", () => {
+          dialog.remove();
+          requestAnimationFrame(() => document.getElementById(restoreId)?.focus({ preventScroll: true }));
+        }, { once: true });
+        show();
+        document.body.append(dialog);
+        dialog.showModal();
+        dialog.querySelector("h2").focus({ preventScroll: true });
+      }
+
       function toggleNavMenu(e, forceState) {
         if (e) e.stopPropagation();
         const menu = document.getElementById("custom-nav-menu");
@@ -5125,12 +5205,12 @@ updateVerifyButtonState();
         if (!scale) return;
 
         // Account for the opening transform; scroll only the menu, never the page.
-        const inset = 4;
+        const inset = 4 + (menu.querySelector("#portfolio-time-switch")?.offsetHeight || 0);
         const start = (row.top - box.top) / scale - menu.clientTop;
         const end = (row.bottom - box.top) / scale - menu.clientTop;
-        const limit = menu.clientHeight - inset;
+        const limit = menu.clientHeight - 4;
         if (start >= inset - 1 && end <= limit + 1) return;
-        const delta = center ? (start + end - menu.clientHeight) / 2
+        const delta = center ? (start + end - menu.clientHeight - inset) / 2
           : (start < inset ? start - inset : end - limit);
         const top = Math.max(0, Math.min(menu.scrollHeight - menu.clientHeight, menu.scrollTop + delta));
         // Override CSS smooth scrolling so rapid section changes don't queue movement.
@@ -5193,12 +5273,12 @@ updateVerifyButtonState();
 
         let html = "";
         if (!secObj || secObj.id === "top") {
-          html = `<span onclick="scrollToNavTarget('top')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>`;
+          html = `<span class="text-left font-normal flex-shrink-0 whitespace-nowrap">Overview</span>`;
         } else {
-          html = `<span onclick="scrollToNavTarget('nav-sec-${secObj.id}')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap" title="${secObj.name}">${secObj.name}</span>`;
+          html = `<span class="text-left font-normal flex-shrink-0 whitespace-nowrap" title="${secObj.name}">${secObj.name}</span>`;
           if (subObj) {
             html += `<span class="text-slate-400 dark:text-slate-500 text-[10px] flex-shrink-0"><i class="fa-solid fa-chevron-right"></i></span>`;
-            html += `<span onclick="scrollToNavTarget('nav-sub-${subObj.id}')" class="hover:text-secondary cursor-pointer transition-colors text-left font-normal flex-shrink-0 whitespace-nowrap" title="${subObj.name}">${subObj.name}</span>`;
+            html += `<span class="text-left font-normal flex-shrink-0 whitespace-nowrap" title="${subObj.name}">${subObj.name}</span>`;
           }
         }
 
