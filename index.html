@@ -244,10 +244,13 @@
       }
       #app-container #right-aside[data-tab-picker] #portfolio-tab-switcher > #scrollable-tabs { visibility:hidden; }
       #app-container #right-aside[data-tab-picker] #portfolio-tab-switcher > .portfolio-tab-switcher-divider { display:none; }
-      #app-container #right-aside[data-tab-picker] #portfolio-phone-tab-list-toggle { pointer-events:auto; }
+      html #app-container #right-aside[data-tab-picker] > .portfolio-pane-tabs > #portfolio-tab-switcher { position:static; }
+      html #app-container #right-aside[data-tab-picker] #portfolio-phone-tab-list-toggle {
+        position:absolute; inset-block-start:6px; inset-inline-end:calc(.5rem + 6px); pointer-events:auto;
+      }
       #app-container #right-aside[data-tab-picker] > #portfolio-phone-tab-list:not([hidden]) {
-        inset:var(--portfolio-tab-list-top,0px) .5rem auto;
-        inline-size:auto; max-block-size:min(72dvh,calc(100% - var(--portfolio-tab-list-top,0px) - .5rem));
+        inset:var(--portfolio-tab-list-top,0px) .5rem auto auto;
+        inline-size:min(350px,calc(100% - 1rem)); max-block-size:min(72dvh,calc(100% - var(--portfolio-tab-list-top,0px) - .5rem));
         padding-block-start:var(--portfolio-tab-picker-bar-size,44px);
         border-radius:1.1rem; transform-origin:top center;
       }
@@ -336,7 +339,7 @@
         }
       }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] {
-        inline-size:var(--portfolio-copy-width,100%); max-inline-size:100%; min-inline-size:0;
+        inline-size:100%; max-inline-size:100%; min-inline-size:0;
         block-size:44px; min-block-size:44px;
       }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id]::before {
@@ -366,9 +369,8 @@
         outline:1px solid currentColor; outline-offset:-2px;
       }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > .portfolio-vertical-tab-close {
-        position:static; flex:0 0 var(--portfolio-copy-close-width,24px);
-        inline-size:var(--portfolio-copy-close-width,24px); min-inline-size:24px; min-height:44px;
-        margin-inline-end:var(--portfolio-copy-pad-end,.55rem); color:var(--portfolio-copy-color,inherit);
+        position:static; flex:0 0 36px; inline-size:36px; min-inline-size:36px; min-height:44px;
+        margin-inline-end:.12rem; color:var(--portfolio-copy-color,inherit);
       }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > [data-phone-pane-tab] {
         padding-inline-end:var(--portfolio-copy-gap,.35rem); color:var(--portfolio-copy-color,inherit);
@@ -376,6 +378,41 @@
       @media (min-width:768px) and (hover:hover) and (pointer:fine) {
         #app-container #right-aside #scrollable-tabs > div > .portfolio-strip-tab-close { opacity:0; pointer-events:none; }
         #app-container #right-aside #scrollable-tabs > div:is(:hover,:has(:focus-visible)) > .portfolio-strip-tab-close { opacity:1; pointer-events:auto; }
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group {
+        position:relative; --portfolio-guide-ink:hsl(var(--portfolio-group-hue,219) 70% 39%);
+      }
+      html.dark #app-container #portfolio-phone-tab-list .portfolio-vertical-group {
+        --portfolio-guide-ink:hsl(var(--portfolio-group-hue,219) 78% 72%);
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-tabs {
+        padding-inline-start:1.55rem;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open]::before {
+        content:"";position:absolute; pointer-events:none; z-index:1;
+        inset-inline-start:calc(.65rem + 7px); inset-block:calc(22px + 8px) 22px;
+        inline-size:2px; border-radius:2px; background-color:var(--portfolio-guide-ink);
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group .portfolio-group-disclosure-chevron { color:var(--portfolio-guide-ink); }
+      @media (max-width:767.98px), (hover:none) {
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > .portfolio-vertical-tab-close {
+          inline-size:44px; min-inline-size:44px; flex-basis:44px;
+        }
+      }
+      @media (forced-colors:active) {
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open]::before { background-color:CanvasText; }
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group .portfolio-group-disclosure-chevron { color:CanvasText; }
+      }
+      #app-container #portfolio-phone-tab-list { --portfolio-tab-trailing-width:36px; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary { padding-inline-end:.12rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-count {
+        display:grid; place-items:center; inline-size:var(--portfolio-tab-trailing-width);
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > .portfolio-vertical-tab-close {
+        flex-basis:var(--portfolio-tab-trailing-width); inline-size:var(--portfolio-tab-trailing-width); min-inline-size:var(--portfolio-tab-trailing-width);
+      }
+      @media (max-width:767.98px), (hover:none) {
+        #app-container #portfolio-phone-tab-list { --portfolio-tab-trailing-width:44px; }
       }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
@@ -1524,6 +1561,7 @@
       let openTabs = ["chatbot"];
       let portfolioOpenGroups = new Map();
       const portfolioVerticalGroupExpanded = new Map();
+      const portfolioVerticalGroupHues = new Map();
       let activeAsideTab = "chatbot";
       let aps = "dock";
       let portfolioPaneImmersive = false;
@@ -1601,7 +1639,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.94";
+      const portfolioBuildVersion = "27.01.01.95";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3084,6 +3122,13 @@
         return matchMedia("(max-width: 767.98px)").matches;
       }
 
+      function portfolioGroupGuideHue(key) {
+        if (!portfolioVerticalGroupHues.has(key)) {
+          portfolioVerticalGroupHues.set(key,(219 + portfolioVerticalGroupHues.size * 137.508)%360);
+        }
+        return portfolioVerticalGroupHues.get(key).toFixed(2);
+      }
+
       function renderPortfolioPhoneTabList() {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
@@ -3110,7 +3155,7 @@
           const name = escapePortfolioChat(searchPlainText(group.name));
           const count = group.rows.length;
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
-          return `<details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" ${open ? "open" : ""}>
+          return `<details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
               <span class="portfolio-vertical-group-title">${name}</span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
@@ -3233,11 +3278,9 @@
           const shape = useInner ? inner : outer;
           const title = stripTab.querySelector(":scope > span");
           const glyph = stripTab.querySelector(":scope > i");
-          const close = stripTab.querySelector(":scope > .portfolio-strip-tab-close");
           const font = title ? getComputedStyle(title) : outer;
           const icon = glyph ? getComputedStyle(glyph) : outer;
           const styles = {
-            "--portfolio-copy-width":box.width + "px",
             "--portfolio-copy-height":(useInner ? parseFloat(inner.height) : box.height) + "px",
             "--portfolio-copy-radius":shape.borderRadius,
             "--portfolio-copy-fill":shape.background,
@@ -3246,7 +3289,6 @@
             "--portfolio-copy-outline":shape.outline,
             "--portfolio-copy-font":font.fontSize,
             "--portfolio-copy-color":font.color,
-            "--portfolio-copy-close-width":(close?.getBoundingClientRect().width || 24) + "px",
             "--portfolio-copy-line":font.lineHeight,
             "--portfolio-copy-icon":icon.fontSize,
             "--portfolio-copy-icon-display":glyph ? icon.display : "none",
