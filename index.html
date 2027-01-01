@@ -1786,7 +1786,7 @@
         margin-block-start:.2rem; color:inherit; text-decoration:underline; text-underline-offset:.2em;
       }
       #app-container .portfolio-document-visual { margin-block-end:1.25rem; }
-      #app-container .portfolio-document-tier-gap { block-size:.75rem; flex:0 0 .75rem; pointer-events:none; }
+      #app-container .portfolio-document-tier-divider { block-size:1px; flex:0 0 1px; align-self:stretch; margin:.4rem .65rem; background:currentColor; opacity:.22; pointer-events:none; }
       #app-container .portfolio-detail-prose { max-inline-size:70ch; margin-inline:auto; overflow-wrap:anywhere; }
       @media (max-width:639.98px) {
         #app-container .portfolio-document-detail { padding-inline:.65rem; }
@@ -2014,7 +2014,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.139";
+      const portfolioBuildVersion = "27.01.01.140";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2761,9 +2761,9 @@
                 <div id="global-dark-curtain" hidden></div>
                 <header data-phone-brand="logo" onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] border-b border-transparent flex justify-between items-center p-3 md:px-6 h-16 text-left">
                     <div id="portfolio-header-leading" class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
-                        <div id="portfolio-header-brand" class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
+                        <button type="button" id="portfolio-header-brand" class="flex-shrink-0 flex items-center cursor-pointer text-left" aria-label="Open Portfolio workspace" onclick="goToPortfolioHome()">
                             ${brandHtml}
-                        </div>
+                        </button>
                         
                         <div class="flex relative items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full py-1.5 px-4 shadow-sm text-sm font-medium text-slate-700 dark:text-slate-200 text-left flex-shrink-0 max-w-full" id="header-nav-container">
                             <button id="portfolio-time-trigger" type="button" aria-label="Switch portfolio time" aria-haspopup="dialog" onclick="openPortfolioTimePicker()">
@@ -3312,7 +3312,7 @@
         portfolioWorkspaceKey = key;
         portfolioOpenGroups = saved?.groups || groups;
         portfolioVerticalGroupExpanded.clear();
-        for (const [group,expanded] of saved?.expanded || [...groups.keys()].map(id=>[id,true]))
+        for (const [group,expanded] of saved?.expanded || [...groups].map(([id,group])=>[id,group.workspaceTier!=="additional"]))
           portfolioVerticalGroupExpanded.set(group,expanded);
         openTabs = saved ? [...saved.tabs] : ["chatbot",...[...groups.values()].flatMap(group=>group.ids)];
         const requestedId = key ? resolvePortfolioTab(requestedTile) : null;
@@ -3748,7 +3748,7 @@
           if (group.tier==="core") sawCoreDocuments = true;
           const addGap = group.tier==="additional" && sawCoreDocuments && !insertedDocumentGap;
           if (addGap) insertedDocumentGap = true;
-          const gap = addGap ? `<div class="portfolio-document-tier-gap" aria-hidden="true"></div>` : "";
+          const gap = addGap ? `<div class="portfolio-document-tier-divider" aria-hidden="true"></div>` : "";
           return `${gap}<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <span class="portfolio-group-badge"><svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
@@ -7816,7 +7816,14 @@ updateVerifyButtonState();
         }, 680);
       }
 
+      function goToPortfolioHome() {
+        const leavingWorkspace = !!portfolioWorkspaceKey;
+        scrollToNavTarget("top");
+        if (!leavingWorkspace) setAsideState("dock");
+      }
+
       function scrollToNavTarget(targetId, keepDropdown = false) {
+        if (portfolioWorkspaceKey) activatePortfolioWorkspace("",false);
         togglePhoneNavigation(false);
         clearPortfolioSearch(false, false);
         if (!keepDropdown) toggleNavMenu(null, false);
