@@ -475,7 +475,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.32";
+      const portfolioBuildVersion = "27.01.01.33";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2053,7 +2053,7 @@
           const title = tab === "chatbot" ? "Chat" : tab.startsWith("newtab_") ? "Explore" : getEffectiveHeading(getTileById(tab));
           const current = tab === activeAsideTab;
           return `<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><span>${escapePortfolioChat(title)}</span>${current ? '<span aria-hidden="true">✓</span>' : ""}</button>`;
-        }).join("");
+        }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
       }
 
       function togglePortfolioPhoneTabList(open, restoreFocus = false) {
@@ -2076,6 +2076,12 @@
       document.addEventListener("click", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const newTab = event.target.closest?.("button[data-phone-pane-new-tab]");
+        if (newTab && list.contains(newTab)) {
+          togglePortfolioPhoneTabList(false, true);
+          addNewTab();
+          return;
+        }
         const option = event.target.closest?.("button[data-phone-pane-tab]");
         if (option && list.contains(option)) {
           const tab = resolvePortfolioTab(option.dataset.phonePaneTab);
