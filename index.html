@@ -763,8 +763,13 @@
       .portfolio-skeleton-search-icon { width:.74rem; height:.74rem; flex:none; border-radius:50%; }
       .portfolio-skeleton-search-label { width:min(60%,8.5rem); height:.55rem; border-radius:999px; }
       #loader-wrapper .portfolio-skeleton-actions { align-items:center; gap:.4rem; margin:0; }
-      #loader-wrapper .portfolio-skeleton-actions > span { width:2.45rem; height:2.45rem; }
-      #loader-wrapper .portfolio-skeleton-actions > .portfolio-skeleton-version { width:1.85rem; height:1.85rem; }
+      :root { --portfolio-header-action-size:40px; }
+      @media (min-width:640px) and (any-pointer:coarse) {
+        :root { --portfolio-header-action-size:44px; }
+      }
+      #loader-wrapper .portfolio-skeleton-actions > span {
+        flex:none; inline-size:var(--portfolio-header-action-size); block-size:var(--portfolio-header-action-size);
+      }
       #loader-wrapper .portfolio-skeleton-phone-menu { display:none; }
       #loader-wrapper .portfolio-skeleton-layout { position:absolute; inset:0; }
       #loader-wrapper .portfolio-skeleton-hero {
@@ -928,6 +933,95 @@
             height:28px; min-height:28px; padding-inline:5px; gap:3px;
           }
           #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div > i { display:none; }
+        }
+      }
+      /* Inset the visual selection, not the usable pointer target. */
+      @media (min-width:768px) {
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div {
+          position:relative; isolation:isolate; --portfolio-tab-outer-size:var(--desktop-pane-control-size,40px);
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > span {
+          font-size:11px; font-weight:400; line-height:20px;
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"] {
+          background:transparent;
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div::before {
+          content:""; position:absolute; inset:50% 0 auto;
+          height:calc(var(--portfolio-tab-outer-size) - 8px); transform:translateY(-50%);
+          border-radius:999px; z-index:-1; pointer-events:none;
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
+          --portfolio-switch-glass:rgb(248 249 252 / .80);
+        }
+        html.dark #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
+          --portfolio-switch-glass:rgb(23 24 27 / .75);
+        }
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+          background:var(--p-surface);
+          box-shadow:inset 0 0 0 1px var(--menu-edge);
+        }
+        @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+          @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+            #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
+              background:var(--portfolio-switch-glass);
+              -webkit-backdrop-filter:blur(18px) saturate(125%);
+              backdrop-filter:blur(18px) saturate(125%);
+            }
+            #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+              background:linear-gradient(160deg,var(--glass-glint),var(--glass-fill) 36%,var(--glass-fill) 72%,var(--glass-glint));
+              box-shadow:inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px #ffffff45, 0 3px 12px var(--glass-shadow);
+              -webkit-backdrop-filter:blur(8px);
+              backdrop-filter:blur(8px);
+            }
+          }
+        }
+        @container pane-row (max-width:300px) {
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div {
+            --portfolio-tab-outer-size:32px;
+          }
+        }
+      }
+      @supports (backdrop-filter:url("#portfolio-glass-refraction")) {
+        @media (min-width:768px) and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
+            backdrop-filter:url("#portfolio-glass-refraction") blur(2px) saturate(125%);
+          }
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+            backdrop-filter:url("#portfolio-glass-refraction") blur(5px);
+          }
+        }
+      }
+      @media (min-width:768px) and (forced-colors:active) {
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+          outline:1px solid Highlight; outline-offset:-1px;
+        }
+      }
+      @media (min-width:640px) {
+        #app-container > header #portfolio-header-actions > :is(#portfolio-version-badge,#settings-toggle-btn) {
+          box-sizing:border-box; flex:none; padding:0; border-radius:50%;
+          width:var(--portfolio-header-action-size); height:var(--portfolio-header-action-size);
+          min-width:var(--portfolio-header-action-size); min-height:var(--portfolio-header-action-size);
+        }
+      }
+      @supports (backdrop-filter:url("#portfolio-glass-refraction")) {
+        @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          #app-container {
+            --portfolio-glass-lens:url("#portfolio-glass-refraction") blur(2px) saturate(125%);
+            --portfolio-glass-panel-lens:url("#portfolio-glass-refraction") blur(8px) saturate(120%);
+          }
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form)::after,
+          #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button,
+          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#portfolio-phone-tab-list-toggle,#portfolio-pane-controls button,#portfolio-pane-grip,#portfolio-mobile-pane-controls button),
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher > button#portfolio-phone-tab-list-toggle,
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-pane-toolbar :is(#portfolio-pane-controls button,#portfolio-pane-grip),
+          #app-container #right-aside :is(#portfolio-chat-field,#portfolio-chat-send) {
+            backdrop-filter:var(--portfolio-glass-lens);
+          }
+          #app-container > header :is(#settings-menu,#custom-nav-menu),
+          #app-container #right-aside :is(#portfolio-phone-tab-list,#portfolio-chat-suggestions) {
+            backdrop-filter:var(--portfolio-glass-panel-lens);
+          }
         }
       }
     </style>
@@ -1127,7 +1221,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.73";
+      const portfolioBuildVersion = "27.01.01.74";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
