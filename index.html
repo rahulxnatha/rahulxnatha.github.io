@@ -335,7 +335,7 @@
           position:relative; inset:auto;
           inline-size:auto; max-inline-size:none; block-size:auto; max-block-size:none;
           min-inline-size:0; min-block-size:0; margin:0 0 .5rem .5rem;
-          padding-block-start:48px; border-radius:.65rem;
+          padding-block-start:48px; border-radius:.65rem; align-content:start;
           -webkit-backdrop-filter:none; backdrop-filter:none;
         }
         #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper {
@@ -1894,7 +1894,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.114";
+      const portfolioBuildVersion = "27.01.01.115";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
