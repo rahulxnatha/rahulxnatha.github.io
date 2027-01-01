@@ -242,6 +242,9 @@
           --phone-pane-tabs: 52px;
         }
         #app-container #right-aside #portfolio-pane-toolbar { display: none; }
+        #app-container #right-aside :is(.portfolio-pane-tabs, #portfolio-phone-tab-list) {
+          -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+        }
         #app-container #portfolio-mobile-pane-controls { flex: 0 0 auto; margin-inline-start: 0; gap: 0; }
         #app-container #portfolio-mobile-pane-controls button { width: 44px; height: 44px; padding: 0; }
         #app-container #portfolio-mobile-pane-fold > span { display: none; }
@@ -489,7 +492,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.36";
+      const portfolioBuildVersion = "27.01.01.37";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
