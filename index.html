@@ -558,7 +558,7 @@
         max-inline-size:var(--portfolio-chat-pill-size); aspect-ratio:1; padding-inline:0; justify-content:center;
       }
       @container pane-row (max-width:300px) {
-        #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot { --portfolio-chat-pill-size:32px; }
+        #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot { --portfolio-chat-pill-size:var(--portfolio-header-action-size); }
       }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
@@ -903,7 +903,8 @@
       }
       #portfolio-asof-control { position:relative; min-inline-size:0; flex:none; }
       #portfolio-asof-control[hidden], #portfolio-asof-menu[hidden], #portfolio-nav-menu-list [hidden] { display:none !important; }
-      #app-container > header :is(#portfolio-asof-pill,#nav-dropdown-btn) { font-size:.875rem; font-weight:400; }
+      #app-container { --portfolio-pill-label-size:.875rem; }
+      #app-container > header :is(#portfolio-asof-pill,#nav-dropdown-btn,#layout-view-pill > button) { font-size:var(--portfolio-pill-label-size); font-weight:400; }
       #app-container > header #portfolio-asof-pill {
         --header-pill-fill:rgb(176 160 236 / .92);
         --header-pill-fallback:#b0a0ec;
@@ -1081,7 +1082,7 @@
           top:0; padding-block-start:var(--portfolio-header-overlap);
         }
         #app-container #right-aside > .portfolio-pane-tabs {
-          --desktop-pane-control-size:40px; container: pane-row / inline-size; align-items:center;
+          --desktop-pane-control-size:var(--portfolio-header-action-size); container: pane-row / inline-size; align-items:center;
         }
         #app-container #right-aside .portfolio-pane-tabs > :is(#pinned-chat-tab) {
           height:auto; align-items:center;
@@ -1100,11 +1101,11 @@
           max-width:var(--desktop-pane-control-size); aspect-ratio:1; padding-inline:0;
         }
         #app-container #right-aside #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle {
-          width:38px; min-width:38px; height:38px; min-height:38px;
-          flex:0 0 38px; aspect-ratio:1; margin:0; padding:0; border-radius:50%;
+          width:42px; min-width:42px; height:42px; min-height:42px;
+          flex:0 0 42px; aspect-ratio:1; margin:0; padding:0; border-radius:50%;
         }
         #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
-          height:36px; min-height:36px;
+          height:40px; min-height:40px;
         }
         @container pane-row (max-width:460px) {
           #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot {
@@ -1283,7 +1284,7 @@
       #loader-wrapper .portfolio-skeleton-nav { padding-block-start:calc(var(--sk-header-height) + 1.6rem); }
       #loader-wrapper .portfolio-skeleton-aside { padding-block-start:calc(var(--sk-header-height) + .55rem); }
       .portfolio-skeleton-pane-tabs { display:flex; gap:.3rem; align-items:center; }
-      .portfolio-skeleton-pane-tabs > span { width:min(2.5rem,20%); height:2.5rem; border-radius:999px; }
+      .portfolio-skeleton-pane-tabs > span { width:min(var(--portfolio-header-action-size),20%); height:var(--portfolio-header-action-size); border-radius:999px; }
       .portfolio-skeleton-pane-tabs > span:first-child { width:3.8rem; }
       .portfolio-skeleton-pane-tabs > span:nth-child(3) { margin-inline-start:auto; }
       @media (min-width:1121px) {
@@ -1447,20 +1448,23 @@
           max-inline-size: 10rem;
         }
         @container pane-row (max-width:300px) {
+          #app-container #right-aside .portfolio-pane-tabs > #portfolio-tab-switcher:has(#scrollable-tabs:not(:empty)) > #portfolio-phone-tab-list-toggle {
+            width:28px; min-width:28px; flex-basis:28px;
+          }
           #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-pane-controls button,#portfolio-pane-grip) {
-            height:32px; min-height:32px; width:32px; min-width:32px; max-width:32px;
+            height:var(--desktop-pane-control-size); min-height:var(--desktop-pane-control-size); width:var(--desktop-pane-control-size); min-width:var(--desktop-pane-control-size); max-width:var(--desktop-pane-control-size);
           }
           #app-container #right-aside > .portfolio-pane-tabs > div#portfolio-tab-switcher {
-            height:32px; min-height:32px; min-inline-size:36px;
+            height:var(--desktop-pane-control-size); min-height:var(--desktop-pane-control-size); min-inline-size:var(--desktop-pane-control-size);
           }
           #app-container #right-aside > .portfolio-pane-tabs > div#portfolio-tab-switcher:has(#scrollable-tabs:empty) {
-            width:32px; min-inline-size:32px; max-width:32px;
+            width:var(--desktop-pane-control-size); min-inline-size:var(--desktop-pane-control-size); max-width:var(--desktop-pane-control-size);
           }
           #app-container #right-aside #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle {
-            width:30px; min-width:30px; height:30px; min-height:30px; flex-basis:30px;
+            width:42px; min-width:42px; height:42px; min-height:42px; flex-basis:42px;
           }
           #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
-            height:28px; min-height:28px; padding-inline:5px; gap:3px;
+            height:40px; min-height:40px; padding-inline:5px; gap:3px;
           }
           #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div > i { display:none; }
         }
@@ -1471,7 +1475,7 @@
           position:relative; isolation:isolate; --portfolio-tab-outer-size:var(--desktop-pane-control-size,40px);
         }
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > span {
-          font-size:11px; font-weight:400; line-height:20px;
+          font-size:var(--portfolio-pill-label-size); font-weight:400; line-height:20px;
         }
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"] {
           background:transparent;
@@ -1508,7 +1512,7 @@
         }
         @container pane-row (max-width:300px) {
           #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div {
-            --portfolio-tab-outer-size:32px;
+            --portfolio-tab-outer-size:var(--desktop-pane-control-size);
           }
         }
       }
@@ -1785,7 +1789,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.101";
+      const portfolioBuildVersion = "27.01.01.102";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2546,8 +2550,8 @@
                         <div class="hidden md:flex items-center bg-slate-200/50 dark:bg-slate-800 rounded-full p-1 shadow-inner text-sm ml-2 relative isolate w-[208px] flex-shrink-0" id="layout-view-pill">
                             <div id="layout-slider" class="absolute top-1 bottom-1 w-[100px] bg-white dark:bg-slate-600 rounded-full shadow-sm transition-all duration-[350ms] ease-in-out -z-10" style="left: ${viewMode === "timeline" ? "104px" : "4px"}"></div>
                             
-                            <button id="btn-view-default" onclick="setViewMode('default')" class="py-1.5 w-[100px] text-center rounded-full text-[11px] font-normal transition-colors duration-[350ms] ${viewMode === "default" ? "text-secondary dark:text-white" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}">Categorised</button>
-                            <button id="btn-view-timeline" onclick="setViewMode('timeline')" class="py-1.5 w-[100px] text-center rounded-full text-[11px] font-normal transition-colors duration-[350ms] ${viewMode === "timeline" ? "text-secondary dark:text-white" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}">Chronological</button>
+                            <button id="btn-view-default" onclick="setViewMode('default')" class="py-1.5 w-[100px] text-center rounded-full font-normal transition-colors duration-[350ms] ${viewMode === "default" ? "text-secondary dark:text-white" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}">Categorised</button>
+                            <button id="btn-view-timeline" onclick="setViewMode('timeline')" class="py-1.5 w-[100px] text-center rounded-full font-normal transition-colors duration-[350ms] ${viewMode === "timeline" ? "text-secondary dark:text-white" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}">Chronological</button>
                         </div>
                     </div>
                     
