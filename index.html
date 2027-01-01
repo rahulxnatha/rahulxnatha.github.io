@@ -234,6 +234,13 @@
         font-size: .875rem; border-radius: .7rem;
       }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] { justify-content: flex-start; gap: .65rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row {
+        display: flex; align-items: center; gap: .1rem; min-inline-size: 0;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row > [data-phone-pane-tab] { flex: 1 1 0%; }
+      #app-container #portfolio-phone-tab-list button.portfolio-vertical-tab-close {
+        justify-content: center; flex: 0 0 44px; min-inline-size: 44px; width: 44px; padding: 0; border-radius: 999px;
+      }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
         min-inline-size: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -583,7 +590,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.45";
+      const portfolioBuildVersion = "27.01.01.46";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2044,7 +2051,9 @@
           const icon = tab === "chatbot" ? "fa-robot" : tab.startsWith("newtab_") ? "fa-layer-group" :
             /^fa-[a-z0-9-]+$/.test(tile?.icon || "") ? tile.icon : "fa-cube";
           const current = tab === activeAsideTab;
-          return `<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="phone-tab-title" title="${escapePortfolioChat(title)}"><span>${escapePortfolioChat(title)}</span></span></button>`;
+          const selectButton =`<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="phone-tab-title" title="${escapePortfolioChat(title)}"><span>${escapePortfolioChat(title)}</span></span></button>`;
+          const closeButton = tab === "chatbot" ? "" : `<button type="button" class="portfolio-vertical-tab-close" data-phone-pane-tab-close="${escapePortfolioChat(tab)}" aria-label="Close ${escapePortfolioChat(title)}" title="Close tab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
+          return `<div class="portfolio-vertical-tab-row">${selectButton}${closeButton}</div>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
       }
 
@@ -2183,6 +2192,20 @@
       document.addEventListener("click", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const close = event.target.closest?.("button[data-phone-pane-tab-close]");
+        if (close && list.contains(close)) {
+          const tab = resolvePortfolioTab(close.dataset.phonePaneTabClose);
+          if (!tab || tab === "chatbot" || !openTabs.includes(tab)) return;
+          const previousButtons = [...list.querySelectorAll("[data-phone-pane-tab-close]")];
+          const index = previousButtons.indexOf(close);
+          const scrollTop = list.scrollTop;
+          closeTab(event, tab);
+          list.scrollTop = scrollTop;
+          const remaining = list.querySelectorAll("[data-phone-pane-tab-close]");
+          (remaining[Math.min(index, remaining.length - 1)] || list.querySelector('[aria-current="true"]') ||
+            list.querySelector("[data-phone-pane-tab]"))?.focus({preventScroll:true});
+          return;
+        }
         const newTab = event.target.closest?.("button[data-phone-pane-new-tab]");
         if (newTab && list.contains(newTab)) {
           togglePortfolioPhoneTabList(false, true);
