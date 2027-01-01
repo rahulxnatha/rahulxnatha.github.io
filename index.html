@@ -1984,7 +1984,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.124";
+      const portfolioBuildVersion = "27.01.01.125";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4564,6 +4564,19 @@
             `;
       }
 
+      function portfolioCertificateMedia(link, title, credential) {
+        const safeTitle=escapePortfolioChat(searchPlainText(title) || "Certificate");
+        if (/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w(?:1024|1280|1600)$/.test(link)) {
+          return {certificate:true,html:`<figure class="w-full mb-4 rounded-lg overflow-hidden"><img src="${escapePortfolioChat(link)}" alt="${safeTitle} certificate" width="1024" height="790" class="block w-full h-auto" loading="lazy"></figure>`};
+        }
+        if (!/^https:\/\/images\.credly\.com\//i.test(link)) return null;
+        const badge=`<img src="${escapePortfolioChat(link)}" alt="${safeTitle} digital badge" class="w-36 h-auto" loading="lazy">`;
+        const validCredential=/^https:\/\/www\.credly\.com\/badges\/[0-9a-f-]{36}\/public_url\/?$/i.test(credential || "");
+        return {certificate:false,html:validCredential
+          ? `<figure class="mb-4"><a href="${escapePortfolioChat(credential)}" target="_blank" rel="noopener noreferrer" class="inline-flex flex-col items-start gap-2 rounded focus-visible:outline focus-visible:outline-2"><span class="sr-only">Verify on Credly: </span>${badge}<span aria-hidden="true" class="text-sm text-secondary">Verify on Credly</span></a></figure>`
+          : `<figure class="mb-4">${badge}<figcaption class="text-sm mt-2">Digital badge.</figcaption></figure>`};
+      }
+
       function portfolioDocumentPreview(link,title) {
         let url;
         try { url = new URL(link,location.href); } catch { return ""; }
@@ -4614,13 +4627,14 @@
           .map((link) => {
             if (!link || !link.trim()) return "";
             const trimmed = link.trim();
+            const certificateMedia = portfolioCertificateMedia(trimmed,getEffectiveHeading(tile),tile.employerUrl);
+            if (certificateMedia) {
+              if (certificateMedia.certificate && inDocuments) hasDocumentPreview = true;
+              return certificateMedia.html;
+            }
             if (inDocuments) {
               const preview = portfolioDocumentPreview(trimmed,getEffectiveHeading(tile));
               if (preview) { hasDocumentPreview = true; return preview; }
-              if (/^https:\/\/images\.credly\.com\//i.test(trimmed)) {
-                const safeTitle=escapePortfolioChat(searchPlainText(getEffectiveHeading(tile)));
-                return `<figure class="mb-4"><img src="${escapePortfolioChat(trimmed)}" alt="${safeTitle} digital badge" class="w-36 h-auto" loading="lazy"><figcaption class="text-sm mt-2">Digital badge.</figcaption></figure>`;
-              }
             }
 
             if (trimmed.toLowerCase().startsWith("<iframe")) {
