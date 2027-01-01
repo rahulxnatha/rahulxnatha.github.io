@@ -2015,7 +2015,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.141";
+      const portfolioBuildVersion = "27.01.01.142";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3313,7 +3313,7 @@
         portfolioWorkspaceKey = key;
         portfolioOpenGroups = saved?.groups || groups;
         portfolioVerticalGroupExpanded.clear();
-        for (const [group,expanded] of saved?.expanded || [...groups].map(([id,group])=>[id,group.workspaceTier!=="additional"]))
+        for (const [group,expanded] of saved?.expanded || [...groups.keys()].map(id=>[id,true]))
           portfolioVerticalGroupExpanded.set(group,expanded);
         openTabs = saved ? [...saved.tabs] : ["chatbot",...[...groups.values()].flatMap(group=>group.ids)];
         const requestedId = key ? resolvePortfolioTab(requestedTile) : null;
