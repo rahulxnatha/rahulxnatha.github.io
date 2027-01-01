@@ -2009,7 +2009,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.130";
+      const portfolioBuildVersion = "27.01.01.131";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2273,6 +2273,7 @@
         if (!id || !getTileById(id)) return;
         const link = new URL("/", window.location.origin);
         link.searchParams.set("tile", id);
+        if (portfolioWorkspaceKey && portfolioWorkspaceHasTile(portfolioWorkspaceKey,id)) link.searchParams.set("workspace",portfolioWorkspaceKey);
         const status = document.getElementById("portfolio-copy-status");
         if (status) status.textContent = "";
         try {
@@ -2289,10 +2290,13 @@
         try {
           const url = new URL(window.location);
           if (portfolioWorkspaceKey) {
-            if (url.searchParams.get("workspace") !== portfolioWorkspaceKey) {
-              url.searchParams.set("workspace", portfolioWorkspaceKey);
-              window.history.replaceState({}, "", url);
-            }
+            url.searchParams.set("workspace",portfolioWorkspaceKey);
+            url.searchParams.delete("tab");
+            url.searchParams.delete("group");
+            url.searchParams.delete("aps");
+            if (portfolioWorkspaceHasTile(portfolioWorkspaceKey,activeAsideTab)) url.searchParams.set("tile",activeAsideTab);
+            else url.searchParams.delete("tile");
+            if (url.href !== window.location.href) window.history.replaceState({}, "", url);
             return;
           }
           url.searchParams.delete("workspace");
@@ -2317,8 +2321,9 @@
         }
       }
 
-      function loadStateFromURL() {
+      function loadStateFromURL(workspaceLaunch=false) {
         const params = new URLSearchParams(window.location.search);
+        if (workspaceLaunch) for (const key of ["tile","tab","group","aps"]) params.delete(key);
 
         const tabIds = readPortfolioTabs(params);
         const tileParam = params.get("tile");
@@ -3262,7 +3267,11 @@
         if (moveFocus) (open ? tray.querySelector('[aria-pressed="true"]:not([hidden])') : button)?.focus({preventScroll:true});
       }
 
-      function activatePortfolioWorkspace(key, restoreFocus=true) {
+      function portfolioWorkspaceHasTile(key,id,groups=portfolioOpenGroups) {
+        return id==="chatbot" || (!!id && [...groups].some(([groupId,group])=>groupId.startsWith("workspace-"+key+"-") && group.ids.includes(id)));
+      }
+
+      function activatePortfolioWorkspace(key, restoreFocus=true, requestedTile=null) {
         if (key===portfolioWorkspaceKey) { setPortfolioWorkspacePicker(false,restoreFocus); return; }
         const groups = key ? portfolioWorkspaceGroups(key) : new Map();
         if (key && !groups.size) { setPortfolioWorkspacePicker(false,restoreFocus); return; }
@@ -3281,7 +3290,13 @@
         for (const [group,expanded] of saved?.expanded || [...groups.keys()].map(id=>[id,true]))
           portfolioVerticalGroupExpanded.set(group,expanded);
         openTabs = saved ? [...saved.tabs] : ["chatbot",...[...groups.values()].flatMap(group=>group.ids)];
-        activeAsideTab = saved?.active || openTabs[1] || "chatbot";
+        const requestedId = key ? resolvePortfolioTab(requestedTile) : null;
+        const selectRequested = !!requestedId && portfolioWorkspaceHasTile(key,requestedId,groups);
+        activeAsideTab = selectRequested ? requestedId : saved?.active || openTabs[1] || "chatbot";
+        if (selectRequested && !openTabs.includes(requestedId)) openTabs.push(requestedId);
+        if (selectRequested) for (const [groupId,group] of groups) {
+          if (group.ids.includes(requestedId)) portfolioVerticalGroupExpanded.set(groupId,true);
+        }
         previewTabId = null;
         if (pane?.dataset.tabPicker) togglePortfolioPhoneTabList(false);
         if (key) {
@@ -9833,14 +9848,14 @@ adminRenderWithScroll();
           window.finishPortfolioStartup(false);
           return;
         }
-        const launchWorkspace = new URLSearchParams(window.location.search).get("workspace");
+        const launchParams = new URLSearchParams(window.location.search);
+        const launchWorkspace = launchParams.get("workspace");
+        const workspaceLaunch = launchWorkspace==="documents" && window.location.hash!=="#admin";
         initializePortfolioChat();
-        loadStateFromURL();
+        loadStateFromURL(workspaceLaunch);
 
         renderApp();
-        if (launchWorkspace === "documents" && window.location.hash !== "#admin") {
-          activatePortfolioWorkspace("documents", false);
-        }
+        if (workspaceLaunch) activatePortfolioWorkspace(launchWorkspace,false,launchParams.get("tile"));
         window.addEventListener("hashchange", renderApp);
         window.addEventListener("resize", () => {
           if (isNavMenuOpen) moveDropdownNavSelection(document.querySelector('#custom-nav-menu [aria-current="location"]'), false);
