@@ -156,6 +156,18 @@
           height: calc(100% - var(--portfolio-header-actual, 58px));
         }
       }
+      /* Keep the conversation and composer visible while the phone keyboard is open. */
+      @media (max-width: 767.98px) {
+        html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) :is(#portfolio-pane-toolbar, .portfolio-pane-tabs, #portfolio-chat-prompts) {
+          display: none;
+        }
+        html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded #portfolio-chat-composer {
+          padding-block: .5rem;
+        }
+        html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded #chat-window {
+          min-height: 0;
+        }
+      }
       /* Fit expanded chat to the visible area only while typing on a phone. */
       @media (max-width: 767.98px) {
         html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
@@ -286,7 +298,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.15";
+      const portfolioBuildVersion = "27.01.01.16";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2187,7 +2199,7 @@
                             </div>
                             <button type="submit" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                         </form>
-                        <div class="flex flex-wrap gap-2 mt-3 w-full justify-start text-left">
+                        <div id="portfolio-chat-prompts" class="flex flex-wrap gap-2 mt-3 w-full justify-start text-left">
                             <button onclick="sendQuickMessage('Experience')" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-3 py-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-left">Experience</button>
                             <button onclick="sendQuickMessage('Skills')" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-3 py-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-left">Skills</button>
                             <button onclick="sendQuickMessage('Contact')" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-3 py-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-left">Contact</button>
@@ -3298,12 +3310,18 @@ updateVerifyButtonState();
 
       // Android's keyboard can shrink and pan the visual viewport without resizing the page.
       let portfolioLastChatViewport = "";
-      function capturePortfolioChatViewport(pane, field, vv) {
-        if (document.activeElement !== field || !field || !vv) return;
+      let portfolioChatRestHeight = 0;
+      let portfolioChatRestWidth = 0;
+      let portfolioChatSampleHeight = Infinity;
+      function capturePortfolioChatViewport(pane, vv, layoutHeight) {
+        if (vv.height > portfolioChatSampleHeight + 2) return;
+        portfolioChatSampleHeight = vv.height;
         const px = n => Math.round(n);
+        const app = document.getElementById("app-container");
         const composer = pane.querySelector("#portfolio-chat-composer");
-        portfolioLastChatViewport = "Chat input focused: layout " + px(document.documentElement.clientHeight) +
-          ", visible " + px(vv.height) + " (offset " + px(vv.offsetTop) + ")" +
+        portfolioLastChatViewport = "Chat keyboard: layout " + px(layoutHeight) + ", inner " + px(innerHeight) +
+          ", visual " + px(vv.height) + " (offset " + px(vv.offsetTop) + ")" +
+          ", app bottom " + px(app?.getBoundingClientRect().bottom ?? 0) +
           ", pane bottom " + px(pane.getBoundingClientRect().bottom) +
           (composer ? ", composer bottom " + px(composer.getBoundingClientRect().bottom) : "") + " CSS px";
       }
@@ -3318,7 +3336,33 @@ updateVerifyButtonState();
           const chatExpanded = pane?.classList.contains("mobile-pane-expanded") &&
             pane.querySelector("#chat-input");
           const layoutHeight = root.clientHeight;
-          if (chatExpanded && root.dataset.chatNativeResize) capturePortfolioChatViewport(pane, chatExpanded, vv);
+          const phone = isPortfolioPaneMobile();
+          if (vv && phone && Math.abs(vv.scale - 1) < .02) {
+            const focused = chatExpanded && document.activeElement === chatExpanded;
+            const baselineChanged = portfolioChatRestWidth !== root.clientWidth;
+            if (!portfolioChatRestHeight || baselineChanged || (!focused && !root.hasAttribute("data-chat-typing"))) {
+              portfolioChatRestHeight = vv.height;
+              portfolioChatRestWidth = root.clientWidth;
+            }
+            const compact = Boolean(focused &&
+              Math.max(layoutHeight, portfolioChatRestHeight) - vv.height > 100);
+            const wasCompact = root.hasAttribute("data-chat-typing");
+            if (compact) {
+              root.dataset.chatTyping = "true";
+              if (!wasCompact) portfolioChatSampleHeight = Infinity;
+              requestAnimationFrame(() => {
+                if (root.hasAttribute("data-chat-typing") && pane.isConnected) {
+                  capturePortfolioChatViewport(pane, vv, root.clientHeight);
+                }
+              });
+            } else {
+              delete root.dataset.chatTyping;
+              if (focused && vv.height > portfolioChatRestHeight) portfolioChatRestHeight = vv.height;
+            }
+          } else {
+            delete root.dataset.chatTyping;
+            portfolioChatRestHeight = 0;
+          }
           const keyboard = isPortfolioPaneMobile() && chatExpanded && vv &&
             Math.abs(vv.scale - 1) < .02 && layoutHeight - vv.height > 100 &&
             (document.activeElement === chatExpanded || root.hasAttribute("data-chat-keyboard"));
