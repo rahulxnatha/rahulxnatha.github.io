@@ -168,6 +168,22 @@
       #app-container #portfolio-chat-composer form,
       #app-container #portfolio-chat-field { align-items: flex-end; }
       #app-container #portfolio-chat-field { border-radius: 1.25rem; }
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+          #app-container #right-aside #portfolio-chat-field {
+            --chat-field-fill: rgb(255 255 255 / .63);
+            --chat-field-active: rgb(255 255 255 / .78);
+            -webkit-backdrop-filter: blur(12px) saturate(130%);
+            backdrop-filter: blur(12px) saturate(130%);
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / .72), 0 2px 7px rgb(0 0 0 / .07);
+          }
+          html.dark #app-container #right-aside #portfolio-chat-field {
+            --chat-field-fill: rgb(45 45 48 / .68);
+            --chat-field-active: rgb(58 58 61 / .76);
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / .11), 0 2px 7px rgb(0 0 0 / .2);
+          }
+        }
+      }
       #app-container #portfolio-chat-field #chat-input {
         --portfolio-chat-max-lines: 6;
         box-sizing: border-box;
@@ -372,7 +388,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.28";
+      const portfolioBuildVersion = "27.01.01.29";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
