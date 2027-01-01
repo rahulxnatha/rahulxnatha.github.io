@@ -2,10 +2,11 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <script>
-      if (new URLSearchParams(location.search).get("chatKeyboard") === "native") {
-        document.querySelector('meta[name="viewport"]').content += ", interactive-widget=resizes-content";
+      if (new URLSearchParams(location.search).get("chatKeyboard") === "legacy") {
+        document.querySelector('meta[name="viewport"]').content = "width=device-width, initial-scale=1.0, interactive-widget=resizes-visual";
+      } else {
         document.documentElement.dataset.chatNativeResize = "true";
       }
     </script>
@@ -364,7 +365,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.26";
+      const portfolioBuildVersion = "27.01.01.27";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3221,6 +3222,7 @@ updateVerifyButtonState();
         return [
           "Portfolio v" + portfolioBuildVersion,
           "Viewport: " + innerWidth + " × " + innerHeight + " CSS px",
+          "Keyboard resize mode: " + (document.documentElement.dataset.chatNativeResize ? "content with visual fallback" : "visual"),
           "Screen: " + screen.width + " × " + screen.height + " CSS px; DPR " + devicePixelRatio,
           rect("Header", "#app-container > header"),
           rect("Layout", "#main-wrapper"),
