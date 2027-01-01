@@ -1099,7 +1099,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.71";
+      const portfolioBuildVersion = "27.01.01.72";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4520,6 +4520,14 @@ updateVerifyButtonState();
             matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const sourceRect = sourceNode.getBoundingClientRect();
         const paneRect = paneTarget.getBoundingClientRect();
+        const tabBar = paneTarget.closest("#right-aside")?.querySelector(".portfolio-pane-tabs");
+        const headerBottom = document.querySelector("#app-container > header")?.getBoundingClientRect().bottom || 0;
+        const tabBarBottom = tabBar?.getBoundingClientRect().bottom || 0;
+        // The scrollport extends under the glass controls, but the landing does not.
+        const landingTop = Math.max(paneRect.top, headerBottom, tabBarBottom);
+        const landingRect = {left:paneRect.left, top:landingTop, width:paneRect.width, height:paneRect.bottom-landingTop};
+        if (landingRect.height <= 0 || landingRect.width <= 0) return;
+        const sourceClipTop = Math.min(sourceRect.height, Math.max(0, headerBottom-sourceRect.top));
         // Use one visual copy; a second heading painted accent text over the original.
         const tileClone = sourceNode.cloneNode(true);
         tileClone.removeAttribute("id");
@@ -4550,8 +4558,10 @@ updateVerifyButtonState();
         });
         // Crossfade into the real pane while the card is still moving.
         const motion = [
-          tileClone.animate([position(sourceRect), position(paneRect)],
-            {duration, easing:"cubic-bezier(.25,1,.5,1)", fill:"both"}),
+          tileClone.animate([
+            {...position(sourceRect), clipPath:"inset(" + sourceClipTop + "px 0 0 0)"},
+            {...position(landingRect), clipPath:"inset(0px 0 0 0)"}
+          ], {duration, easing:"cubic-bezier(.25,1,.5,1)", fill:"both"}),
           tileClone.animate([{opacity:1,offset:0},{opacity:1,offset:.46},{opacity:0,offset:1}],
             {duration, fill:"both"}),
           paneTarget.animate([{opacity:0,offset:0},{opacity:0,offset:.46},{opacity:1,offset:1}],
