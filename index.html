@@ -1024,6 +1024,31 @@
           }
         }
       }
+      /* The overlay uses one material, independent of the wallpaper. */
+      @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+        @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          #app-container > #main-wrapper > #right-aside:is(.aps-float,.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed) {
+            --portfolio-overlay-tint:rgb(248 249 252 / .73);
+            --portfolio-overlay-sheen:rgb(255 255 255 / .32);
+            background:transparent;
+          }
+          html.dark #app-container > #main-wrapper > #right-aside:is(.aps-float,.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed) {
+            --portfolio-overlay-tint:rgb(19 21 25 / .57);
+            --portfolio-overlay-sheen:rgb(255 255 255 / .13);
+          }
+          #app-container > #main-wrapper > #right-aside:is(.aps-float,.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed)::before {
+            content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+            background:var(--portfolio-overlay-tint);
+            box-shadow:inset 0 1px 0 var(--portfolio-overlay-sheen);
+            -webkit-backdrop-filter:blur(12px) saturate(112%);
+            backdrop-filter:blur(12px) saturate(112%);
+          }
+          #app-container > #main-wrapper > #right-aside:is(.aps-float,.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed)
+            :is(#aside-body-wrapper,#aside-content,.portfolio-detail-scroll,#portfolio-chat-composer) {
+            background:transparent;
+          }
+        }
+      }
     </style>
   </head>
 
@@ -1221,7 +1246,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.74";
+      const portfolioBuildVersion = "27.01.01.75";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
