@@ -1251,7 +1251,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.76";
+      const portfolioBuildVersion = "27.01.01.77";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3069,11 +3069,13 @@
         const previousInput = contentContainer.querySelector("#chat-input");
         const keepChatFocus = document.activeElement === previousInput;
         const cursor = previousInput?.selectionStart;
+        const previousWindow = contentContainer.querySelector("#chat-window");
+        if (previousWindow && previousWindow.clientHeight) {
+          const top = previousWindow.scrollTop;
+          portfolioChatReadingPosition = {top, atEnd:previousWindow.scrollHeight-previousWindow.clientHeight-top <= 6};
+        }
         if (effectiveActiveTab === "chatbot") {
-          const previousWindow = contentContainer.querySelector("#chat-window");
-          const previousScrollTop = previousWindow?.scrollTop || 0;
-          const wasAtEnd = !previousWindow ||
-            previousWindow.scrollHeight - previousWindow.clientHeight - previousScrollTop <= 6;
+          const {top:previousScrollTop, atEnd:wasAtEnd} = portfolioChatReadingPosition;
           contentContainer.innerHTML = renderChatbotHTML();
           const field = contentContainer.querySelector("#chat-input");
           resizePortfolioChatDraft(field);
@@ -3134,7 +3136,7 @@
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div id="chat-window">
-                      <div id="portfolio-chat-messages" class="p-4">${renderPortfolioChatMessages()}</div>
+                      <div id="portfolio-chat-messages" class="p-4" onclick="openPortfolioChatLink(event)">${renderPortfolioChatMessages()}</div>
                     <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 w-full">
                         <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
@@ -4842,7 +4844,23 @@ updateVerifyButtonState();
         openTab(tileId);
       }
 
-      function openTab(tabId) {
+      function openPortfolioChatLink(event) {
+        const link = event.target.closest("a[href]");
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute("download") ||
+            (link.target && link.target.toLowerCase() !== "_self")) return;
+        let url;
+        try { url = new URL(link.href, location.href); } catch { return; }
+        if (url.origin !== location.origin || url.hash ||
+            !["/","/index.html"].includes(url.pathname) ||
+            [...url.searchParams.keys()].some(key => key !== "tile")) return;
+        const id = resolvePortfolioTab(url.searchParams.get("tile"));
+        if (!id || !getVisibleSections().some(sec => sec.subsections.some(sub => sub.tiles.some(tile => tile.id === id)))) return;
+        event.preventDefault();
+        openTab(id, {scrollToTile:false});
+      }
+
+      function openTab(tabId, {scrollToTile = true} = {}) {
         const mobile = isPortfolioPaneMobile();
         if (mobile && activeAsideTab === tabId && openTabs.includes(tabId) && mobilePaneState !== "expanded") {
           setMobilePaneState("expanded");
@@ -4900,7 +4918,7 @@ updateVerifyButtonState();
         setTimeout(() => {
           if (activeAsideTab === tabId) revealActivePortfolioTab(tabId);
 
-          if (tabId !== "chatbot" && !tabId.startsWith("newtab_")) {
+          if (scrollToTile && tabId !== "chatbot" && !tabId.startsWith("newtab_")) {
             const tileEl = document.getElementById(`dom-tile-${tabId}`);
             if (tileEl)
               tileEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -5010,6 +5028,7 @@ updateVerifyButtonState();
       let portfolioChatVoiceStatus = "";
       let portfolioChatDraft = "";
       let portfolioChatMatches = [];
+      let portfolioChatReadingPosition = {top:0, atEnd:true};
       let portfolioTimelineJumpYear = 0;
       let portfolioTimelineJumpRun = 0;
       let portfolioSearchIndex = null;
@@ -5508,7 +5527,7 @@ updateVerifyButtonState();
         return lead + '<div class="portfolio-chat-evidence">' + items.map(item => {
           const excerpt = portfolioSearchExcerpt(item.description, item.chatQuery || item.title);
           return '<div class="portfolio-chat-source"><button type="button" data-chat-tile="' + escape(item.id) +
-            '" onclick="openTab(this.dataset.chatTile)">' + escape(item.title) + ' ↗</button>' +
+            '" onclick="openTab(this.dataset.chatTile,{scrollToTile:false})">' + escape(item.title) + ' ↗</button>' +
             (excerpt ? '<div>' + escape(excerpt) + '</div>' : "") + '</div>';
         }).join("") + '</div>';
       }
