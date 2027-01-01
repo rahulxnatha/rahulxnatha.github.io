@@ -287,11 +287,11 @@
         --header-pill-fallback: #17181b;
       }
       #app-container > header::before { content: none; display: none; }
-      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form,#settings-menu) {
+      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form,#settings-menu) {
         pointer-events: auto;
       }
       #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button { pointer-events: auto; }
-      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form),
       #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
         background: var(--header-pill-fallback);
         border-radius: 999px;
@@ -300,13 +300,13 @@
       #app-container > header #portfolio-header-brand { border-radius: .75rem; }
       @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form),
           #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
             background: var(--header-pill-fill);
           }
           /* Paint blur behind each pill without changing the coordinate space of its menus. */
-          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form) { isolation: isolate; background: transparent; }
-          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form)::after {
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form) { isolation: isolate; background: transparent; }
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form)::after {
             content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
             z-index: -15; background: var(--header-pill-fill);
             -webkit-backdrop-filter: blur(18px) saturate(125%);
@@ -320,7 +320,7 @@
         }
       }
       @media (forced-colors: active) {
-        #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+        #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form),
         #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
           background: Canvas; box-shadow: inset 0 0 0 1px CanvasText;
         }
@@ -476,8 +476,12 @@
       }
       #app-container #header-nav-container #nav-dropdown-btn::before { content:none; }
       #app-container #header-nav-container #dynamic-breadcrumbs { pointer-events:none; flex:0 1 auto; min-inline-size:0; overflow:hidden; margin:0; padding:0; }
-      #portfolio-nav-chevron { position:relative; display:grid; place-items:center; flex:none; inline-size:36px; min-block-size:30px; padding-inline-start:4px; }
-      #portfolio-nav-chevron::before { content:""; position:absolute; inset-inline-start:8px; inset-block-start:50%; inline-size:1px; block-size:.8rem; transform:translateY(-50%); background:currentColor; opacity:.22; }
+      :is(#portfolio-nav-chevron,.portfolio-date-chevron) { position:relative; display:grid; place-items:center; flex:none; inline-size:36px; min-block-size:30px; padding-inline-start:4px; }
+      :is(#portfolio-nav-chevron,.portfolio-date-chevron)::before { content:""; position:absolute; inset-inline-start:8px; inset-block-start:50%; inline-size:1px; block-size:.8rem; transform:translateY(-50%); background:currentColor; opacity:.22; }
+      #portfolio-asof-pill .fa-chevron-down { color:inherit; font-size:.68rem; opacity:.75; }
+      @media (prefers-reduced-motion:no-preference) {
+        #app-container:not([data-reduced-motion="true"]) .portfolio-date-chevron i { transition:transform .3s ease; }
+      }
       @media (max-width:639.98px) {
         #app-container > header #portfolio-header-leading > #header-nav-container { padding-inline: .68rem 0; }
         #portfolio-time-trigger { min-block-size:44px; }
@@ -534,10 +538,9 @@
       .dark .portfolio-time-field input { color-scheme:dark; }
       .portfolio-time-meta { font-size:.875rem; line-height:1.5; }
       #portfolio-asof-pill {
-        display:inline-flex; flex:none; align-items:center; justify-content:center; min-block-size:40px;
-        padding:0 .8rem; border-radius:999px; border:1px solid var(--menu-edge);
-        background:var(--menu-solid); color:var(--menu-ink); font-size:.75rem; font-weight:400; white-space:nowrap;
-        pointer-events:auto;
+        position:relative; display:inline-flex; flex:none; align-items:center; justify-content:center;
+        min-block-size:40px; padding:0 .42rem 0 .72rem; border:1px solid var(--menu-edge);
+        color:var(--menu-ink); white-space:nowrap; pointer-events:auto;
       }
       #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-asof-pill,#phone-header-actions > button,#portfolio-header-actions > button),
       #app-container > header > #portfolio-search-form {
@@ -548,13 +551,24 @@
       }
       #portfolio-asof-control { position:relative; min-inline-size:0; flex:none; }
       #portfolio-asof-control[hidden], #portfolio-asof-menu[hidden], #portfolio-nav-menu-list [hidden] { display:none !important; }
-      #portfolio-asof-pill { gap:.5rem; }
-      #portfolio-asof-pill::after {
-        content:""; inline-size:.34rem; block-size:.34rem; flex:none;
-        border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor;
-        transform:translateY(-1px) rotate(45deg);
+      #app-container > header :is(#portfolio-asof-pill,#nav-dropdown-btn) { font-size:.875rem; font-weight:400; }
+      #app-container > header #portfolio-asof-pill {
+        --header-pill-fill:rgb(176 160 236 / .92);
+        --header-pill-fallback:#b0a0ec;
+        border-color:#8270c6;
+        color:#000;
       }
-      #portfolio-asof-pill[aria-expanded="true"]::after { transform:translateY(1px) rotate(225deg); }
+      .dark #app-container > header #portfolio-asof-pill {
+        --header-pill-fill:rgb(89 70 177 / .92);
+        --header-pill-fallback:#5946b1;
+        border-color:#ac99ff;
+        color:#fff;
+      }
+      @media (forced-colors:active) {
+        #app-container > header #portfolio-asof-pill { border-color:Highlight; color:CanvasText; }
+      }
+
+      #portfolio-asof-pill[aria-expanded="true"] .portfolio-date-chevron i { transform:rotate(180deg); }
       #portfolio-asof-menu {
         position:absolute; inset-block-start:calc(100% + .45rem); inset-inline-end:0;
         z-index:74; min-inline-size:max-content; padding:.25rem; border:1px solid var(--menu-edge);
@@ -567,9 +581,14 @@
       }
       #portfolio-asof-present:hover { background:var(--menu-hover); }
       #portfolio-asof-control :focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-      @supports (backdrop-filter:blur(8px)) {
-        @media (not (prefers-reduced-transparency:reduce)) and (forced-colors:none) {
-          #portfolio-asof-pill { background:var(--menu-glass); backdrop-filter:blur(10px) saturate(120%); }
+      @supports (backdrop-filter:blur(1px)) {
+        @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (forced-colors:none) {
+          #portfolio-asof-menu {
+            background-color:rgb(250 251 253 / .70);
+            -webkit-backdrop-filter:blur(20px) saturate(115%);
+            backdrop-filter:blur(20px) saturate(115%);
+          }
+          .dark #portfolio-asof-menu { background-color:rgb(20 20 20 / .62); }
         }
       }
       #app-container[data-as-of] > header #portfolio-header-leading { gap:clamp(.3rem,.85vw,.75rem); }
@@ -586,7 +605,8 @@
           min-width:0; flex:0 1 auto; max-width:calc(100% - 105px);
           opacity:1; visibility:visible; pointer-events:auto;
         }
-        #app-container[data-as-of] #portfolio-asof-pill { min-block-size:44px; padding-inline:.48rem; gap:.38rem; font-size:.72rem; }
+        #app-container[data-as-of] #portfolio-asof-pill { min-block-size:44px; padding-inline:.56rem .1rem; }
+        #app-container[data-as-of] .portfolio-date-chevron { inline-size:28px; min-block-size:44px; }
         #app-container[data-as-of] #portfolio-time-trigger { padding-inline-end:.25rem; min-inline-size:21px; }
         #app-container[data-as-of] #portfolio-nav-chevron { inline-size:28px; }
       }
@@ -1153,7 +1173,7 @@
             --portfolio-glass-lens:url("#portfolio-glass-refraction") blur(2px) saturate(125%);
             --portfolio-glass-panel-lens:url("#portfolio-glass-refraction") blur(8px) saturate(120%);
           }
-          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form)::after,
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#portfolio-asof-pill,#layout-view-pill,#portfolio-search-form)::after,
           #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button,
           #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#portfolio-phone-tab-list-toggle,#portfolio-pane-controls button,#portfolio-pane-grip,#portfolio-mobile-pane-controls button),
           #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher > button#portfolio-phone-tab-list-toggle,
@@ -1161,7 +1181,7 @@
           #app-container #right-aside :is(#portfolio-chat-field,#portfolio-chat-send) {
             backdrop-filter:var(--portfolio-glass-lens);
           }
-          #app-container > header :is(#settings-menu,#custom-nav-menu),
+          #app-container > header :is(#settings-menu,#custom-nav-menu,#portfolio-asof-menu),
           #app-container #right-aside :is(#portfolio-phone-tab-list,#portfolio-chat-suggestions) {
             backdrop-filter:var(--portfolio-glass-panel-lens);
           }
@@ -1395,7 +1415,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.86";
+      const portfolioBuildVersion = "27.01.01.87";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1443,7 +1463,7 @@
       function getVisibleSections() {
         // Display preference only; permalink lookup does not use section order.
         const past = isPortfolioPastView();
-        const eligible = past ? new Set(portfolioPastEntries(portfolioPastCutoff).map(({tile}) => tile.id)) : null;
+        const eligible = past ? new Map(portfolioPastEntries(portfolioPastCutoff).map(({tile}) => [tile.id,tile])) : null;
         const displaySections = [...appData.sections];
         const personal = displaySections.findIndex(sec => sec.id === "sec_personal_projects");
         const extra = displaySections.findIndex(sec => sec.id === "id_pmititpn1");
@@ -1478,7 +1498,7 @@
                   if (vis === "archived" && !revealedArchives.includes(tile.id))
                     return false;
                   return true;
-                });
+                }).map(tile => eligible ? eligible.get(tile.id) : tile);
                 return newSub;
               }).filter(sub => !past || sub.tiles.length > 0);
             return newSec;
@@ -1933,7 +1953,7 @@
 
           document.getElementById("left-content-dynamic").innerHTML =
             isPortfolioPastView() && !getVisibleSections().length
-              ? '<p class="portfolio-asof-empty">No dated public tiles were completed by this date.</p>'
+              ? '<p class="portfolio-asof-empty">No dated public tiles are available for this date.</p>'
               : viewMode === "timeline"
               ? renderTimelineView()
               : renderCategorizedView();
@@ -2562,6 +2582,7 @@
       }
 
       function portfolioEntryCoversYear(date, year) {
+        if (isPortfolioPastView() && year > Number(portfolioPastCutoff.slice(0,4))) return false;
         const value = String(date || "");
         const years = Array.from(value.matchAll(/\b(?:19|20)\d{2}\b/g), m => Number(m[0]));
         if (years.includes(year)) return true;
@@ -4727,7 +4748,13 @@ updateVerifyButtonState();
           time.dateTime = portfolioPastCutoff;
           time.textContent = new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
             .format(new Date(portfolioPastCutoff+"T00:00:00Z"));
-          date.replaceChildren(time);
+          const chevron = document.createElement("span");
+          chevron.className = "portfolio-date-chevron";
+          chevron.setAttribute("aria-hidden","true");
+          const glyph = document.createElement("i");
+          glyph.className = "fa-solid fa-chevron-down";
+          chevron.append(glyph);
+          date.replaceChildren(time,chevron);
           date.setAttribute("aria-label","Portfolio as of " + time.textContent + ". Open time options");
           date.title = date.getAttribute("aria-label");
         }
@@ -4792,39 +4819,70 @@ updateVerifyButtonState();
         return portfolioTimeISO(d.getFullYear(),d.getMonth()+1,d.getDate());
       }
 
+      function portfolioTimeDateBounds(value) {
+        const part = String(value ?? "").trim().toLowerCase();
+        let year, month, day, match;
+        if ((match = /^((?:19|20)\d{2})-(\d{2})-(\d{2})$/.exec(part))) [,year,month,day] = match;
+        else if ((match = /^(\d{1,2})\/((?:19|20)\d{2})$/.exec(part))) [,month,year] = match;
+        else if ((match = /^([a-z]+)\.?\s+((?:19|20)\d{2})$/.exec(part))) {
+          year = match[2];
+          month = portfolioTimeMonthNames.findIndex(n => n === match[1] || n.slice(0,3) === match[1]) + 1;
+        } else if (/^(?:19|20)\d{2}$/.test(part)) {
+          return {start:part+"-01-01",end:part+"-12-31",label:part};
+        } else return null;
+        year = Number(year); month = Number(month);
+        if (!year || month < 1 || month > 12) return null;
+        const last = new Date(Date.UTC(year,month,0)).getUTCDate();
+        const exact = day !== undefined;
+        day = exact ? Number(day) : last;
+        if (day < 1 || day > last) return null;
+        const start = portfolioTimeISO(year,month,exact ? day : 1);
+        const end = portfolioTimeISO(year,month,day);
+        const label = new Intl.DateTimeFormat("en",{year:"numeric",month:"short",...(exact ? {day:"numeric"} : {}),timeZone:"UTC"})
+          .format(new Date(start+"T00:00:00Z"));
+        return {start,end,label};
+      }
+
       function portfolioTimePeriodEnd(value) {
-        const parts = String(value ?? "").trim().toLowerCase().replace(/\s+\([^()]*\)$/,"")
-          .split(/\s*(?:–|—|\bto\b)\s*|\s+-\s+/);
-        if (parts.length > 2) return "";
-        const endpoint = (part) => {
-          let year, month, day, m;
-          if ((m = /^((?:19|20)\d{2})-(\d{2})-(\d{2})$/.exec(part))) [,year,month,day] = m;
-          else if ((m = /^(\d{1,2})\/((?:19|20)\d{2})$/.exec(part))) [,month,year] = m;
-          else if ((m = /^([a-z]+)\.?\s+((?:19|20)\d{2})$/.exec(part))) {
-            year = m[2];
-            month = portfolioTimeMonthNames.findIndex(n => n === m[1] || n.slice(0,3) === m[1]) + 1;
-          } else if (/^(?:19|20)\d{2}$/.test(part)) {
-            year = part; month = 12; day = 31;
-          } else return "";
-          year = Number(year); month = Number(month);
-          if (!year || month < 1 || month > 12) return "";
-          const maxDay = new Date(Date.UTC(year,month,0)).getUTCDate();
-          day = day === undefined ? maxDay : Number(day);
-          if (day < 1 || day > maxDay) return "";
-          return portfolioTimeISO(year,month,day);
+        return portfolioTimeDateBounds(value)?.end || "";
+      }
+
+      function portfolioTimeTileView(tile, cutoff) {
+        const date = String(tile.date ?? "").trim().replace(/\s+\([^()]*\)$/,"");
+        const parts = date.split(/\s*(?:–|—|\bto\b)\s*|\s+-\s+/i);
+        if (parts.length > 2) return null;
+        const first = portfolioTimeDateBounds(parts[0]);
+        if (!first) return null;
+        if (parts.length === 1) return first.end <= cutoff ? {tile,end:first.end} : null;
+        const isOpen = /^(present|ongoing|current|now|today)$/i.test(parts[1].trim());
+        const final = isOpen ? null : portfolioTimeDateBounds(parts[1]);
+        if ((!isOpen && !final) || (final && first.start > final.end) || first.start > cutoff) return null;
+        if (final && final.end <= cutoff) return {tile,end:final.end};
+        // Do not project the final job title, results or media backward without dated evidence.
+        const employer = searchPlainText(tile.employer);
+        return {
+          end:cutoff,
+          tile:{
+            ...tile, date:first.label + " – Present",
+            heading:employer ? escapePortfolioChat(employer) : "Entry in progress",
+            subtitle:"",role:"",baseSubject:"",specialisation:"",
+            description:"In progress on the selected date.",
+            tabText:"Present refers to the date in the header.",
+            score:"",maxScore:"",mediaLinks:[],relatedTiles:[],
+            banner:"", bgImage:""
+          }
         };
-        const start = endpoint(parts[0]), end = endpoint(parts[parts.length-1]);
-        return start && end && end >= start ? end : "";
       }
 
       function portfolioPastEntries(cutoff) {
         if (portfolioPastCache?.data === appData && portfolioPastCache.cutoff === cutoff) return portfolioPastCache.entries;
         const publicEntry = item => !item.visibility || item.visibility === "visible";
         const entries = (appData?.sections || []).filter(publicEntry).flatMap(sec =>
-          sec.subsections.filter(publicEntry).flatMap(sub => sub.tiles.filter(publicEntry).map(tile => ({
-            tile, section: sec.name, end: portfolioTimePeriodEnd(tile.date)
-          })))
-        ).filter(item => item.end && item.end <= cutoff).sort((a,b) => b.end.localeCompare(a.end));
+          sec.subsections.filter(publicEntry).flatMap(sub => sub.tiles.filter(publicEntry).flatMap(tile => {
+            const entry = portfolioTimeTileView(tile,cutoff);
+            return entry ? [{...entry,section:sec.name}] : [];
+          }))
+        ).sort((a,b) => b.end.localeCompare(a.end));
         portfolioPastCache = {data:appData,cutoff,entries};
         return entries;
       }
@@ -4909,7 +4967,7 @@ updateVerifyButtonState();
             date.max = portfolioPastToday(-1);
             date.value = portfolioPastChosenDate || date.max;
             label.append(el("span","Select a date"),date);
-            const hint = el("p","Shows dated public entries completed by the selected day. Month-only and year-only dates count at the end of that period. Undated and ongoing entries are left out.","portfolio-time-meta");
+            const hint = el("p","Shows dated public entries that had already started. If a date range was still underway, its end is shown as Present. Undated entries stay out.","portfolio-time-meta");
             hint.id = "portfolio-time-date-hint";
             date.setAttribute("aria-describedby",hint.id);
             const go = el("button","See portfolio","portfolio-time-action");
