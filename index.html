@@ -860,6 +860,41 @@
       @media (width > 639.98px) {
         #portfolio-search-form > #portfolio-search-exit { display: none; }
       }
+      #portfolio-search-slot { display:none; }
+      #portfolio-search-summary { overflow-wrap:anywhere; }
+      #portfolio-search-results:has(#portfolio-search-destination > form) #portfolio-search-summary { margin-block-end:.3rem; }
+      #portfolio-search-help { color:var(--p-muted); margin:.4rem 0 1.35rem; }
+      @media (min-width:768px) {
+        #app-container > header { --portfolio-search-max:min(440px, 32vw); }
+        #app-container > header > :is(#portfolio-search-slot,#portfolio-search-form) { grid-column:2; grid-row:1; }
+        #app-container > header > #portfolio-search-slot {
+          display:block; width:100%; height:0; min-width:0; pointer-events:none;
+        }
+        #app-container > header > #portfolio-search-form {
+          min-width:0; justify-self:center;
+          width:min(100%, var(--portfolio-search-max), var(--portfolio-search-width, 200px));
+        }
+        #app-container > header > #portfolio-search-form:has(#portfolio-search-input:focus):not([data-location="results"]),
+        #app-container #portfolio-search-form[data-location="results"]:has(#portfolio-search-input:focus) {
+          animation:none !important; transform:none;
+        }
+        #app-container:not([data-reduced-motion="true"]) > header > #portfolio-search-form { transition:width 155ms ease-out; }
+      }
+      @media (min-width:768px) and (max-width:1120px) {
+        #app-container > header { grid-template-columns:minmax(0,1fr) minmax(200px,30%) auto; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        #app-container > header > #portfolio-search-form { transition:none !important; }
+      }
+      #app-container #portfolio-search-form[data-location="results"] {
+        align-items:flex-start; width:100%; min-width:0; margin:.85rem 0 .45rem;
+        padding:.44rem .45rem .44rem .78rem; border-radius:1.1rem; z-index:2;
+      }
+      #portfolio-search-form[data-location="results"] > i { margin-top:.53rem; }
+      #app-container #portfolio-search-form textarea {
+        display:block; resize:none; line-height:1.45; min-height:2rem;
+        max-height:10rem; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap;
+      }
     </style>
   </head>
 
@@ -1057,7 +1092,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.64";
+      const portfolioBuildVersion = "27.01.01.65";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1819,9 +1854,10 @@
                             <span class="portfolio-hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
                         </button>
                     </div>
+                    <span id="portfolio-search-slot" aria-hidden="true"></span>
                     <form id="portfolio-search-form" role="search" aria-label="Search the portfolio" onsubmit="submitPortfolioSearch(event)" onclick="if(!event.target.closest('button,#portfolio-search-suggestions'))document.getElementById('portfolio-search-input')?.focus({preventScroll:true})" onfocusout="if(!this.contains(event.relatedTarget))closePortfolioSuggestions()">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
+                        <input id="portfolio-search-input" type="search" maxlength="180" autocomplete="off" placeholder="Search portfolio…" aria-label="Search portfolio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portfolio-search-suggestions" oninput="handleSearch(this.value,event.isComposing)" oncompositionend="handleSearch(this.value)" onfocus="openPortfolioSuggestions()" onkeydown="handlePortfolioSuggestionKey(event)">
                         <button type="button" id="portfolio-search-clear" hidden aria-label="Clear search" onclick="clearPortfolioSearch(true)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         <button type="button" id="portfolio-search-mic" aria-label="Search by voice" aria-pressed="false" title="Search by voice using your browser" onclick="togglePortfolioVoiceSearch()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
                         <button type="button" id="portfolio-search-exit" aria-label="Exit search" title="Exit search" onclick="togglePhoneSearch(false)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -2150,7 +2186,7 @@
           heroHTML +
           `<div id="left-content-dynamic" class="text-left w-full"></div>` +
           footerHTML +
-          `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-tiles"></div></section>`
+          `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-destination"></div><p id="portfolio-search-help" hidden>Try a skill, project name, or employer.</p><div id="portfolio-search-tiles"></div></section>`
         );
       }
 
@@ -3880,6 +3916,15 @@ updateVerifyButtonState();
         armPortfolioPhonePill(header);
         syncPortfolioHeaderHeight();
         window.addEventListener("resize", syncPortfolioHeaderHeight);
+        window.addEventListener("resize", () => {
+          const input = document.getElementById("portfolio-search-input");
+          if (input?.value.trim() && document.getElementById("left-content")?.dataset.searchActive === "true") {
+            const query = input.value.trim();
+            const found = rankPortfolioResults(query, portfolioSearchIndex || []);
+            layoutPortfolioSearch({animate:false, sentenceWithoutMatches: !found.length && (query.split(/\s+/).length >= 4 || /[?!.]$/.test(query))});
+            updatePortfolioSearchSummary(found.length, Math.min(36, found.length));
+          } else layoutPortfolioSearch({animate:false});
+        }, {passive:true});
         const compact = matchMedia("(max-width: 639.98px)");
         compact.addEventListener("change", () => {
           revealPortfolioPhonePill();
@@ -4917,14 +4962,14 @@ updateVerifyButtonState();
         portfolioSuggestionIndex = -1;
         list?.querySelector('[aria-selected="true"]')?.setAttribute("aria-selected", "false");
         if (list) list.hidden = true;
-        input?.setAttribute("aria-expanded", "false");
+        if (input?.tagName === "INPUT") input.setAttribute("aria-expanded", "false");
         input?.removeAttribute("aria-activedescendant");
       }
 
       function openPortfolioSuggestions() {
         const input = document.getElementById("portfolio-search-input");
         const list = document.getElementById("portfolio-search-suggestions");
-        if (!input || !list || !input.value.trim() || !portfolioSuggestions.length) return;
+        if (input?.tagName !== "INPUT" || !list || !input.value.trim() || !portfolioSuggestions.length) return;
         list.hidden = false;
         input.setAttribute("aria-expanded", "true");
       }
@@ -4952,11 +4997,16 @@ updateVerifyButtonState();
           option.addEventListener("click", () => selectPortfolioSuggestion(item));
           return option;
         }));
-        if (document.activeElement?.id === "portfolio-search-input") openPortfolioSuggestions();
+        if (document.activeElement?.id === "portfolio-search-input" && document.activeElement.tagName !== "TEXTAREA") openPortfolioSuggestions();
       }
 
       function handlePortfolioSuggestionKey(event) {
-        if (event.isComposing) return;
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.target.tagName === "TEXTAREA") {
+          if (event.key === "Enter") { event.preventDefault(); closePortfolioSuggestions(); }
+          else if (event.key === "Escape") { event.preventDefault(); clearPortfolioSearch(true); }
+          return;
+        }
         const list = document.getElementById("portfolio-search-suggestions");
         if (!list) return;
         if (event.key === "Escape") {
@@ -4984,12 +5034,95 @@ updateVerifyButtonState();
         else closePortfolioSuggestions();
       }
 
+      let portfolioSearchMotion;
+      let portfolioSearchMeasure;
+      function layoutPortfolioSearch({reset = false, animate = true, focus = false, sentenceWithoutMatches = false} = {}) {
+        const form = document.getElementById("portfolio-search-form");
+        const slot = document.getElementById("portfolio-search-slot");
+        const destination = document.getElementById("portfolio-search-destination");
+        let input = document.getElementById("portfolio-search-input");
+        if (!form || !slot || !destination || !input) return;
+        const pane = destination.closest("#left-content");
+        const desktop = matchMedia("(min-width:768px)").matches;
+        const inside = form.dataset.location === "results";
+        const movingFocus = form.contains(document.activeElement) || focus;
+        const measure = portfolioSearchMeasure ||= document.createElement("span");
+        let required = 200;
+        if (desktop && input.value && !reset && !inside) {
+          const style = getComputedStyle(input);
+          measure.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;white-space:pre;inset:0 auto auto 0;";
+          measure.style.font = style.font;
+          measure.style.letterSpacing = style.letterSpacing;
+          measure.textContent = input.value;
+          document.body.append(measure);
+          required = Math.ceil(measure.getBoundingClientRect().width + 121);
+          measure.remove();
+        }
+        const capacity = Math.min(slot.clientWidth, 440, innerWidth * .32);
+        const expand = !reset && desktop && !!input.value.trim() && (inside || sentenceWithoutMatches || required > capacity + 1);
+        if (expand === inside) {
+          if (!inside) form.style.setProperty("--portfolio-search-width", Math.max(200, required) + "px");
+          if (inside) fitPortfolioSearchText(input);
+          return;
+        }
+        const from = form.getBoundingClientRect();
+        portfolioSearchMotion?.cancel();
+        closePortfolioSuggestions();
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const next = document.createElement(expand ? "textarea" : "input");
+        for (const attr of input.attributes) {
+          if (!["style","type","role","rows","aria-autocomplete","aria-controls","aria-expanded","aria-activedescendant","onfocus"].includes(attr.name)) next.setAttribute(attr.name, attr.value);
+        }
+        if (expand) {
+          next.rows = 1;
+          next.setAttribute("enterkeyhint", "search");
+          form.dataset.location = "results";
+          destination.append(form);
+          pane?.scrollTo({top:0,behavior:"instant"});
+        } else {
+          next.type = "search";
+          next.setAttribute("role", "combobox");
+          next.setAttribute("aria-autocomplete", "list");
+          next.setAttribute("aria-controls", "portfolio-search-suggestions");
+          next.setAttribute("aria-expanded", "false");
+          next.setAttribute("onfocus", "openPortfolioSuggestions()");
+          delete form.dataset.location;
+          form.style.setProperty("--portfolio-search-width", (reset ? 200 : Math.max(200, required)) + "px");
+          slot.after(form);
+        }
+        next.value = input.value;
+        input.replaceWith(next);
+        if (expand) fitPortfolioSearchText(next);
+        if (movingFocus && (desktop || !isPortfolioCompactHeader() || form.offsetWidth)) {
+          next.focus({preventScroll:true});
+          if (start !== null && end !== null) next.setSelectionRange(start, end);
+        }
+        const to = form.getBoundingClientRect();
+        if (animate && from.width && to.width && form.animate &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+          document.getElementById("app-container")?.dataset.reducedMotion !== "true") {
+          portfolioSearchMotion = form.animate([
+            {transformOrigin:"top left",transform:"translate(" + (from.left-to.left) + "px," + (from.top-to.top) + "px) scaleX(" + (from.width/to.width) + ")"},
+            {transformOrigin:"top left",transform:"none"}
+          ], {duration:230,easing:"cubic-bezier(.2,.75,.3,1)"});
+        }
+      }
+
+      function fitPortfolioSearchText(input) {
+        const scroll = input.scrollTop;
+        input.style.height = "auto";
+        input.style.height = input.scrollHeight + "px";
+        input.scrollTop = scroll;
+      }
+
       function clearPortfolioSearch(focusInput = false, restoreScroll = true) {
         const input = document.getElementById("portfolio-search-input");
         const results = document.getElementById("portfolio-search-results");
         const pane = document.getElementById("left-content");
         const clear = document.getElementById("portfolio-search-clear");
         if (!input || !results || !pane) return;
+        layoutPortfolioSearch({reset:true,focus:focusInput});
         if (portfolioSpeech) {
           const speech = portfolioSpeech;
           portfolioSpeech = null;
@@ -5001,7 +5134,8 @@ updateVerifyButtonState();
           setPortfolioVoiceStatus("");
         }
         const wasActive = pane.dataset.searchActive === "true";
-        input.value = "";
+        const activeInput = document.getElementById("portfolio-search-input");
+        activeInput.value = "";
         portfolioSuggestions = [];
         closePortfolioSuggestions();
         results.hidden = true;
@@ -5009,10 +5143,10 @@ updateVerifyButtonState();
         delete pane.dataset.searchActive;
         portfolioSearchIndex = null;
         if (wasActive && restoreScroll) pane.scrollTo({ top: portfolioSearchScroll, behavior: "instant" });
-        if (focusInput) input.focus();
+        if (focusInput) activeInput.focus({preventScroll:true});
       }
 
-      function handleSearch(value) {
+      function handleSearch(value, composing = false) {
         const input = document.getElementById("portfolio-search-input");
         const pane = document.getElementById("left-content");
         const results = document.getElementById("portfolio-search-results");
@@ -5035,12 +5169,11 @@ updateVerifyButtonState();
         results.hidden = false;
         pane.dataset.searchActive = "true";
         const found = rankPortfolioResults(query, portfolioSearchIndex || []);
+        const sentenceWithoutMatches = !found.length && (query.split(/\s+/).length >= 4 || /[?!.]$/.test(query));
+        if (!composing) layoutPortfolioSearch({sentenceWithoutMatches});
         renderPortfolioSuggestions(found);
         const shown = found.slice(0, 36);
-        summary.textContent = !found.length
-          ? "No matches for “" + query + "”. Try a skill, project name, or employer."
-          : (found.length > shown.length ? "Showing " + shown.length + " of " : "") + found.length
-            + (found.length === 1 ? " match" : " matches") + " for “" + query + "”.";
+        updatePortfolioSearchSummary(found.length, shown.length);
         const cards = shown.map(item => {
           const button = document.createElement("button");
           button.type = "button";
@@ -5064,6 +5197,17 @@ updateVerifyButtonState();
         });
         tiles.replaceChildren(...cards);
         pane.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function updatePortfolioSearchSummary(count, shown) {
+        const summary = document.getElementById("portfolio-search-summary");
+        const help = document.getElementById("portfolio-search-help");
+        if (!summary || !help) return;
+        const editingInResults = document.getElementById("portfolio-search-form")?.dataset.location === "results";
+        summary.textContent = !count
+          ? editingInResults ? "No matches for" : "No matches."
+          : (count > shown ? "Showing " + shown + " of " : "") + count + (count === 1 ? " match." : " matches.");
+        help.hidden = !!count;
       }
 
       function setupPortfolioVoiceSearch() {
@@ -5110,11 +5254,12 @@ updateVerifyButtonState();
           setPortfolioVoiceStatus("Listening for a search phrase.");
         };
         speech.onresult = event => {
-          if (portfolioSpeech !== speech || !input.isConnected) return;
+          const activeInput = document.getElementById("portfolio-search-input");
+          if (portfolioSpeech !== speech || !activeInput) return;
           const transcript = event.results[event.resultIndex]?.[0]?.transcript?.trim();
           if (transcript) {
-            input.value = transcript.slice(0, input.maxLength);
-            handleSearch(input.value);
+            activeInput.value = transcript.slice(0, activeInput.maxLength);
+            handleSearch(activeInput.value);
             setPortfolioVoiceStatus("Search results updated.");
           }
         };
