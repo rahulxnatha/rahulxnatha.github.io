@@ -267,6 +267,9 @@
         background:transparent; border-color:transparent; box-shadow:none;
         -webkit-backdrop-filter:none; backdrop-filter:none;
       }
+      html #app-container #right-aside[data-tab-picker="compact"] > .portfolio-pane-tabs > #portfolio-tab-switcher:has(#scrollable-tabs:empty) {
+        width:var(--portfolio-max-picker-trigger-size,350px); min-width:0; max-width:none;
+      }
       #app-container #right-aside[data-tab-picker="compact"] #portfolio-tab-switcher > #scrollable-tabs {
         position:absolute; inset-inline-start:0; inline-size:var(--portfolio-max-picker-strip-size,200px);
         visibility:hidden; pointer-events:none;
@@ -2009,7 +2012,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.132";
+      const portfolioBuildVersion = "27.01.01.133";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
