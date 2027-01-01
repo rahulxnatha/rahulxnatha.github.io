@@ -1561,6 +1561,19 @@
           forced-color-adjust:none; background:CanvasText;
         }
       }
+      /* Draw separators in the existing gaps; the group dot is its own separator. */
+      #app-container #right-aside #scrollable-tabs > div + div::after {
+        content:""; position:absolute; pointer-events:none; z-index:-2;
+        inset-inline-start:-.25rem; inset-block-start:50%;
+        inline-size:1px; block-size:14px; transform:translateY(-50%);
+        background:var(--menu-edge,#8886); opacity:.8;
+      }
+      @media (max-width:767.98px) {
+        #app-container #right-aside #scrollable-tabs > div + div::after { inset-inline-start:-.1875rem; }
+      }
+      @media (forced-colors:active) {
+        #app-container #right-aside #scrollable-tabs > div + div::after { background:CanvasText; }
+      }
       /* Share the header switch's motion while keeping the strip's original glass. */
       #app-container #right-aside #scrollable-tabs { isolation:isolate; }
       #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div { position:relative; isolation:auto; z-index:auto; font-weight:400; }
@@ -1904,7 +1917,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.118";
+      const portfolioBuildVersion = "27.01.01.119";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
