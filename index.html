@@ -372,6 +372,48 @@
       #app-container #right-aside #portfolio-chat-messages {
         padding-block-start: calc(1rem + var(--portfolio-tabs-underlap));
       }
+      /* A single glass pill for horizontal tabs and their vertical-list control. */
+      #app-container #right-aside #portfolio-tab-switcher {
+        display: flex; align-items: center; align-self: center; flex: 0 1 auto;
+        min-inline-size: 0; max-inline-size: 100%; height: 44px;
+        border-radius: 999px; border: 1px solid var(--menu-edge, #8885);
+        background: var(--portfolio-tab-solid); box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 8px #0001;
+      }
+      #app-container #right-aside #portfolio-tab-switcher > #scrollable-tabs {
+        min-inline-size: 0; flex: 0 1 auto; padding-inline: .2rem; align-items: center;
+      }
+      #app-container #right-aside #portfolio-tab-switcher > #scrollable-tabs:empty { display: none; }
+      #app-container #right-aside #portfolio-tab-switcher:has(#scrollable-tabs:empty) > .portfolio-tab-switcher-divider { display: none; }
+      #app-container #right-aside .portfolio-tab-switcher-divider {
+        flex: 0 0 1px; height: 1rem; margin-inline: .12rem;
+        background: var(--menu-edge, #8886); pointer-events: none;
+      }
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher :is(#scrollable-tabs > div,#portfolio-phone-tab-list-toggle) {
+        background: transparent; box-shadow: none; border-color: transparent;
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+      }
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+        background: var(--menu-selected, #8883);
+      }
+      #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
+        min-height: 38px; margin-block-end: 0; padding-block: .25rem;
+      }
+      #app-container #right-aside #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle {
+        flex-basis: 42px; width: 42px;
+      }
+      #app-container #right-aside.aps-min #portfolio-tab-switcher,
+      #app-container #right-aside.aps-closed #portfolio-tab-switcher { display: none; }
+      @media (max-width: 767.98px) {
+        #app-container #right-aside #portfolio-mobile-pane-controls { margin-inline-start: auto; }
+      }
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+          #app-container #right-aside #portfolio-tab-switcher {
+            background: var(--portfolio-tab-glass);
+            -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
+          }
+        }
+      }
       /* Extend only the main scrollport behind the header; its top padding scrolls away. */
       #app-container:has(> header) {
         --portfolio-header-overlap: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
@@ -541,7 +583,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.44";
+      const portfolioBuildVersion = "27.01.01.45";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1440,10 +1482,13 @@
                         <!-- Sticky Tab Bar with Pinned Elements -->
                         <div class="portfolio-pane-tabs flex items-center w-full px-2 py-2 gap-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 relative text-left h-14">
                             <div id="pinned-chat-tab" class="flex-shrink-0 z-20 h-full flex items-end bg-slate-100 dark:bg-slate-900"></div>
-                            <div id="scrollable-tabs" class="flex items-end overflow-x-auto no-scrollbar gap-1.5 flex-1 scroll-smooth text-left h-full relative z-10 px-1" style="mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);"></div>
-                            <button type="button" id="portfolio-phone-tab-list-toggle" aria-controls="portfolio-phone-tab-list" aria-expanded="false" aria-label="Show open tabs" title="Show open tabs" onclick="togglePortfolioPhoneTabList()">
-                              <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                            </button>
+                            <div id="portfolio-tab-switcher" role="group" aria-label="Tabs and tab list">
+                                <div id="scrollable-tabs" class="flex items-end overflow-x-auto no-scrollbar gap-1.5 flex-1 scroll-smooth text-left h-full relative z-10 px-1" style="mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);"></div>
+                                <span class="portfolio-tab-switcher-divider" aria-hidden="true"></span>
+                                <button type="button" id="portfolio-phone-tab-list-toggle" aria-controls="portfolio-phone-tab-list" aria-expanded="false" aria-label="Show open tabs" title="Show open tabs" onclick="togglePortfolioPhoneTabList()">
+                                  <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
                             <div id="pinned-add-tab" class="flex-shrink-0 z-20 h-full flex items-center pl-1 bg-slate-100 dark:bg-slate-900"></div>
                             <div id="portfolio-mobile-pane-controls" role="group" aria-label="Phone right pane controls">
                                 <button type="button" id="portfolio-mobile-pane-fold" aria-controls="aside-body-wrapper" aria-expanded="true" aria-label="Fold right pane" title="Fold right pane" onclick="togglePortfolioPaneFold()">
