@@ -414,6 +414,22 @@
       @media (max-width:767.98px), (hover:none) {
         #app-container #portfolio-phone-tab-list { --portfolio-tab-trailing-width:44px; }
       }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-shell { position:relative; min-inline-size:0; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-count { visibility:hidden; }
+      #app-container #portfolio-phone-tab-list button.portfolio-close-group {
+        position:absolute; inset-block-start:0; inset-inline-end:.12rem;
+        min-block-size:44px; inline-size:var(--portfolio-tab-trailing-width); padding:0;
+        display:grid; place-items:center; border-radius:999px; color:inherit;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-close-group > * { grid-area:1 / 1; }
+      #app-container #portfolio-phone-tab-list .portfolio-group-close-count { font-size:.72rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-group-close-x { visibility:hidden; }
+      #app-container #portfolio-phone-tab-list .portfolio-close-group:is([data-armed],:focus-visible) .portfolio-group-close-count { visibility:hidden; }
+      #app-container #portfolio-phone-tab-list .portfolio-close-group:is([data-armed],:focus-visible) .portfolio-group-close-x { visibility:visible; }
+      @media (min-width:768px) and (hover:hover) and (pointer:fine) {
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group-shell:has(> details > summary:hover, > .portfolio-close-group:hover) .portfolio-group-close-count { visibility:hidden; }
+        #app-container #portfolio-phone-tab-list .portfolio-vertical-group-shell:has(> details > summary:hover, > .portfolio-close-group:hover) .portfolio-group-close-x { visibility:visible; }
+      }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
         min-inline-size: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1639,7 +1655,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.95";
+      const portfolioBuildVersion = "27.01.01.96";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3155,13 +3171,17 @@
           const name = escapePortfolioChat(searchPlainText(group.name));
           const count = group.rows.length;
           const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
-          return `<details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
+          return `<div class="portfolio-vertical-group-shell"><details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}" ${open ? "open" : ""}>
             <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
               <svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
               <span class="portfolio-vertical-group-title">${name}</span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
             </summary>
             <div class="portfolio-vertical-group-tabs">${group.rows.join("")}</div>
-          </details>`;
+          </details>
+          <button type="button" class="portfolio-close-group" data-close-tab-group="${escapePortfolioChat(key)}" data-close-group-name="${name}" aria-label="Close ${name} group">
+            <span class="portfolio-group-close-count" aria-hidden="true">${count}</span>
+            <svg class="portfolio-group-close-x" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button></div>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
         syncPortfolioVerticalTabCopies(list);
         list.querySelectorAll("details[data-vertical-tab-group]").forEach(details => {
@@ -3170,6 +3190,26 @@
             if (details.open) { cancelPortfolioPhoneTabPress(); stopPortfolioPhoneTabTitleReveal(); }
           });
         });
+      }
+
+      function closePortfolioTabGroup(key) {
+        const list=document.getElementById("portfolio-phone-tab-list");
+        const ids=new Set(portfolioOpenTabEntries(openTabs).filter(entry=>entry.key===key).map(entry=>entry.id));
+        if (!ids.size) return;
+        openTabs=openTabs.filter(id=>!ids.has(id));
+        if (!openTabs.includes("chatbot")) openTabs.unshift("chatbot");
+        if (ids.has(activeAsideTab)) activeAsideTab=openTabs[openTabs.length-1] || "chatbot";
+        portfolioOpenGroups.delete(key);
+        portfolioVerticalGroupExpanded.delete(key);
+        previewTabId=null;
+        updateAsideUI();
+        updateTileHighlights();
+        revealActivePortfolioTab(activeAsideTab);
+        syncStateToURL();
+        if (list && !list.hidden) {
+          (list.querySelector("summary[data-current-group],summary") ||
+            visiblePortfolioTabListControls(list,"button")[0])?.focus({preventScroll:true});
+        }
       }
 
       function visiblePortfolioTabListControls(list, selector) {
@@ -3419,6 +3459,20 @@
       document.addEventListener("click", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const groupClose=event.target.closest?.("button[data-close-tab-group]");
+        list.querySelectorAll("[data-close-tab-group][data-armed]").forEach(button=>{
+          if (button!==groupClose) {
+            delete button.dataset.armed;
+            button.setAttribute("aria-label","Close " + button.dataset.closeGroupName + " group");
+          }
+        });
+        if (groupClose && list.contains(groupClose)) {
+          if (event.detail!==0 && (isPortfolioPaneMobile() || !matchMedia("(hover:hover) and (pointer:fine)").matches) && !groupClose.hasAttribute("data-armed")) {
+            groupClose.dataset.armed="true";
+            groupClose.setAttribute("aria-label","Confirm closing " + groupClose.dataset.closeGroupName + " group");
+          } else closePortfolioTabGroup(groupClose.dataset.closeTabGroup);
+          return;
+        }
         const close = event.target.closest?.("button[data-phone-pane-tab-close]");
         if (close && list.contains(close)) {
           const tab = resolvePortfolioTab(close.dataset.phonePaneTabClose);
