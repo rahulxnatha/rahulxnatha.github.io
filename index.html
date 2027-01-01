@@ -1984,7 +1984,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.123";
+      const portfolioBuildVersion = "27.01.01.124";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4619,7 +4619,7 @@
               if (preview) { hasDocumentPreview = true; return preview; }
               if (/^https:\/\/images\.credly\.com\//i.test(trimmed)) {
                 const safeTitle=escapePortfolioChat(searchPlainText(getEffectiveHeading(tile)));
-                return `<figure class="mb-4"><img src="${escapePortfolioChat(trimmed)}" alt="${safeTitle} digital badge" class="w-36 h-auto" loading="lazy"><figcaption class="text-sm mt-2">Digital badge. No PDF attached.</figcaption></figure>`;
+                return `<figure class="mb-4"><img src="${escapePortfolioChat(trimmed)}" alt="${safeTitle} digital badge" class="w-36 h-auto" loading="lazy"><figcaption class="text-sm mt-2">Digital badge.</figcaption></figure>`;
               }
             }
 
