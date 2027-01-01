@@ -262,6 +262,56 @@
         #app-container #portfolio-phone-tab-list-toggle { flex-basis: 36px; width: 36px; height: 36px; }
         #app-container #right-aside:is(.aps-min,.aps-closed) #portfolio-phone-tab-list-toggle { display: none; }
       }
+      /* The header owns layout and focus, but paints only the separate controls. */
+      #app-container > header {
+        background: transparent; border-color: transparent; box-shadow: none;
+        -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none;
+        --header-pill-fill: rgb(248 249 252 / .80);
+        --header-pill-fallback: #f8f9fc;
+      }
+      html.dark #app-container > header {
+        --header-pill-fill: rgb(23 24 27 / .75);
+        --header-pill-fallback: #17181b;
+      }
+      #app-container > header::before { display: none; }
+      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form,#settings-menu) {
+        pointer-events: auto;
+      }
+      #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button { pointer-events: auto; }
+      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+      #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
+        background: var(--header-pill-fallback);
+        border-radius: 999px;
+        box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 8px #0001;
+      }
+      #app-container > header #portfolio-header-brand { border-radius: .75rem; }
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+          #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
+            background: var(--header-pill-fill);
+          }
+          /* Paint blur behind each pill without changing the coordinate space of its menus. */
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form) { isolation: isolate; background: transparent; }
+          #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form)::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            z-index: -15; background: var(--header-pill-fill);
+            -webkit-backdrop-filter: blur(18px) saturate(125%);
+            backdrop-filter: blur(18px) saturate(125%);
+          }
+          #app-container > header #portfolio-header-brand { position: relative; }
+          #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
+            -webkit-backdrop-filter: blur(18px) saturate(125%);
+            backdrop-filter: blur(18px) saturate(125%);
+          }
+        }
+      }
+      @media (forced-colors: active) {
+        #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form),
+        #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
+          background: Canvas; box-shadow: inset 0 0 0 1px CanvasText;
+        }
+      }
       /* Extend only the main scrollport behind the header; its top padding scrolls away. */
       #app-container:has(> header) {
         --portfolio-header-overlap: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
@@ -431,7 +481,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.42";
+      const portfolioBuildVersion = "27.01.01.43";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
