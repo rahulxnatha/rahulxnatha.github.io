@@ -157,7 +157,14 @@
           height: calc(100% - var(--portfolio-header-actual, 58px));
         }
       }
-      #app-container #portfolio-chat-composer { position: relative; flex-shrink: 0; }
+      #app-container #right-aside #chat-window {
+        display: flex; flex: 1 1 0%; flex-direction: column;
+        min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+      }
+      #app-container #right-aside #portfolio-chat-messages { flex: 1 0 auto; min-width: 0; }
+      #app-container #right-aside #chat-window > #portfolio-chat-composer {
+        position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto;
+      }
       #app-container #right-aside #aside-content #portfolio-chat-composer {
         background: transparent;
         border: 0;
@@ -494,7 +501,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.39";
+      const portfolioBuildVersion = "27.01.01.40";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2510,9 +2517,15 @@
         const keepChatFocus = document.activeElement === previousInput;
         const cursor = previousInput?.selectionStart;
         if (effectiveActiveTab === "chatbot") {
+          const previousWindow = contentContainer.querySelector("#chat-window");
+          const previousScrollTop = previousWindow?.scrollTop || 0;
+          const wasAtEnd = !previousWindow ||
+            previousWindow.scrollHeight - previousWindow.clientHeight - previousScrollTop <= 6;
           contentContainer.innerHTML = renderChatbotHTML();
           const field = contentContainer.querySelector("#chat-input");
           resizePortfolioChatDraft(field);
+          const chatWindow = contentContainer.querySelector("#chat-window");
+          if (chatWindow) chatWindow.scrollTop = wasAtEnd ? chatWindow.scrollHeight : previousScrollTop;
           if (keepChatFocus && field) {
             field.focus({ preventScroll: true });
             field.setSelectionRange(cursor ?? field.value.length, cursor ?? field.value.length);
@@ -2565,7 +2578,8 @@
 
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
-                    <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
+                    <div id="chat-window">
+                      <div id="portfolio-chat-messages" class="p-4">${msgs}</div>
                     <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 w-full">
                         <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
@@ -2589,6 +2603,7 @@
                               `<button type="button" onpointerdown="event.preventDefault()" onclick="usePortfolioChatSuggestion(${index})" class="flex items-center gap-2.5"><span class="flex-1">${escapePortfolioChat(question)}</span><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 opacity-70"><path d="m6 6 12 12m0-8v8h-8"/></svg></button>`
                             ).join("")}
                           </div>
+                    </div>
                     </div>
                 </div>
             `;
