@@ -312,6 +312,66 @@
           background: Canvas; box-shadow: inset 0 0 0 1px CanvasText;
         }
       }
+      /* Keep one tab row for layout, but draw only individual glass controls. */
+      #app-container #right-aside {
+        --portfolio-tabs-underlap: 3.5rem;
+        --portfolio-tab-glass: rgb(248 249 252 / .75);
+        --portfolio-tab-active: rgb(255 255 255 / .94);
+        --portfolio-tab-solid: #eef1f5;
+        --portfolio-tab-active-solid: #fff;
+      }
+      html.dark #app-container #right-aside {
+        --portfolio-tab-glass: rgb(29 30 34 / .73);
+        --portfolio-tab-active: rgb(54 57 64 / .92);
+        --portfolio-tab-solid: #24252a;
+        --portfolio-tab-active-solid: #363940;
+      }
+      @media (max-width: 767.98px) {
+        #app-container #right-aside:is(.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed) {
+          --portfolio-tabs-underlap: var(--phone-pane-tabs, 52px);
+        }
+      }
+      #app-container #right-aside:is(.aps-min,.aps-closed,.mobile-pane-shape-folded,.mobile-pane-closed),
+      html[data-chat-typing] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
+        --portfolio-tabs-underlap: 0px;
+      }
+      #app-container #right-aside > .portfolio-pane-tabs {
+        z-index: 22; pointer-events: none; background: transparent; border-color: transparent;
+        box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+      }
+      #app-container #right-aside > .portfolio-pane-tabs > :is(#pinned-chat-tab,#pinned-add-tab,#scrollable-tabs) {
+        background: transparent;
+      }
+      #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#pinned-add-tab > button,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+        pointer-events: auto; border-radius: 999px;
+        background: var(--portfolio-tab-solid); color: var(--menu-ink, inherit);
+        border-color: var(--menu-edge, #8885); box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 7px #0002;
+      }
+      #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+        background: var(--portfolio-tab-active-solid); font-weight: 650;
+      }
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#pinned-add-tab > button,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+            background: var(--portfolio-tab-glass);
+            -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
+          }
+          #app-container #right-aside .portfolio-pane-tabs :is([data-current-tab="true"],#portfolio-phone-tab-list-toggle[aria-expanded="true"]) {
+            background: var(--portfolio-tab-active);
+          }
+        }
+      }
+      #app-container #right-aside > #aside-body-wrapper {
+        position: relative; z-index: 0; margin-block-start: calc(-1 * var(--portfolio-tabs-underlap));
+      }
+      #app-container #right-aside #aside-content:not(:has(#chat-window)) {
+        padding-block-start: var(--portfolio-tabs-underlap);
+        scroll-padding-block-start: var(--portfolio-tabs-underlap);
+      }
+      #app-container #right-aside #chat-window { scroll-padding-block-start: var(--portfolio-tabs-underlap); }
+      #app-container #right-aside #portfolio-chat-messages {
+        padding-block-start: calc(1rem + var(--portfolio-tabs-underlap));
+      }
       /* Extend only the main scrollport behind the header; its top padding scrolls away. */
       #app-container:has(> header) {
         --portfolio-header-overlap: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
@@ -481,7 +541,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.43";
+      const portfolioBuildVersion = "27.01.01.44";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2340,13 +2400,13 @@
           if (tabId === "chatbot") {
             if (isActive)
               document.getElementById("min-title-text").innerText = `Chat`;
-            chatTabHtml = `<div id="tab-btn-chatbot" onclick="openTab('chatbot')" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
+            chatTabHtml = `<div id="tab-btn-chatbot" onclick="openTab('chatbot')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
                                 <i class="fa-solid fa-robot"></i> <span class="text-sm">Chat</span>
                             </div>`;
           } else if (tabId.startsWith("newtab_")) {
             if (isActive)
               document.getElementById("min-title-text").innerText = `New Tab`;
-            exploreTabsHtml += `<div id="tab-btn-${tabId}" onclick="openTab('${tabId}')" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
+            exploreTabsHtml += `<div id="tab-btn-${tabId}" onclick="openTab('${tabId}')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
                                 <i class="fa-solid fa-layer-group text-xs"></i> <span class="text-sm">Explore</span>
                                 <button onclick="closeTab(event, '${tabId}')" class="ml-2 w-5 h-5 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 hover:text-red-500 transition-colors"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>`;
@@ -2357,7 +2417,7 @@
             if (isActive)
               document.getElementById("min-title-text").innerText =
                 effectiveHeading;
-            exploreTabsHtml += `<div id="tab-btn-${tile.id}" onclick="openTab('${tile.id}')" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
+            exploreTabsHtml += `<div id="tab-btn-${tile.id}" onclick="openTab('${tile.id}')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap group text-left ${activeClasses}">
                                 <i class="fa-solid ${tile.icon} text-xs"></i> <span class="text-sm truncate max-w-[120px]">${effectiveHeading}</span>
                                 <button onclick="closeTab(event, '${tile.id}')" class="ml-2 w-5 h-5 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 hover:text-red-500 transition-colors"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>`;
