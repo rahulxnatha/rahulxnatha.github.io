@@ -879,7 +879,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.59";
+      const portfolioBuildVersion = "27.01.01.60";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2732,8 +2732,8 @@
       // ==========================================
       // 5. ASIDE CONTENT HTML GENERATORS
       // ==========================================
-      function renderChatbotHTML() {
-        const msgs = chatHistory
+      function renderPortfolioChatMessages() {
+        return chatHistory
           .map(
             (msg) => `
                 <div class="mb-4 flex ${msg.sender === "user" ? "justify-end" : "justify-start"} chat-bubble w-full">
@@ -2744,11 +2744,13 @@
             `,
           )
           .join("");
+      }
 
+      function renderChatbotHTML() {
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div id="chat-window">
-                      <div id="portfolio-chat-messages" class="p-4">${msgs}</div>
+                      <div id="portfolio-chat-messages" class="p-4">${renderPortfolioChatMessages()}</div>
                     <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 w-full">
                         <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
@@ -2765,7 +2767,7 @@
                                 onclick="togglePortfolioChatVoice()"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
                               <span id="portfolio-chat-voice-status" class="sr-only" role="status">${escapePortfolioChat(portfolioChatVoiceStatus)}</span>
                             </div>
-                            <button type="submit" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+                            <button type="submit" onpointerdown="preservePortfolioChatFocus(event)" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                         </form>
                           <div id="portfolio-chat-suggestions" role="group" aria-label="Suggested questions">
                             ${portfolioChatSuggestions.map((question, index) =>
@@ -5238,50 +5240,51 @@ updateVerifyButtonState();
         if (!event.repeat) event.currentTarget.form?.requestSubmit();
       }
 
+      function preservePortfolioChatFocus(event) {
+        const input = event.currentTarget.form?.querySelector("#chat-input");
+        // Keep the pointer from moving focus to Send; keyboard activation still works.
+        if (event.isPrimary && event.button === 0 && input && document.activeElement === input) {
+          event.preventDefault();
+        }
+      }
+
       function handleChatSubmit(e) {
         e.preventDefault();
-        const input = document.getElementById("chat-input");
+        const input = e.currentTarget.querySelector("#chat-input");
         const text = input?.value.trim();
         if (!text) return;
         stopPortfolioChatVoice();
-        portfolioChatDraft = "";
         input.value = "";
-        sendQuickMessage(text, true);
+        updatePortfolioChatDraft(input);
+        sendQuickMessage(text);
       }
 
-      function sendQuickMessage(text, isCustom = false) {
-        chatHistory.push({ sender: "user", text: text });
-        updateAsideUI();
-        setTimeout(() => {
-          const cw = document.getElementById("chat-window");
-          if (cw) cw.scrollTop = cw.scrollHeight;
-        }, 50);
+      function syncPortfolioChatMessages(forceEnd = false) {
+        const messages = document.getElementById("portfolio-chat-messages");
+        const chatWindow = document.getElementById("chat-window");
+        if (!messages || !chatWindow) return;
+        const wasAtEnd = chatWindow.scrollHeight - chatWindow.clientHeight - chatWindow.scrollTop <= 8;
+        // Update the transcript without ever detaching the focused composer.
+        messages.innerHTML = renderPortfolioChatMessages();
+        if (forceEnd || wasAtEnd) chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: "instant" });
+      }
 
-        const typingId = "typing_" + Date.now();
+      let portfolioChatReplySequence = 0;
+      function sendQuickMessage(text) {
+        const typingId = "typing_" + ++portfolioChatReplySequence;
+        chatHistory.push({ sender: "user", text });
         chatHistory.push({
           sender: "bot",
           text: '<i class="fa-solid fa-ellipsis fa-fade text-slate-400 text-lg"></i>',
           id: typingId,
         });
-        updateAsideUI();
-        setTimeout(() => {
-          const cw = document.getElementById("chat-window");
-          if (cw) cw.scrollTop = cw.scrollHeight;
-        }, 50);
+        syncPortfolioChatMessages(true);
 
-        setTimeout(
-          () => {
-            chatHistory = chatHistory.filter((msg) => msg.id !== typingId);
-            const response = generateBotResponse(text);
-            chatHistory.push({ sender: "bot", text: response });
-            updateAsideUI();
-            setTimeout(() => {
-              const cw = document.getElementById("chat-window");
-              if (cw) cw.scrollTop = cw.scrollHeight;
-            }, 50);
-          },
-          600 + Math.random() * 500,
-        );
+        setTimeout(() => {
+          chatHistory = chatHistory.filter(msg => msg.id !== typingId);
+          chatHistory.push({ sender: "bot", text: generateBotResponse(text) });
+          syncPortfolioChatMessages();
+        }, 600 + Math.random() * 500);
       }
 
       function scrollToNavTarget(targetId, keepDropdown = false) {
