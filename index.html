@@ -490,7 +490,9 @@
       #portfolio-time-dialog::backdrop { background:#10162548; backdrop-filter:blur(5px); }
       .portfolio-time-head { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 1rem; border-bottom:1px solid #a1a7b450; background:inherit; }
       .portfolio-time-head h2 { font-size:1.15rem; font-weight:700; overflow-wrap:anywhere; }
-      .portfolio-time-action { border-radius:999px; min-height:44px; padding:.5rem .85rem; background:#8795b32b; font-weight:600; text-align:start; }
+      :root { --portfolio-shared-tile-radius:14px; }
+      html #app-container #left-content { --portfolio-tile-radius:var(--portfolio-shared-tile-radius); }
+      .portfolio-time-action { border-radius:var(--portfolio-shared-tile-radius); min-height:44px; padding:.5rem .85rem; background:#8795b32b; font-weight:600; text-align:start; }
       .portfolio-time-body { display:grid; gap:.75rem; padding:1rem; }
       .portfolio-time-detail { display:block; margin-top:.12rem; font-size:.78rem; font-weight:400; opacity:.84; }
       @supports (backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px)) {
@@ -522,7 +524,24 @@
           }
         }
       }
-      #portfolio-time-dialog button:focus-visible, #portfolio-time-trigger:focus-visible { outline:2px solid #4078cf; outline-offset:2px; }
+      #portfolio-time-dialog :is(button,input):focus-visible, #portfolio-time-trigger:focus-visible { outline:2px solid #4078cf; outline-offset:2px; }
+      .portfolio-time-stage { overflow-x:clip; }
+      .portfolio-time-form { display:grid; gap:.9rem; min-inline-size:0; }
+      .portfolio-time-field { display:grid; gap:.35rem; }
+      .portfolio-time-field input { min-inline-size:0; inline-size:100%; min-block-size:44px; padding:.55rem .75rem;
+        border:1px solid rgb(128 139 157 / .62); border-radius:var(--portfolio-shared-tile-radius);
+        background:rgb(128 139 157 / .12); color:inherit; color-scheme:light; }
+      .dark .portfolio-time-field input { color-scheme:dark; }
+      .portfolio-time-meta { font-size:.875rem; line-height:1.5; }
+      #portfolio-time-dialog[data-time-mode="history"] { inline-size:min(65rem,calc(100vw - 1.5rem)); }
+      #portfolio-time-dialog[data-time-mode="history"]::backdrop { background:#eef1f7; }
+      .dark #portfolio-time-dialog[data-time-mode="history"]::backdrop { background:#12151c; }
+      #portfolio-time-dialog[data-time-mode="history"] .portfolio-time-body { padding:clamp(1rem,3vw,2rem); }
+      .portfolio-time-history-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:.85rem; }
+      .portfolio-time-entry { min-inline-size:0; padding:1rem; border-radius:var(--portfolio-shared-tile-radius);
+        border:1px solid rgb(130 145 171 / .45); background:rgb(127 127 127 / .10); overflow-wrap:anywhere; }
+      .portfolio-time-entry h3 { margin-block:.25rem .5rem; font-size:1.125rem; font-weight:500; }
+      .portfolio-time-entry p + p { margin-block-start:.5rem; }
       #settings-menu .portfolio-inline-settings-heading {
         display:flex; align-items:center; justify-content:space-between; gap:.6rem;
       }
@@ -792,6 +811,14 @@
         box-sizing:border-box; display:flex; align-items:center; gap:.45rem; min-width:0;
         height:var(--sk-pill-height); background:var(--sk-control); border:1px solid var(--sk-edge);
         border-radius:999px; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+      }
+      @supports (backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px)) {
+        @media (not (prefers-reduced-transparency:reduce)) and (forced-colors:none) {
+          #loader-wrapper .portfolio-skeleton-header :is(.portfolio-skeleton-control,.portfolio-skeleton-actions > span) {
+            -webkit-backdrop-filter:blur(12px) saturate(125%);
+            backdrop-filter:blur(12px) saturate(125%);
+          }
+        }
       }
       #loader-wrapper .portfolio-skeleton-selector { flex:0 1 8.3rem; padding-inline:.55rem; }
       .portfolio-skeleton-clock { width:.82rem; height:.82rem; flex:none; border-radius:50%; }
@@ -1308,7 +1335,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.81";
+      const portfolioBuildVersion = "27.01.01.83";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4578,13 +4605,60 @@ updateVerifyButtonState();
           });
       });
 
+      let portfolioPastChosenDate = "";
+      const portfolioTimeMonthNames = "january february march april may june july august september october november december".split(" ");
+
+      function portfolioTimeISO(year,month,day) {
+        return String(year).padStart(4,"0") + "-" + String(month).padStart(2,"0") + "-" + String(day).padStart(2,"0");
+      }
+
+      function portfolioPastToday(offset = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return portfolioTimeISO(d.getFullYear(),d.getMonth()+1,d.getDate());
+      }
+
+      function portfolioTimePeriodEnd(value) {
+        const parts = String(value ?? "").trim().toLowerCase().replace(/\s+\([^()]*\)$/,"")
+          .split(/\s*(?:–|—|\bto\b)\s*|\s+-\s+/);
+        if (parts.length > 2) return "";
+        const endpoint = (part) => {
+          let year, month, day, m;
+          if ((m = /^((?:19|20)\d{2})-(\d{2})-(\d{2})$/.exec(part))) [,year,month,day] = m;
+          else if ((m = /^(\d{1,2})\/((?:19|20)\d{2})$/.exec(part))) [,month,year] = m;
+          else if ((m = /^([a-z]+)\.?\s+((?:19|20)\d{2})$/.exec(part))) {
+            year = m[2];
+            month = portfolioTimeMonthNames.findIndex(n => n === m[1] || n.slice(0,3) === m[1]) + 1;
+          } else if (/^(?:19|20)\d{2}$/.test(part)) {
+            year = part; month = 12; day = 31;
+          } else return "";
+          year = Number(year); month = Number(month);
+          if (!year || month < 1 || month > 12) return "";
+          const maxDay = new Date(Date.UTC(year,month,0)).getUTCDate();
+          day = day === undefined ? maxDay : Number(day);
+          if (day < 1 || day > maxDay) return "";
+          return portfolioTimeISO(year,month,day);
+        };
+        const start = endpoint(parts[0]), end = endpoint(parts[parts.length-1]);
+        return start && end && end >= start ? end : "";
+      }
+
+      function portfolioPastEntries(cutoff) {
+        const publicEntry = item => !item.visibility || item.visibility === "visible";
+        return (appData?.sections || []).filter(publicEntry).flatMap(sec =>
+          sec.subsections.filter(publicEntry).flatMap(sub => sub.tiles.filter(publicEntry).map(tile => ({
+            tile, section: sec.name, end: portfolioTimePeriodEnd(tile.date)
+          })))
+        ).filter(item => item.end && item.end <= cutoff).sort((a,b) => b.end.localeCompare(a.end));
+      }
+
       function openPortfolioTimePicker() {
         if (document.getElementById("portfolio-time-dialog") || typeof HTMLDialogElement === "undefined") return;
         const restoreId = isNavMenuOpen ? "nav-dropdown-btn" : "portfolio-time-trigger";
-        if (isNavMenuOpen) toggleNavMenu(null, false);
+        if (isNavMenuOpen) toggleNavMenu(null,false);
         const dialog = document.createElement("dialog");
         dialog.id = "portfolio-time-dialog";
-        dialog.setAttribute("aria-labelledby", "portfolio-time-title");
+        dialog.setAttribute("aria-labelledby","portfolio-time-title");
         const el = (tag, value, name) => {
           const node = document.createElement(tag);
           if (typeof value === "string") node.textContent = value;
@@ -4592,46 +4666,121 @@ updateVerifyButtonState();
           return node;
         };
         const action = (label, callback, detail = "") => {
-          const button = el("button", label, "portfolio-time-action");
+          const button = el("button",label,"portfolio-time-action");
           button.type = "button";
-          if (detail) button.append(el("small", detail, "portfolio-time-detail"));
-          button.addEventListener("click", callback);
+          if (detail) button.append(el("small",detail,"portfolio-time-detail"));
+          button.addEventListener("click",callback);
           return button;
         };
-        function show(mode = "picker") {
-          const head = el("div", null, "portfolio-time-head");
-          const title = el("h2", { picker:"Time Travel", past:"Past", future:"Future" }[mode]);
+        let transitioning = false;
+        const ease = "cubic-bezier(.22,.65,.26,1)";
+        const animate = (node, from, to, duration) => {
+          const animation = node.animate([
+            {transform:"translateX(" + from + "%)",opacity:from === 0 ? 1 : 0},
+            {transform:"translateX(" + to + "%)",opacity:to === 0 ? 1 : 0}
+          ],{duration,easing:ease,fill:"both"});
+          return animation;
+        };
+        async function move(mode, direction=1) {
+          if (!dialog.open || transitioning) return;
+          const previous = dialog.querySelector(".portfolio-time-body");
+          if (shouldReduceLayoutMotion() || !previous?.animate) {
+            if (mode === "today") dialog.close();
+            else show(mode);
+            return;
+          }
+          transitioning = true;
+          try {
+            previous.inert = true;
+            const out = animate(previous,0,-direction*100,180);
+            await out.finished.catch(() => {});
+            if (!dialog.open) return;
+            show(mode);
+            out.cancel();
+            const body = dialog.querySelector(".portfolio-time-body");
+            const incoming = animate(body,direction*100,0,250);
+            await incoming.finished.catch(() => {});
+            incoming.cancel();
+            if (mode === "today" && dialog.open) dialog.close();
+          } finally { transitioning = false; }
+        }
+        function show(mode="picker") {
+          dialog.dataset.timeMode = mode;
+          const head = el("div",null,"portfolio-time-head");
+          const title = el("h2",{picker:"Time Travel",past:"Choose a past date",future:"Future",today:"Today",history:"Portfolio through this date"}[mode]);
           title.id = "portfolio-time-title";
           title.tabIndex = -1;
-          head.append(title, action(mode === "picker" ? "Close" : "Back to picker", () => {
-            if (mode === "picker") dialog.close();
-            else show();
-          }));
-          const body = el("div", null, "portfolio-time-body");
+          head.append(title);
+          if (mode === "history") head.append(action("Today", () => move("today",-1)));
+          else if (mode === "picker") head.append(action("Close", () => dialog.close()));
+          else if (mode !== "today") head.append(action("Back", () => move("picker",-1)));
+          const stage = el("div",null,"portfolio-time-stage");
+          const body = el("div",null,"portfolio-time-body");
+          stage.append(body);
           if (mode === "picker") {
             body.append(
-              action("Past", () => show("past"), "Browse published portfolio snapshots"),
-              action("Today", () => dialog.close(), "Return to the current portfolio"),
-              action("Future 🔒", () => show("future"), "Private vision board"),
+              action("Past",() => move("past"),"Choose a date to see earlier entries"),
+              action("Today",() => move("today"),"Return to the current portfolio"),
+              action("Future 🔒",() => move("future"),"Private vision board")
             );
-          } else {
-            body.append(el("p", mode === "past"
-              ? "The public archive isn't connected yet."
-              : "The vision board is private. Access-code entry isn't available yet."));
-            body.append(action("Back to Today", () => dialog.close()));
-          }
-          dialog.replaceChildren(head, body);
+          } else if (mode === "past") {
+            const form = el("form",null,"portfolio-time-form");
+            const label = el("label",null,"portfolio-time-field");
+            const date = el("input");
+            date.type = "date";
+            date.required = true;
+            date.min = "1900-01-01";
+            date.max = portfolioPastToday(-1);
+            date.value = portfolioPastChosenDate || date.max;
+            label.append(el("span","Select a date"),date);
+            const hint = el("p","Shows dated public entries completed by the selected day. Month-only and year-only dates count at the end of that period. Undated and ongoing entries are left out.","portfolio-time-meta");
+            hint.id = "portfolio-time-date-hint";
+            date.setAttribute("aria-describedby",hint.id);
+            const go = el("button","See portfolio","portfolio-time-action");
+            go.type = "submit";
+            form.append(label,hint,go);
+            form.addEventListener("submit",event => {
+              event.preventDefault();
+              const chosen = date.value;
+              if (!chosen || portfolioTimePeriodEnd(chosen) !== chosen || chosen > date.max || chosen < date.min) return;
+              portfolioPastChosenDate = chosen;
+              move("history");
+            });
+            body.append(form);
+          } else if (mode === "history") {
+            const cutoff = portfolioPastChosenDate;
+            const entries = portfolioPastEntries(cutoff);
+            const dateLabel = new Intl.DateTimeFormat(undefined,{dateStyle:"long",timeZone:"UTC"}).format(new Date(cutoff+"T00:00:00Z"));
+            body.append(
+              el("p",dateLabel + " · " + entries.length + (entries.length === 1 ? " entry" : " entries"),"portfolio-time-meta"),
+              action("Change date",() => move("past",-1))
+            );
+            if (!entries.length) body.append(el("p","No dated public entries are completed by this date."));
+            const grid = el("div",null,"portfolio-time-history-grid");
+            for (const {tile,section} of entries) {
+              const card = el("article",null,"portfolio-time-entry");
+              card.append(el("p",searchPlainText(section),"portfolio-time-meta"),
+                el("h3",searchPlainText(getEffectiveHeading(tile))),
+                el("p",searchPlainText(tile.date),"portfolio-time-meta"));
+              grid.append(card);
+            }
+            if (entries.length) body.append(grid);
+          } else if (mode === "future") {
+            body.append(el("p","The vision board is private. Access-code entry isn’t available yet."),
+              action("Back to Today",() => move("today",-1)));
+          } else body.append(el("p","Returning to the current portfolio…"));
+          dialog.replaceChildren(head,stage);
           dialog.scrollTop = 0;
-          if (dialog.open) title.focus({ preventScroll: true });
+          if (dialog.open) title.focus({preventScroll:true});
         }
-        dialog.addEventListener("close", () => {
+        dialog.addEventListener("close",() => {
           dialog.remove();
-          requestAnimationFrame(() => document.getElementById(restoreId)?.focus({ preventScroll: true }));
-        }, { once: true });
+          requestAnimationFrame(() => document.getElementById(restoreId)?.focus({preventScroll:true}));
+        },{once:true});
         show();
         document.body.append(dialog);
         dialog.showModal();
-        dialog.querySelector("h2").focus({ preventScroll: true });
+        dialog.querySelector("h2").focus({preventScroll:true});
       }
 
       function toggleNavMenu(e, forceState) {
