@@ -1484,10 +1484,31 @@
           #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div > i { display:none; }
         }
       }
+      #app-container #scrollable-tabs > .portfolio-strip-group-marker {
+        flex:0 0 6px; inline-size:6px; block-size:6px; align-self:center;
+        margin-inline:3px 0; border-radius:50%;
+        background:hsl(var(--portfolio-group-hue,219) 70% 39%);
+      }
+      html.dark #app-container #scrollable-tabs > .portfolio-strip-group-marker {
+        background:hsl(var(--portfolio-group-hue,219) 78% 72%);
+      }
+      @media (forced-colors:active) {
+        #app-container #scrollable-tabs > .portfolio-strip-group-marker {
+          forced-color-adjust:none; background:CanvasText;
+        }
+      }
+      /* Share the header switch's motion while keeping the strip's original glass. */
+      #app-container #right-aside #scrollable-tabs { isolation:isolate; }
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div { position:relative; isolation:auto; z-index:auto; font-weight:400; }
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"] { background:transparent; }
+      #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
+        position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:999px;
+        background:var(--menu-selected,#8883);
+      }
       /* Inset the visual selection, not the usable pointer target. */
       @media (min-width:768px) {
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div {
-          position:relative; isolation:isolate; --portfolio-tab-outer-size:var(--desktop-pane-control-size,40px);
+          position:relative; --portfolio-tab-outer-size:var(--desktop-pane-control-size,40px);
         }
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > span {
           font-size:var(--portfolio-pill-label-size); font-weight:400; line-height:20px;
@@ -1495,8 +1516,8 @@
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"] {
           background:transparent;
         }
-        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div::before {
-          content:""; position:absolute; inset:50% 0 auto;
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
+          inset:50% 0 auto;
           height:calc(var(--portfolio-tab-outer-size) - 8px); transform:translateY(-50%);
           border-radius:999px; z-index:-1; pointer-events:none;
         }
@@ -1506,7 +1527,7 @@
         html.dark #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
           --portfolio-switch-glass:rgb(23 24 27 / .75);
         }
-        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
           background:var(--p-surface);
           box-shadow:inset 0 0 0 1px var(--menu-edge);
         }
@@ -1517,7 +1538,7 @@
               -webkit-backdrop-filter:blur(18px) saturate(125%);
               backdrop-filter:blur(18px) saturate(125%);
             }
-            #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+            #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
               background:linear-gradient(160deg,var(--glass-glint),var(--glass-fill) 36%,var(--glass-fill) 72%,var(--glass-glint));
               box-shadow:inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px #ffffff45, 0 3px 12px var(--glass-shadow);
               -webkit-backdrop-filter:blur(8px);
@@ -1536,13 +1557,13 @@
           #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
             backdrop-filter:url("#portfolio-glass-refraction") blur(2px) saturate(125%);
           }
-          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+          #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
             backdrop-filter:url("#portfolio-glass-refraction") blur(5px);
           }
         }
       }
       @media (min-width:768px) and (forced-colors:active) {
-        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div[data-current-tab="true"]::before {
+        #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher #scrollable-tabs > div > .portfolio-strip-selection {
           outline:1px solid Highlight; outline-offset:-1px;
         }
       }
@@ -1804,7 +1825,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.106";
+      const portfolioBuildVersion = "27.01.01.107";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3011,10 +3032,10 @@
         return [...individual,...[...buckets.values()].flatMap(group=>group.ids.map((id,i)=>({id,key:group.key,groupName:group.name,heading:i===0 ? group.name : ""})))];
       }
 
-      function portfolioTabGroupLabel(name, vertical = false) {
+      function portfolioTabGroupMarker(name, key) {
         if (!name) return "";
         const safe = escapePortfolioChat(searchPlainText(name));
-        return `<span class="portfolio-open-group-label${vertical ? ' portfolio-vertical-group-label' : ''}" title="${safe}">${safe}</span>`;
+        return `<span role="img" aria-label="Tab group: ${safe}" title="${safe}" class="portfolio-strip-group-marker" style="--portfolio-group-hue:${portfolioGroupGuideHue(key)}"></span>`;
       }
 
       function renderCategorizedView() {
@@ -3921,6 +3942,29 @@
         </button>`;
       }
 
+      function placePortfolioStripSelection(strip, before, oldTabId) {
+        const tab = strip.querySelector('div[data-current-tab="true"]');
+        if (!tab) return;
+        const selection = document.createElement("b");
+        selection.className = "portfolio-strip-selection";
+        selection.setAttribute("aria-hidden","true");
+        tab.prepend(selection);
+        if (!before || oldTabId === tab.id || ![...strip.children].some(node => node.id === oldTabId) ||
+            strip.closest('[data-tab-picker="open"]') || shouldReduceLayoutMotion() ||
+            getComputedStyle(strip).visibility !== "visible") return;
+        const after = selection.getBoundingClientRect();
+        if (!before.width || !after.width || !strip.clientWidth) return;
+        const dx = before.left - after.left;
+        if (Math.abs(dx) < .5 && Math.abs(before.width - after.width) < .5) return;
+        const reference = document.getElementById("layout-slider");
+        const motion = reference ? getComputedStyle(reference) : null;
+        selection.animate([
+          {translate: dx + "px 0", width: before.width + "px"},
+          {translate:"0px 0", width: after.width + "px"}
+        ], {duration: Math.max(0, parseFloat(motion?.transitionDuration || ".35s") * 1000) || 350,
+            easing: motion?.transitionTimingFunction || "ease-in-out"});
+      }
+
       function updateAsideUI() {
         cancelPortfolioTileFlight();
         if (!document.getElementById("right-aside")) return;
@@ -3936,8 +3980,8 @@
         let chatTabHtml = "";
         let exploreTabsHtml = "";
 
-        portfolioOpenTabEntries(effectiveOpenTabs).forEach(({id:tabId,heading}) => {
-          exploreTabsHtml += portfolioTabGroupLabel(heading);
+        portfolioOpenTabEntries(effectiveOpenTabs).forEach(({id:tabId,heading,key}) => {
+          exploreTabsHtml += portfolioTabGroupMarker(heading,key);
           const isActive = tabId === effectiveActiveTab;
           const activeClasses = isActive
             ? "bg-white dark:bg-slate-700 text-secondary dark:text-blue-400 font-normal shadow-sm border border-slate-200 dark:border-slate-600 rounded-t-xl py-2 pb-2.5 z-10 relative"
@@ -3969,7 +4013,14 @@
         });
 
         document.getElementById("pinned-chat-tab").innerHTML = chatTabHtml;
-        document.getElementById("scrollable-tabs").innerHTML = exploreTabsHtml;
+        const strip = document.getElementById("scrollable-tabs");
+        const oldSelection = strip.querySelector(".portfolio-strip-selection");
+        const oldBounds = oldSelection?.getBoundingClientRect();
+        const oldTabId = oldSelection?.parentElement?.id;
+        const scrollLeft = strip.scrollLeft;
+        strip.innerHTML = exploreTabsHtml;
+        strip.scrollTo({left:scrollLeft, behavior:"instant"});
+        placePortfolioStripSelection(strip, oldBounds, oldTabId);
         renderPortfolioPhoneTabList();
 
         const contentContainer = document.getElementById("aside-content");
