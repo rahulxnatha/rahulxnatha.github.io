@@ -1092,7 +1092,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.68";
+      const portfolioBuildVersion = "27.01.01.69";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4498,94 +4498,66 @@ updateVerifyButtonState();
         toggleCustomDropdown(event, dropdownId);
       }
 
-      function flyTile(sourceNode, targetNodeId, text, onComplete) {
-        if (!sourceNode || reduceAnimations) {
-          if (onComplete) onComplete();
+      let portfolioTileFlight = null;
+
+      function cancelPortfolioTileFlight() {
+        const flight = portfolioTileFlight;
+        if (!flight) return;
+        portfolioTileFlight = null;
+        flight.remove();
+      }
+
+      function flyTile(sourceNode, onComplete) {
+        cancelPortfolioTileFlight();
+        const paneTarget = document.getElementById("aside-content");
+        if (!sourceNode?.isConnected || !paneTarget || reduceAnimations ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          onComplete?.();
           return;
         }
         const sourceRect = sourceNode.getBoundingClientRect();
-
-        // 1. Clone the entire tile
+        const paneRect = paneTarget.getBoundingClientRect();
+        // Use one visual copy; a second heading painted accent text over the original.
         const tileClone = sourceNode.cloneNode(true);
+        tileClone.removeAttribute("id");
+        tileClone.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+        for (const handler of ["onclick","onmouseenter","onmouseleave"]) tileClone.removeAttribute(handler);
+        tileClone.inert = true;
+        tileClone.setAttribute("aria-hidden", "true");
+        tileClone.dataset.tileFlight = "true";
         tileClone.className =
           "fixed z-[9998] pointer-events-none rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl bg-white dark:bg-darkCard overflow-hidden text-left flex flex-col";
-        tileClone.style.left = sourceRect.left + "px";
-        tileClone.style.top = sourceRect.top + "px";
-        tileClone.style.width = sourceRect.width + "px";
-        tileClone.style.height = sourceRect.height + "px";
-        tileClone.style.margin = "0";
-        document.body.appendChild(tileClone);
-
-        // 2. Clone the heading separately for the tab
-        const headingNode = sourceNode.querySelector("h4");
-        let headClone = null;
-        if (headingNode) {
-          headClone = document.createElement("div");
-          headClone.innerText = text;
-          headClone.className =
-            "fixed z-[9999] pointer-events-none font-normal text-secondary truncate drop-shadow-md";
-          const hRect = headingNode.getBoundingClientRect();
-          headClone.style.left = hRect.left + "px";
-          headClone.style.top = hRect.top + "px";
-          headClone.style.width = hRect.width + "px";
-          headClone.style.fontSize =
-            window.getComputedStyle(headingNode).fontSize;
-          document.body.appendChild(headClone);
-        }
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            const duration = "0.5s";
-            const easing = "cubic-bezier(0.25, 1, 0.5, 1)";
-
-            tileClone.style.transition = `all ${duration} ${easing}`;
-            if (headClone)
-              headClone.style.transition = `all ${duration} ${easing}`;
-
-            // Move Tile to Aside Content
-            const paneTarget = document.getElementById("aside-content");
-            if (paneTarget) {
-              const paneRect = paneTarget.getBoundingClientRect();
-              tileClone.style.left = paneRect.left + "px";
-              tileClone.style.top = paneRect.top + "px";
-              tileClone.style.width = paneRect.width + "px";
-              tileClone.style.height = paneRect.height + "px";
-              tileClone.style.opacity = "1"; // Remains solid to cover the pane
-            }
-
-            // Move Heading to Tab
-            if (headClone) {
-              const targetNode = document.getElementById(targetNodeId);
-              if (targetNode) {
-                const targetRect = targetNode.getBoundingClientRect();
-                headClone.style.left = targetRect.left + "px";
-                headClone.style.top = targetRect.top + "px";
-                headClone.style.width = targetRect.width + "px";
-                headClone.style.fontSize = "14px";
-                headClone.style.opacity = "0";
-                headClone.style.transform = "scale(0.8)";
-              } else {
-                headClone.style.opacity = "0";
-                headClone.style.transform = "translateY(-20px)";
-              }
-            }
-
-            setTimeout(() => {
-              if (onComplete) onComplete();
-
-              // Very short crossfade out for the clone after it lands
-              tileClone.style.transition = "opacity 0.15s ease";
-              tileClone.style.opacity = "0";
-
-              setTimeout(() => {
-                if (document.body.contains(tileClone))
-                  document.body.removeChild(tileClone);
-                if (headClone && document.body.contains(headClone))
-                  document.body.removeChild(headClone);
-              }, 150);
-            }, 500); // Wait exactly the flight duration before showing the content
-          });
+        Object.assign(tileClone.style, {
+          left: sourceRect.left + "px", top: sourceRect.top + "px",
+          width: sourceRect.width + "px", height: sourceRect.height + "px", margin: "0"
         });
+        const heading = sourceNode.querySelector("h4");
+        const clonedHeading = tileClone.querySelector("h4");
+        if (heading && clonedHeading) {
+          const style = getComputedStyle(heading);
+          for (const property of ["color","font-size","font-weight","line-height","letter-spacing"]) {
+            clonedHeading.style.setProperty(property, style.getPropertyValue(property));
+          }
+        }
+        portfolioTileFlight = tileClone;
+        document.body.append(tileClone);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (portfolioTileFlight !== tileClone) return;
+          tileClone.style.transition = "left .5s cubic-bezier(.25,1,.5,1), top .5s cubic-bezier(.25,1,.5,1), width .5s cubic-bezier(.25,1,.5,1), height .5s cubic-bezier(.25,1,.5,1)";
+          Object.assign(tileClone.style, {
+            left: paneRect.left + "px", top: paneRect.top + "px",
+            width: paneRect.width + "px", height: paneRect.height + "px"
+          });
+          setTimeout(() => {
+            if (portfolioTileFlight !== tileClone) return;
+            onComplete?.();
+            tileClone.style.transition = "opacity .15s ease";
+            tileClone.style.opacity = "0";
+            setTimeout(() => {
+              if (portfolioTileFlight === tileClone) cancelPortfolioTileFlight();
+            }, 150);
+          }, 500);
+        }));
       }
 
       function handleTileHover(tileId, tileElement) {
@@ -4614,23 +4586,13 @@ updateVerifyButtonState();
 
           aps = "dock";
           updateAsideUI();
-
-          // Hide real content instantly so it stays invisible during flight
-          const asideContent = document.getElementById("aside-content");
-
-          if (asideContent && !reduceAnimations)
-            asideContent.style.opacity = "0";
-
-          updateAsideUI();
           updateTileHighlights();
 
-          const headingNode = tileElement.querySelector("h4");
-          if (headingNode && !reduceAnimations) {
-            flyTile(
-              tileElement,
-              `tab-btn-${tileId}`,
-              headingNode.innerText,
-              () => {
+          const asideContent = document.getElementById("aside-content");
+          if (asideContent && !reduceAnimations && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            asideContent.style.transition = "none";
+            asideContent.style.opacity = "0";
+            flyTile(tileElement, () => {
                 const currentAsideContent =
                   document.getElementById("aside-content");
                 if (currentAsideContent && previewTabId === tileId) {
@@ -4664,6 +4626,7 @@ updateVerifyButtonState();
         clearTimeout(hoverTimeoutId);
         clearTimeout(hoverFocusTimeoutId);
 
+        cancelPortfolioTileFlight();
         // Instantly restore visibility if leaving
         const asideContent = document.getElementById("aside-content");
         if (asideContent) {
@@ -4700,8 +4663,10 @@ updateVerifyButtonState();
         const wasHidden = aps === "closed" || aps === "min";
         if (!mobile && wasHidden) aps = "dock";
         previewTabId = null; // Instantly lock it in
+        cancelPortfolioTileFlight();
 
         clearTimeout(hoverTimeoutId);
+        clearTimeout(hoverCloseTimeoutId);
         clearTimeout(hoverFocusTimeoutId);
 
         const asideContent = document.getElementById("aside-content");
