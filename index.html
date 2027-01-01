@@ -1049,6 +1049,11 @@
           }
         }
       }
+      #app-container #portfolio-chat-disclaimer {
+        margin:.25rem auto 0; color:var(--p-muted,var(--menu-ink));
+        font-size:.6875rem; line-height:1.25; text-align:center; text-transform:none;
+      }
+      #admin-bot-preview-answer { overflow-wrap:anywhere; }
     </style>
   </head>
 
@@ -1246,7 +1251,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.75";
+      const portfolioBuildVersion = "27.01.01.76";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3135,7 +3140,7 @@
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
                               <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
                                 spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
-                                aria-label="Message to ${escapePortfolioChat(portfolioBotName())}" onkeydown="handleChatComposerKey(event)"
+                                aria-label="Message to ${escapePortfolioChat(portfolioBotName())}" aria-describedby="portfolio-chat-disclaimer" onkeydown="handleChatComposerKey(event)"
                                 onfocus="showPortfolioChatSuggestionsOnce(this)"
                                 oninput="updatePortfolioChatDraft(this)" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
@@ -3148,6 +3153,7 @@
                             </div>
                             <button type="submit" onpointerdown="preservePortfolioChatFocus(event)" class="bg-secondary hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors shadow-sm flex-shrink-0" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
                         </form>
+                        <p id="portfolio-chat-disclaimer">${escapePortfolioChat(portfolioBotName())} may make mistakes or misunderstand your question.</p>
                           <div id="portfolio-chat-suggestions" role="group" aria-label="Suggested questions">
                             ${portfolioChatSuggestions.map((question, index) =>
                               `<button type="button" onpointerdown="event.preventDefault()" onclick="usePortfolioChatSuggestion(${index})" class="flex items-center gap-2.5"><span class="flex-1">${escapePortfolioChat(question)}</span><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 opacity-70"><path d="m6 6 12 12m0-8v8h-8"/></svg></button>`
@@ -6334,6 +6340,46 @@ updateVerifyButtonState();
         return "";
       };
 
+      function testPortfolioBotReply(event) {
+        event.preventDefault();
+        const question = event.currentTarget.elements.question?.value.trim();
+        const result = document.getElementById("admin-bot-preview-result");
+        const answer = document.getElementById("admin-bot-preview-answer");
+        if (!question || !result || !answer || adminCurrentTab !== "bot" || !appData) return;
+        const priorMatches = portfolioChatMatches;
+        const priorArchives = revealedArchives;
+        let reply;
+        try {
+          portfolioChatMatches = [];
+          revealedArchives = [];
+          reply = generateBotResponse(question);
+        } catch {
+          reply = "Couldn’t generate a preview for that question.";
+        } finally {
+          portfolioChatMatches = priorMatches;
+          revealedArchives = priorArchives;
+        }
+        // Display formatting, but do not activate links, embedded media, or event handlers.
+        const template = document.createElement("template");
+        template.innerHTML = String(reply ?? "");
+        const allowed = new Set(["B","BR","DIV","EM","I","LI","OL","P","SPAN","STRONG","UL"]);
+        const dropped = new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH"]);
+        function clean(node) {
+          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent);
+          if (node.nodeType !== Node.ELEMENT_NODE || dropped.has(node.tagName)) return document.createDocumentFragment();
+          const link = node.tagName === "A" || node.tagName === "BUTTON";
+          const fragment = link ? document.createElement("span") :
+            allowed.has(node.tagName) ? document.createElement(node.tagName.toLowerCase()) : document.createDocumentFragment();
+          if (link) fragment.className = "underline";
+          if (node.tagName === "UL") fragment.className = "list-disc pl-5 my-2";
+          if (node.tagName === "OL") fragment.className = "list-decimal pl-5 my-2";
+          for (const child of node.childNodes) fragment.append(clean(child));
+          return fragment;
+        }
+        result.hidden = false;
+        answer.replaceChildren(...Array.from(template.content.childNodes,clean));
+      }
+
       function renderAdminRoot() {
         const ui = appData.uiText;
         const hero = appData.hero;
@@ -6390,6 +6436,21 @@ updateVerifyButtonState();
                         <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-500 to-cyan-500"></div>
                         <h3 class="text-xl font-normal mb-6 border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-500 flex items-center justify-center"><i class="fa-solid fa-brain"></i></div> Chatbot Knowledge Base (FAQs)</h3>
                         
+                        <section class="mb-6 p-5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl max-w-3xl" aria-labelledby="admin-bot-preview-title">
+                          <h4 id="admin-bot-preview-title" class="text-base font-semibold">Test a reply</h4>
+                          <p id="admin-bot-preview-help" class="mt-1 text-sm text-slate-600 dark:text-slate-300">Uses your current edits. Testing does not save anything or add to the public chat.</p>
+                          <form autocomplete="off" class="mt-4" onsubmit="testPortfolioBotReply(event)">
+                            <label for="admin-bot-preview-question" class="${adminLabelCls}">Visitor question</label>
+                            <div class="flex flex-wrap items-stretch gap-2">
+                              <input id="admin-bot-preview-question" name="question" type="text" maxlength="1200" required aria-describedby="admin-bot-preview-help" class="${adminInputCls} flex-1 min-w-0" placeholder="What experience does Rahul have?">
+                              <button type="submit" class="px-4 py-2 min-h-11 rounded-full text-sm font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">Test reply</button>
+                            </div>
+                          </form>
+                          <div id="admin-bot-preview-result" class="mt-4 max-w-2xl rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 text-sm" hidden>
+                            <p class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-300">Preview reply</p>
+                            <div id="admin-bot-preview-answer" role="status"></div>
+                          </div>
+                        </section>
                         <div class="mb-8 p-5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl space-y-4 text-left max-w-3xl">
                             <h4 class="font-bold text-slate-700 dark:text-slate-300 text-sm mb-3">Bot Personality & Defaults</h4>
                             <div>
