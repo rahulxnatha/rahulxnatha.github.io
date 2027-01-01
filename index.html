@@ -659,6 +659,48 @@
           }
         }
       }
+      @media (max-width:767.98px) {
+        #app-container:has(> header) > #main-wrapper { overflow:visible; }
+        #app-container:has(> header) > #main-wrapper > #left-content {
+          margin-block-start:calc(-1 * var(--portfolio-header-overlap));
+          max-block-size:none;
+          padding-block-start:0;
+          scroll-padding-block-start:var(--portfolio-header-overlap);
+        }
+        #app-container #left-content > #top {
+          padding-block-start:calc(2.25rem + var(--portfolio-header-overlap));
+        }
+        html:not([data-chat-keyboard]):not([data-chat-typing]) #app-container > #main-wrapper
+          > #right-aside.mobile-pane-expanded:not(.mobile-pane-shape-folded) {
+          height:100dvh;
+          padding-block-start:var(--portfolio-header-overlap);
+          box-sizing:border-box;
+          --portfolio-tabs-underlap:calc(var(--phone-pane-tabs, 52px) + var(--portfolio-header-overlap));
+        }
+        #app-container #left-content > #portfolio-search-results {
+          padding-block-start:calc(clamp(1.35rem, 4vw, 3rem) + var(--portfolio-header-overlap));
+        }
+      }
+      @media (max-width:767.98px) and (prefers-reduced-motion:no-preference) {
+        html:not([data-chat-keyboard]):not([data-chat-typing]) #app-container:not([data-reduced-motion="true"])
+          #right-aside:is(.mobile-pane-expanded,.mobile-pane-folded) {
+          transition: height 280ms var(--phone-pane-ease), padding-block-start 280ms var(--phone-pane-ease),
+            left 280ms var(--phone-pane-ease), right 280ms var(--phone-pane-ease),
+            bottom 280ms var(--phone-pane-ease), border-radius 260ms var(--phone-pane-ease),
+            border-color 200ms ease, box-shadow 200ms ease, transform 280ms var(--phone-pane-ease),
+            opacity 220ms ease, visibility 0s;
+        }
+      }
+      @media (max-width:639.98px) {
+        #app-container > #main-wrapper > #left-nav {
+          top:calc(-1 * var(--portfolio-header-overlap));
+          height:calc(100% + var(--portfolio-header-overlap));
+          max-height:none; padding-block-start:var(--portfolio-header-overlap);
+          box-sizing:border-box;
+        }
+      }
+      /* Size and the selection pill distinguish navigation items, not font weight. */
+      #app-container #custom-nav-menu #portfolio-nav-menu-list .nav-menu-item[id] { font-weight:400; }
     </style>
   </head>
 
@@ -837,7 +879,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.58";
+      const portfolioBuildVersion = "27.01.01.59";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
