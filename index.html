@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      if (new URLSearchParams(location.search).get("chatKeyboard") === "native") {
+        document.querySelector('meta[name="viewport"]').content += ", interactive-widget=resizes-content";
+        document.documentElement.dataset.chatNativeResize = "true";
+      }
+    </script>
 
   <!-- Primary Metadata -->
 <title>Rahul Natha | Mechanical Engineer | Design Automation</title>
@@ -145,6 +151,11 @@
 
     <link rel="stylesheet" href="./portfolio.css?v=20270101-phone-no-header-gap" />
     <style>
+      @media (max-width: 767.98px) {
+        html[data-chat-native-resize] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
+          height: calc(100% - var(--portfolio-header-actual, 58px));
+        }
+      }
       /* Fit expanded chat to the visible area only while typing on a phone. */
       @media (max-width: 767.98px) {
         html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
@@ -275,7 +286,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.13";
+      const portfolioBuildVersion = "27.01.01.14";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3138,6 +3149,7 @@ updateVerifyButtonState();
           rect("Overview photo", "#top img"),
           "Main pane scrollTop: " + Math.round(document.getElementById("left-content")?.scrollTop || 0) + " px",
           rect("Right pane", "#right-aside"),
+          ...(portfolioLastChatViewport ? [portfolioLastChatViewport] : []),
           "Wallpaper: " + portfolioWallpaper + "; layout: " + viewMode + "; panel: " + aps,
         ].join("\n");
       }
@@ -3284,6 +3296,16 @@ updateVerifyButtonState();
       }
 
       // Android's keyboard can shrink and pan the visual viewport without resizing the page.
+      let portfolioLastChatViewport = "";
+      function capturePortfolioChatViewport(pane, field, vv) {
+        if (document.activeElement !== field || !field || !vv) return;
+        const px = n => Math.round(n);
+        const composer = pane.querySelector("#portfolio-chat-composer");
+        portfolioLastChatViewport = "Chat input focused: layout " + px(document.documentElement.clientHeight) +
+          ", visible " + px(vv.height) + " (offset " + px(vv.offsetTop) + ")" +
+          ", pane bottom " + px(pane.getBoundingClientRect().bottom) +
+          (composer ? ", composer bottom " + px(composer.getBoundingClientRect().bottom) : "") + " CSS px";
+      }
       let portfolioChatViewportFrame = 0;
       function schedulePortfolioChatViewport() {
         if (portfolioChatViewportFrame) return;
@@ -3295,6 +3317,7 @@ updateVerifyButtonState();
           const chatExpanded = pane?.classList.contains("mobile-pane-expanded") &&
             pane.querySelector("#chat-input");
           const layoutHeight = root.clientHeight;
+          if (chatExpanded && root.dataset.chatNativeResize) capturePortfolioChatViewport(pane, chatExpanded, vv);
           const keyboard = isPortfolioPaneMobile() && chatExpanded && vv &&
             Math.abs(vv.scale - 1) < .02 && layoutHeight - vv.height > 100 &&
             (document.activeElement === chatExpanded || root.hasAttribute("data-chat-keyboard"));
