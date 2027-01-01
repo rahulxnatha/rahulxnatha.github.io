@@ -1825,7 +1825,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.107";
+      const portfolioBuildVersion = "27.01.01.108";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3474,8 +3474,9 @@
           const box = stripTab.getBoundingClientRect();
           if (!box.width || !box.height) continue;
           const outer = getComputedStyle(stripTab);
-          const inner = getComputedStyle(stripTab,"::before");
-          const useInner = !["none","normal"].includes(inner.content) && parseFloat(inner.height) > 0;
+          const indicator = stripTab.querySelector(":scope > .portfolio-strip-selection");
+          const inner = indicator ? getComputedStyle(indicator) : null;
+          const useInner = inner && parseFloat(inner.height) > 0;
           const shape = useInner ? inner : outer;
           const title = stripTab.querySelector(":scope > span");
           const glyph = stripTab.querySelector(":scope > i");
@@ -3484,7 +3485,7 @@
           const styles = {
             "--portfolio-copy-height":(useInner ? parseFloat(inner.height) : box.height) + "px",
             "--portfolio-copy-radius":shape.borderRadius,
-            "--portfolio-copy-fill":shape.background,
+            "--portfolio-copy-fill":useInner ? shape.background : "var(--menu-selected,#8883)",
             "--portfolio-copy-shadow":shape.boxShadow,
             "--portfolio-copy-filter":shape.backdropFilter || "none",
             "--portfolio-copy-outline":shape.outline,
