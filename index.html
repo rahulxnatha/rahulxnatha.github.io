@@ -236,6 +236,32 @@
           min-height: 0;
         }
       }
+      @media (max-width: 767.98px) {
+        #app-container #right-aside:is(.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed) {
+          --phone-pane-toolbar: 46px;
+          --phone-pane-tabs: 52px;
+        }
+        #app-container #right-aside #portfolio-pane-toolbar { padding: 0 .35rem; }
+        #app-container #portfolio-mobile-pane-controls { gap: .15rem; }
+        #app-container #portfolio-mobile-pane-controls button { width: 44px; height: 44px; padding: 0; }
+        #app-container #portfolio-mobile-pane-fold > span { display: none; }
+        #app-container #right-aside .portfolio-pane-tabs {
+          gap: .25rem; padding: .2rem .35rem; align-items: center;
+        }
+        #app-container #tab-btn-chatbot,
+        #app-container #scrollable-tabs > div {
+          flex: 0 0 auto; min-height: 44px; padding: .4rem .55rem; gap: .35rem; margin-bottom: 0;
+        }
+        #app-container #scrollable-tabs {
+          min-width: 0; gap: .25rem; padding-inline: 0; align-items: end;
+          -webkit-mask-image: none !important; mask-image: none !important;
+        }
+        #app-container #scrollable-tabs > div > button {
+          min-width: 24px; min-height: 24px; margin-inline-start: .1rem;
+        }
+        #app-container #pinned-add-tab { padding-inline-start: 0; }
+        #app-container #pinned-add-tab > button { width: 44px; height: 44px; }
+      }
       /* Fit expanded chat to the visible area only while typing on a phone. */
       @media (max-width: 767.98px) {
         html[data-chat-keyboard] #app-container #right-aside.mobile-pane-expanded:has(#chat-input) {
@@ -388,7 +414,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.29";
+      const portfolioBuildVersion = "27.01.01.30";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1405,7 +1431,7 @@
                             </button>
                             <div id="portfolio-pane-controls" role="group" aria-label="Right pane controls"></div>
                             <div id="portfolio-mobile-pane-controls" role="group" aria-label="Phone right pane controls">
-                                <button type="button" id="portfolio-mobile-pane-fold" aria-controls="aside-body-wrapper" aria-expanded="true" onclick="togglePortfolioPaneFold()">
+                                <button type="button" id="portfolio-mobile-pane-fold" aria-controls="aside-body-wrapper" aria-expanded="true" aria-label="Fold right pane" title="Fold right pane" onclick="togglePortfolioPaneFold()">
                                   <svg class="phone-fold-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V5h14v9M4 19h16M12 7v8m-3-3 3 3 3-3"/></svg><svg class="phone-unfold-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v8h14v-8M4 5h16M12 17V9m-3 3 3-3 3 3"/></svg><span>Fold</span>
                                 </button>
                                 <button type="button" id="portfolio-mobile-pane-close" aria-label="Close right pane" title="Close right pane" onclick="setMobilePaneState('closed',true)">
@@ -1974,6 +2000,8 @@
         if (foldButton) {
           const foldLabel = folded ? "Unfold" : "Fold";
           foldButton.setAttribute("aria-expanded", String(!folded));
+          foldButton.setAttribute("aria-label", foldLabel + " right pane");
+          foldButton.title = foldLabel + " right pane";
           if (foldButton.lastElementChild.textContent !== foldLabel) foldButton.lastElementChild.textContent = foldLabel;
         }
         document.getElementById("aside-min-view").className =
