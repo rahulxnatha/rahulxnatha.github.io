@@ -173,7 +173,7 @@
           background-color: #f2f4f7;
         }
         html.dark #app-container #right-aside .portfolio-pane-tabs { background-color: #18191b; }
-        #app-container #right-aside :is(#pinned-chat-tab,#pinned-add-tab) {
+        #app-container #right-aside :is(#pinned-chat-tab) {
           background: transparent;
         }
         @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -206,7 +206,6 @@
         #app-container #scrollable-tabs > div > button {
           min-width: 24px; min-height: 24px; margin-inline-start: .1rem;
         }
-        #app-container #pinned-add-tab { display: none; }
       }
       #app-container #portfolio-phone-tab-list[hidden] { display: none; }
       #app-container #portfolio-phone-tab-list-toggle {
@@ -349,10 +348,10 @@
         z-index: 22; pointer-events: none; background: transparent; border-color: transparent;
         box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
       }
-      #app-container #right-aside > .portfolio-pane-tabs > :is(#pinned-chat-tab,#pinned-add-tab,#scrollable-tabs) {
+      #app-container #right-aside > .portfolio-pane-tabs > :is(#pinned-chat-tab,#scrollable-tabs) {
         background: transparent;
       }
-      #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#pinned-add-tab > button,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+      #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
         pointer-events: auto; border-radius: 999px;
         background: var(--portfolio-tab-solid); color: var(--menu-ink, inherit);
         border-color: var(--menu-edge, #8885); box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 7px #0002;
@@ -362,7 +361,7 @@
       }
       @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#pinned-add-tab > button,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
+          #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#scrollable-tabs > div,#portfolio-phone-tab-list-toggle,#portfolio-mobile-pane-controls > button) {
             background: var(--portfolio-tab-glass);
             -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
           }
@@ -587,11 +586,10 @@
         #app-container #right-aside > .portfolio-pane-tabs {
           --desktop-pane-control-size:40px; container: pane-row / inline-size; align-items:center;
         }
-        #app-container #right-aside .portfolio-pane-tabs > :is(#pinned-chat-tab,#pinned-add-tab) {
+        #app-container #right-aside .portfolio-pane-tabs > :is(#pinned-chat-tab) {
           height:auto; align-items:center;
         }
-        #app-container #right-aside .portfolio-pane-tabs > #pinned-add-tab { padding-inline-start:0; }
-        #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#pinned-add-tab > button,#portfolio-pane-controls button,#portfolio-pane-grip) {
+        #app-container #right-aside .portfolio-pane-tabs :is(#tab-btn-chatbot,#portfolio-tab-switcher,#portfolio-pane-controls button,#portfolio-pane-grip) {
           box-sizing:border-box;
           height:var(--desktop-pane-control-size); min-height:var(--desktop-pane-control-size);
           flex-shrink:0; margin-block:0; padding-block:0; border-radius:999px; align-self:center;
@@ -599,7 +597,7 @@
         #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher {
           flex-shrink:1; min-inline-size:var(--desktop-pane-control-size);
         }
-        #app-container #right-aside .portfolio-pane-tabs :is(#pinned-add-tab > button,#portfolio-pane-controls button,#portfolio-pane-grip),
+        #app-container #right-aside .portfolio-pane-tabs :is(#portfolio-pane-controls button,#portfolio-pane-grip),
         #app-container #right-aside #portfolio-tab-switcher:has(#scrollable-tabs:empty) {
           width:var(--desktop-pane-control-size); min-width:var(--desktop-pane-control-size);
           max-width:var(--desktop-pane-control-size); aspect-ratio:1; padding-inline:0;
@@ -612,7 +610,6 @@
           height:36px; min-height:36px;
         }
         @container pane-row (max-width:315px) {
-          #app-container #right-aside .portfolio-pane-tabs > #pinned-add-tab { display:none; }
           #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot {
             width:var(--desktop-pane-control-size); padding-inline:0; justify-content:center;
           }
@@ -822,7 +819,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.56";
+      const portfolioBuildVersion = "27.01.01.57";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1615,7 +1612,6 @@
                                   <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                 </button>
                             </div>
-                            <div id="pinned-add-tab" class="flex-shrink-0 z-20 h-full flex items-center pl-1 bg-slate-100 dark:bg-slate-900"></div>
                             <div id="portfolio-pane-toolbar">
                                 <span id="portfolio-pane-mode" class="sr-only" aria-live="polite"></span>
                                 <button type="button" id="portfolio-pane-grip" title="Drag to move · arrow keys also work" aria-label="Move floating pane with arrow keys" hidden
@@ -2586,7 +2582,6 @@
 
         let chatTabHtml = "";
         let exploreTabsHtml = "";
-        let addTabHtml = `<button onclick="addNewTab()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors shadow-sm" title="New Tab"><i class="fa-solid fa-plus text-sm"></i></button>`;
 
         effectiveOpenTabs.forEach((tabId) => {
           const isActive = tabId === effectiveActiveTab;
@@ -2623,7 +2618,6 @@
 
         document.getElementById("pinned-chat-tab").innerHTML = chatTabHtml;
         document.getElementById("scrollable-tabs").innerHTML = exploreTabsHtml;
-        document.getElementById("pinned-add-tab").innerHTML = addTabHtml;
         renderPortfolioPhoneTabList();
 
         const contentContainer = document.getElementById("aside-content");
