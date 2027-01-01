@@ -283,8 +283,7 @@
         #app-container #scrollable-tabs > div > button {
           min-width: 24px; min-height: 24px; margin-inline-start: .1rem;
         }
-        #app-container #pinned-add-tab { padding-inline-start: 0; }
-        #app-container #pinned-add-tab > button { width: 44px; height: 44px; }
+        #app-container #pinned-add-tab { display: none; }
       }
       #app-container #portfolio-phone-tab-list-toggle,
       #app-container #portfolio-phone-tab-list { display: none; }
@@ -476,7 +475,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.31";
+      const portfolioBuildVersion = "27.01.01.32";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
