@@ -573,13 +573,31 @@
         }
       }
       @media (min-width:768px) {
-        #app-container #right-aside:is(.aps-dock,.aps-max,.aps-float) { --portfolio-tabs-underlap:0px; }
+        #app-container > #main-wrapper > #left-nav { padding-block-start:0; }
+        #app-container #left-nav #left-nav-scroll {
+          padding-block-start:calc(1.15rem + var(--portfolio-header-overlap));
+          scroll-padding-block-start:calc(.5rem + var(--portfolio-header-overlap));
+        }
+        #app-container:has(> header) > #main-wrapper > #left-content { padding-block-start:0; }
+        #app-container #left-content > #top {
+          padding-block-start:calc(clamp(2.75rem, 6vw, 5.25rem) + var(--portfolio-header-overlap));
+        }
+        #app-container #left-content > #portfolio-search-results {
+          padding-block-start:calc(clamp(1.35rem, 4vw, 3rem) + var(--portfolio-header-overlap));
+        }
+        /* Start content below the controls but let it pass behind them as it scrolls. */
+        #app-container #right-aside:is(.aps-dock,.aps-max,.aps-float) {
+          --portfolio-tabs-underlap:3.5rem;
+        }
+        #app-container #right-aside:is(.aps-dock,.aps-max):not(.pane-immersive):not(:fullscreen) {
+          --portfolio-tabs-underlap:calc(3.5rem + var(--portfolio-header-overlap));
+        }
         #app-container > #main-wrapper > #left-nav,
         #app-container #right-aside.aps-dock {
           margin-block-start:calc(-1 * var(--portfolio-header-overlap));
-          padding-block-start:var(--portfolio-header-overlap);
           box-sizing:border-box;
         }
+        #app-container #right-aside.aps-dock { padding-block-start:var(--portfolio-header-overlap); }
         #app-container #right-aside.aps-max:not(.pane-immersive):not(:fullscreen) {
           top:0; padding-block-start:var(--portfolio-header-overlap);
         }
@@ -819,7 +837,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.57";
+      const portfolioBuildVersion = "27.01.01.58";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
