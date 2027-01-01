@@ -1696,6 +1696,54 @@
           }
         }
       }
+      #app-container > header #portfolio-workspace-trigger {
+        display:inline-grid; place-items:center; flex:none; padding:0; pointer-events:auto;
+        inline-size:var(--portfolio-header-action-size); block-size:var(--portfolio-header-action-size);
+        border:1px solid var(--menu-edge); border-radius:50%; color:var(--menu-ink);
+        background:var(--header-pill-fallback); box-shadow:inset 0 1px 0 var(--menu-highlight),0 2px 8px #0001;
+      }
+      #app-container > header #portfolio-workspace-trigger svg { width:19px; height:19px; }
+      #app-container > header #portfolio-workspace-presets {
+        position:absolute; inset-block-start:calc(100% + .35rem);
+        inset-inline-start:var(--workspace-menu-left,.55rem); z-index:71;
+        width:max-content; max-width:calc(100vw - 1rem);
+        display:flex; gap:.35rem; align-items:center; padding:0; pointer-events:auto;
+      }
+      #app-container > header #portfolio-workspace-presets[hidden] { display:none; }
+      #app-container > header #portfolio-workspace-presets button {
+        min-height:var(--portfolio-header-action-size); padding-inline:clamp(.55rem,2.4vw,.85rem);
+        border:1px solid var(--menu-edge); border-radius:999px; white-space:nowrap;
+        color:var(--menu-ink); font-size:var(--portfolio-pill-label-size); font-weight:400;
+        background:var(--header-pill-fallback); box-shadow:inset 0 1px 0 var(--menu-highlight),0 2px 8px #0001;
+      }
+      #app-container > header #portfolio-workspace-presets button[hidden] { display:none; }
+      #app-container > header :is(#portfolio-workspace-trigger[data-current],#portfolio-workspace-presets button[aria-pressed="true"]) {
+        border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor,0 2px 8px #0001;
+      }
+      #app-container > header :is(#portfolio-workspace-trigger,#portfolio-workspace-presets button):focus-visible {
+        outline:2px solid currentColor; outline-offset:2px;
+      }
+      @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+        @supports (backdrop-filter:blur(1px)) {
+          #app-container > header :is(#portfolio-workspace-trigger,#portfolio-workspace-presets button) {
+            background:var(--header-pill-fill); backdrop-filter:var(--portfolio-glass-lens,blur(12px) saturate(125%));
+          }
+        }
+      }
+      @media (min-width:640px) {
+        #app-container:not([data-as-of]) > header #portfolio-header-leading { column-gap:clamp(.35rem,.8vw,.75rem); }
+      }
+      @media (max-width:639.98px) {
+        #app-container:not([data-as-of]) > header #portfolio-header-leading {
+          display:flex; justify-content:start; gap:.33rem;
+        }
+
+        #app-container:not([data-as-of]) > header[data-phone-brand="nav"] #portfolio-header-brand,
+        #app-container:not([data-as-of]) > header:not([data-phone-brand="nav"]) #portfolio-header-leading > #header-nav-container { display:none; }
+        #app-container[data-as-of] > header #portfolio-header-leading > #header-nav-container {
+          max-width:calc(100% - 149px);
+        }
+      }
       /* Wide glass surfaces use a small blur, with refraction reserved for controls. */
       @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
         @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
@@ -1836,6 +1884,8 @@
         try { localStorage.setItem(key, value); } catch {}
       }
 
+      let portfolioWorkspaceKey = "";
+      const portfolioWorkspaceStates = new Map();
       let openTabs = ["chatbot"];
       let portfolioOpenGroups = new Map();
       const portfolioVerticalGroupExpanded = new Map();
@@ -1917,7 +1967,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.119";
+      const portfolioBuildVersion = "27.01.01.120";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2668,6 +2718,10 @@
                             </div>
                         </div>
 
+                        <button id="portfolio-workspace-trigger" type="button" aria-label="Workspace" title="Workspace" aria-controls="portfolio-workspace-presets" aria-expanded="false" onclick="setPortfolioWorkspacePicker(this.getAttribute('aria-expanded')!=='true',true)" ${portfolioWorkspaceKey ? 'data-current' : ''}>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15M12.5 9h4.5m-4.5 4h4.5"/></svg>
+                        </button>
+
                         <div id="portfolio-asof-control" hidden onfocusout="if(!this.contains(event.relatedTarget))setPortfolioAsofMenu(false)">
                             <button type="button" id="portfolio-asof-pill" aria-controls="portfolio-asof-menu" aria-expanded="false" onclick="setPortfolioAsofMenu(this.getAttribute('aria-expanded') !== 'true', true)"></button>
                             <div id="portfolio-asof-menu" hidden>
@@ -2708,6 +2762,11 @@
                             <i class="fa-solid fa-gear transition-transform duration-400 ease-in-out" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="portfolio-pane-restore" title="Show right pane" aria-label="Show right pane" aria-controls="right-aside" onclick="showPortfolioPane()" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button>
+                    </div>
+
+                    <div id="portfolio-workspace-presets" role="group" aria-label="Workspace presets" hidden>
+                        <button type="button" data-workspace="" aria-pressed="false" onclick="activatePortfolioWorkspace('')">Portfolio</button>
+                        <button type="button" data-workspace="documents" aria-pressed="false" onclick="activatePortfolioWorkspace('documents')">Documents</button>
                     </div>
 
                     <!-- Slide-in Settings Menu -->
@@ -3097,6 +3156,115 @@
         clearPortfolioHeadingReveals();
         document.querySelectorAll("[data-group-hover]").forEach(row=>delete row.dataset.groupHover);
       });
+
+      function portfolioWorkspaceGroups(key) {
+        const groups = new Map();
+        if (key!=="documents") return groups;
+        const published = item=>!item.visibility || item.visibility==="visible";
+        const kinds = [
+          ["resume","Resume",/^(curriculum vitae|resume|résumé|cv)$/i],
+          ["cover-letter","Cover letters",/^cover letters?$/i],
+          ["education-certificate","Education certificates",/^(academic|education|degree|graduation) certificates?$/i],
+          ["work-certificate","Work certificates",/^(work|employment|experience|service|relieving) (certificates?|letters?)$/i],
+          ["certification","Certifications",/^certifications?$/i]
+        ];
+        const byKind = new Map(kinds.map(([id])=>[id,[]]));
+        for (const section of getVisibleSections().filter(published)) {
+          for (const sub of section.subsections.filter(published)) {
+            const subKind = kinds.find(([, ,pattern])=>pattern.test(searchPlainText(sub.name).trim()))?.[0];
+            for (const tile of sub.tiles.filter(published)) {
+              const title = searchPlainText(getEffectiveHeading(tile)).trim();
+              const kind = tile.workspaceDocumentKind || kinds.find(([, ,pattern])=>pattern.test(title))?.[0] || subKind;
+              if (tile.id && byKind.has(kind)) byKind.get(kind).push(tile.id);
+            }
+          }
+        }
+        for (const [id,name] of kinds) {
+          const ids = [...new Set(byKind.get(id))];
+          if (ids.length) groups.set("workspace-documents-"+id,{name,ids});
+        }
+        return groups;
+      }
+
+      function setPortfolioWorkspacePicker(open, moveFocus=false) {
+        const button = document.getElementById("portfolio-workspace-trigger");
+        const tray = document.getElementById("portfolio-workspace-presets");
+        if (!button || !tray) return;
+        if (open) {
+          toggleNavMenu(null,false);
+          if (isSettingsOpen) toggleSettings(false);
+          setPortfolioAsofMenu(false);
+          closePortfolioSuggestions();
+          for (const preset of tray.querySelectorAll("[data-workspace]")) {
+            const key = preset.dataset.workspace;
+            preset.hidden = !!key && key!==portfolioWorkspaceKey && !portfolioWorkspaceGroups(key).size;
+            preset.setAttribute("aria-pressed",String(key===portfolioWorkspaceKey));
+          }
+        }
+        tray.hidden = !open;
+        button.setAttribute("aria-expanded",String(open));
+        if (open) {
+          const left = Math.max(8,Math.min(button.getBoundingClientRect().left,document.documentElement.clientWidth-tray.offsetWidth-8));
+          tray.style.setProperty("--workspace-menu-left",left+"px");
+        }
+        if (moveFocus) (open ? tray.querySelector('[aria-pressed="true"]:not([hidden])') : button)?.focus({preventScroll:true});
+      }
+
+      function activatePortfolioWorkspace(key, restoreFocus=true) {
+        if (key===portfolioWorkspaceKey) { setPortfolioWorkspacePicker(false,restoreFocus); return; }
+        const groups = key ? portfolioWorkspaceGroups(key) : new Map();
+        if (key && !groups.size) { setPortfolioWorkspacePicker(false,restoreFocus); return; }
+        const scope = portfolioPastCutoff || "today";
+        const pane = document.getElementById("right-aside");
+        const state = (value)=>scope+":"+value;
+        portfolioWorkspaceStates.set(state(portfolioWorkspaceKey),{
+          tabs:[...openTabs], active:activeAsideTab, groups:portfolioOpenGroups,
+          expanded:new Map(portfolioVerticalGroupExpanded), desktop:aps, mobile:mobilePaneState,
+          pinned:pane?.dataset.tabPicker==="pinned"
+        });
+        const saved = portfolioWorkspaceStates.get(state(key));
+        portfolioWorkspaceKey = key;
+        portfolioOpenGroups = saved?.groups || groups;
+        portfolioVerticalGroupExpanded.clear();
+        for (const [group,expanded] of saved?.expanded || [...groups.keys()].map(id=>[id,true]))
+          portfolioVerticalGroupExpanded.set(group,expanded);
+        openTabs = saved ? [...saved.tabs] : ["chatbot",...[...groups.values()].flatMap(group=>group.ids)];
+        activeAsideTab = saved?.active || openTabs[1] || "chatbot";
+        previewTabId = null;
+        if (pane?.dataset.tabPicker) togglePortfolioPhoneTabList(false);
+        if (key) {
+          aps = "max";
+          mobilePaneState = "expanded";
+        } else {
+          aps = saved?.desktop || "dock";
+          mobilePaneState = saved?.mobile || "closed";
+        }
+        syncPortfolioPaneMode();
+        updateAsideUI();
+        updateTileHighlights();
+        syncStateToURL();
+        if (key || saved?.pinned) {
+          togglePortfolioPhoneTabList(true);
+          if (!isPortfolioPaneMobile() && canPinPortfolioTabList(pane) && pane.dataset.tabPicker!=="pinned") pinPortfolioTabList();
+        }
+        document.getElementById("portfolio-workspace-trigger")?.toggleAttribute("data-current",!!key);
+        setPortfolioWorkspacePicker(false,restoreFocus);
+      }
+
+      document.addEventListener("click",event=>{
+        if (!event.target.closest?.("#portfolio-workspace-trigger,#portfolio-workspace-presets")) setPortfolioWorkspacePicker(false);
+      });
+      document.addEventListener("focusin",event=>{
+        if (!event.target.closest?.("#portfolio-workspace-trigger,#portfolio-workspace-presets")) setPortfolioWorkspacePicker(false);
+      });
+      document.addEventListener("keydown",event=>{
+        const trigger = document.getElementById("portfolio-workspace-trigger");
+        if (event.key==="Escape" && trigger?.getAttribute("aria-expanded")==="true") {
+          event.preventDefault();
+          setPortfolioWorkspacePicker(false,true);
+        }
+      });
+      window.addEventListener("resize",()=>setPortfolioWorkspacePicker(false),{passive:true});
 
       function openPortfolioSectionGroup(id) {
         const group = portfolioSectionGroup(id);
@@ -3927,7 +4095,7 @@
             },()=>{});
             else togglePortfolioPhoneTabList(false,true);
           }
-        } else if (!pinned && !event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle")) {
+        } else if (!pinned && !event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle, #portfolio-workspace-presets")) {
           togglePortfolioPhoneTabList(false);
         }
       });
@@ -5765,6 +5933,7 @@ updateVerifyButtonState();
 
       function applyPortfolioPastCutoff(cutoff) {
         if (!cutoff && !portfolioPastCutoff) return;
+        if (portfolioWorkspaceKey) activatePortfolioWorkspace("",false);
         const pane = document.getElementById("left-content");
         if (cutoff && !portfolioPastCutoff) {
           portfolioTodayState = {
