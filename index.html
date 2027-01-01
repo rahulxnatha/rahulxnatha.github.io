@@ -347,7 +347,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.23";
+      const portfolioBuildVersion = "27.01.01.24";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2238,8 +2238,8 @@
                               <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
                                 spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="1200"
                                 aria-label="Message to Virtual Rahul" onkeydown="handleChatComposerKey(event)"
-                                onfocus="this.closest('#portfolio-chat-composer').dataset.suggestionsReady='true'" onclick="delete this.closest('#portfolio-chat-composer').dataset.suggestionsDismissed"
-                                oninput="portfolioChatDraft=this.value;resizePortfolioChatDraft(this)" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
+                                onfocus="showPortfolioChatSuggestionsOnce(this)"
+                                oninput="updatePortfolioChatDraft(this)" placeholder="Ask a question…">${escapePortfolioChat(portfolioChatDraft)}</textarea>
                               <button type="button" id="portfolio-chat-mic" class="portfolio-voice-button"
                                 aria-label="${portfolioChatVoiceState === "listening" ? "Stop listening" : "Dictate a chat message"}"
                                 aria-pressed="${portfolioChatVoiceState === "listening"}"
@@ -4610,6 +4610,30 @@ updateVerifyButtonState();
         input.scrollTop = scrollTop;
       }
       window.addEventListener("resize", () => resizePortfolioChatDraft(), {passive:true});
+
+      const portfolioChatSuggestionsSessionKey = "portfolio.chatSuggestionsShown";
+      let portfolioChatSuggestionsShown = false;
+      function showPortfolioChatSuggestionsOnce(input) {
+        const composer = input.closest("#portfolio-chat-composer");
+        if (!composer || input.value || portfolioChatSuggestionsShown) return;
+        try {
+          if (sessionStorage.getItem(portfolioChatSuggestionsSessionKey) === "1") return;
+          sessionStorage.setItem(portfolioChatSuggestionsSessionKey, "1");
+        } catch {
+          // Keep the once-per-page fallback if storage is disabled.
+        }
+        portfolioChatSuggestionsShown = true;
+        composer.dataset.suggestionsReady = "true";
+      }
+
+      function updatePortfolioChatDraft(input) {
+        portfolioChatDraft = input.value;
+        if (input.value) {
+          const composer = input.closest("#portfolio-chat-composer");
+          if (composer) delete composer.dataset.suggestionsReady;
+        }
+        resizePortfolioChatDraft(input);
+      }
 
       function usePortfolioChatSuggestion(index) {
         const input = document.getElementById("chat-input");
