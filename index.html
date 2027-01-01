@@ -522,6 +522,44 @@
       @media (forced-colors:active) {
         #app-container #portfolio-phone-tab-list .portfolio-group-badge { background:Canvas; outline:1px solid CanvasText; }
       }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id] > [data-phone-pane-tab] {
+        font-size:.875rem; line-height:1.25rem;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary { font-size:.9375rem; }
+      #app-container #portfolio-phone-tab-list :is(button.portfolio-close-group,button.portfolio-vertical-tab-close) {
+        display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+        place-content:center; place-items:center; background:transparent; border-radius:.4rem;
+      }
+      #app-container #portfolio-phone-tab-list :is(button.portfolio-close-group,button.portfolio-vertical-tab-close):hover { background:transparent; }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-close-group,.portfolio-vertical-tab-close) svg {
+        inline-size:14px; block-size:14px; opacity:.8;
+      }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-close-group,.portfolio-vertical-tab-close):is(:hover,:focus-visible) svg { opacity:1; }
+      #app-container #portfolio-phone-tab-list { --portfolio-expanded-tab-radius:.35rem; }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-group-badge,.portfolio-vertical-tab-row[data-vertical-tab-id] > [data-phone-pane-tab]) {
+        border-radius:var(--portfolio-expanded-tab-radius);
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id]::before,
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-tab-id]:has(> button[aria-current="true"])::before,
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group:not([open]) > summary[data-current-group] {
+        border-radius:var(--portfolio-expanded-tab-radius);
+      }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-close-group,.portfolio-vertical-tab-close)::before {
+        content:""; grid-area:1/1; inline-size:20px; block-size:20px; border-radius:4px;
+        background:transparent; pointer-events:none;
+      }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-close-group,.portfolio-vertical-tab-close):is(:hover,:focus-visible)::before {
+        background:var(--menu-hover,#8883);
+      }
+      #app-container #portfolio-phone-tab-list :is(.portfolio-close-group,.portfolio-vertical-tab-close) > svg { grid-area:1/1; z-index:1; }
+      #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot {
+        --portfolio-chat-pill-size:var(--desktop-pane-control-size,44px);
+        inline-size:var(--portfolio-chat-pill-size); min-inline-size:var(--portfolio-chat-pill-size);
+        max-inline-size:var(--portfolio-chat-pill-size); aspect-ratio:1; padding-inline:0; justify-content:center;
+      }
+      @container pane-row (max-width:300px) {
+        #app-container #right-aside .portfolio-pane-tabs #tab-btn-chatbot { --portfolio-chat-pill-size:32px; }
+      }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
       #app-container #portfolio-phone-tab-list .phone-tab-title {
         min-inline-size: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1747,7 +1785,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.100";
+      const portfolioBuildVersion = "27.01.01.101";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3899,8 +3937,8 @@
           if (tabId === "chatbot") {
             if (isActive)
               document.getElementById("min-title-text").innerText = `Chat`;
-            chatTabHtml = `<button type="button" id="tab-btn-chatbot" aria-label="Chat" onclick="openTab('chatbot')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
-                                <i class="fa-solid fa-robot" aria-hidden="true"></i> <span class="text-sm">Chat</span>
+            chatTabHtml = `<button type="button" id="tab-btn-chatbot" aria-label="Chat" title="Chat" onclick="openTab('chatbot')" data-current-tab="${isActive}" class="px-4 cursor-pointer flex items-center gap-2 whitespace-nowrap text-left ${activeClasses}">
+                                <i class="fa-solid fa-robot" aria-hidden="true"></i>
                             </button>`;
           } else if (tabId.startsWith("newtab_")) {
             if (isActive)
