@@ -387,6 +387,7 @@
       #app-container #right-aside #portfolio-tab-switcher {
         display: flex; align-items: center; align-self: center; flex: 0 1 auto;
         min-inline-size: 0; max-inline-size: 100%; height: 44px;
+        overflow: hidden; isolation: isolate;
         border-radius: 999px; border: 1px solid var(--menu-edge, #8885);
         background: var(--portfolio-tab-solid); box-shadow: inset 0 1px 0 var(--menu-highlight), 0 2px 8px #0001;
       }
@@ -407,7 +408,11 @@
         background: var(--menu-selected, #8883);
       }
       #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div {
-        min-height: 38px; margin-block-end: 0; padding-block: .25rem;
+        max-inline-size: 100%; min-height: 36px; margin-block-end: 0; padding-block: .25rem;
+        border-radius: 999px;
+      }
+      #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div > span { min-inline-size: 0; }
+      #app-container #right-aside #portfolio-tab-switcher #scrollable-tabs > div > :is(i,button) { flex-shrink: 0;
       }
       #app-container #right-aside #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle {
         flex-basis: 42px; width: 42px;
@@ -594,7 +599,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.47";
+      const portfolioBuildVersion = "27.01.01.48";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2049,14 +2054,14 @@
         if (!list || list.hidden) return;
         list.innerHTML = [...new Set(openTabs)].map(id => {
           const tab = resolvePortfolioTab(id);
-          if (!tab) return "";
-          const tile = tab === "chatbot" || tab.startsWith("newtab_") ? null : getTileById(tab);
-          const title = tab === "chatbot" ? "Chat" : tab.startsWith("newtab_") ? "Explore" : tile ? getEffectiveHeading(tile) : "Portfolio tab";
-          const icon = tab === "chatbot" ? "fa-robot" : tab.startsWith("newtab_") ? "fa-layer-group" :
+          if (!tab || tab === "chatbot") return "";
+          const tile = tab.startsWith("newtab_") ? null : getTileById(tab);
+          const title = tab.startsWith("newtab_") ? "Explore" : tile ? getEffectiveHeading(tile) : "Portfolio tab";
+          const icon = tab.startsWith("newtab_") ? "fa-layer-group" :
             /^fa-[a-z0-9-]+$/.test(tile?.icon || "") ? tile.icon : "fa-cube";
           const current = tab === activeAsideTab;
           const selectButton =`<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="phone-tab-title" title="${escapePortfolioChat(title)}"><span>${escapePortfolioChat(title)}</span></span></button>`;
-          const closeButton = tab === "chatbot" ? "" : `<button type="button" class="portfolio-vertical-tab-close" data-phone-pane-tab-close="${escapePortfolioChat(tab)}" aria-label="Close ${escapePortfolioChat(title)}" title="Close tab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
+          const closeButton = `<button type="button" class="portfolio-vertical-tab-close" data-phone-pane-tab-close="${escapePortfolioChat(tab)}" aria-label="Close ${escapePortfolioChat(title)}" title="Close tab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
           return `<div class="portfolio-vertical-tab-row">${selectButton}${closeButton}</div>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
       }
