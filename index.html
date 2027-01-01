@@ -1984,7 +1984,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.125";
+      const portfolioBuildVersion = "27.01.01.126";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2260,9 +2260,17 @@
       }
 
       function syncStateToURL() {
-        if (window.location.hash === "#admin" || isPortfolioPastView() || portfolioWorkspaceKey) return;
+        if (window.location.hash === "#admin" || isPortfolioPastView()) return;
         try {
           const url = new URL(window.location);
+          if (portfolioWorkspaceKey) {
+            if (url.searchParams.get("workspace") !== portfolioWorkspaceKey) {
+              url.searchParams.set("workspace", portfolioWorkspaceKey);
+              window.history.replaceState({}, "", url);
+            }
+            return;
+          }
+          url.searchParams.delete("workspace");
           url.searchParams.set("tile", activeAsideTab);
           url.searchParams.delete("tab");
           url.searchParams.delete("group");
@@ -9792,10 +9800,14 @@ adminRenderWithScroll();
           window.finishPortfolioStartup(false);
           return;
         }
+        const launchWorkspace = new URLSearchParams(window.location.search).get("workspace");
         initializePortfolioChat();
         loadStateFromURL();
 
         renderApp();
+        if (launchWorkspace === "documents" && window.location.hash !== "#admin") {
+          activatePortfolioWorkspace("documents", false);
+        }
         window.addEventListener("hashchange", renderApp);
         window.addEventListener("resize", () => {
           if (isNavMenuOpen) moveDropdownNavSelection(document.querySelector('#custom-nav-menu [aria-current="location"]'), false);
