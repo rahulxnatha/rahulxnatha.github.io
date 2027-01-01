@@ -878,7 +878,7 @@
         #app-container #portfolio-search-form[data-location="results"]:has(#portfolio-search-input:focus) {
           animation:none !important; transform:none;
         }
-        #app-container:not([data-reduced-motion="true"]) > header > #portfolio-search-form { transition:width 235ms ease-out; }
+        #app-container:not([data-reduced-motion="true"]) > header > #portfolio-search-form { transition:width 155ms ease-out; }
       }
       @media (min-width:768px) and (max-width:1120px) {
         #app-container > header { grid-template-columns:minmax(0,1fr) minmax(200px,30%) auto; }
@@ -1092,7 +1092,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.67";
+      const portfolioBuildVersion = "27.01.01.68";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -5105,7 +5105,7 @@ updateVerifyButtonState();
           portfolioSearchMotion = form.animate([
             {transformOrigin:"top left",transform:"translate(" + (from.left-to.left) + "px," + (from.top-to.top) + "px) scaleX(" + (from.width/to.width) + ")"},
             {transformOrigin:"top left",transform:"none"}
-          ], {duration:600,easing:"cubic-bezier(.28,.62,.25,1)"});
+          ], {duration:230,easing:"cubic-bezier(.2,.75,.3,1)"});
         }
       }
 
