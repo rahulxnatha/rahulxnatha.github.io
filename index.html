@@ -539,7 +539,34 @@
         background:var(--menu-solid); color:var(--menu-ink); font-size:.75rem; font-weight:400; white-space:nowrap;
         pointer-events:auto;
       }
-      #portfolio-asof-pill[hidden], #portfolio-nav-menu-list [hidden] { display:none !important; }
+      #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-asof-pill,#phone-header-actions > button,#portfolio-header-actions > button),
+      #app-container > header > #portfolio-search-form {
+        box-sizing:border-box; height:var(--portfolio-header-action-size); min-height:var(--portfolio-header-action-size);
+      }
+      #app-container > header :is(#phone-header-actions,#portfolio-header-actions) > button {
+        width:var(--portfolio-header-action-size); min-width:var(--portfolio-header-action-size); border-radius:50%;
+      }
+      #portfolio-asof-control { position:relative; min-inline-size:0; flex:none; }
+      #portfolio-asof-control[hidden], #portfolio-asof-menu[hidden], #portfolio-nav-menu-list [hidden] { display:none !important; }
+      #portfolio-asof-pill { gap:.5rem; }
+      #portfolio-asof-pill::after {
+        content:""; inline-size:.34rem; block-size:.34rem; flex:none;
+        border-inline-end:1.5px solid currentColor; border-block-end:1.5px solid currentColor;
+        transform:translateY(-1px) rotate(45deg);
+      }
+      #portfolio-asof-pill[aria-expanded="true"]::after { transform:translateY(1px) rotate(225deg); }
+      #portfolio-asof-menu {
+        position:absolute; inset-block-start:calc(100% + .45rem); inset-inline-end:0;
+        z-index:74; min-inline-size:max-content; padding:.25rem; border:1px solid var(--menu-edge);
+        border-radius:.85rem; background:var(--menu-solid); color:var(--menu-ink); box-shadow:0 12px 32px var(--menu-shadow);
+        pointer-events:auto;
+      }
+      #portfolio-asof-present {
+        min-block-size:44px; padding-inline:.75rem; border-radius:.65rem;
+        font-size:.875rem; font-weight:400; text-align:start; white-space:nowrap;
+      }
+      #portfolio-asof-present:hover { background:var(--menu-hover); }
+      #portfolio-asof-control :focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
       @supports (backdrop-filter:blur(8px)) {
         @media (not (prefers-reduced-transparency:reduce)) and (forced-colors:none) {
           #portfolio-asof-pill { background:var(--menu-glass); backdrop-filter:blur(10px) saturate(120%); }
@@ -556,10 +583,10 @@
         #app-container[data-as-of] > header[data-phone-search="open"] #portfolio-header-leading { display:none; }
         #app-container[data-as-of] > header #portfolio-header-brand { display:none; }
         #app-container[data-as-of] > header #portfolio-header-leading > #header-nav-container {
-          min-width:0; flex:0 1 auto; max-width:calc(100% - 88px);
+          min-width:0; flex:0 1 auto; max-width:calc(100% - 105px);
           opacity:1; visibility:visible; pointer-events:auto;
         }
-        #app-container[data-as-of] #portfolio-asof-pill { min-block-size:44px; padding-inline:.52rem; font-size:.72rem; }
+        #app-container[data-as-of] #portfolio-asof-pill { min-block-size:44px; padding-inline:.48rem; gap:.38rem; font-size:.72rem; }
         #app-container[data-as-of] #portfolio-time-trigger { padding-inline-end:.25rem; min-inline-size:21px; }
         #app-container[data-as-of] #portfolio-nav-chevron { inline-size:28px; }
       }
@@ -774,7 +801,7 @@
       }
       /* Size and the selection pill distinguish navigation items, not font weight. */
       #app-container #custom-nav-menu #portfolio-nav-menu-list .nav-menu-item[id] { font-weight:400; }
-      #app-container :is(#left-nav-scroll,#portfolio-nav-menu-list) { --portfolio-nav-sub-size:.8125rem; }
+      #app-container :is(#left-nav-scroll,#portfolio-nav-menu-list) { --portfolio-nav-sub-size:1rem; }
       #app-container #left-nav-scroll .portfolio-nav-item[id^="left-nav-sec-"],
       #app-container #custom-nav-menu #portfolio-nav-menu-list .nav-menu-item.portfolio-dropdown-section {
         font-weight:400; font-size:calc(2 * var(--portfolio-nav-sub-size)); line-height:1.2;
@@ -808,7 +835,7 @@
       }
       /* Loading uses the same floating-control silhouette, without baked-in personal content. */
       #loader-wrapper .portfolio-skeleton {
-        --sk-header-height:64px; --sk-pill-height:38px; --sk-header-gap:clamp(.4rem,1vw,.9rem);
+        --sk-header-height:64px; --sk-pill-height:44px; --sk-header-gap:clamp(.4rem,1vw,.9rem);
         --sk-control:rgba(235,240,247,.76);
         display:block; background:linear-gradient(135deg,#f3f6fa,#fafbfc);
       }
@@ -853,7 +880,7 @@
       .portfolio-skeleton-search-icon { width:.74rem; height:.74rem; flex:none; border-radius:50%; }
       .portfolio-skeleton-search-label { width:min(60%,8.5rem); height:.55rem; border-radius:999px; }
       #loader-wrapper .portfolio-skeleton-actions { align-items:center; gap:.4rem; margin:0; }
-      :root { --portfolio-header-action-size:40px; }
+      :root { --portfolio-header-action-size:44px; }
       @media (min-width:640px) and (any-pointer:coarse) {
         :root { --portfolio-header-action-size:44px; }
       }
@@ -1368,7 +1395,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.85";
+      const portfolioBuildVersion = "27.01.01.86";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2113,7 +2140,12 @@
                             </div>
                         </div>
 
-                        <button type="button" id="portfolio-asof-pill" hidden aria-haspopup="dialog" onclick="openPortfolioTimePicker('past')"></button>
+                        <div id="portfolio-asof-control" hidden onfocusout="if(!this.contains(event.relatedTarget))setPortfolioAsofMenu(false)">
+                            <button type="button" id="portfolio-asof-pill" aria-controls="portfolio-asof-menu" aria-expanded="false" onclick="setPortfolioAsofMenu(this.getAttribute('aria-expanded') !== 'true', true)"></button>
+                            <div id="portfolio-asof-menu" hidden>
+                              <button type="button" id="portfolio-asof-present" onclick="setPortfolioAsofMenu(false);applyPortfolioPastCutoff('');document.getElementById('portfolio-time-trigger')?.focus({preventScroll:true});">Switch to present</button>
+                            </div>
+                        </div>
                         <span id="portfolio-view-pill-home" hidden></span>
                         <!-- Layout View Pill -->
                         <div class="hidden md:flex items-center bg-slate-200/50 dark:bg-slate-800 rounded-full p-1 shadow-inner text-sm ml-2 relative isolate w-[208px] flex-shrink-0" id="layout-view-pill">
@@ -4657,6 +4689,30 @@ updateVerifyButtonState();
         return Boolean(portfolioPastCutoff && location.hash !== "#admin");
       }
 
+      function setPortfolioAsofMenu(open, focus = false) {
+        const button = document.getElementById("portfolio-asof-pill");
+        const menu = document.getElementById("portfolio-asof-menu");
+        if (!button || !menu) return;
+        const expanded = Boolean(open && isPortfolioPastView());
+        button.setAttribute("aria-expanded",String(expanded));
+        menu.hidden = !expanded;
+        if (expanded) {
+          if (isNavMenuOpen) toggleNavMenu(null,false);
+          if (focus) document.getElementById("portfolio-asof-present")?.focus({preventScroll:true});
+        }
+      }
+
+      document.addEventListener("pointerdown", event => {
+        if (!event.target.closest("#portfolio-asof-control")) setPortfolioAsofMenu(false);
+      },true);
+      document.addEventListener("keydown",event => {
+        if (event.key !== "Escape" || document.getElementById("portfolio-asof-menu")?.hidden !== false) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setPortfolioAsofMenu(false);
+        document.getElementById("portfolio-asof-pill")?.focus({preventScroll:true});
+      },true);
+
       function syncPortfolioPastHeader() {
         const app = document.getElementById("app-container");
         const date = document.getElementById("portfolio-asof-pill");
@@ -4664,14 +4720,15 @@ updateVerifyButtonState();
         const past = isPortfolioPastView();
         if (past) app.dataset.asOf = portfolioPastCutoff;
         else delete app.dataset.asOf;
-        date.hidden = !past;
+        document.getElementById("portfolio-asof-control").hidden = !past;
+        if (!past) setPortfolioAsofMenu(false);
         if (past) {
           const time = document.createElement("time");
           time.dateTime = portfolioPastCutoff;
           time.textContent = new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
             .format(new Date(portfolioPastCutoff+"T00:00:00Z"));
           date.replaceChildren(time);
-          date.setAttribute("aria-label","Portfolio as of " + time.textContent + ". Change date");
+          date.setAttribute("aria-label","Portfolio as of " + time.textContent + ". Open time options");
           date.title = date.getAttribute("aria-label");
         }
         const switcher = document.getElementById("layout-view-pill");
