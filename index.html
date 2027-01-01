@@ -2012,7 +2012,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.133";
+      const portfolioBuildVersion = "27.01.01.134";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2242,7 +2242,9 @@
 
       function resolvePortfolioTab(value) {
         if (value === "chatbot" || /^newtab_[a-z0-9]+$/.test(value || "")) return value;
-        const id = Object.hasOwn(legacyTileIds, value) ? legacyTileIds[value] : value;
+        const canonical = Object.hasOwn(legacyTileIds,value) ? legacyTileIds[value] : value;
+        const aliases = appData?.workspaceTileAliases;
+        const id = aliases && Object.hasOwn(aliases,canonical) ? aliases[canonical] : canonical;
         if (!id || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id)) return null;
         const path = findTilePath(id);
         if (!path?.tile || [path.sec, path.sub, path.tile].some(item => item.visibility === "hidden")) return null;
@@ -3234,7 +3236,8 @@
             const subKind = kinds.find(([, ,pattern])=>pattern.test(searchPlainText(sub.name).trim()))?.[0];
             for (const tile of sub.tiles.filter(eligible)) {
               const title = searchPlainText(getEffectiveHeading(tile)).trim();
-              const kind = tile.workspaceDocumentKind || kinds.find(([, ,pattern])=>pattern.test(title))?.[0] || subKind;
+              const kind = (!inPast && tile.workspaceCertificate?.kind) || tile.workspaceDocumentKind ||
+                kinds.find(([, ,pattern])=>pattern.test(title))?.[0] || subKind;
               if (tile.id && byKind.has(kind)) byKind.get(kind).push(tile.id);
             }
           }
@@ -4686,7 +4689,11 @@
         }
 
         const inDocuments = portfolioWorkspaceKey==="documents" && [...portfolioOpenGroups].some(([key,group])=>key.startsWith("workspace-documents-") && group.ids.includes(tileId));
-        let hasDocumentPreview = false;
+        const certificate = !isPortfolioPastView() ? tile.workspaceCertificate : null;
+        const sharedCertificate = certificate?.url
+          ? portfolioDocumentPreview(certificate.url,certificate.label || getEffectiveHeading(tile),true)
+          : "";
+        let hasDocumentPreview = inDocuments && !!sharedCertificate;
         let mediaHtml = (tile.mediaLinks || [])
           .map((link) => {
             if (!link || !link.trim()) return "";
@@ -4698,7 +4705,7 @@
             }
             if (inDocuments || tile.pdfPreviewOnly===true) {
               const preview = portfolioDocumentPreview(trimmed,getEffectiveHeading(tile),tile.pdfPreviewOnly===true);
-              if (preview) { hasDocumentPreview = inDocuments; return preview; }
+              if (preview) { hasDocumentPreview ||= inDocuments; return preview; }
             }
 
             if (trimmed.toLowerCase().startsWith("<iframe")) {
@@ -4793,9 +4800,10 @@
                     
                     <h2 class="text-2xl font-normal text-primary dark:text-white mb-2 text-left">${getEffectiveHeading(tile)}</h2>
                     ${metaHTML}
-                    ${hasDocumentPreview ? `<div class="portfolio-document-visual">${mediaHtml}</div>` : ""}
+                    ${hasDocumentPreview ? `<div class="portfolio-document-visual">${sharedCertificate}${mediaHtml}</div>` : ""}
                     <div class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-8 text-left">${formatText(tile.tabText || tile.description, "mt-4")}</div>
                     ${hasDocumentPreview ? "" : mediaHtml}
+                    ${!inDocuments && sharedCertificate ? `<section aria-label="Certificate"><h3 class="text-lg font-normal mb-2">${escapePortfolioChat(searchPlainText(certificate.label || "Certificate"))}</h3>${sharedCertificate}</section>` : ""}
                     ${relatedHtml}
                     <div class="h-8"></div>
                 </div>
