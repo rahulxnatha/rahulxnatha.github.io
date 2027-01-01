@@ -33,6 +33,9 @@
           } catch {}
         }
         document.documentElement.classList.toggle("dark", dark);
+        try {
+          document.documentElement.classList.toggle("portfolio-static-skeleton", localStorage.getItem("reduceAnimations") === "true");
+        } catch {}
       })();
     </script>
     <!-- Tailwind CSS with Dark Mode config -->
@@ -721,6 +724,118 @@
           --portfolio-tabs-underlap:var(--portfolio-chat-header-inset, var(--portfolio-header-overlap));
         }
       }
+      /* Loading uses the same floating-control silhouette, without baked-in personal content. */
+      #loader-wrapper .portfolio-skeleton {
+        --sk-header-height:64px; --sk-pill-height:38px; --sk-header-gap:clamp(.4rem,1vw,.9rem);
+        --sk-control:rgba(235,240,247,.76);
+        display:block; background:linear-gradient(135deg,#f3f6fa,#fafbfc);
+      }
+      html.dark #loader-wrapper .portfolio-skeleton {
+        --sk-control:rgba(34,35,40,.8);
+        background:linear-gradient(135deg,#101013,#09090a);
+      }
+      #loader-wrapper .portfolio-skeleton-header {
+        position:absolute; inset:0 0 auto; z-index:2;
+        display:grid; align-items:center;
+        grid-template-columns:minmax(0,1fr) minmax(8rem,24%) auto;
+        gap:var(--sk-header-gap); height:var(--sk-header-height);
+        padding-inline:clamp(.65rem,1.6vw,1.5rem);
+        background:transparent; border:0; box-shadow:none;
+      }
+      #loader-wrapper .portfolio-skeleton-leading { display:flex; align-items:center; gap:var(--sk-header-gap); min-width:0; }
+      #loader-wrapper .portfolio-skeleton-logo {
+        flex:0 1 clamp(6rem,12vw,9.375rem); width:auto; height:2rem; border-radius:.75rem;
+      }
+      #loader-wrapper .portfolio-skeleton-control {
+        box-sizing:border-box; display:flex; align-items:center; gap:.45rem; min-width:0;
+        height:var(--sk-pill-height); background:var(--sk-control); border:1px solid var(--sk-edge);
+        border-radius:999px; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+      }
+      #loader-wrapper .portfolio-skeleton-selector { flex:0 1 8.3rem; padding-inline:.55rem; }
+      .portfolio-skeleton-clock { width:.82rem; height:.82rem; flex:none; border-radius:50%; }
+      .portfolio-skeleton-nav-label { width:3.7rem; height:.55rem; flex:0 1 auto; border-radius:999px; }
+      .portfolio-skeleton-chevron { display:grid; place-items:center; width:1.25rem; height:1rem; border-inline-start:1px solid var(--sk-edge); flex:none; }
+      .portfolio-skeleton-chevron::after { content:""; width:.38rem; height:.38rem; border-inline-end:2px solid var(--sk-block); border-block-end:2px solid var(--sk-block); transform:translateY(-1px) rotate(45deg); }
+      #loader-wrapper .portfolio-skeleton-layout-control { display:none; width:12.8rem; padding:.23rem; }
+      #loader-wrapper .portfolio-skeleton-layout-control > span { flex:1; height:100%; border-radius:999px; }
+      #loader-wrapper .portfolio-skeleton-layout-control > span + span { height:.56rem; margin-inline:.55rem; }
+      #loader-wrapper .portfolio-skeleton-search { width:100%; padding-inline:.7rem; }
+      .portfolio-skeleton-search-icon { width:.74rem; height:.74rem; flex:none; border-radius:50%; }
+      .portfolio-skeleton-search-label { width:min(60%,8.5rem); height:.55rem; border-radius:999px; }
+      #loader-wrapper .portfolio-skeleton-actions { align-items:center; gap:.4rem; margin:0; }
+      #loader-wrapper .portfolio-skeleton-actions > span { width:2.45rem; height:2.45rem; }
+      #loader-wrapper .portfolio-skeleton-actions > .portfolio-skeleton-version { width:1.85rem; height:1.85rem; }
+      #loader-wrapper .portfolio-skeleton-phone-menu { display:none; }
+      #loader-wrapper .portfolio-skeleton-layout { position:absolute; inset:0; }
+      #loader-wrapper .portfolio-skeleton-hero {
+        padding-block-start:calc(var(--sk-header-height) + clamp(2.75rem,6vw,5.25rem));
+        background:linear-gradient(135deg,var(--sk-surface),transparent);
+      }
+      #loader-wrapper .portfolio-skeleton-nav { padding-block-start:calc(var(--sk-header-height) + 1.6rem); }
+      #loader-wrapper .portfolio-skeleton-aside { padding-block-start:calc(var(--sk-header-height) + .55rem); }
+      .portfolio-skeleton-pane-tabs { display:flex; gap:.3rem; align-items:center; }
+      .portfolio-skeleton-pane-tabs > span { width:min(2.5rem,20%); height:2.5rem; border-radius:999px; }
+      .portfolio-skeleton-pane-tabs > span:first-child { width:3.8rem; }
+      .portfolio-skeleton-pane-tabs > span:nth-child(3) { margin-inline-start:auto; }
+      @media (min-width:1121px) {
+        #loader-wrapper .portfolio-skeleton-header { grid-template-columns:max-content minmax(0,1fr) auto; }
+        #loader-wrapper .portfolio-skeleton-logo { width:clamp(6rem,12vw,9.375rem); flex:none; }
+        #loader-wrapper .portfolio-skeleton-selector { width:8.3rem; flex:none; }
+        #loader-wrapper .portfolio-skeleton-layout-control { display:flex; flex:none; }
+        #loader-wrapper .portfolio-skeleton-search { width:min(100%,26rem); justify-self:center; }
+      }
+      @media (max-width:767.98px) {
+        #loader-wrapper .portfolio-skeleton-hero { padding-block-start:calc(var(--sk-header-height) + 2.25rem); }
+        #loader-wrapper .portfolio-skeleton-avatar { width:5.5rem; margin-bottom:1rem; }
+      }
+      @media (max-width:639.98px) {
+        #loader-wrapper .portfolio-skeleton { --sk-header-height:58px; --sk-pill-height:44px; }
+        #loader-wrapper .portfolio-skeleton-header { grid-template-columns:minmax(0,1fr) auto; padding-inline:.55rem; }
+        #loader-wrapper .portfolio-skeleton-logo,
+        #loader-wrapper .portfolio-skeleton-search,
+        #loader-wrapper .portfolio-skeleton-actions > .portfolio-skeleton-version { display:none; }
+        #loader-wrapper .portfolio-skeleton-leading { grid-column:1; }
+        #loader-wrapper .portfolio-skeleton-selector { flex:0 1 8.5rem; }
+        #loader-wrapper .portfolio-skeleton-actions { grid-column:2; }
+        #loader-wrapper .portfolio-skeleton-actions > span { display:block; width:44px; height:44px; }
+      }
+      html.portfolio-static-skeleton #loader-wrapper .portfolio-skeleton-block { animation:none; background-image:none; }
+      @media (forced-colors:active) {
+        #loader-wrapper .portfolio-skeleton-control { border-color:GrayText; background:Canvas; }
+      }
+      @media (min-width:768px) and (hover:hover) and (pointer:fine) and (not (forced-colors:active)) {
+        @supports selector(::-webkit-scrollbar) {
+          :where(#app-container,#app-container *,#portfolio-time-dialog):not(.no-scrollbar)::-webkit-scrollbar {
+            width:8px; height:8px;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-button {
+            display:none; width:0; height:0;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog)::-webkit-scrollbar-thumb {
+            background-color:transparent; border-radius:0; border:2px solid transparent; background-clip:padding-box;
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog):where(:hover,:focus-visible,:has(:focus-visible))::-webkit-scrollbar-thumb {
+            background-color:var(--portfolio-scroll-thumb);
+          }
+          :where(#app-container,#app-container *,#portfolio-time-dialog):where(:hover,:focus-visible,:has(:focus-visible))::-webkit-scrollbar-thumb:hover {
+            background-color:var(--portfolio-scroll-hover); border-width:2px;
+          }
+          #app-container :is(#left-content,#left-nav-scroll)::-webkit-scrollbar-track:vertical {
+            margin-top:var(--portfolio-header-overlap, 64px);
+          }
+          #app-container #right-aside :is(#chat-window,#aside-content,.portfolio-detail-scroll)::-webkit-scrollbar-track:vertical {
+            margin-top:var(--portfolio-tabs-underlap, 56px);
+          }
+        }
+        @supports not selector(::-webkit-scrollbar) {
+          #app-container :where(*), #portfolio-time-dialog { scrollbar-color:transparent transparent; }
+          #app-container :where(*):where(:hover,:focus-visible,:has(:focus-visible)),
+          #portfolio-time-dialog:where(:hover,:focus-visible,:has(:focus-visible)) {
+            scrollbar-color:var(--portfolio-scroll-thumb) transparent;
+          }
+        }
+        #app-container :is(#left-content,#left-nav-scroll,#chat-window,#aside-content,.portfolio-detail-scroll) { scrollbar-gutter:stable; }
+      }
     </style>
   </head>
 
@@ -742,9 +857,25 @@
       </div>
       <div class="portfolio-skeleton" aria-hidden="true">
         <div class="portfolio-skeleton-header">
-          <span class="portfolio-skeleton-block portfolio-skeleton-logo"></span>
-          <span class="portfolio-skeleton-block portfolio-skeleton-selector"></span>
-          <div class="portfolio-skeleton-actions"><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span></div>
+          <div class="portfolio-skeleton-leading">
+            <span class="portfolio-skeleton-block portfolio-skeleton-logo"></span>
+            <span class="portfolio-skeleton-control portfolio-skeleton-selector">
+              <span class="portfolio-skeleton-block portfolio-skeleton-clock"></span>
+              <span class="portfolio-skeleton-block portfolio-skeleton-nav-label"></span>
+              <span class="portfolio-skeleton-chevron"></span>
+            </span>
+            <span class="portfolio-skeleton-control portfolio-skeleton-layout-control">
+              <span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span>
+            </span>
+          </div>
+          <span class="portfolio-skeleton-control portfolio-skeleton-search">
+            <span class="portfolio-skeleton-block portfolio-skeleton-search-icon"></span>
+            <span class="portfolio-skeleton-block portfolio-skeleton-search-label"></span>
+          </span>
+          <div class="portfolio-skeleton-actions">
+            <span class="portfolio-skeleton-block portfolio-skeleton-version"></span>
+            <span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block portfolio-skeleton-phone-menu"></span>
+          </div>
         </div>
         <div class="portfolio-skeleton-layout">
           <div class="portfolio-skeleton-nav">
@@ -764,7 +895,10 @@
             </div>
           </div>
           <div class="portfolio-skeleton-aside">
-            <span class="portfolio-skeleton-block portfolio-skeleton-selector"></span>
+            <div class="portfolio-skeleton-pane-tabs">
+              <span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span>
+              <span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span><span class="portfolio-skeleton-block"></span>
+            </div>
             <span class="portfolio-skeleton-block portfolio-skeleton-chat"></span>
             <span class="portfolio-skeleton-block portfolio-skeleton-input"></span>
           </div>
@@ -899,7 +1033,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.61";
+      const portfolioBuildVersion = "27.01.01.62";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
