@@ -229,30 +229,43 @@
         border: 1px solid var(--menu-edge); background: var(--menu-solid); color: var(--menu-ink);
         box-shadow: inset 0 1px 0 var(--menu-highlight), 0 14px 34px var(--menu-shadow);
       }
-      html #app-container #right-aside[data-tab-picker] > .portfolio-pane-tabs {
+      html #app-container #right-aside[data-tab-picker="open"] > .portfolio-pane-tabs {
         position:relative; z-index:35; pointer-events:none;
         background:transparent; box-shadow:none; border-color:transparent;
         -webkit-backdrop-filter:none; backdrop-filter:none;
       }
-      html #app-container #right-aside[data-tab-picker] > .portfolio-pane-tabs > :is(#pinned-chat-tab,#portfolio-pane-toolbar,#portfolio-mobile-pane-controls) {
+      html #app-container #right-aside[data-tab-picker="open"] > .portfolio-pane-tabs > :is(#pinned-chat-tab,#portfolio-pane-toolbar,#portfolio-mobile-pane-controls) {
         display:none;
       }
-      html #app-container #right-aside[data-tab-picker] > .portfolio-pane-tabs > #portfolio-tab-switcher {
+      html #app-container #right-aside[data-tab-picker="open"] > .portfolio-pane-tabs > #portfolio-tab-switcher {
         inline-size:100%; max-inline-size:none; min-inline-size:0; flex:1 1 100%;
         background:transparent; border-color:transparent; box-shadow:none;
         -webkit-backdrop-filter:none; backdrop-filter:none;
       }
-      #app-container #right-aside[data-tab-picker] #portfolio-tab-switcher > #scrollable-tabs { visibility:hidden; }
-      #app-container #right-aside[data-tab-picker] #portfolio-tab-switcher > .portfolio-tab-switcher-divider { display:none; }
-      html #app-container #right-aside[data-tab-picker] > .portfolio-pane-tabs > #portfolio-tab-switcher { position:static; }
-      html #app-container #right-aside[data-tab-picker] #portfolio-phone-tab-list-toggle {
+      #app-container #right-aside[data-tab-picker="open"] #portfolio-tab-switcher > #scrollable-tabs { visibility:hidden; }
+      #app-container #right-aside[data-tab-picker="open"] #portfolio-tab-switcher > .portfolio-tab-switcher-divider { display:none; }
+      html #app-container #right-aside[data-tab-picker="open"] > .portfolio-pane-tabs > #portfolio-tab-switcher { position:static; }
+      html #app-container #right-aside[data-tab-picker="open"] #portfolio-phone-tab-list-toggle {
         position:absolute; inset-block-start:6px; inset-inline-end:calc(.5rem + 6px); pointer-events:auto;
       }
-      #app-container #right-aside[data-tab-picker] > #portfolio-phone-tab-list:not([hidden]) {
+      #app-container #right-aside[data-tab-picker="open"] > #portfolio-phone-tab-list:not([hidden]) {
         inset:var(--portfolio-tab-list-top,0px) .5rem auto auto;
         inline-size:min(350px,calc(100% - 1rem)); max-block-size:min(72dvh,calc(100% - var(--portfolio-tab-list-top,0px) - .5rem));
         padding-block-start:var(--portfolio-tab-picker-bar-size,44px);
         border-radius:1.1rem; transform-origin:top center;
+      }
+      html #app-container #right-aside[data-tab-picker="compact"] > .portfolio-pane-tabs > #portfolio-tab-switcher {
+        inline-size:var(--portfolio-max-picker-trigger-size,42px); min-inline-size:0; max-inline-size:none;
+        flex:0 0 auto; justify-content:center; padding-inline:0;
+      }
+      #app-container #right-aside[data-tab-picker="compact"] #portfolio-tab-switcher > #scrollable-tabs {
+        position:absolute; inset-inline-start:0; inline-size:var(--portfolio-max-picker-strip-size,200px);
+        visibility:hidden; pointer-events:none;
+      }
+      #app-container #right-aside[data-tab-picker="compact"] #portfolio-tab-switcher > .portfolio-tab-switcher-divider { display:none; }
+      #app-container #right-aside[data-tab-picker="compact"] > #portfolio-phone-tab-list:not([hidden]) {
+        inset:var(--portfolio-tab-list-top,52px) auto auto var(--portfolio-tab-list-left,.5rem);
+        inline-size:min(350px,calc(100% - var(--portfolio-tab-list-left,.5rem) - .5rem));
       }
       #app-container #portfolio-phone-tab-list button {
         display: flex; align-items: center; justify-content: space-between; min-height: 44px;
@@ -1655,7 +1668,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.96";
+      const portfolioBuildVersion = "27.01.01.97";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3346,7 +3359,13 @@
         const pane = document.getElementById("right-aside");
         if (!list || list.hidden || !bar || !pane) return;
         const barBox = bar.getBoundingClientRect();
-        const top = Math.max(0,(pane.hasAttribute("data-tab-picker") ? barBox.top : barBox.bottom) - pane.getBoundingClientRect().top - pane.clientTop);
+        const paneBox=pane.getBoundingClientRect();
+        const pill=bar.querySelector("#portfolio-tab-switcher");
+        const mode=pane.dataset.tabPicker;
+        const top = Math.max(0,(mode==="open" ? barBox.top : mode==="compact" && pill ? pill.getBoundingClientRect().bottom : barBox.bottom) - paneBox.top - pane.clientTop);
+        if (mode==="compact" && pill) {
+          list.style.setProperty("--portfolio-tab-list-left",Math.max(8,pill.getBoundingClientRect().left-paneBox.left-pane.clientLeft) + "px");
+        } else list.style.removeProperty("--portfolio-tab-list-left");
         list.style.setProperty("--portfolio-tab-list-top",top + "px");
         list.style.setProperty("--portfolio-tab-picker-bar-size",barBox.height + "px");
         syncPortfolioVerticalTabCopies(list);
@@ -3407,6 +3426,7 @@
         const canAnimate=!!list.animate && !shouldReduceLayoutMotion() &&
           !(mobile ? mobilePaneState === "closed" : aps === "closed" || aps === "min");
         const previousClip=portfolioTabPickerMotion ? getComputedStyle(list).clipPath : "";
+        const compact=(!mobile && aps==="max" && open) || pane.dataset.tabPicker==="compact";
         portfolioTabPickerMotion?.cancel();
         portfolioTabPickerMotion=null;
         trigger.setAttribute("aria-expanded",String(open));
@@ -3421,11 +3441,22 @@
             if (rect.width && rect.left>=start.left && rect.right<=start.right) origins.set(tab.id.slice(8),rect);
           }
           if (list.hidden || !portfolioTabPickerOrigin) portfolioTabPickerOrigin={left:start.left-box.left,right:start.right-box.left,top:start.top-box.top,bottom:start.bottom-box.top};
-          pane.dataset.tabPicker="open";
+          if (compact) {
+            pill.style.setProperty("--portfolio-max-picker-trigger-size",Math.ceil(toggleStart.width+2) + "px");
+            pill.style.setProperty("--portfolio-max-picker-strip-size",(pill.querySelector("#scrollable-tabs")?.getBoundingClientRect().width || 200)+"px");
+          }
+          pane.dataset.tabPicker=compact ? "compact" : "open";
           list.hidden=false;list.inert=false;
           updatePortfolioTabPickerPosition();
           renderPortfolioPhoneTabList();
-          if (canAnimate && portfolioTabPickerOrigin) {
+          if (canAnimate && compact) {
+            const end=pill.getBoundingClientRect();
+            pill.animate([{inlineSize:start.width+"px"},{inlineSize:end.width+"px"}],
+              {duration:220,easing:"cubic-bezier(.2,.75,.25,1)"});
+            portfolioTabPickerMotion=list.animate([{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"translateY(0)"}],
+              {duration:210,easing:"ease-out"});
+            movePortfolioPickerTabs(list,origins);
+          } else if (canAnimate && portfolioTabPickerOrigin) {
             const end=trigger.getBoundingClientRect();
             portfolioTabPickerMotion=list.animate([
               {clipPath:previousClip && previousClip!=="none" ? previousClip : portfolioPickerClip(portfolioTabPickerOrigin,list)},
@@ -3444,11 +3475,25 @@
         list.inert=true;
         const finish=()=>{
           list.hidden=true;
+          const oldWidth=pill.getBoundingClientRect().width;
           delete pane.dataset.tabPicker;
+          pill.style.removeProperty("--portfolio-max-picker-trigger-size");
+          pill.style.removeProperty("--portfolio-max-picker-strip-size");
+          if (compact && canAnimate) {
+            const newWidth=pill.getBoundingClientRect().width;
+            if (oldWidth>0 && newWidth>0) pill.animate([{inlineSize:oldWidth+"px"},{inlineSize:newWidth+"px"}],
+              {duration:180,easing:"ease-out"});
+          }
           portfolioTabPickerOrigin=null;
           portfolioTabPickerMotion=null;
         };
         if (!canAnimate || !portfolioTabPickerOrigin || list.hidden || !wasOpen) { finish(); return; }
+        if (compact) {
+          portfolioTabPickerMotion=list.animate([{opacity:1},{opacity:0,transform:"translateY(-4px)"}],
+            {duration:135,easing:"ease-in"});
+          portfolioTabPickerMotion.onfinish=finish;
+          return;
+        }
         portfolioTabPickerMotion=list.animate([
           {clipPath:previousClip && previousClip!=="none" ? previousClip : "inset(0 round 1.1rem)"},
           {clipPath:portfolioPickerClip(portfolioTabPickerOrigin,list)}
@@ -3528,7 +3573,8 @@
         aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
         const minimized = !mobile && aps === "min";
-        if (mobile ? mobilePaneState !== "expanded" : modeHidden || minimized) togglePortfolioPhoneTabList(false);
+        if ((aside.dataset.tabPicker==="compact" && (mobile || aps !== "max")) ||
+            (mobile ? mobilePaneState !== "expanded" : modeHidden || minimized)) togglePortfolioPhoneTabList(false);
         else updatePortfolioTabPickerPosition();
         const folded = mobile && mobilePaneState === "folded";
         const body = document.getElementById("aside-body-wrapper");
