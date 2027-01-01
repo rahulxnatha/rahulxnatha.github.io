@@ -12,7 +12,7 @@
     </script>
 
     <title>Portfolio</title>
-    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23a99af6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236650c4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M26.959999999999997%204H26.96A33.04%2033.04%200%200%201%2060%2037.04V33.120000000000005A26.88%2026.88%200%200%201%2033.120000000000005%2060H33.120000000000005A29.12%2029.12%200%200%201%204%2030.88V26.959999999999997A22.959999999999997%2022.959999999999997%200%200%201%2026.959999999999997%204Z%22%2F%3E%3C%2Fsvg%3E">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23a3a3a3%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23747474%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M26.959999999999997%204H26.96A33.04%2033.04%200%200%201%2060%2037.04V33.120000000000005A26.88%2026.88%200%200%201%2033.120000000000005%2060H33.120000000000005A29.12%2029.12%200%200%201%204%2030.88V26.959999999999997A22.959999999999997%2022.959999999999997%200%200%201%2026.959999999999997%204Z%22%2F%3E%3C%2Fsvg%3E">
     <meta name="theme-color" content="#1e293b" />
     
     <script>
@@ -863,6 +863,14 @@
       #app-container #portfolio-nav-menu-list .portfolio-dropdown-label {
         min-inline-size:0; white-space:normal; overflow-wrap:anywhere;
       }
+      #app-container :is(#left-nav-scroll,#portfolio-nav-menu-list) .portfolio-group-nav-row > :first-child { overflow:hidden; }
+      #app-container #left-nav-scroll .portfolio-group-nav-row > [id^="left-nav-sec-"],
+      #app-container #custom-nav-menu #portfolio-nav-menu-list .portfolio-group-nav-row > .portfolio-dropdown-section {
+        font-size:1.25rem; font-weight:400; line-height:1.25;
+      }
+      #app-container :is(#left-nav-scroll,#portfolio-nav-menu-list) .portfolio-group-nav-row :is(.portfolio-nav-label,.portfolio-dropdown-label) {
+        display:block; min-inline-size:0; max-inline-size:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal;
+      }
       @media (max-width:767.98px) {
         html[data-chat-typing] #app-container > #main-wrapper
           > #right-aside.mobile-pane-expanded:has(#chat-input) > #aside-body-wrapper {
@@ -1446,7 +1454,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.90";
+      const portfolioBuildVersion = "27.01.01.91";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2163,10 +2171,10 @@
         dropdownMenuHtml += `<button type="button" id="menu-item-top" onclick="choosePortfolioNavLocation('top')" class="nav-menu-item w-full p-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer font-normal text-primary dark:text-white transition-colors text-left"><span class="portfolio-dropdown-label">Overview (Top)</span></button>`;
 
         getVisibleSections().forEach((sec) => {
-          dropdownMenuHtml += `<div class="portfolio-group-nav-row"><button type="button" id="menu-item-${sec.id}" onclick="choosePortfolioNavLocation('nav-sec-${sec.id}')" class="nav-menu-item portfolio-dropdown-section w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left"><span class="portfolio-dropdown-label">${sec.name}</span></button>${portfolioGroupAction(sec,sec.subsections.some(sub=>sub.tiles.length))}</div>`;
+          dropdownMenuHtml += `<div class="portfolio-group-nav-row"><button type="button" id="menu-item-${sec.id}" onclick="choosePortfolioNavLocation('nav-sec-${sec.id}')" class="nav-menu-item portfolio-dropdown-section w-full p-3 bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-800 cursor-pointer font-normal text-slate-800 dark:text-slate-200 transition-colors text-left"><span class="portfolio-dropdown-label" title="${escapePortfolioChat(searchPlainText(sec.name))}">${sec.name}</span></button>${portfolioGroupAction(sec,sec.subsections.some(sub=>sub.tiles.length))}</div>`;
           sec.subsections.forEach((sub) => {
             dropdownMenuHtml += `<div class="portfolio-group-nav-row"><button type="button" id="menu-item-${sub.id}" onclick="choosePortfolioNavLocation('nav-sub-${sub.id}')" class="nav-menu-item portfolio-dropdown-subitem w-full hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer text-sm text-slate-600 dark:text-slate-400 border-b border-slate-50 dark:border-slate-800/50 transition-colors flex items-center gap-2 text-left">
-                                            <span class="portfolio-dropdown-label">${sub.name}</span>
+                                            <span class="portfolio-dropdown-label" title="${escapePortfolioChat(searchPlainText(sub.name))}">${sub.name}</span>
                                          </button>${portfolioGroupAction(sub,sub.tiles.length)}</div>`;
           });
         });
@@ -2342,13 +2350,13 @@
         getVisibleSections().forEach((sec) => {
           html += `<li class="portfolio-nav-group"><div class="portfolio-group-nav-row">
             <button type="button" class="portfolio-nav-item" id="left-nav-sec-${sec.id}" onclick="scrollToNavTarget('nav-sec-${sec.id}')">
-              <span class="portfolio-nav-label">${sec.name}</span>
+              <span class="portfolio-nav-label" title="${escapePortfolioChat(searchPlainText(sec.name))}">${sec.name}</span>
             </button>${portfolioGroupAction(sec,sec.subsections.some(sub=>sub.tiles.length))}</div>`;
           if (sec.subsections.length) {
             html += '<ul class="portfolio-nav-children" role="list">';
             sec.subsections.forEach((sub) => {
               html += `<li><div class="portfolio-group-nav-row"><button type="button" class="portfolio-nav-item" id="left-nav-sub-${sub.id}" onclick="scrollToNavTarget('nav-sub-${sub.id}')">
-                <span class="portfolio-nav-label">${sub.name}</span>
+                <span class="portfolio-nav-label" title="${escapePortfolioChat(searchPlainText(sub.name))}">${sub.name}</span>
               </button>${portfolioGroupAction(sub,sub.tiles.length)}</div></li>`;
             });
             html += '</ul>';
