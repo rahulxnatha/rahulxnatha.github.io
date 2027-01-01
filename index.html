@@ -346,15 +346,14 @@
           position:relative; inset:auto;
           inline-size:auto; max-inline-size:none; block-size:auto; max-block-size:none;
           min-inline-size:0; min-block-size:0; margin:0 0 .5rem .5rem;
-          margin-block-start:calc(-1 * var(--portfolio-tabs-underlap));
-          padding-block-start:calc(48px + var(--portfolio-tabs-underlap));
-          scroll-padding-block-start:calc(48px + var(--portfolio-tabs-underlap));
+          margin-block-start:calc(.5rem - var(--portfolio-tabs-underlap));
+          border:0; box-shadow:none;
+          padding-block-start:calc(40px + var(--portfolio-tabs-underlap));
+          scroll-padding-block-start:calc(40px + var(--portfolio-tabs-underlap));
           border-radius:.65rem; align-content:start;
           -webkit-backdrop-filter:none; backdrop-filter:none;
         }
         html #app-container #right-aside[data-tab-picker="pinned"]:has(.portfolio-pane-tabs > #portfolio-pin-tabs:not([hidden])) > #portfolio-phone-tab-list:not([hidden]) {
-          margin-block-start:calc(.5rem - var(--portfolio-tabs-underlap));
-          border:0; box-shadow:none;
           padding-block-start:var(--portfolio-tabs-underlap);
           scroll-padding-block-start:var(--portfolio-tabs-underlap);
         }
@@ -2010,7 +2009,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.128";
+      const portfolioBuildVersion = "27.01.01.129";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
