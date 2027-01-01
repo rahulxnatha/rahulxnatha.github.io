@@ -836,6 +836,26 @@
         }
         #app-container :is(#left-content,#left-nav-scroll,#chat-window,#aside-content,.portfolio-detail-scroll) { scrollbar-gutter:stable; }
       }
+      #settings-menu { max-height:calc(100dvh - var(--portfolio-header-overlap, 64px) - .75rem); overflow-y:auto; }
+      #app-container .portfolio-wallpaper-choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+        #app-container[data-portfolio-wallpaper="doodles"] {
+          background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22184%22%20viewBox%3D%220%200%20240%20184%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23354b69%22%20stroke-opacity%3D%220.2%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2020h28v17H31l-7%206v-6h-6zM24%2027h16m-16%205h10%22%2F%3E%3Cpath%20d%3D%22M92%2026c6-7%2013-8%2020-4s9%2012%203%2019c-7%208-18%208-24%200-3-4-3-10%201-15zm5%2010%208-9%205%2010-8%203z%22%2F%3E%3Cpath%20d%3D%22M171%2017v8m-4-4h8m10%2023v5m-2.5-2.5h5M200%2029l4%209%209%204-9%204-4%209-4-9-9-4%209-4z%22%2F%3E%3Cpath%20d%3D%22M53%2079h23l-2%2017H55zM76%2082h5c5%200%205%208-3%208M60%2073c4-3-4-5%200-8m8%208c4-3-4-5%200-8%22%2F%3E%3Cpath%20d%3D%22M126%2077h29v19h-29zM121%20100h39l-3%205h-33zM134%2082l-4%204%204%204m12-8%204%204-4%204m-3-9-4%2010%22%2F%3E%3Cpath%20d%3D%22M9%20124v10m-5-5h10m15%2013%207-6%2012%202%203%2012-8%207-12-3zM36%20136l4%2011m11%203-11-3-9%207%22%2F%3E%3Cpath%20d%3D%22M88%20139c10-4%2021%201%2024%2010s-2%2018-12%2020c-8%202-16-4-15-11m-7%205%207-5%206%204%22%2F%3E%3Cpath%20d%3D%22M161%20134h27v25h-27zM167%20130v8m14-8v8m-20%206h27m-21%206h6m4%200h6%22%2F%3E%3Cpath%20d%3D%22M208%2098l8-5%209%203%202%209-8%205-9-3zM91%20104l3%204m10-18%204-3m87%2031%205%204m-141%2039%205-4%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2264%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%2279%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22221%22%20cy%3D%22148%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22133%22%20cy%3D%22164%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); background-repeat:repeat;
+        }
+        html.dark #app-container[data-portfolio-wallpaper="doodles"] { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22184%22%20viewBox%3D%220%200%20240%20184%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23acbaca%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2020h28v17H31l-7%206v-6h-6zM24%2027h16m-16%205h10%22%2F%3E%3Cpath%20d%3D%22M92%2026c6-7%2013-8%2020-4s9%2012%203%2019c-7%208-18%208-24%200-3-4-3-10%201-15zm5%2010%208-9%205%2010-8%203z%22%2F%3E%3Cpath%20d%3D%22M171%2017v8m-4-4h8m10%2023v5m-2.5-2.5h5M200%2029l4%209%209%204-9%204-4%209-4-9-9-4%209-4z%22%2F%3E%3Cpath%20d%3D%22M53%2079h23l-2%2017H55zM76%2082h5c5%200%205%208-3%208M60%2073c4-3-4-5%200-8m8%208c4-3-4-5%200-8%22%2F%3E%3Cpath%20d%3D%22M126%2077h29v19h-29zM121%20100h39l-3%205h-33zM134%2082l-4%204%204%204m12-8%204%204-4%204m-3-9-4%2010%22%2F%3E%3Cpath%20d%3D%22M9%20124v10m-5-5h10m15%2013%207-6%2012%202%203%2012-8%207-12-3zM36%20136l4%2011m11%203-11-3-9%207%22%2F%3E%3Cpath%20d%3D%22M88%20139c10-4%2021%201%2024%2010s-2%2018-12%2020c-8%202-16-4-15-11m-7%205%207-5%206%204%22%2F%3E%3Cpath%20d%3D%22M161%20134h27v25h-27zM167%20130v8m14-8v8m-20%206h27m-21%206h6m4%200h6%22%2F%3E%3Cpath%20d%3D%22M208%2098l8-5%209%203%202%209-8%205-9-3zM91%20104l3%204m10-18%204-3m87%2031%205%204m-141%2039%205-4%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2264%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%2279%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22221%22%20cy%3D%22148%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22133%22%20cy%3D%22164%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+        #app-container[data-portfolio-wallpaper="doodles"] :is(#main-wrapper,#left-nav,#left-nav-scroll,#right-aside > div,#right-aside #aside-content) {
+          background-color:transparent;
+        }
+        #app-container[data-portfolio-wallpaper="doodles"] #left-content #top {
+          background:rgb(var(--live-surface) / .28);
+        }
+        #app-container[data-portfolio-wallpaper="doodles"] :is(#left-content-dynamic > section,#left-content footer,#right-aside,#portfolio-search-results) {
+          background-color:rgb(var(--live-surface) / .4);
+        }
+        #app-container[data-portfolio-wallpaper="doodles"] :is(.nav-sub-container,.portfolio-tile,.portfolio-search-tile) {
+          background-color:rgb(var(--live-surface) / .82);
+        }
+      }
     </style>
   </head>
 
@@ -1026,14 +1046,14 @@
       let hoverCloseTimeoutId;
       let hoverFocusTimeoutId = null;
       let reduceAnimations = readPortfolioJsonPreference("reduceAnimations") === true;
-      const portfolioWallpapers = Object.freeze({ off: "Off", waves: "Ocean", orbit: "Outer Space" });
+      const portfolioWallpapers = Object.freeze({ off: "Off", waves: "Ocean", orbit: "Outer Space", doodles: "Doodles" });
       let portfolioWallpaper = readPortfolioPreference("portfolioWallpaper");
       if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, portfolioWallpaper)) portfolioWallpaper = "off";
       const portfolioPhotoLayers = Object.freeze({ sections: "Sections + Overview", subsections: "Subsections", tiles: "Tiles" });
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.62";
+      const portfolioBuildVersion = "27.01.01.63";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1646,10 +1666,15 @@
                 <input id="phone-setting-animations" type="checkbox" role="switch" onchange="setReduceAnimations(!this.checked)">
                 <span class="phone-setting-switch-track" aria-hidden="true"></span>
               </label>
-              ${portfolioWallpaper !== "off" ? `
-                <fieldset id="portfolio-wallpaper-options" class="phone-setting-extra">
-                  <legend>Live wallpaper</legend><button type="button" data-wallpaper="off" onclick="setPortfolioWallpaper('off')">Turn off</button>
-                </fieldset>
+              <fieldset id="portfolio-wallpaper-options" class="phone-setting-extra">
+                <legend>Wallpaper</legend>
+                <div class="portfolio-wallpaper-choices">${Object.entries(portfolioWallpapers).map(([id, label]) =>
+                  `<button type="button" id="portfolio-wallpaper-${id}" data-wallpaper="${id}" aria-pressed="${portfolioWallpaper === id}" onclick="setPortfolioWallpaper('${id}')">${label}</button>`
+                ).join("")}</div>
+                ${portfolioWallpaper === "waves" ? '<p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/jellyfish-under-water-12860658/" target="_blank" rel="noopener">Atlantic Ambience</a></p>' :
+                  portfolioWallpaper === "orbit" ? '<p class="portfolio-video-credits">Footage: <a href="https://www.pexels.com/video/starry-night-time-lapse-5884322/" target="_blank" rel="noopener">Postcard Pictures</a></p>' : ""}
+              </fieldset>
+              ${isPortfolioLiveWallpaper() ? `
                 <fieldset id="portfolio-photo-options" class="phone-setting-extra">
                   <legend>Show background photos</legend>
                   <div class="portfolio-photo-choices">${Object.entries(portfolioPhotoLayers).map(([id, label]) =>
@@ -1676,10 +1701,24 @@
         if (active) renderInlinePortfolioSettings(active);
       }
 
+      function isPortfolioLiveWallpaper(id = portfolioWallpaper) {
+        return id === "waves" || id === "orbit";
+      }
+
       function syncPortfolioWallpaperVideo() {
         const video = document.getElementById("portfolio-wallpaper-video");
         if (!video) return;
-        if (portfolioWallpaper === "off" || shouldReduceLayoutMotion() || document.hidden ||
+        if (!isPortfolioLiveWallpaper()) {
+          video.pause();
+          video.hidden = true;
+          if (video.hasAttribute("src")) {
+            video.removeAttribute("src");
+            delete video.dataset.clip;
+            video.load();
+          }
+          return;
+        }
+        if (shouldReduceLayoutMotion() || document.hidden ||
             ["(prefers-reduced-transparency: reduce)", "(prefers-contrast: more)", "(forced-colors: active)"].some(query => window.matchMedia(query).matches)) {
           video.pause();
           video.hidden = true;
@@ -3746,7 +3785,7 @@ updateVerifyButtonState();
       }
 
       function showPortfolioBackgroundPhoto(layer) {
-        return portfolioWallpaper === "off" || portfolioPhotoPrefs[layer];
+        return portfolioWallpaper !== "doodles" && (portfolioWallpaper === "off" || portfolioPhotoPrefs[layer]);
       }
 
       function refreshPortfolioPhotoSurfaces() {
@@ -3923,22 +3962,16 @@ updateVerifyButtonState();
       }
 
       function setPortfolioWallpaper(id) {
-        if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, id)) return;
-        const changedPhotoVisibility = (id === "off") !== (portfolioWallpaper === "off") &&
-          Object.values(portfolioPhotoPrefs).some(visible => !visible);
+        if (!Object.prototype.hasOwnProperty.call(portfolioWallpapers, id) || id === portfolioWallpaper) return;
+        const oldPhotos = Object.keys(portfolioPhotoLayers).map(showPortfolioBackgroundPhoto);
         portfolioWallpaper = id;
         writePortfolioPreference("portfolioWallpaper", id);
         document.getElementById("app-container").dataset.portfolioWallpaper = id;
         syncPortfolioWallpaperVideo();
-        const photoOptions = document.getElementById("portfolio-photo-options");
-        if (photoOptions) photoOptions.hidden = id === "off";
-        if (id === "off") {
-          const controls = document.getElementById("portfolio-wallpaper-options");
-          const hadFocus = controls?.contains(document.activeElement);
-          controls?.remove();
-          if (hadFocus) document.querySelector('#phone-setting-dark,button[aria-controls="theme-dropdown"]')?.focus({preventScroll:true});
+        updateSettingsMenuHTML();
+        if (Object.keys(portfolioPhotoLayers).some((key, i) => showPortfolioBackgroundPhoto(key) !== oldPhotos[i])) {
+          refreshPortfolioPhotoSurfaces();
         }
-        if (changedPhotoVisibility) refreshPortfolioPhotoSurfaces();
       }
 
       async function setPortfolioPanelLayout(state) {
