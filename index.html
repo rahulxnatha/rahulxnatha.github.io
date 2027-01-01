@@ -330,6 +330,16 @@
         #app-container #right-aside[data-tab-picker="pinned"] > .portfolio-pane-tabs {
           grid-column:1/-1; grid-row:1; z-index:35;
         }
+        #app-container #right-aside[data-tab-picker="pinned"] > :is(#portfolio-close-all-tabs,#portfolio-pin-tabs):not([hidden]) {
+          grid-column:1; grid-row:2; align-self:start; justify-self:start;
+          position:relative; inset:auto; margin-block-start:2px;
+        }
+        #app-container #right-aside[data-tab-picker="pinned"] > #portfolio-close-all-tabs:not([hidden]) {
+          margin-inline-start:var(--portfolio-close-all-x,14px);
+        }
+        #app-container #right-aside[data-tab-picker="pinned"] > #portfolio-pin-tabs:not([hidden]) {
+          margin-inline-start:var(--portfolio-pin-tabs-x,14px);
+        }
         html #app-container #right-aside[data-tab-picker="pinned"] > #portfolio-phone-tab-list:not([hidden]) {
           grid-column:1; grid-row:2;
           position:relative; inset:auto;
@@ -1984,7 +1994,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.126";
+      const portfolioBuildVersion = "27.01.01.127";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
