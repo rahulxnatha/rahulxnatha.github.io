@@ -895,6 +895,13 @@
         display:block; resize:none; line-height:1.45; min-height:2rem;
         max-height:10rem; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap;
       }
+      /* The tab strip yields space to Chat and the pane controls. */
+      #app-container #right-aside > .portfolio-pane-tabs > div#portfolio-tab-switcher {
+        flex: 0 1 auto; min-inline-size: 46px;
+      }
+      #app-container #right-aside > .portfolio-pane-tabs > div#portfolio-tab-switcher:has(#scrollable-tabs:empty) {
+        min-inline-size: 0;
+      }
     </style>
   </head>
 
@@ -1092,7 +1099,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.70";
+      const portfolioBuildVersion = "27.01.01.71";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1661,14 +1668,7 @@
                   block: "center",
                 });
 
-              const activeTabEl = document.getElementById(
-                `tab-btn-${activeAsideTab}`,
-              );
-              if (activeTabEl)
-                activeTabEl.scrollIntoView({
-                  behavior: "smooth",
-                  inline: "center",
-                });
+              revealActivePortfolioTab(activeAsideTab);
             }, 500);
             isInitialLoad = false;
           }
@@ -4737,12 +4737,7 @@ updateVerifyButtonState();
         }
 
         setTimeout(() => {
-          const activeTabEl = document.getElementById(`tab-btn-${tabId}`);
-          if (activeTabEl)
-            activeTabEl.scrollIntoView({
-              behavior: "smooth",
-              inline: "center",
-            });
+          if (activeAsideTab === tabId) revealActivePortfolioTab(tabId);
 
           if (tabId !== "chatbot" && !tabId.startsWith("newtab_")) {
             const tileEl = document.getElementById(`dom-tile-${tabId}`);
@@ -4750,6 +4745,20 @@ updateVerifyButtonState();
               tileEl.scrollIntoView({ behavior: "smooth", block: "center" });
           }
         }, 50);
+      }
+
+      function revealActivePortfolioTab(tabId) {
+        const strip = document.getElementById("scrollable-tabs");
+        const tab = document.getElementById(`tab-btn-${tabId}`);
+        if (!strip?.contains(tab) || !strip.clientWidth) return;
+        const bounds = strip.getBoundingClientRect();
+        const item = tab.getBoundingClientRect();
+        const inset = Math.min(10, Math.max(0, (bounds.width-item.width)/2));
+        const left = item.left-bounds.left-inset;
+        const right = item.right-bounds.right+inset;
+        const delta = left < -1 ? left : right > 1 ? right : 0;
+        if (delta) strip.scrollBy({left:delta,behavior:reduceAnimations ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
       }
 
       function closeTab(e, tabId) {
@@ -4760,6 +4769,7 @@ updateVerifyButtonState();
         if (openTabs.length === 0) openTabs.push("chatbot");
 
         updateAsideUI();
+        revealActivePortfolioTab(activeAsideTab);
         updateTileHighlights();
         syncStateToURL();
       }
