@@ -158,6 +158,13 @@
         }
       }
       #app-container #portfolio-chat-composer { position: relative; flex-shrink: 0; }
+      #app-container #right-aside #aside-content #portfolio-chat-composer {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
       #app-container #portfolio-chat-composer form,
       #app-container #portfolio-chat-field { align-items: flex-end; }
       #app-container #portfolio-chat-field { border-radius: 1.25rem; }
@@ -365,7 +372,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.27";
+      const portfolioBuildVersion = "27.01.01.28";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2250,7 +2257,7 @@
         return `
                 <div  class="flex flex-col h-full absolute inset-0 text-left">
                     <div class="flex-1 p-4 overflow-y-auto" id="chat-window">${msgs}</div>
-                    <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 bg-white dark:bg-darkCard border-t border-slate-200 dark:border-slate-700 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] w-full">
+                    <div id="portfolio-chat-composer" onkeydown="dismissPortfolioChatSuggestions(event,this)" onfocusout="if(!this.contains(event.relatedTarget)){delete this.dataset.suggestionsDismissed;delete this.dataset.suggestionsReady}" class="p-4 w-full">
                         <form autocomplete="off" onsubmit="handleChatSubmit(event)" class="flex gap-2 w-full items-center text-left">
                             <div id="portfolio-chat-field" onclick="if(!event.target.closest('button'))document.getElementById('chat-input')?.focus({preventScroll:true})">
                               <textarea id="chat-input" name="message" rows="1" class="resize-none" inputmode="text" enterkeyhint="send"
