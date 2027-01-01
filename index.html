@@ -347,7 +347,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.22";
+      const portfolioBuildVersion = "27.01.01.23";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2252,7 +2252,7 @@
                         </form>
                           <div id="portfolio-chat-suggestions" role="group" aria-label="Suggested questions">
                             ${portfolioChatSuggestions.map((question, index) =>
-                              `<button type="button" onpointerdown="event.preventDefault()" onclick="usePortfolioChatSuggestion(${index})" class="flex items-center gap-2.5"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="shrink-0 opacity-65"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.4 15.4 4.1 4.1"/></svg><span>${escapePortfolioChat(question)}</span></button>`
+                              `<button type="button" onpointerdown="event.preventDefault()" onclick="usePortfolioChatSuggestion(${index})" class="flex items-center gap-2.5"><span class="flex-1">${escapePortfolioChat(question)}</span><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 opacity-70"><path d="m6 6 12 12m0-8v8h-8"/></svg></button>`
                             ).join("")}
                           </div>
                     </div>
