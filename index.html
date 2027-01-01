@@ -347,7 +347,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.24";
+      const portfolioBuildVersion = "27.01.01.25";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4639,8 +4639,8 @@ updateVerifyButtonState();
         const input = document.getElementById("chat-input");
         const suggestion = portfolioChatSuggestions[index];
         if (!input || !suggestion || input.value.trim()) return;
-        input.value = portfolioChatDraft = suggestion;
-        resizePortfolioChatDraft(input);
+        input.value = suggestion;
+        updatePortfolioChatDraft(input);
         input.focus({preventScroll:true});
         input.setSelectionRange(suggestion.length, suggestion.length);
       }
