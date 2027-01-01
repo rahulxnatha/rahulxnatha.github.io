@@ -1786,6 +1786,7 @@
         margin-block-start:.2rem; color:inherit; text-decoration:underline; text-underline-offset:.2em;
       }
       #app-container .portfolio-document-visual { margin-block-end:1.25rem; }
+      #app-container .portfolio-linkedin-frame { height:480px; height:clamp(280px, 52svh, 480px); }
       #app-container .portfolio-document-tier-divider { block-size:1px; flex:0 0 1px; align-self:stretch; margin:.4rem .65rem; background:currentColor; opacity:.22; pointer-events:none; }
       #app-container .portfolio-detail-prose { max-inline-size:70ch; margin-inline:auto; overflow-wrap:anywhere; }
       @media (max-width:639.98px) {
@@ -2014,7 +2015,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.140";
+      const portfolioBuildVersion = "27.01.01.141";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4731,7 +4732,7 @@
             if (socialPost) {
               if (isPortfolioPastView()) return "";
               const postUrl = "https://www.linkedin.com/feed/update/"+socialPost[1]+"/";
-              return `<figure class="mx-auto mb-6 w-full max-w-[504px]"><iframe class="block w-full rounded-lg border-0" src="${escapePortfolioChat(trimmed)}" height="1026" title="LinkedIn post about ${escapePortfolioChat(searchPlainText(getEffectiveHeading(tile)))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption class="mt-2 text-center text-sm"><a class="underline" href="${escapePortfolioChat(postUrl)}" target="_blank" rel="noopener noreferrer">View on LinkedIn</a></figcaption></figure>`;
+              return `<figure class="mx-auto mb-6 w-full max-w-[504px]"><iframe class="portfolio-linkedin-frame block w-full rounded-lg border-0" src="${escapePortfolioChat(trimmed)}" height="480" title="LinkedIn post about ${escapePortfolioChat(searchPlainText(getEffectiveHeading(tile)))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption class="mt-2 text-center text-sm"><a class="underline" href="${escapePortfolioChat(postUrl)}" target="_blank" rel="noopener noreferrer">View on LinkedIn</a></figcaption></figure>`;
             }
             const certificateMedia = portfolioCertificateMedia(trimmed,getEffectiveHeading(tile),tile.employerUrl);
             if (certificateMedia) {
