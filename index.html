@@ -1804,7 +1804,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.105";
+      const portfolioBuildVersion = "27.01.01.106";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3445,15 +3445,6 @@
       document.addEventListener("contextmenu", event => {
         if (event.target.closest?.(portfolioPhoneTabRow)) event.preventDefault();
       });
-      document.addEventListener("focusin", event => {
-        const row = event.target.closest?.(portfolioPhoneTabRow);
-        if (row?.matches(":focus-visible")) revealPortfolioPhoneTabTitle(row);
-      });
-      document.addEventListener("focusout", event => {
-        const active = portfolioPhoneTabTitleReveal;
-        if (active && !active.held && event.target.closest?.(portfolioPhoneTabRow) === active.row) stopPortfolioPhoneTabTitleReveal();
-      });
-
       function syncPortfolioVerticalTabCopies(list) {
         if (!list || list.hidden) return;
         for (const row of list.querySelectorAll("[data-vertical-tab-id]")) {
@@ -3508,19 +3499,6 @@
         syncPortfolioVerticalTabCopies(list);
       }
       window.addEventListener("resize", updatePortfolioTabPickerPosition, {passive:true});
-
-      document.addEventListener("pointerover", event => {
-        if (isPortfolioPaneMobile() || event.pointerType !== "mouse") return;
-        const row = event.target.closest?.(portfolioPhoneTabRow);
-        if (row && !row.contains(event.relatedTarget)) revealPortfolioPhoneTabTitle(row);
-      });
-      document.addEventListener("pointerout", event => {
-        if (isPortfolioPaneMobile() || event.pointerType !== "mouse") return;
-        const row = event.target.closest?.(portfolioPhoneTabRow);
-        if (row && portfolioPhoneTabTitleReveal?.row === row && !row.contains(event.relatedTarget)) {
-          stopPortfolioPhoneTabTitleReveal();
-        }
-      });
 
       let portfolioTabPickerMotion = null;
       let portfolioTabPickerOrigin = null;
