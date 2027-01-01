@@ -321,6 +321,7 @@
           min-inline-size: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         #app-container #portfolio-phone-tab-list .phone-tab-title[data-revealing] { text-overflow: clip; }
+        #app-container #portfolio-phone-tab-list .phone-tab-title[data-reveal-static] { white-space: normal; overflow-wrap: anywhere; }
         #app-container #portfolio-phone-tab-list .phone-tab-title[data-revealing] > span { display: inline-block; }
         #app-container #portfolio-phone-tab-list button:hover { background: var(--menu-hover, #8882); }
         #app-container #portfolio-phone-tab-list button[aria-current="true"] {
@@ -492,7 +493,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.37";
+      const portfolioBuildVersion = "27.01.01.38";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2076,44 +2077,93 @@
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
       }
 
+      const portfolioPhoneTabRow = "#portfolio-phone-tab-list button[data-phone-pane-tab]";
       let portfolioPhoneTabTitleReveal = null;
+      let portfolioPhoneTabPress = null;
+      let portfolioPhoneTabConsume = null;
+
       function stopPortfolioPhoneTabTitleReveal() {
         if (!portfolioPhoneTabTitleReveal) return;
         const {label, motion} = portfolioPhoneTabTitleReveal;
         portfolioPhoneTabTitleReveal = null;
-        motion.cancel();
+        motion?.cancel();
         delete label.dataset.revealing;
+        delete label.dataset.revealStatic;
       }
-      function revealPortfolioPhoneTabTitle(row) {
+      function cancelPortfolioPhoneTabPress() {
+        if (portfolioPhoneTabPress) clearTimeout(portfolioPhoneTabPress.timer);
+        portfolioPhoneTabPress = null;
+      }
+      function revealPortfolioPhoneTabTitle(row, held = false) {
+        if (portfolioPhoneTabTitleReveal?.row === row && portfolioPhoneTabTitleReveal.held && !held) return;
         stopPortfolioPhoneTabTitleReveal();
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches ||
-            document.getElementById("app-container")?.dataset.reducedMotion === "true") return;
         const label = row.querySelector(".phone-tab-title");
         const text = label?.firstElementChild;
-        if (!label || !text?.animate) return;
+        if (!label || !text) return;
         const distance = label.scrollWidth - label.clientWidth;
         if (distance < 2) return;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.getElementById("app-container")?.dataset.reducedMotion === "true";
+        if (reduced || !text.animate) {
+          if (held) {
+            label.dataset.revealStatic = "true";
+            portfolioPhoneTabTitleReveal = {row, label, held, motion:null};
+          }
+          return;
+        }
         label.dataset.revealing = "true";
+        const pause = held ? 100 : 600;
         const travel = Math.max(650, distance * 15);
-        const duration = 600 + travel + 750 + travel;
+        const duration = pause + travel + 750 + travel;
         const motion = text.animate([
           {transform: "translateX(0)", offset: 0},
-          {transform: "translateX(0)", offset: 600 / duration},
-          {transform: `translateX(-${distance}px)`, offset: (600 + travel) / duration},
-          {transform: `translateX(-${distance}px)`, offset: (600 + travel + 750) / duration},
+          {transform: "translateX(0)", offset: pause / duration},
+          {transform: `translateX(-${distance}px)`, offset: (pause + travel) / duration},
+          {transform: `translateX(-${distance}px)`, offset: (pause + travel + 750) / duration},
           {transform: "translateX(0)", offset: 1},
         ], {duration, easing:"linear"});
-        portfolioPhoneTabTitleReveal = {label, motion};
+        portfolioPhoneTabTitleReveal = {row, label, motion, held};
         motion.onfinish = () => {
           if (portfolioPhoneTabTitleReveal?.motion === motion) stopPortfolioPhoneTabTitleReveal();
         };
       }
+      document.addEventListener("pointerdown", event => {
+        cancelPortfolioPhoneTabPress();
+        portfolioPhoneTabConsume = null;
+        const row = event.target.closest?.(portfolioPhoneTabRow);
+        if (!row || !event.isPrimary || !["touch","pen"].includes(event.pointerType)) return;
+        stopPortfolioPhoneTabTitleReveal();
+        const press = {id:event.pointerId, x:event.clientX, y:event.clientY, row, timer:0};
+        press.timer = setTimeout(() => {
+          if (portfolioPhoneTabPress !== press || !row.isConnected ||
+              row.closest("#portfolio-phone-tab-list")?.hidden) return;
+          portfolioPhoneTabConsume = {row, until:Infinity};
+          revealPortfolioPhoneTabTitle(row, true);
+        }, 460);
+        portfolioPhoneTabPress = press;
+      }, {passive:true});
+      document.addEventListener("pointermove", event => {
+        const press = portfolioPhoneTabPress;
+        if (press?.id === event.pointerId && !portfolioPhoneTabConsume &&
+            Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9) cancelPortfolioPhoneTabPress();
+      }, {passive:true});
+      function finishPortfolioPhoneTabPress(event) {
+        if (portfolioPhoneTabPress?.id !== event.pointerId) return;
+        if (portfolioPhoneTabConsume) portfolioPhoneTabConsume.until = Date.now() + 750;
+        cancelPortfolioPhoneTabPress();
+      }
+      document.addEventListener("pointerup", finishPortfolioPhoneTabPress, {passive:true});
+      document.addEventListener("pointercancel", finishPortfolioPhoneTabPress, {passive:true});
+      document.addEventListener("contextmenu", event => {
+        if (event.target.closest?.(portfolioPhoneTabRow)) event.preventDefault();
+      });
       document.addEventListener("focusin", event => {
-        const row = event.target.closest?.("#portfolio-phone-tab-list button[data-phone-pane-tab]");
-        if (row) revealPortfolioPhoneTabTitle(row);
+        const row = event.target.closest?.(portfolioPhoneTabRow);
+        if (row?.matches(":focus-visible")) revealPortfolioPhoneTabTitle(row);
       });
       document.addEventListener("focusout", event => {
-        if (event.target.closest?.("#portfolio-phone-tab-list button[data-phone-pane-tab]")) stopPortfolioPhoneTabTitleReveal();
+        const active = portfolioPhoneTabTitleReveal;
+        if (active && !active.held && event.target.closest?.(portfolioPhoneTabRow) === active.row) stopPortfolioPhoneTabTitleReveal();
       });
 
       function togglePortfolioPhoneTabList(open, restoreFocus = false) {
@@ -2124,7 +2174,7 @@
         if (open && (!isPortfolioPaneMobile() || mobilePaneState === "closed")) return;
         if (open && mobilePaneState === "folded") setMobilePaneState("expanded");
         list.hidden = !open;
-        if (!open) stopPortfolioPhoneTabTitleReveal();
+        if (!open) { cancelPortfolioPhoneTabPress(); stopPortfolioPhoneTabTitleReveal(); }
         trigger.setAttribute("aria-expanded", String(open));
         trigger.setAttribute("aria-label", open ? "Hide open tabs" : "Show open tabs");
         trigger.title = open ? "Hide open tabs" : "Show open tabs";
@@ -2145,6 +2195,11 @@
         }
         const option = event.target.closest?.("button[data-phone-pane-tab]");
         if (option && list.contains(option)) {
+          if (portfolioPhoneTabConsume?.row === option && Date.now() <= portfolioPhoneTabConsume.until) {
+            event.preventDefault();
+            portfolioPhoneTabConsume = null;
+            return;
+          }
           const tab = resolvePortfolioTab(option.dataset.phonePaneTab);
           togglePortfolioPhoneTabList(false, true);
           if (tab && openTabs.includes(tab)) openTab(tab);
