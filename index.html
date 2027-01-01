@@ -2013,7 +2013,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.135";
+      const portfolioBuildVersion = "27.01.01.136";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2072,7 +2072,7 @@
         return displaySections
           .filter((sec) => {
             const vis = sec.visibility || "visible";
-            if (vis === "hidden") return false;
+            if (vis === "hidden" || sec.workspaceIntroOnly === true) return false;
             if (vis === "archived" && !revealedArchives.includes(sec.id))
               return false;
             return true;
@@ -2249,6 +2249,7 @@
         if (!id || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id)) return null;
         const path = findTilePath(id);
         if (!path?.tile || [path.sec, path.sub, path.tile].some(item => item.visibility === "hidden")) return null;
+        if (path.tile.workspaceIntroFor && path.tile.workspaceIntroFor !== portfolioWorkspaceKey) return null;
         return id;
       }
 
@@ -3224,6 +3225,7 @@
         const inPast = isPortfolioPastView();
         const eligible = item=>!item.visibility || item.visibility==="visible" || (!inPast && item.visibility==="archived");
         const kinds = [
+          ["introduction","Guide",null],
           ["resume","Resume",/^(curriculum vitae|resume|résumé|cv)$/i],
           ["cover-letter","Cover letters",/^cover letters?$/i],
           ["education-certificate","Education certificates",/^(academic|education|degree|graduation) certificates?$/i],
@@ -3234,11 +3236,15 @@
         const source = inPast ? getVisibleSections() : (appData?.sections || []);
         for (const section of source.filter(eligible)) {
           for (const sub of section.subsections.filter(eligible)) {
-            const subKind = kinds.find(([, ,pattern])=>pattern.test(searchPlainText(sub.name).trim()))?.[0];
+            const subKind = kinds.find(([, ,pattern])=>pattern?.test(searchPlainText(sub.name).trim()))?.[0];
             for (const tile of sub.tiles.filter(eligible)) {
               const title = searchPlainText(getEffectiveHeading(tile)).trim();
+              if (tile.workspaceIntroFor) {
+                if (!inPast && tile.workspaceIntroFor===key && tile.id) byKind.get("introduction").push(tile.id);
+                continue;
+              }
               const kind = (!inPast && tile.workspaceCertificate?.kind) || tile.workspaceDocumentKind ||
-                kinds.find(([, ,pattern])=>pattern.test(title))?.[0] || subKind;
+                kinds.find(([, ,pattern])=>pattern?.test(title))?.[0] || subKind;
               if (tile.id && byKind.has(kind)) byKind.get(kind).push(tile.id);
             }
           }
