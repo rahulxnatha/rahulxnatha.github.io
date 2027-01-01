@@ -309,17 +309,23 @@
           padding: .35rem .65rem; gap: .35rem; text-align: start; overflow-wrap: anywhere;
           font-size: .875rem; border-radius: .7rem;
         }
-        #app-container #portfolio-phone-tab-list button:is(:hover,[aria-current="true"]) { background: var(--menu-selected, #8883); }
+        #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] { justify-content: flex-start; gap: .65rem; }
+        #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] > i { inline-size: 1rem; flex: 0 0 1rem; text-align: center; }
+        #app-container #portfolio-phone-tab-list button:hover { background: var(--menu-hover, #8882); }
+        #app-container #portfolio-phone-tab-list button[aria-current="true"] {
+          border-radius: 999px; font-weight: 650; background: var(--menu-selected, #8883);
+          box-shadow: inset 0 0 0 1px var(--menu-edge, #8884);
+        }
         #app-container :is(#portfolio-phone-tab-list-toggle,#portfolio-phone-tab-list button):focus-visible {
           outline: 2px solid var(--p-focus, currentColor); outline-offset: -2px;
         }
         @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
           @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
             #app-container #portfolio-phone-tab-list:not([hidden]) {
-              background: rgb(246 247 249 / .8);
-              -webkit-backdrop-filter: blur(16px) saturate(125%); backdrop-filter: blur(16px) saturate(125%);
+              background: rgb(250 251 253 / .70);
+              -webkit-backdrop-filter: blur(20px) saturate(115%); backdrop-filter: blur(20px) saturate(115%);
             }
-            html.dark #app-container #portfolio-phone-tab-list:not([hidden]) { background: rgb(28 29 33 / .82); }
+            html.dark #app-container #portfolio-phone-tab-list:not([hidden]) { background: rgb(20 20 20 / .62); }
           }
         }
       }
@@ -475,7 +481,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.33";
+      const portfolioBuildVersion = "27.01.01.34";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2050,9 +2056,12 @@
         list.innerHTML = [...new Set(openTabs)].map(id => {
           const tab = resolvePortfolioTab(id);
           if (!tab) return "";
-          const title = tab === "chatbot" ? "Chat" : tab.startsWith("newtab_") ? "Explore" : getEffectiveHeading(getTileById(tab));
+          const tile = tab === "chatbot" || tab.startsWith("newtab_") ? null : getTileById(tab);
+          const title = tab === "chatbot" ? "Chat" : tab.startsWith("newtab_") ? "Explore" : tile ? getEffectiveHeading(tile) : "Portfolio tab";
+          const icon = tab === "chatbot" ? "fa-robot" : tab.startsWith("newtab_") ? "fa-layer-group" :
+            /^fa-[a-z0-9-]+$/.test(tile?.icon || "") ? tile.icon : "fa-cube";
           const current = tab === activeAsideTab;
-          return `<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><span>${escapePortfolioChat(title)}</span>${current ? '<span aria-hidden="true">✓</span>' : ""}</button>`;
+          return `<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${escapePortfolioChat(title)}</span></button>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
       }
 
