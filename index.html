@@ -12,6 +12,7 @@
     </script>
 
     <title>Portfolio</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2215%22%20fill%3D%22%23141b2b%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2215%22%20width%3D%2240%22%20height%3D%2234%22%20rx%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23f2f5ff%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%2024h40M27%2025v22%22%20stroke%3D%22%23f2f5ff%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2230%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%23acb9ff%22%2F%3E%3C%2Fsvg%3E">
     <meta name="theme-color" content="#1e293b" />
     
     <script>
@@ -869,6 +870,20 @@
       #portfolio-search-summary { overflow-wrap:anywhere; }
       #portfolio-search-results:has(#portfolio-search-destination > form) #portfolio-search-summary { margin-block-end:.3rem; }
       #portfolio-search-help { color:var(--p-muted); margin:.4rem 0 1.35rem; }
+      #portfolio-search-assistant:not(:empty) {
+        max-inline-size: 42rem; padding: .9rem 1rem; margin-block-end: 1rem;
+        border: 1px solid currentColor; border-color: rgb(127 127 127 / .34);
+        border-radius: 1rem; background: rgb(127 127 127 / .10); overflow-wrap: anywhere;
+      }
+      #portfolio-search-assistant .portfolio-search-assistant-intro { margin-block-end: .45rem; font-size: .875rem; }
+      #portfolio-search-assistant :is(a,button) { text-decoration: underline; text-underline-offset: .15em; }
+      #portfolio-search-assistant p + p { margin-block-start: .5rem; }
+      #portfolio-search-assistant .portfolio-search-assistant-talk {
+        display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: .7rem;
+        padding-inline: 1rem; border: 1px solid rgb(127 127 127 / .42); border-radius: 999px;
+        background: rgb(127 127 127 / .13); text-decoration: none;
+      }
+      #portfolio-search-assistant .portfolio-search-assistant-talk:hover { background: rgb(127 127 127 / .24); }
       @media (min-width:768px) {
         :root { --portfolio-search-idle-width:260px; }
         #loader-wrapper .portfolio-skeleton-search { width:min(100%,32vw,var(--portfolio-search-idle-width)); }
@@ -1050,9 +1065,10 @@
         }
       }
       #app-container #portfolio-chat-disclaimer {
-        margin:.25rem auto 0; color:var(--p-muted,var(--menu-ink));
+        margin:.25rem auto 0; color:#626262;
         font-size:.6875rem; line-height:1.25; text-align:center; text-transform:none;
       }
+      .dark #app-container #portfolio-chat-disclaimer { color:#a3a3a3; }
       #admin-bot-preview-answer { overflow-wrap:anywhere; }
     </style>
   </head>
@@ -1251,7 +1267,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.79";
+      const portfolioBuildVersion = "27.01.01.80";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2338,7 +2354,7 @@
           heroHTML +
           `<div id="left-content-dynamic" class="text-left w-full"></div>` +
           footerHTML +
-          `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-destination"></div><p id="portfolio-search-help" hidden>Try a skill, project name, or employer.</p><div id="portfolio-search-tiles"></div></section>`
+          `<section id="portfolio-search-results" aria-labelledby="portfolio-search-title" hidden><h2 id="portfolio-search-title">Search results</h2><p id="portfolio-search-summary" role="status"></p><div id="portfolio-search-destination"></div><p id="portfolio-search-help" hidden>Try a skill, project name, or employer.</p><div id="portfolio-search-assistant" aria-live="polite"></div><div id="portfolio-search-tiles"></div></section>`
         );
       }
 
@@ -4855,6 +4871,7 @@ updateVerifyButtonState();
           const footer = document.getElementById("portfolio-contact");
           if (!footer) return;
           event.preventDefault();
+          if (link.closest("#portfolio-search-assistant")) clearPortfolioSearch(false, false);
           if (isPortfolioPaneMobile()) setMobilePaneState("closed");
           else if (["float","max"].includes(aps)) setAsideState("dock");
           requestAnimationFrame(() => {
@@ -5298,6 +5315,7 @@ updateVerifyButtonState();
         portfolioSuggestions = [];
         closePortfolioSuggestions();
         results.hidden = true;
+        updatePortfolioSearchAssistant("");
         if (clear) clear.hidden = true;
         delete pane.dataset.searchActive;
         portfolioSearchIndex = null;
@@ -5333,6 +5351,7 @@ updateVerifyButtonState();
         renderPortfolioSuggestions(found);
         const shown = found.slice(0, 36);
         updatePortfolioSearchSummary(found.length, shown.length);
+        updatePortfolioSearchAssistant(!composing && !found.length ? query : "");
         const cards = shown.map(item => {
           const button = document.createElement("button");
           button.type = "button";
@@ -5356,6 +5375,93 @@ updateVerifyButtonState();
         });
         tiles.replaceChildren(...cards);
         pane.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      let portfolioSearchAssistantTimer = 0;
+
+      function portfolioSearchAssistantAnswer(query) {
+        const prior = [portfolioChatMatches, portfolioChatTopicIds, revealedArchives];
+        try {
+          portfolioChatMatches = [];
+          portfolioChatTopicIds = [];
+          revealedArchives = [];
+          const reply = generateBotResponse(query);
+          const fallback = appData.uiText.botFallback || "I don’t see that in the portfolio. Try a project title, employer, or skill, or use the Contact details for anything not listed here.";
+          return reply && reply !== fallback && !/^(Which employer or project|What would you like more detail on)/.test(reply) ? reply : "";
+        } finally {
+          [portfolioChatMatches, portfolioChatTopicIds, revealedArchives] = prior;
+        }
+      }
+
+      function renderPortfolioSearchAssistant(container, reply, query) {
+        const template = document.createElement("template");
+        template.innerHTML = reply;
+        const allowed = new Set(["B","BR","DIV","EM","I","LI","OL","P","SPAN","STRONG","UL"]);
+        const blocked = new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH","FORM","TEMPLATE","NOSCRIPT"]);
+        function copy(node) {
+          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent);
+          if (node.nodeType !== Node.ELEMENT_NODE || blocked.has(node.tagName)) return document.createDocumentFragment();
+          let out = allowed.has(node.tagName) ? document.createElement(node.tagName.toLowerCase()) : document.createDocumentFragment();
+          if (node.tagName === "A") {
+            const raw = node.getAttribute("href") || "";
+            try {
+              const url = new URL(raw, location.href);
+              if (raw && ["https:","mailto:","tel:"].includes(url.protocol)) {
+                out = document.createElement("a");
+                out.href = raw;
+                if (url.protocol === "https:" && url.origin !== location.origin) {
+                  out.target = "_blank";
+                  out.rel = "noopener noreferrer";
+                }
+              }
+            } catch {}
+          }
+          if (node.tagName === "BUTTON" && node.dataset.chatTile &&
+              portfolioChatTopicView().tiles.some(tile => tile.id === node.dataset.chatTile)) {
+            out = document.createElement("a");
+            out.href = "/?tile=" + encodeURIComponent(node.dataset.chatTile);
+          }
+          for (const child of node.childNodes) out.append(copy(child));
+          return out;
+        }
+        const intro = document.createElement("p");
+        intro.className = "portfolio-search-assistant-intro";
+        const brand = document.createElement("strong");
+        brand.textContent = "By the way, " + portfolioBotName() + " here.";
+        intro.append(brand, " I did see the query.");
+        const body = document.createElement("div");
+        body.append(...Array.from(template.content.childNodes, copy));
+        if (!body.textContent.trim()) return;
+        const talk = document.createElement("button");
+        talk.type = "button";
+        talk.className = "portfolio-search-assistant-talk";
+        talk.textContent = "Talk to " + portfolioBotName();
+        talk.addEventListener("click", () => {
+          if (!portfolioChatDraft.trim()) portfolioChatDraft = query;
+          openTab("chatbot", {scrollToTile:false});
+          const input = document.getElementById("chat-input");
+          if (input && !input.value.trim()) {
+            input.value = portfolioChatDraft;
+            updatePortfolioChatDraft(input);
+          }
+          if (!isPortfolioPaneMobile()) input?.focus({preventScroll:true});
+        });
+        container.replaceChildren(intro, body, talk);
+        container.onclick = openPortfolioChatLink;
+      }
+
+      function updatePortfolioSearchAssistant(query) {
+        clearTimeout(portfolioSearchAssistantTimer);
+        const container = document.getElementById("portfolio-search-assistant");
+        container?.replaceChildren();
+        if (!container || !query || !(query.split(/\s+/).length >= 4 || /\?$/.test(query))) return;
+        portfolioSearchAssistantTimer = setTimeout(() => {
+          if (!container.isConnected || document.getElementById("portfolio-search-input")?.value.trim() !== query) return;
+          try {
+            const reply = portfolioSearchAssistantAnswer(query);
+            if (reply) renderPortfolioSearchAssistant(container, reply, query);
+          } catch { /* Keep ordinary empty results usable if the assistant cannot answer. */ }
+        }, 350);
       }
 
       function updatePortfolioSearchSummary(count, shown) {
