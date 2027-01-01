@@ -316,9 +316,26 @@
       let adminExpanded = {};
       let adminSelected = {};
       let revealedArchives = [];
+      const portfolioChatSuggestionPairs = [
+        ["What experience does Rahul have?", "What are Rahul’s skills?"],
+        ["What is Split?", "What are German Learning Resources?"],
+        ["Who is Rahul Natha?", "What is Rahul’s education?"],
+      ];
+      const portfolioChatSuggestionRotationKey = "portfolio.chatSuggestionRotation";
+      function nextPortfolioChatSuggestionPair() {
+        try {
+          const previous = localStorage.getItem(portfolioChatSuggestionRotationKey);
+          const index = Number(previous);
+          return previous !== null && Number.isInteger(index) &&
+            index >= 0 && index < portfolioChatSuggestionPairs.length
+            ? (index + 1) % portfolioChatSuggestionPairs.length : 0;
+        } catch {
+          return Math.floor(Math.random() * portfolioChatSuggestionPairs.length);
+        }
+      }
+      const portfolioChatSuggestionPair = nextPortfolioChatSuggestionPair();
       const portfolioChatSuggestions = [
-        "What experience does Rahul have?",
-        "What are Rahul’s skills?",
+        ...portfolioChatSuggestionPairs[portfolioChatSuggestionPair],
         "How can I contact Rahul?",
       ];
       let chatHistory = [
@@ -347,7 +364,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.25";
+      const portfolioBuildVersion = "27.01.01.26";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -4621,6 +4638,11 @@ updateVerifyButtonState();
           sessionStorage.setItem(portfolioChatSuggestionsSessionKey, "1");
         } catch {
           // Keep the once-per-page fallback if storage is disabled.
+        }
+        try {
+          localStorage.setItem(portfolioChatSuggestionRotationKey, String(portfolioChatSuggestionPair));
+        } catch {
+          // Rotation remains local and optional when storage is unavailable.
         }
         portfolioChatSuggestionsShown = true;
         composer.dataset.suggestionsReady = "true";
