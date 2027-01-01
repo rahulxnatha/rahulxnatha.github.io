@@ -345,6 +345,16 @@
           padding-block-start:0;
         }
       }
+      #app-container #right-aside[data-tab-picker="pinned"] > .portfolio-pane-tabs > #portfolio-tab-switcher {
+        display:none;
+      }
+      #app-container #portfolio-phone-tab-list { isolation:isolate; }
+      #app-container #portfolio-phone-tab-list > .portfolio-vertical-selection-flight {
+        position:absolute; z-index:-1; pointer-events:none; margin:0;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row[data-vertical-sliding]::before {
+        opacity:0;
+      }
       #app-container #right-aside > #portfolio-phone-tab-list[data-geometry-transition] { overflow:hidden; }
       #app-container #portfolio-phone-tab-list button {
         display: flex; align-items: center; justify-content: space-between; min-height: 44px;
@@ -1894,7 +1904,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.115";
+      const portfolioBuildVersion = "27.01.01.116";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3388,9 +3398,52 @@
         return portfolioVerticalGroupHues.get(key).toFixed(2);
       }
 
+      function portfolioVerticalActiveBounds(list) {
+        const row = list.querySelector('.portfolio-vertical-tab-row:has(> [aria-current="true"])');
+        if (!row) return null;
+        const flight = list.querySelector(".portfolio-vertical-selection-flight");
+        const rect = (flight || row).getBoundingClientRect();
+        const paint = getComputedStyle(row,"::before");
+        const height = flight ? rect.height : parseFloat(paint.height);
+        if (!rect.width || !height || (!flight && !rect.height)) return null;
+        return {id:row.dataset.verticalTabId,left:rect.left,top:rect.top+(rect.height-height)/2,width:rect.width,height,row,paint};
+      }
+
+      function portfolioSlideVerticalSelection(list, previous) {
+        if (!previous || list.inert || list.dataset.geometryTransition || shouldReduceLayoutMotion()) return;
+        const current = portfolioVerticalActiveBounds(list);
+        if (!current || current.id===previous.id ||
+            ![...list.querySelectorAll("[data-vertical-tab-id]")].some(row=>row.dataset.verticalTabId===previous.id)) return;
+        const host=list.getBoundingClientRect();
+        if (previous.top+previous.height<=host.top || previous.top>=host.bottom ||
+            current.top+current.height<=host.top || current.top>=host.bottom) return;
+        const dx=previous.left-current.left,dy=previous.top-current.top;
+        if (Math.abs(dx)<.5 && Math.abs(dy)<.5 && Math.abs(previous.width-current.width)<.5) return;
+        const marker=document.createElement("div");
+        marker.className="portfolio-vertical-selection-flight";
+        marker.setAttribute("aria-hidden","true");
+        Object.assign(marker.style,{
+          left:(current.left-host.left-list.clientLeft+list.scrollLeft)+"px",
+          top:(current.top-host.top-list.clientTop+list.scrollTop)+"px",
+          width:current.width+"px",height:current.height+"px",borderRadius:current.paint.borderRadius,
+          background:current.paint.background,boxShadow:current.paint.boxShadow,
+          outline:current.paint.outline,outlineOffset:current.paint.outlineOffset
+        });
+        current.row.dataset.verticalSliding="";
+        list.prepend(marker);
+        const slide=marker.animate([
+          {translate:dx+"px "+dy+"px",width:previous.width+"px",height:previous.height+"px"},
+          {translate:"0px 0px",width:current.width+"px",height:current.height+"px"}
+        ],portfolioTabSelectionTiming());
+        const clear=()=>{marker.remove();delete current.row.dataset.verticalSliding;};
+        slide.finished.then(clear,clear);
+      }
+
       function renderPortfolioPhoneTabList() {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const previous = portfolioVerticalActiveBounds(list);
+        const scrollTop = list.scrollTop;
         const closeAll = document.getElementById("portfolio-close-all-tabs");
         if (closeAll) closeAll.hidden = list.inert || !openTabs.some(tab => tab !== "chatbot");
         const groups = new Map();
@@ -3429,6 +3482,8 @@
           </button></div>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
         syncPortfolioVerticalTabCopies(list);
+        list.scrollTop = scrollTop;
+        portfolioSlideVerticalSelection(list,previous);
         syncPortfolioTabPinControl(list.closest("#right-aside"),list);
         list.querySelectorAll("details[data-vertical-tab-group]").forEach(details => {
           details.querySelector("summary").addEventListener("click", () => {
@@ -3849,9 +3904,16 @@
             return;
           }
           const tab = resolvePortfolioTab(option.dataset.phonePaneTab);
-          if (!pinned) togglePortfolioPhoneTabList(false, true);
           if (tab && openTabs.includes(tab)) openTab(tab);
-          if (pinned && event.detail===0) list.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+          if (event.detail===0) list.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+          if (!pinned) {
+            const motion=list.querySelector(".portfolio-vertical-selection-flight")?.getAnimations()[0];
+            if (motion) motion.finished.then(()=>{
+              if (list.isConnected && !list.inert && activeAsideTab===tab && list.closest("#right-aside")?.dataset.tabPicker!=="pinned")
+                togglePortfolioPhoneTabList(false,true);
+            },()=>{});
+            else togglePortfolioPhoneTabList(false,true);
+          }
         } else if (!pinned && !event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle")) {
           togglePortfolioPhoneTabList(false);
         }
@@ -4082,6 +4144,13 @@
         </button>`;
       }
 
+      function portfolioTabSelectionTiming() {
+        const reference=document.getElementById("layout-slider");
+        const motion=reference ? getComputedStyle(reference) : null;
+        return {duration:Math.max(0,parseFloat(motion?.transitionDuration || ".35s")*1000) || 350,
+                easing:motion?.transitionTimingFunction || "ease-in-out"};
+      }
+
       function placePortfolioStripSelection(strip, before, oldTabId) {
         const tab = strip.querySelector('div[data-current-tab="true"]');
         if (!tab) return;
@@ -4096,13 +4165,10 @@
         if (!before.width || !after.width || !strip.clientWidth) return;
         const dx = before.left - after.left;
         if (Math.abs(dx) < .5 && Math.abs(before.width - after.width) < .5) return;
-        const reference = document.getElementById("layout-slider");
-        const motion = reference ? getComputedStyle(reference) : null;
         selection.animate([
           {translate: dx + "px 0", width: before.width + "px"},
           {translate:"0px 0", width: after.width + "px"}
-        ], {duration: Math.max(0, parseFloat(motion?.transitionDuration || ".35s") * 1000) || 350,
-            easing: motion?.transitionTimingFunction || "ease-in-out"});
+        ],portfolioTabSelectionTiming());
       }
 
       function updateAsideUI() {
