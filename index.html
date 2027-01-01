@@ -221,6 +221,21 @@
       }
       #app-container #portfolio-phone-tab-list-toggle:is(:hover,[aria-expanded="true"]) { background: var(--menu-selected, #8883); }
       #app-container #portfolio-phone-tab-list-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      /* The expanded picker keeps its existing hit target and chevron position. */
+      html #app-container #right-aside .portfolio-pane-tabs #portfolio-tab-switcher > #portfolio-phone-tab-list-toggle[aria-expanded="true"] {
+        background:transparent; box-shadow:none;
+      }
+      #app-container #portfolio-phone-tab-list-toggle[aria-expanded="true"]::before {
+        content:""; grid-area:1/1; inline-size:26px; block-size:26px;
+        border-radius:var(--portfolio-expanded-tab-radius,.35rem);
+        background:var(--menu-selected,#8883); pointer-events:none;
+      }
+      #app-container #portfolio-phone-tab-list-toggle[aria-expanded="true"] > svg {
+        grid-area:1/1; position:relative;
+      }
+      #app-container #portfolio-phone-tab-list-toggle[aria-expanded="true"]:is(:hover,:focus-visible)::before {
+        box-shadow:inset 0 0 0 1px var(--menu-edge,#8884);
+      }
       #app-container #portfolio-phone-tab-list:not([hidden]) {
         display: grid; position: absolute; z-index: 32;
         inset: var(--portfolio-tab-list-top, 52px) .5rem auto auto;
@@ -1789,7 +1804,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.104";
+      const portfolioBuildVersion = "27.01.01.105";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
