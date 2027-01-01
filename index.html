@@ -270,9 +270,12 @@
         #app-container #right-aside:is(.aps-min,.aps-closed) #portfolio-phone-tab-list-toggle { display: none; }
       }
       /* The header owns layout and focus, but paints only the separate controls. */
-      #app-container > header {
+      html:root #app-container > header,
+      html:root.dark #app-container > header {
         background: transparent; border-color: transparent; box-shadow: none;
         -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none;
+      }
+      #app-container > header {
         --header-pill-fill: rgb(248 249 252 / .80);
         --header-pill-fallback: #f8f9fc;
       }
@@ -280,7 +283,7 @@
         --header-pill-fill: rgb(23 24 27 / .75);
         --header-pill-fallback: #17181b;
       }
-      #app-container > header::before { display: none; }
+      #app-container > header::before { content: none; display: none; }
       #app-container > header :is(#portfolio-header-brand,#header-nav-container,#layout-view-pill,#portfolio-search-form,#settings-menu) {
         pointer-events: auto;
       }
@@ -432,6 +435,7 @@
       }
       /* Extend only the main scrollport behind the header; its top padding scrolls away. */
       #app-container:has(> header) {
+        background-color: var(--p-canvas);
         --portfolio-header-overlap: var(--portfolio-header-actual, var(--portfolio-search-header-height, 4rem));
         --header-acrylic: rgb(249 249 250 / .70);
       }
@@ -665,7 +669,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.53";
+      const portfolioBuildVersion = "27.01.01.54";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -1463,7 +1467,7 @@
         return `
                 <video id="portfolio-wallpaper-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
                 <div id="global-dark-curtain" hidden></div>
-                <header data-phone-brand="logo" onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex justify-between items-center p-3 md:px-6 h-16 shadow-sm text-left">
+                <header data-phone-brand="logo" onkeydown="handlePhoneHeaderKey(event)" class="fixed top-0 left-0 w-full z-[60] border-b border-transparent flex justify-between items-center p-3 md:px-6 h-16 text-left">
                     <div id="portfolio-header-leading" class="flex items-center gap-4 md:gap-8 flex-1 overflow-visible text-left min-w-0">
                         <div id="portfolio-header-brand" class="flex-shrink-0 flex items-center cursor-pointer text-left" onclick="scrollToNavTarget('top'); setAsideState('dock')">
                             ${brandHtml}
