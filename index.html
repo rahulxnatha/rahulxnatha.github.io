@@ -1607,8 +1607,8 @@
           #app-container #right-aside :is(#portfolio-chat-field,#portfolio-chat-send) {
             backdrop-filter:var(--portfolio-glass-lens);
           }
-          #app-container > header :is(#settings-menu,#custom-nav-menu,#portfolio-asof-menu),
-          #app-container #right-aside :is(#portfolio-phone-tab-list,#portfolio-chat-suggestions) {
+          #app-container > header #portfolio-asof-menu,
+          #app-container #right-aside #portfolio-chat-suggestions {
             backdrop-filter:var(--portfolio-glass-panel-lens);
           }
         }
@@ -1629,12 +1629,27 @@
             content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
             background:var(--portfolio-overlay-tint);
             box-shadow:inset 0 1px 0 var(--portfolio-overlay-sheen);
-            -webkit-backdrop-filter:blur(12px) saturate(112%);
-            backdrop-filter:blur(12px) saturate(112%);
+            -webkit-backdrop-filter:blur(5px);
+            backdrop-filter:blur(5px);
           }
           #app-container > #main-wrapper > #right-aside:is(.aps-float,.mobile-pane-expanded,.mobile-pane-folded,.mobile-pane-closed)
             :is(#aside-body-wrapper,#aside-content,.portfolio-detail-scroll,#portfolio-chat-composer) {
             background:transparent;
+          }
+        }
+      }
+      /* Wide glass surfaces use a small blur, with refraction reserved for controls. */
+      @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+        @media (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          html #app-container > header :is(#settings-menu,#custom-nav-menu),
+          html #app-container #right-aside #portfolio-phone-tab-list:not([hidden]),
+          html #app-container #search-results {
+            -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+          }
+        }
+        @media (max-width:639.98px) and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)) {
+          html #app-container > #main-wrapper > #left-nav {
+            -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
           }
         }
       }
@@ -1844,7 +1859,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.112";
+      const portfolioBuildVersion = "27.01.01.113";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2834,7 +2849,7 @@
         const hDriveData = parseDriveLink(appData.hero.bgImageLink);
         if (hDriveData && hDriveData.id) {
           heroBg = `background-image: url('${hDriveData.imageViewUrl}'); background-size: cover; background-position: center; background-attachment: fixed;`;
-          heroOverlay = `<div id="portfolio-overview-overlay" class="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-0" ${showPortfolioBackgroundPhoto("sections") ? "" : "hidden"}></div>`;
+          heroOverlay = `<div id="portfolio-overview-overlay" class="absolute inset-0 bg-white/90 dark:bg-slate-900/90 z-0" ${showPortfolioBackgroundPhoto("sections") ? "" : "hidden"}></div>`;
         }
 
         let profileImgHtml = `<div class="w-32 h-32 md:w-40 md:h-40 bg-slate-200 dark:bg-slate-700 border-4 border-white dark:border-slate-800 shadow-xl flex items-center justify-center text-4xl text-slate-400" style="clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);"><i class="fa-solid fa-user"></i></div>`;
@@ -3066,7 +3081,7 @@
             const sectionImage = sectionImageUrl(sec.bgImage);
             if (sectionImage && showPortfolioBackgroundPhoto("sections")) {
               secBg = `background-image: url('${sectionImage}'); background-size: cover; background-position: center; background-attachment: fixed;`;
-              secOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur-sm"></div>`;
+              secOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95"></div>`;
             }
 
             return `
@@ -3086,7 +3101,7 @@
                                     const subsectionImage = sectionImageUrl(sub.bgImage);
                                     if (subsectionImage && showPortfolioBackgroundPhoto("subsections")) {
                                       subBg = `background-image: url('${subsectionImage}'); background-size: cover; background-position: center;`;
-                                      subOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 backdrop-blur rounded-2xl"></div>`;
+                                      subOverlay = `<div class="absolute inset-0 bg-white/[.85] dark:bg-slate-900/95 rounded-2xl"></div>`;
                                     }
                                     return `
                                     <div id="nav-sub-${sub.id}" data-sec-id="nav-sec-${sec.id}" data-name="${sub.name.replace(/"/g, "&quot;")}" class="text-left w-full scroll-target nav-sub-container relative p-6 md:p-8 bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm ml-0 md:ml-12"  style="${subBg};">
@@ -7408,29 +7423,27 @@ updateVerifyButtonState();
 
       function syncVisibleSection(container) {
         if (!container || container.dataset.searchActive === "true") return false;
-        const targets = Array.from(
-          document.querySelectorAll(".scroll-target"),
-        );
+        // Headings occur in layout order. Find the last one above the midpoint
+        // without rescanning the page or measuring every later heading.
+        const targets = container.getElementsByClassName("scroll-target");
+        const midpoint = window.innerHeight / 2;
+        let low = 0, high = targets.length;
+        while (low < high) {
+          const mid = low + Math.floor((high - low) / 2);
+          if (targets[mid].getBoundingClientRect().top <= midpoint) low = mid + 1;
+          else high = mid;
+        }
         let foundSec = null;
         let foundSub = null;
-
-        for (let i = targets.length - 1; i >= 0; i--) {
-          const target = targets[i];
-          const rect = target.getBoundingClientRect();
-
-          if (rect.top <= window.innerHeight / 2) {
-            if (target.id === "top") {
-              foundSec = { id: "top", name: "Overview" };
-            } else if (target.classList.contains("nav-sec-container")) {
-              foundSec = { id: target.id, name: target.dataset.name };
-            } else if (target.classList.contains("nav-sub-container")) {
-              foundSub = { id: target.id, name: target.dataset.name };
-              const parentSec = document.getElementById(target.dataset.secId);
-              if (parentSec)
-                foundSec = { id: parentSec.id, name: parentSec.dataset.name };
-            }
-            break;
-          }
+        const target = targets[low - 1];
+        if (target?.id === "top") {
+          foundSec = { id: "top", name: "Overview" };
+        } else if (target?.classList.contains("nav-sec-container")) {
+          foundSec = { id: target.id, name: target.dataset.name };
+        } else if (target?.classList.contains("nav-sub-container")) {
+          foundSub = { id: target.id, name: target.dataset.name };
+          const parentSec = document.getElementById(target.dataset.secId);
+          if (parentSec) foundSec = { id: parentSec.id, name: parentSec.dataset.name };
         }
 
         if (!foundSec) foundSec = { id: "top", name: "Overview" };
@@ -7445,12 +7458,17 @@ updateVerifyButtonState();
         const container = document.getElementById("left-content");
         if (!container) return;
 
+        let frame = 0;
         container.addEventListener("scroll", () => {
-          if (container.dataset.searchActive === "true") return;
-          if (viewMode === "timeline" || syncVisibleSection(container)) {
-            updateBreadcrumbs(activeScrollSec, activeScrollSub);
-          }
-        });
+          if (frame || container.dataset.searchActive === "true") return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (!container.isConnected || container.dataset.searchActive === "true") return;
+            if (viewMode === "timeline" || syncVisibleSection(container)) {
+              updateBreadcrumbs(activeScrollSec, activeScrollSub);
+            }
+          });
+        }, {passive:true});
 
         setTimeout(() => container.dispatchEvent(new Event("scroll")), 100);
       }
