@@ -259,6 +259,24 @@
         #app-container .portfolio-group-heading-action { padding-inline:0; }
         #app-container .portfolio-group-heading-action > span { display:none; }
       }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group { min-inline-size:0; margin:.22rem .1rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary {
+        display:flex; align-items:center; gap:.45rem; min-height:44px; list-style:none; cursor:pointer;
+        border-radius:.6rem; padding-inline:.5rem; border-inline-start:3px solid #8974dc;
+        background:var(--menu-hover,#8882); font-size:.81rem; user-select:none; -webkit-user-select:none;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary::-webkit-details-marker { display:none; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group > summary:focus-visible {
+        outline:2px solid currentColor; outline-offset:-2px;
+      }
+      #app-container #portfolio-phone-tab-list summary[data-current-group] { box-shadow:inset 0 0 0 1px var(--menu-edge,#8885); }
+      #app-container #portfolio-phone-tab-list .portfolio-group-disclosure-chevron { flex:none; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group[open] > summary > svg { transform:rotate(90deg); }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-title {
+        flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+      }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-count { flex:none; font-size:.72rem; }
+      #app-container #portfolio-phone-tab-list .portfolio-vertical-group-tabs { margin-inline-start:.45rem; }
       #app-container #portfolio-phone-tab-list button[data-phone-pane-tab] { justify-content: flex-start; gap: .65rem; }
       #app-container #portfolio-phone-tab-list .portfolio-vertical-tab-row {
         display: flex; align-items: center; gap: .1rem; min-inline-size: 0;
@@ -1377,6 +1395,7 @@
 
       let openTabs = ["chatbot"];
       let portfolioOpenGroups = new Map();
+      const portfolioVerticalGroupExpanded = new Map();
       let activeAsideTab = "chatbot";
       let aps = "dock";
       let portfolioPaneImmersive = false;
@@ -1454,7 +1473,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.91";
+      const portfolioBuildVersion = "27.01.01.92";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2589,6 +2608,7 @@
         previewTabId = null;
         portfolioOpenGroups.delete(id);
         portfolioOpenGroups.set(id,{name:group.name,ids});
+        portfolioVerticalGroupExpanded.set(id,true);
         openTabs = [...new Set([...openTabs,...ids])];
         toggleNavMenu(null,false);
         togglePhoneNavigation(false,false);
@@ -2604,10 +2624,10 @@
         for (const id of new Set(tabIds)) {
           const key = owners.get(id);
           if (!key) { individual.push({id}); continue; }
-          if (!buckets.has(key)) buckets.set(key,{name:portfolioOpenGroups.get(key).name,ids:[]});
+          if (!buckets.has(key)) buckets.set(key,{key,name:portfolioOpenGroups.get(key).name,ids:[]});
           buckets.get(key).ids.push(id);
         }
-        return [...individual,...[...buckets.values()].flatMap(group=>group.ids.map((id,i)=>({id,heading:i===0 ? group.name : ""})))];
+        return [...individual,...[...buckets.values()].flatMap(group=>group.ids.map((id,i)=>({id,key:group.key,groupName:group.name,heading:i===0 ? group.name : ""})))];
       }
 
       function portfolioTabGroupLabel(name, vertical = false) {
@@ -2889,9 +2909,11 @@
       function renderPortfolioPhoneTabList() {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
-        list.innerHTML = portfolioOpenTabEntries(openTabs).map(({id,heading}) => {
+        const groups = new Map();
+        let ungrouped = "";
+        for (const {id,key,groupName} of portfolioOpenTabEntries(openTabs)) {
           const tab = resolvePortfolioTab(id);
-          if (!tab || tab === "chatbot") return "";
+          if (!tab || tab === "chatbot") continue;
           const tile = tab.startsWith("newtab_") ? null : getTileById(tab);
           const title = tab.startsWith("newtab_") ? "Explore" : tile ? getEffectiveHeading(tile) : "Portfolio tab";
           const icon = tab.startsWith("newtab_") ? "fa-layer-group" :
@@ -2899,8 +2921,35 @@
           const current = tab === activeAsideTab;
           const selectButton =`<button type="button" data-phone-pane-tab="${escapePortfolioChat(tab)}" ${current ? 'aria-current="true"' : ""}><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="phone-tab-title" title="${escapePortfolioChat(title)}"><span>${escapePortfolioChat(title)}</span></span></button>`;
           const closeButton = `<button type="button" class="portfolio-vertical-tab-close" data-phone-pane-tab-close="${escapePortfolioChat(tab)}" aria-label="Close ${escapePortfolioChat(title)}" title="Close tab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
-          return `${portfolioTabGroupLabel(heading,true)}<div class="portfolio-vertical-tab-row">${selectButton}${closeButton}</div>`;
+          const row = `<div class="portfolio-vertical-tab-row">${selectButton}${closeButton}</div>`;
+          if (!key) { ungrouped += row; continue; }
+          if (!groups.has(key)) groups.set(key,{name:groupName,rows:[],current:false});
+          const group = groups.get(key);
+          group.rows.push(row);
+          group.current ||= current;
+        }
+        list.innerHTML = ungrouped + [...groups].map(([key,group]) => {
+          const name = escapePortfolioChat(searchPlainText(group.name));
+          const count = group.rows.length;
+          const open = portfolioVerticalGroupExpanded.get(key) ?? group.current;
+          return `<details class="portfolio-vertical-group" data-vertical-tab-group="${escapePortfolioChat(key)}" ${open ? "open" : ""}>
+            <summary title="${name}" aria-label="${name}, ${count} ${count === 1 ? 'tab' : 'tabs'}${group.current ? ', contains current tab' : ''}" ${group.current ? 'data-current-group' : ''}>
+              <svg class="portfolio-group-disclosure-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              <span class="portfolio-vertical-group-title">${name}</span><span class="portfolio-vertical-group-count" aria-hidden="true">${count}</span>
+            </summary>
+            <div class="portfolio-vertical-group-tabs">${group.rows.join("")}</div>
+          </details>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
+        list.querySelectorAll("details[data-vertical-tab-group]").forEach(details => {
+          details.querySelector("summary").addEventListener("click", () => {
+            portfolioVerticalGroupExpanded.set(details.dataset.verticalTabGroup,!details.open);
+            if (details.open) { cancelPortfolioPhoneTabPress(); stopPortfolioPhoneTabTitleReveal(); }
+          });
+        });
+      }
+
+      function visiblePortfolioTabListControls(list, selector) {
+        return [...list.querySelectorAll(selector)].filter(el=>el.getClientRects().length && (el.tagName === "SUMMARY" || !el.closest("details:not([open])")));
       }
 
       const portfolioPhoneTabRow = "#portfolio-phone-tab-list button[data-phone-pane-tab]";
@@ -3031,7 +3080,8 @@
         if (open) {
           updatePortfolioTabPickerPosition();
           renderPortfolioPhoneTabList();
-          (list.querySelector('[aria-current="true"]') || list.querySelector("button"))?.focus({preventScroll:true});
+          (visiblePortfolioTabListControls(list,'[aria-current="true"]')[0] ||
+            list.querySelector("summary[data-current-group]") || visiblePortfolioTabListControls(list,"summary,button")[0])?.focus({preventScroll:true});
         } else if (restoreFocus) trigger.focus({preventScroll:true});
       }
 
@@ -3042,14 +3092,14 @@
         if (close && list.contains(close)) {
           const tab = resolvePortfolioTab(close.dataset.phonePaneTabClose);
           if (!tab || tab === "chatbot" || !openTabs.includes(tab)) return;
-          const previousButtons = [...list.querySelectorAll("[data-phone-pane-tab-close]")];
+          const previousButtons = visiblePortfolioTabListControls(list,"[data-phone-pane-tab-close]");
           const index = previousButtons.indexOf(close);
           const scrollTop = list.scrollTop;
           closeTab(event, tab);
           list.scrollTop = scrollTop;
-          const remaining = list.querySelectorAll("[data-phone-pane-tab-close]");
-          (remaining[Math.min(index, remaining.length - 1)] || list.querySelector('[aria-current="true"]') ||
-            list.querySelector("[data-phone-pane-tab]"))?.focus({preventScroll:true});
+          const remaining = visiblePortfolioTabListControls(list,"[data-phone-pane-tab-close]");
+          (remaining[Math.min(index, remaining.length - 1)] || visiblePortfolioTabListControls(list,'[aria-current="true"]')[0] ||
+            visiblePortfolioTabListControls(list,"summary,button")[0])?.focus({preventScroll:true});
           return;
         }
         const newTab = event.target.closest?.("button[data-phone-pane-new-tab]");
