@@ -299,13 +299,16 @@
           inset: calc(var(--phone-pane-tabs) + .3rem) .5rem auto auto;
           inline-size: min(18rem, calc(100% - 1rem));
           max-block-size: min(21rem, calc(100% - var(--phone-pane-tabs) - .65rem));
-          overflow-y: auto; overscroll-behavior: contain; padding: .25rem; border-radius: 1rem;
+          grid-template-columns: minmax(0, 1fr);
+          overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+          padding: .25rem; border-radius: 1rem;
           border: 1px solid var(--menu-edge, #8886); background: #f6f7f9; color: #18202a;
           box-shadow: 0 6px 24px #0004;
         }
         html.dark #app-container #portfolio-phone-tab-list:not([hidden]) { background: #222328; color: #f5f5f5; }
         #app-container #portfolio-phone-tab-list button {
           display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+          min-inline-size: 0; max-inline-size: 100%;
           padding: .35rem .65rem; gap: .35rem; text-align: start; overflow-wrap: anywhere;
           font-size: .875rem; border-radius: .7rem;
         }
@@ -316,10 +319,6 @@
         }
         #app-container #portfolio-phone-tab-list .phone-tab-title[data-revealing] { text-overflow: clip; }
         #app-container #portfolio-phone-tab-list .phone-tab-title[data-revealing] > span { display: inline-block; }
-        @media (prefers-reduced-motion: reduce) {
-          #app-container #portfolio-phone-tab-list .phone-tab-title { overflow-x: auto; scrollbar-width: none; }
-        }
-        #app-container[data-reduced-motion="true"] #portfolio-phone-tab-list .phone-tab-title { overflow-x: auto; scrollbar-width: none; }
         #app-container #portfolio-phone-tab-list button:hover { background: var(--menu-hover, #8882); }
         #app-container #portfolio-phone-tab-list button[aria-current="true"] {
           border-radius: 999px; font-weight: 650; background: var(--menu-selected, #8883);
@@ -490,7 +489,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, localStorage.getItem("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.35";
+      const portfolioBuildVersion = "27.01.01.36";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
