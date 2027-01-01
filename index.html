@@ -258,18 +258,25 @@
         border-radius:1.1rem; transform-origin:top center;
       }
       html #app-container #right-aside[data-tab-picker="compact"] > .portfolio-pane-tabs > #portfolio-tab-switcher {
-        inline-size:var(--portfolio-max-picker-trigger-size,42px); min-inline-size:0; max-inline-size:none;
-        flex:0 0 auto; justify-content:center; padding-inline:0;
+        inline-size:var(--portfolio-max-picker-trigger-size,350px); min-inline-size:0; max-inline-size:none;
+        flex:0 0 auto; justify-content:flex-end; padding-inline:0 .26rem;
+        background:transparent; border-color:transparent; box-shadow:none;
+        -webkit-backdrop-filter:none; backdrop-filter:none;
       }
       #app-container #right-aside[data-tab-picker="compact"] #portfolio-tab-switcher > #scrollable-tabs {
         position:absolute; inset-inline-start:0; inline-size:var(--portfolio-max-picker-strip-size,200px);
         visibility:hidden; pointer-events:none;
       }
       #app-container #right-aside[data-tab-picker="compact"] #portfolio-tab-switcher > .portfolio-tab-switcher-divider { display:none; }
+      #app-container #right-aside[data-tab-picker="compact"] > .portfolio-pane-tabs { z-index:35; }
       #app-container #right-aside[data-tab-picker="compact"] > #portfolio-phone-tab-list:not([hidden]) {
         inset:var(--portfolio-tab-list-top,52px) auto auto var(--portfolio-tab-list-left,.5rem);
-        inline-size:min(350px,calc(100% - var(--portfolio-tab-list-left,.5rem) - .5rem));
+        inline-size:var(--portfolio-max-picker-trigger-size,350px);
+        max-inline-size:calc(100% - var(--portfolio-tab-list-left,.5rem) - .5rem);
+        max-block-size:min(72dvh,calc(100% - var(--portfolio-tab-list-top,52px) - .5rem));
+        padding-block-start:calc(var(--portfolio-tab-picker-pill-height,40px) + .16rem);
       }
+      #app-container #right-aside[data-tab-picker="compact"] > #portfolio-phone-tab-list[data-geometry-transition] { overflow:hidden; }
       #app-container #portfolio-phone-tab-list button {
         display: flex; align-items: center; justify-content: space-between; min-height: 44px;
         min-inline-size: 0; max-inline-size: 100%;
@@ -289,7 +296,7 @@
       #app-container .portfolio-group-heading-action { border:1px solid var(--menu-edge,#8885); padding-inline:.68rem; font-size:.75rem; line-height:1.2; }
       #app-container .portfolio-open-group-label {
         flex:0 0 auto; max-inline-size:10rem; align-self:center; white-space:nowrap;
-        overflow:hidden; text-overflow:ellipsis; padding:.23rem .5rem; border-inline-start:3px solid #8974dc;
+        overflow:hidden; text-overflow:ellipsis; padding:.23rem .5rem;
         font-size:.72rem; line-height:1.4;
       }
       #app-container .portfolio-vertical-group-label {
@@ -1740,7 +1747,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.99";
+      const portfolioBuildVersion = "27.01.01.100";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3434,9 +3441,10 @@
         const paneBox=pane.getBoundingClientRect();
         const pill=bar.querySelector("#portfolio-tab-switcher");
         const mode=pane.dataset.tabPicker;
-        const top = Math.max(0,(mode==="open" ? barBox.top : mode==="compact" && pill ? pill.getBoundingClientRect().bottom : barBox.bottom) - paneBox.top - pane.clientTop);
+        const top = Math.max(0,(mode==="open" ? barBox.top : mode==="compact" && pill ? pill.getBoundingClientRect().top : barBox.bottom) - paneBox.top - pane.clientTop);
         if (mode==="compact" && pill) {
           list.style.setProperty("--portfolio-tab-list-left",Math.max(8,pill.getBoundingClientRect().left-paneBox.left-pane.clientLeft) + "px");
+          list.style.setProperty("--portfolio-tab-picker-pill-height",pill.getBoundingClientRect().height + "px");
         } else list.style.removeProperty("--portfolio-tab-list-left");
         list.style.setProperty("--portfolio-tab-list-top",top + "px");
         list.style.setProperty("--portfolio-tab-picker-bar-size",barBox.height + "px");
@@ -3514,7 +3522,9 @@
           }
           if (list.hidden || !portfolioTabPickerOrigin) portfolioTabPickerOrigin={left:start.left-box.left,right:start.right-box.left,top:start.top-box.top,bottom:start.bottom-box.top};
           if (compact) {
-            pill.style.setProperty("--portfolio-max-picker-trigger-size",Math.ceil(toggleStart.width+2) + "px");
+            const tools=pane.querySelector("#portfolio-pane-toolbar")?.getBoundingClientRect();
+            const room=Math.min(box.right-8,tools?.width ? tools.left-6 : box.right-8)-start.left;
+            pane.style.setProperty("--portfolio-max-picker-trigger-size",Math.min(350,Math.max(toggleStart.width+2,room)) + "px");
             pill.style.setProperty("--portfolio-max-picker-strip-size",(pill.querySelector("#scrollable-tabs")?.getBoundingClientRect().width || 200)+"px");
           }
           pane.dataset.tabPicker=compact ? "compact" : "open";
@@ -3525,8 +3535,13 @@
             const end=pill.getBoundingClientRect();
             pill.animate([{inlineSize:start.width+"px"},{inlineSize:end.width+"px"}],
               {duration:220,easing:"cubic-bezier(.2,.75,.25,1)"});
-            portfolioTabPickerMotion=list.animate([{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"translateY(0)"}],
-              {duration:210,easing:"ease-out"});
+            const endList=list.getBoundingClientRect();
+            list.dataset.geometryTransition="true";
+            portfolioTabPickerMotion=list.animate([
+              {inlineSize:start.width+"px",blockSize:start.height+"px",borderRadius:"999px",maxInlineSize:"none",maxBlockSize:"none"},
+              {inlineSize:endList.width+"px",blockSize:endList.height+"px",borderRadius:"1rem",maxInlineSize:"none",maxBlockSize:"none"}
+            ],{duration:220,easing:"cubic-bezier(.2,.75,.25,1)"});
+            portfolioTabPickerMotion.onfinish=()=>{delete list.dataset.geometryTransition;};
             movePortfolioPickerTabs(list,origins);
           } else if (canAnimate && portfolioTabPickerOrigin) {
             const end=trigger.getBoundingClientRect();
@@ -3549,9 +3564,10 @@
           list.hidden=true;
           const oldWidth=pill.getBoundingClientRect().width;
           delete pane.dataset.tabPicker;
-          pill.style.removeProperty("--portfolio-max-picker-trigger-size");
+          pane.style.removeProperty("--portfolio-max-picker-trigger-size");
+          delete list.dataset.geometryTransition;
           pill.style.removeProperty("--portfolio-max-picker-strip-size");
-          if (compact && canAnimate) {
+          if (compact && canAnimate && !wasOpen) {
             const newWidth=pill.getBoundingClientRect().width;
             if (oldWidth>0 && newWidth>0) pill.animate([{inlineSize:oldWidth+"px"},{inlineSize:newWidth+"px"}],
               {duration:180,easing:"ease-out"});
@@ -3561,8 +3577,17 @@
         };
         if (!canAnimate || !portfolioTabPickerOrigin || list.hidden || !wasOpen) { finish(); return; }
         if (compact) {
-          portfolioTabPickerMotion=list.animate([{opacity:1},{opacity:0,transform:"translateY(-4px)"}],
-            {duration:135,easing:"ease-in"});
+          const end=list.getBoundingClientRect();
+          const size=portfolioTabPickerOrigin;
+          const closedWidth=size.right-size.left,closedHeight=size.bottom-size.top;
+          const oldPillWidth=pill.getBoundingClientRect().width;
+          list.dataset.geometryTransition="true";
+          pill.animate([{inlineSize:oldPillWidth+"px"},{inlineSize:closedWidth+"px"}],
+            {duration:180,easing:"ease-in"});
+          portfolioTabPickerMotion=list.animate([
+            {inlineSize:end.width+"px",blockSize:end.height+"px",borderRadius:"1rem",maxInlineSize:"none",maxBlockSize:"none"},
+            {inlineSize:closedWidth+"px",blockSize:closedHeight+"px",borderRadius:"999px",maxInlineSize:"none",maxBlockSize:"none"}
+          ],{duration:180,easing:"ease-in"});
           portfolioTabPickerMotion.onfinish=finish;
           return;
         }
