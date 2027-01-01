@@ -328,21 +328,21 @@
           column-gap:.5rem;
         }
         #app-container #right-aside[data-tab-picker="pinned"] > .portfolio-pane-tabs {
-          grid-column:1/-1; grid-row:1;
+          grid-column:1/-1; grid-row:1; z-index:35;
         }
         html #app-container #right-aside[data-tab-picker="pinned"] > #portfolio-phone-tab-list:not([hidden]) {
           grid-column:1; grid-row:2;
           position:relative; inset:auto;
           inline-size:auto; max-inline-size:none; block-size:auto; max-block-size:none;
           min-inline-size:0; min-block-size:0; margin:0 0 .5rem .5rem;
-          padding-block-start:48px; border-radius:.65rem; align-content:start;
+          margin-block-start:calc(-1 * var(--portfolio-tabs-underlap));
+          padding-block-start:calc(48px + var(--portfolio-tabs-underlap));
+          scroll-padding-block-start:calc(48px + var(--portfolio-tabs-underlap));
+          border-radius:.65rem; align-content:start;
           -webkit-backdrop-filter:none; backdrop-filter:none;
         }
         #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper {
-          grid-column:2; grid-row:2; min-inline-size:0; min-block-size:0; margin-block-start:0;
-        }
-        #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper > #aside-content {
-          padding-block-start:0;
+          grid-column:2; grid-row:2; min-inline-size:0; min-block-size:0;
         }
       }
       #app-container #right-aside[data-tab-picker="pinned"] > .portfolio-pane-tabs > #portfolio-tab-switcher {
@@ -1904,7 +1904,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.117";
+      const portfolioBuildVersion = "27.01.01.118";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -3690,7 +3690,7 @@
         const trigger = document.getElementById("portfolio-phone-tab-list-toggle").getBoundingClientRect();
         const left = list.getBoundingClientRect().left;
         pane.style.setProperty("--portfolio-close-all-x", (left - paneBox.left - pane.clientLeft + 6) + "px");
-        const y = mode === "pinned" ? list.getBoundingClientRect().top + 2 : trigger.top + (trigger.height - 44)/2;
+        const y = mode === "pinned" ? barBox.bottom + 2 : trigger.top + (trigger.height - 44)/2;
         pane.style.setProperty("--portfolio-close-all-y", (y - paneBox.top - pane.clientTop) + "px");
         syncPortfolioTabPinControl(pane,list);
         syncPortfolioVerticalTabCopies(list);
