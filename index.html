@@ -310,6 +310,41 @@
           outline:1px solid ButtonText; outline-offset:-1px;
         }
       }
+      #app-container #right-aside > #portfolio-pin-tabs { display:none; }
+      @media (min-width:768px) {
+        #app-container #right-aside > #portfolio-pin-tabs:not([hidden]) {
+          display:grid; place-items:center; z-index:36; position:absolute;
+          inset-inline-start:var(--portfolio-pin-tabs-x,8px); inset-block-start:var(--portfolio-close-all-y,0px);
+          width:44px; height:44px; padding:0; border-radius:999px; color:var(--menu-ink,inherit);
+          background:transparent; outline-offset:-3px;
+        }
+        #app-container #right-aside > #portfolio-pin-tabs:is(:hover,:focus-visible,[aria-pressed="true"]) {
+          background:var(--menu-selected,#8883);
+        }
+        #app-container #right-aside:is(.aps-max,:fullscreen,.pane-immersive)[data-tab-picker="pinned"] {
+          display:grid;
+          grid-template-columns:min(280px,36%) minmax(0,1fr);
+          grid-template-rows:auto minmax(0,1fr);
+          column-gap:.5rem;
+        }
+        #app-container #right-aside[data-tab-picker="pinned"] > .portfolio-pane-tabs {
+          grid-column:1/-1; grid-row:1;
+        }
+        html #app-container #right-aside[data-tab-picker="pinned"] > #portfolio-phone-tab-list:not([hidden]) {
+          grid-column:1; grid-row:2;
+          position:relative; inset:auto;
+          inline-size:auto; max-inline-size:none; block-size:auto; max-block-size:none;
+          min-inline-size:0; min-block-size:0; margin:0 0 .5rem .5rem;
+          padding-block-start:48px; border-radius:.65rem;
+          -webkit-backdrop-filter:none; backdrop-filter:none;
+        }
+        #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper {
+          grid-column:2; grid-row:2; min-inline-size:0; min-block-size:0; margin-block-start:0;
+        }
+        #app-container #right-aside[data-tab-picker="pinned"] > #aside-body-wrapper > #aside-content {
+          padding-block-start:0;
+        }
+      }
       #app-container #right-aside > #portfolio-phone-tab-list[data-geometry-transition] { overflow:hidden; }
       #app-container #portfolio-phone-tab-list button {
         display: flex; align-items: center; justify-content: space-between; min-height: 44px;
@@ -1859,7 +1894,7 @@
       const portfolioPhotoPrefs = Object.fromEntries(
         Object.keys(portfolioPhotoLayers).map(id => [id, readPortfolioPreference("portfolioPhotos:" + id) !== "off"]),
       );
-      const portfolioBuildVersion = "27.01.01.113";
+      const portfolioBuildVersion = "27.01.01.114";
       let portfolioHeaderObserver;
       let currentBreadcrumbId = "";
       let isLeftNavHovered = false;
@@ -2705,6 +2740,9 @@
                         </div>
 
                         <button type="button" id="portfolio-close-all-tabs" aria-label="Close all unpinned tabs" hidden>Close all</button>
+                        <button type="button" id="portfolio-pin-tabs" aria-label="Pin vertical tabs" title="Pin vertical tabs" aria-pressed="false" aria-controls="portfolio-phone-tab-list" hidden>
+                          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5ZM12 14v6"/></svg>
+                        </button>
                         <div id="portfolio-phone-tab-list" role="group" aria-label="Open tabs" hidden></div>
 
                         <div id="aside-body-wrapper" class="flex-col flex-1 overflow-hidden ${aps === "min" ? "hidden" : "flex"} text-left">
@@ -3391,6 +3429,7 @@
           </button></div>`;
         }).join("") + '<button type="button" data-phone-pane-new-tab><span><span aria-hidden="true">＋ </span>New tab</span></button>';
         syncPortfolioVerticalTabCopies(list);
+        syncPortfolioTabPinControl(list.closest("#right-aside"),list);
         list.querySelectorAll("details[data-vertical-tab-group]").forEach(details => {
           details.querySelector("summary").addEventListener("click", () => {
             portfolioVerticalGroupExpanded.set(details.dataset.verticalTabGroup,!details.open);
@@ -3539,6 +3578,44 @@
         }
       }
 
+      function canPinPortfolioTabList(pane) {
+        return !!pane && !isPortfolioPaneMobile() &&
+          (aps === "max" || document.fullscreenElement === pane || portfolioPaneImmersive);
+      }
+
+      function syncPortfolioTabPinControl(pane, list) {
+        const pin = document.getElementById("portfolio-pin-tabs");
+        if (!pin || !pane || !list) return;
+        const pinned = pane.dataset.tabPicker === "pinned";
+        pin.hidden = list.hidden || list.inert || !canPinPortfolioTabList(pane);
+        pin.setAttribute("aria-pressed",String(pinned));
+        pin.title = pinned ? "Unpin vertical tabs" : "Pin vertical tabs";
+        if (pin.hidden) return;
+        const edge = pane.getBoundingClientRect().left + pane.clientLeft;
+        const all = document.getElementById("portfolio-close-all-tabs");
+        const x = !all?.hidden && all ? all.getBoundingClientRect().right + 3 : list.getBoundingClientRect().left + 6;
+        pane.style.setProperty("--portfolio-pin-tabs-x",(x-edge)+"px");
+      }
+
+      function pinPortfolioTabList() {
+        const pane = document.getElementById("right-aside");
+        const list = document.getElementById("portfolio-phone-tab-list");
+        if (!canPinPortfolioTabList(pane) || !list || list.hidden || list.inert) return;
+        if (pane.dataset.tabPicker === "pinned") {
+          togglePortfolioPhoneTabList(false);
+          togglePortfolioPhoneTabList(true);
+        } else {
+          portfolioTabPickerMotion?.cancel();
+          portfolioTabPickerMotion = null;
+          delete list.dataset.geometryTransition;
+          pane.dataset.tabPicker = "pinned";
+          pane.style.removeProperty("--portfolio-max-picker-trigger-size");
+          document.getElementById("portfolio-tab-switcher")?.style.removeProperty("--portfolio-max-picker-strip-size");
+          updatePortfolioTabPickerPosition();
+        }
+        document.getElementById("portfolio-pin-tabs")?.focus({preventScroll:true});
+      }
+      
       function updatePortfolioTabPickerPosition() {
         const list = document.getElementById("portfolio-phone-tab-list");
         const bar = document.getElementById("portfolio-phone-tab-list-toggle")?.closest(".portfolio-pane-tabs");
@@ -3558,7 +3635,9 @@
         const trigger = document.getElementById("portfolio-phone-tab-list-toggle").getBoundingClientRect();
         const left = list.getBoundingClientRect().left;
         pane.style.setProperty("--portfolio-close-all-x", (left - paneBox.left - pane.clientLeft + 6) + "px");
-        pane.style.setProperty("--portfolio-close-all-y", (trigger.top - paneBox.top - pane.clientTop + (trigger.height - 44)/2) + "px");
+        const y = mode === "pinned" ? list.getBoundingClientRect().top + 2 : trigger.top + (trigger.height - 44)/2;
+        pane.style.setProperty("--portfolio-close-all-y", (y - paneBox.top - pane.clientTop) + "px");
+        syncPortfolioTabPinControl(pane,list);
         syncPortfolioVerticalTabCopies(list);
       }
       window.addEventListener("resize", updatePortfolioTabPickerPosition, {passive:true});
@@ -3578,7 +3657,7 @@
         if (open && (mobile ? mobilePaneState === "closed" : aps === "closed" || aps === "min")) return;
         if (open && mobile && mobilePaneState === "folded") setMobilePaneState("expanded");
         if (open === wasOpen && (open || list.hidden)) return;
-        const canAnimate=!!list.animate && !shouldReduceLayoutMotion() &&
+        const canAnimate=pane.dataset.tabPicker!=="pinned" && !!list.animate && !shouldReduceLayoutMotion() &&
           !(mobile ? mobilePaneState === "closed" : aps === "closed" || aps === "min");
         const currentStyle=portfolioTabPickerMotion && getComputedStyle(list);
         const interrupted=currentStyle ? {bounds:list.getBoundingClientRect(),radius:currentStyle.borderTopLeftRadius,
@@ -3657,6 +3736,7 @@
         list.inert=true;
         const closeAll = document.getElementById("portfolio-close-all-tabs");
         if (closeAll) closeAll.hidden = true;
+        syncPortfolioTabPinControl(pane,list);
         const finish=()=>{
           list.hidden=true;
           const oldWidth=pill.getBoundingClientRect().width;
@@ -3713,14 +3793,17 @@
       document.addEventListener("click", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
         if (!list || list.hidden) return;
+        const pinned = list.closest("#right-aside")?.dataset.tabPicker === "pinned";
+        if (event.target.closest?.("#portfolio-pin-tabs")) { pinPortfolioTabList(); return; }
         const closeAll = event.target.closest?.("#portfolio-close-all-tabs");
         if (closeAll && !closeAll.hidden && !list.inert) {
-          togglePortfolioPhoneTabList(false, true);
+          if (!pinned) togglePortfolioPhoneTabList(false, true);
           openTabs = ["chatbot"];
           portfolioOpenGroups.clear();
           portfolioVerticalGroupExpanded.clear();
           previewTabId = null;
           openTab("chatbot", {scrollToTile:false});
+          if (pinned) list.querySelector("[data-phone-pane-new-tab]")?.focus({preventScroll:true});
           return;
         }
         const groupClose=event.target.closest?.("button[data-close-tab-group]");
@@ -3753,8 +3836,9 @@
         }
         const newTab = event.target.closest?.("button[data-phone-pane-new-tab]");
         if (newTab && list.contains(newTab)) {
-          togglePortfolioPhoneTabList(false, true);
+          if (!pinned) togglePortfolioPhoneTabList(false, true);
           addNewTab();
+          if (pinned) list.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
           return;
         }
         const option = event.target.closest?.("button[data-phone-pane-tab]");
@@ -3765,15 +3849,16 @@
             return;
           }
           const tab = resolvePortfolioTab(option.dataset.phonePaneTab);
-          togglePortfolioPhoneTabList(false, true);
+          if (!pinned) togglePortfolioPhoneTabList(false, true);
           if (tab && openTabs.includes(tab)) openTab(tab);
-        } else if (!event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle")) {
+          if (pinned && event.detail===0) list.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+        } else if (!pinned && !event.target.closest?.("#portfolio-phone-tab-list, #portfolio-phone-tab-list-toggle")) {
           togglePortfolioPhoneTabList(false);
         }
       });
       document.addEventListener("keydown", event => {
         const list = document.getElementById("portfolio-phone-tab-list");
-        if (event.key !== "Escape" || !list || list.hidden) return;
+        if (event.key !== "Escape" || !list || list.hidden || list.closest("#right-aside")?.dataset.tabPicker==="pinned") return;
         event.preventDefault();
         togglePortfolioPhoneTabList(false, true);
       });
@@ -3792,7 +3877,8 @@
         aside.classList.toggle("pane-immersive", portfolioPaneImmersive && !mobile);
         aside.inert = modeHidden;
         const minimized = !mobile && aps === "min";
-        if ((aside.dataset.tabPicker==="compact" && (mobile || aps !== "max")) ||
+        if ((aside.dataset.tabPicker==="pinned" && !canPinPortfolioTabList(aside)) ||
+            (aside.dataset.tabPicker==="compact" && (mobile || aps !== "max")) ||
             (mobile ? mobilePaneState !== "expanded" : modeHidden || minimized)) togglePortfolioPhoneTabList(false);
         else updatePortfolioTabPickerPosition();
         const folded = mobile && mobilePaneState === "folded";
